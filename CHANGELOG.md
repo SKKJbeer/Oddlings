@@ -11,7 +11,7 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - Ein Eintrag, der nichts an der App ändert (nur Dokumente), hebt die Version
   nicht und löst keinen Bau aus. Dort steht „Dokumente, kein Bau“ (D-023).
 
-## 0.48.0 – 24.11.2026 (A-5 Teil 3: Türme zielen)
+## 0.48.0 – 24.11.2026 (A-5 Teil 3: Türme zielen) · Bau 68
 
 ### Neu
 - **Schütze auf dem Wachturm** (D-185, D-186): Auf der Plattform steht ein Schütze nach
