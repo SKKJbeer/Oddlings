@@ -86,7 +86,36 @@ gemalt. Alle Bilder FLUX.1-schnell (Apache 2.0), euler, 4 Schritte, unter
 Plastikrand, auf der Karte wie Schachteln. Blätter in 1024 × 1024 liefen auf dem
 Container über den Speicher (sd-cli, 14 GB), deshalb 768.
 
-## `map_mission02_ground`, `map_mission03_ground`, `map_mission04_ground` (Grafik 06)
+## `map_mission02_ground`, `map_mission03_ground` ab 0.51.0: Diorama wie Mission 1 (Review 2, R2-2, D-210)
+
+29.11.2026, [Review 2](../../docs/konzepte/aaa-review-2-gesamtstand.md), Karte S38 „Bildstand
+wie Mission 1“. Ablauf genau wie Mission 1 ab 0.47.0 (Grashügel, Torburg, Weg ins Tor), je
+Mission eine eigene Ortsdatei `tools/kampfplatz-3d/orte/mission-02.json` (Zufall 11, Licht
+245,245,225) und `mission-03.json` (Zufall 13, Licht 225,240,232, dunklerer Wald, rote,
+orange und türkise Blüten). Bauinseln aus `map.zones` der Missionsdatei, vorher im
+Balance-Labor gelegt.
+
+1. **Plan und Render:** `plan.py mission-0N.json orte/mission-0N.json <ordner> 64`,
+   `diorama.py <ordner> render.png 24` → `diorama/mission0N-render.jpg`.
+2. **Übermalen:** Render auf 1024 × 576, `INIT=init.png VERSCHIEBUNG=0.5 erzeugen.sh`, Prompt
+   von Mission 1 mit eigenem Licht und Ort, Deko „in the surrounding forest edge only“:
+   - M2: **Seed 5, Stärke 0,4** → `diorama/mission02-rohbild.png`. Prompt: `hand-painted mobile strategy game battlefield seen from above at a 40 degree angle, stylized 3D, cool fresh morning light with golden highlights, lush fresh green meadow with small flowers, a winding packed-dirt road with grass tufts along its edges, low grassy hills as building plots framed by dry stone walls of grey field stones, a cobbled forecourt at the end of the road, short grey castle walls with round towers with blue slate roofs leading into the forest at the right, round leafy forest trees around the edge with soft shadows, in the surrounding forest edge only: a timber framed dwarven mine shaft entrance, an ore cart and stacked logs, small bushes, a cave entrance of mossy boulders at the left, rich painterly textures, high detail, even lighting, no glow, no light rays, no text, no characters`.
+     Beobachtet: FLUX malt die Höhle als Stollen mit Bretterdach und die Mauerstücke der
+     Torburg als Fels; beides passt zur Zwergenmine, also behalten.
+   - M3: **Seed 17, Stärke 0,3** → `diorama/mission03-rohbild.png`. Prompt: `hand-painted mobile strategy game battlefield seen from above at a 40 degree angle, stylized 3D, soft diffused light with a gentle teal tint, deep green mossy meadow with clover, a winding packed-dirt road with grass tufts along its edges, low grassy hills as building plots framed by dry stone walls of grey field stones, a cobbled forecourt at the end of the road, short grey castle walls with round towers with blue slate roofs leading into the forest at the right, dense round enchanted forest trees around the edge with soft shadows, in the surrounding forest edge only: giant red toadstools, glowing teal mushrooms and ferns, a cave entrance of mossy boulders at the left, rich painterly textures, high detail, even lighting, no glow, no light rays, no text, no characters`.
+     **Verworfen:** Seed 5 (Figuren auf dem Weg, Mauer der letzten Linie fehlt), Seed 7
+     (Mauer der letzten Linie fehlt), Seed 11 (Pilzwiese ohne Mauer, eckig verzogen), Seed 13
+     mit Stärke 0,3 (Torburg wird ein blaues Haus). Geprüft je Insel wie der Test
+     `test_bild_zeigt_die_inseln_als_grashuegel`: Mitte Gras, Vorderkante dunkel und grau.
+     Die großen Pilze aus Grafik 06 malt FLUX bei dieser Stärke nicht; der Pilzhain liest
+     sich über Licht und Waldfarbe. Pilze als eigene Teile im Plan folgen mit R2-2.
+3. **Hochrechnen und Atlas:** `hochskalieren.sh rohbild gross.png 3096x1677`,
+   `atlas.py gross.png map_mission0N_ground 24x13 voll _ App/Assets.xcassets/Maps`.
+
+Vergleich: `diorama/vorher-nachher-mission02.jpg`, `…-mission03.jpg`. Die Fassung darunter
+(Grafik 06) galt bis 0.50.0.
+
+## `map_mission02_ground`, `map_mission03_ground`, `map_mission04_ground` (Grafik 06, M2 und M3 bis 0.50.0)
 
 01.11.2026, [Konzept](../../docs/konzepte/grafik-06-kampfplaetze-m2-m4.md). Gleicher
 Weg wie Mission 1, dieselben Teile aus `region01/` (Bäume, Höhle, Gras, Weg, wie oben

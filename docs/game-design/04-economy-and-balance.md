@@ -357,6 +357,24 @@ In den `BalanceTests` heißt das: Die beste Bauweise mit Bank liegt höchstens
 0,05 Reserve über oder unter der besten ohne Bank. Liegt sie deutlich darüber,
 ist die Bank Pflicht; deutlich darunter, ist sie bedeutungslos.
 
+### Bauinseln in Mission 2 und 3, Ergebnis der Prüfung (0.51.0) [HYPOTHESE]
+
+Review 2, R2-2 (D-210, D-212): M2 hat sieben, M3 sechs Inseln (`map.zones`). Gelegt nach der
+Regel aus A-4: Jede Insel enthält die Zellen, die der Bot nach Wegabdeckung am höchsten
+wertet, Inseln füllen die Innenseiten der Kehren, keine Zelle in Zeile 0 unter einem Schild
+der Kopfleiste, zwei Inseln berühren sich nicht. Labor, Stufe `pr`, gegen den Stand ohne
+Inseln:
+
+| Mission | Volk | gierig | Menschenbot | Zufallsbot | Reserve, größte Abweichung |
+|---|---|---|---|---|---|
+| m2 | Zwerge | 3/6 | 4/6 | 2/6 | 0,00 (alle zwölf Bauweisen gleich) |
+| m2 | Elfen | 3/6 | 5/6 | 3/6 | 0,00 |
+| m3 | Zwerge | 5/6 | 6/6 | 0/6 | −0,02 („Nur Wachtürme“ 1,05 → 1,03) |
+| m3 | Elfen | 4/6 | 5/6 | 2/6 | −0,02 („Nur Wachtürme“ 0,96 → 0,94) |
+
+Keine Verletzung, keine Warnung. Menschenbot in M2 75 % beim ersten Spielen (Ziel 75 %);
+in einem früheren Entwurf ohne Vorposten oben links fiel er auf 58 %.
+
 ### Mission 2 – Ergebnis der Prüfung (0.16.0) [HYPOTHESE]
 
 Werte in `mission-02.json`, gerechnet mit den `BalanceTests` (Reserve der

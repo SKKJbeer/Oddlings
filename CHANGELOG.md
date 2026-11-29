@@ -11,7 +11,26 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - Ein Eintrag, der nichts an der App ändert (nur Dokumente), hebt die Version
   nicht und löst keinen Bau aus. Dort steht „Dokumente, kein Bau“ (D-023).
 
-## 0.50.0 – 24.11.2026 (Review 2, Teil 1: Oberfläche)
+## 0.51.0 – 29.11.2026 (Review 2, Teil 2: Mission 2 und 3 auf dem Stand von Mission 1)
+
+### Geändert
+- **Mission 2 und 3 sind Dioramen wie Mission 1** (R2-2, D-210, Karte S38 „Bildstand wie
+  Mission 1“): derselbe Boden aus der gemeinsamen Kamera, Wald im Rand, Torburg am Wegende,
+  Höhle am Wegbeginn. Vergleich: `art/karten/diorama/vorher-nachher-mission02.jpg` und
+  `…-mission03.jpg`. Die Wege bleiben, wie sie waren.
+- **Gebaut wird nur noch auf Bauinseln** (D-141, D-212): Mission 2 hat sieben, Mission 3
+  sechs Grashügel mit Trockenmauer. Vorher war jede Zelle mit Abstand zum Weg Bauland, auch
+  (0, 0) unter dem Lebensschild der Kopfleiste. Die Inseln sind im Balance-Labor so gelegt,
+  dass alle Bauweisen ihre Reserve behalten (keine Warnung, Abweichung höchstens 0,02).
+
+### Tests
+- Simulation: `RegionZoneTests` (5 bis 8 Inseln, keine Zelle unter der Kopfleiste, Kehre,
+  lange Seite und letzte Linie, zwei Inseln berühren sich nicht), mit den alten Feldern rot.
+- art-check: Die Diorama-Prüfungen von Mission 1 gelten für jede Mission mit Ortsdatei
+  (nichts Hohes auf Weg oder Insel, Bodenplan deckt die Zellen, Inseln sind Grashügel mit
+  grauer Mauer); mit dem alten Boden von Mission 2 rot.
+
+## 0.50.0 – 24.11.2026 (Review 2, Teil 1: Oberfläche) · Bau 70 VALID
 
 ### Neu
 - **Review 2, Gesamtstand** ([Konzept](docs/konzepte/aaa-review-2-gesamtstand.md),
@@ -40,7 +59,7 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - E2E: `GuideE2ETests` (Leistungsprobe nur in den Einstellungen, Tafel passt),
   `AvatarE2ETests` (Art der Mission liegt ganz im Bild).
 
-## 0.49.0 – 24.11.2026 (Türme stehen im Licht der Welt und im Gras) · Bau folgt
+## 0.49.0 – 24.11.2026 (Türme stehen im Licht der Welt und im Gras) · Bau 69 VALID
 
 ### Geändert
 - **Türme haben eine Schattenseite** (D-200): Die gemalten Türme waren von vorn gleichmäßig
