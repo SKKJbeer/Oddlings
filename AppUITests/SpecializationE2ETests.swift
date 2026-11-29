@@ -24,6 +24,9 @@ final class SpecializationE2ETests: XCTestCase {
         XCTAssertTrue(upgrade.waitForExistence(timeout: 5), "erst aufwerten")
         XCTAssertFalse(e2e.app.buttons["specialize"].exists, "Spezialisieren erst auf Stufe 2")
         upgrade.tap()
+        // Erst bestätigen lassen, dann zahlen: Ein zu schnelles zweites Tippen kam einmal
+        // nicht an, und das Gold stand still (170 statt 135).
+        XCTAssertTrue(e2e.app.staticTexts["upgrade.confirm"].waitForExistence(timeout: 5), "erstes Tippen fragt")
         upgrade.tap()
         let afterUpgrade = start - e2e.cost(.watch) - upgradePrice
         e2e.waitFor(e2e.gold, toBe: afterUpgrade, "Aufwerten zieht den Preis ab")
@@ -66,6 +69,9 @@ final class SpecializationE2ETests: XCTestCase {
         let upgrade = e2e.app.buttons["upgrade"]
         XCTAssertTrue(upgrade.waitForExistence(timeout: 5), "erst aufwerten")
         upgrade.tap()
+        // Erst bestätigen lassen, dann zahlen: Ein zu schnelles zweites Tippen kam einmal
+        // nicht an, und das Gold stand still (170 statt 135).
+        XCTAssertTrue(e2e.app.staticTexts["upgrade.confirm"].waitForExistence(timeout: 5), "erstes Tippen fragt")
         upgrade.tap()
         let afterUpgrade = start - e2e.cost(.spore) - upgradePrice
         e2e.waitFor(e2e.gold, toBe: afterUpgrade, "Aufwerten zieht den Preis ab")
@@ -97,6 +103,9 @@ final class SpecializationE2ETests: XCTestCase {
         let upgrade = e2e.app.buttons["upgrade"]
         XCTAssertTrue(upgrade.waitForExistence(timeout: 5), "erst aufwerten")
         upgrade.tap()
+        // Erst bestätigen lassen, dann zahlen: Ein zu schnelles zweites Tippen kam einmal
+        // nicht an, und das Gold stand still (170 statt 135).
+        XCTAssertTrue(e2e.app.staticTexts["upgrade.confirm"].waitForExistence(timeout: 5), "erstes Tippen fragt")
         upgrade.tap()
         let afterUpgrade = start - e2e.cost(.watch) - upgradePrice
         e2e.waitFor(e2e.gold, toBe: afterUpgrade, "Aufwerten zieht den Preis ab")

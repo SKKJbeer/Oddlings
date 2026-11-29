@@ -720,6 +720,13 @@ class Diorama(unittest.TestCase):
 
     MISSION = os.path.join(WURZEL, "Packages/OddlingsCore/Sources/OddlingsCore/Resources/Balance/mvp-mission-01.json")
     ORT = os.path.join(WURZEL, "tools/kampfplatz-3d/orte/mission-01.json")
+    # Review 2 (D-210): jede Mission mit Ortsdatei ist ein Diorama in derselben Kamera und
+    # wird gleich geprüft. (Missionsdatei, Ortsdatei, Bodenbild)
+    DIORAMEN = [(MISSION, ORT, "map_mission01_ground")] + [
+        (os.path.join(WURZEL, f"Packages/OddlingsCore/Sources/OddlingsCore/Resources/Balance/mission-{m}.json"),
+         os.path.join(WURZEL, f"tools/kampfplatz-3d/orte/mission-{m}.json"), f"map_mission{m}_ground")
+        for m in sorted(f[8:-5] for f in os.listdir(os.path.join(WURZEL, "tools/kampfplatz-3d/orte"))
+                        if f.startswith("mission-") and f != "mission-01.json")]
 
     def vertrag(self):
         return json.load(open(os.path.join(WURZEL, "art/asset-vertrag.json")))
@@ -740,16 +747,24 @@ class Diorama(unittest.TestCase):
         self.assertEqual(werte, sorted(werte, reverse=True), werte)
         self.assertEqual(len(set(werte)), len(werte))
 
-    def plan(self, t):
+    def plan(self, t, mission=None, ort=None):
         sys.path.insert(0, os.path.join(WURZEL, "tools/kampfplatz-3d"))
         import plan  # noqa: E402
-        return plan, plan.plane(self.MISSION, self.ORT, t, 24)
+        return plan, plan.plane(mission or self.MISSION, ort or self.ORT, t, 24)
+
+    def test_es_gibt_dioramen_fuer_die_region(self):
+        self.assertGreaterEqual(len(self.DIORAMEN), 3, self.DIORAMEN)
 
     def test_nichts_hohes_auf_weg_oder_insel(self):
+        for mission, ort, _ in self.DIORAMEN:
+            with self.subTest(ort=os.path.basename(ort)):
+                self.pruefe_nichts_hohes(mission, ort)
+
+    def pruefe_nichts_hohes(self, mission, ort):
         with tempfile.TemporaryDirectory() as t:
-            modul, p = self.plan(t)
+            modul, p = self.plan(t, mission, ort)
             kos = math.cos(math.radians(p["kamera"]["hoehe"]))
-            karte = json.load(open(self.MISSION))["map"]
+            karte = json.load(open(mission))["map"]
             inseln = modul.inselzellen(karte)
             arten = {d["art"] for d in p["dinge"]}
             self.assertTrue({"baum", "busch", "fels", "kantenstein", "hoehle"} <= arten, arten)
@@ -774,17 +789,22 @@ class Diorama(unittest.TestCase):
             self.assertGreaterEqual(len(im_feld), 12)
 
     def test_bodenplan_deckt_zellen_genau(self):
+        for mission, ort, _ in self.DIORAMEN:
+            with self.subTest(ort=os.path.basename(ort)):
+                self.pruefe_bodenplan(mission, ort)
+
+    def pruefe_bodenplan(self, mission, ort):
         # Kabinettprojektion: Am Boden ist eine Zelle im Bild quadratisch und liegt wie in
         # der Simulation. Die Masken des Plans müssen das zeigen.
         with tempfile.TemporaryDirectory() as t:
-            _, p = self.plan(t)
+            _, p = self.plan(t, mission, ort)
             mx, my = p["rand"]
             c = p["px"]
             self.assertEqual(p["bild"], [(p["breite"] + 2 * mx) * c, (p["hoehe"] + 2 * my) * c])
             weg = Image.open(os.path.join(t, "maske-weg.png"))
             insel = Image.open(os.path.join(t, "maske-inseln.png"))
             px = lambda b, x, y: b.getpixel((int((x + mx) * c), int((y + my) * c)))
-            karte = json.load(open(self.MISSION))["map"]
+            karte = json.load(open(mission))["map"]
             for x, y in karte["path"][1:-1]:
                 self.assertEqual(px(weg, x, y), 255, (x, y))
             for z in karte["zones"]:
@@ -793,11 +813,16 @@ class Diorama(unittest.TestCase):
                     self.assertEqual(px(insel, rx - 0.3, ry + rh / 2), 0, z["id"])
 
     def test_bild_zeigt_die_inseln_als_grashuegel(self):
+        for mission, _, name in self.DIORAMEN:
+            with self.subTest(bild=name):
+                self.pruefe_grashuegel(mission, name)
+
+    def pruefe_grashuegel(self, mission, name):
         # Grafik 11 (D-192): Inselmitten sind Gras, an der Vorderkante liegt die
         # Trockenmauer als dunkler, grauer Streifen. Vorher (A-4) waren es Erdflächen.
-        bild = Image.open(os.path.join(WURZEL, "App/Assets.xcassets/Maps/map_mission01_ground.imageset/"
-                                       "map_mission01_ground@3x.jpg")).convert("RGB")
-        karte = json.load(open(self.MISSION))["map"]
+        bild = Image.open(os.path.join(WURZEL, f"App/Assets.xcassets/Maps/{name}.imageset/"
+                                       f"{name}@3x.jpg")).convert("RGB")
+        karte = json.load(open(mission))["map"]
         z = bild.width / (karte["width"] + 8)
         for zone in karte["zones"]:
             for rx, ry, rb, rh in zone["rects"]:

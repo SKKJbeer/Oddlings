@@ -1,6 +1,6 @@
 # Review 2: Gesamtstand nach Mission 1 auf AAA-Niveau
 
-Status: **[VORSCHLAG]**, Grundsatzfrage als Karte S38 (D-210) · Stand 24.11.2026 · Thread
+Status: **[ENTSCHIEDEN]** S38 „Bildstand wie Mission 1“ (Steffen 29.11.2026, D-210); R2-1 in 0.50.0, R2-2 M2 und M3 in 0.51.0 · Stand 29.11.2026 · Thread
 „Ganzes Spiel auf einheitlichen AAA-Stand bringen“ · Nummern D-210 bis D-229
 Grundlage: [Review 1](aaa-review.md) (16.11.), [Grafik 11](grafik-11-kampfplatz-in-der-welt.md),
 [Leveldesign](aaa-leveldesign.md), Skill `aaa-pruefung`.
@@ -114,7 +114,7 @@ bestehende Prüfung beim Laden. Neue Bilder mit Herkunft in `art/karten/ENTSTEHU
 
 | Nr. | Was | Stand |
 |---|---|---|
-| D-210 | Umfang „gleicher Stand“ für M2 bis M7 (Karte S38) | wartet auf Steffen, Empfehlung wird vorbereitet |
+| D-210 | Umfang „gleicher Stand“ für M2 bis M7 (Karte S38) | ENTSCHIEDEN (Steffen 29.11.2026): Bildstand wie Mission 1 |
 | D-211 | Wellenschild und schwebende Zahlen werden als ein Bild ausgeblendet | gilt (Claude, Darstellung) |
 | D-212 | Keine Bauinsel unter der Kopfleiste oder im gemalten Waldrand (je Mission geprüft) | gilt (Claude, mit R2-2) |
 | D-213 | Weltkarte füllt den Schirm (Bild weich ergänzt), Missionstafel passt ganz und lässt auf niedrigen Schirmen zuerst die Zeile zum Volk weg | gilt (Claude, Darstellung) |

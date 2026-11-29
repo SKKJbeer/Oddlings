@@ -45,7 +45,10 @@ struct MissionFiveBTests {
             .appendingPathComponent("art/karten/wegvorschlaege/mission-05b.json")
         struct Proposal: Decodable { var map: MapConfig }
         let proposal = try JSONDecoder().decode(Proposal.self, from: Data(contentsOf: url))
-        #expect(sim.config.map == proposal.map)
+        // Der Weg bleibt der Vorschlag; Bauinseln kamen mit Review 2 dazu (R2-2, D-210).
+        var expected = proposal.map
+        expected.zones = sim.config.map.zones
+        #expect(sim.config.map == expected)
     }
 
     @Test("Mischungen gewinnen, jede Monokultur verliert, auch spezialisiert")
