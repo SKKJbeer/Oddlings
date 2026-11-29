@@ -86,6 +86,22 @@ gemalt. Alle Bilder FLUX.1-schnell (Apache 2.0), euler, 4 Schritte, unter
 Plastikrand, auf der Karte wie Schachteln. Blätter in 1024 × 1024 liefen auf dem
 Container über den Speicher (sd-cli, 14 GB), deshalb 768.
 
+## `map_mission05b_ground`, `map_mission06a_ground` ab 0.53.0 (Review 2, R2-2, D-210)
+
+29.11.2026. Ablauf und Prüfung wie M4 und M5a (Abschnitt darunter). Ortsteile: M5b
+`ruine` 9 und `saeule` 9 im Saum (h 0,9 bis 1,7), je 3 klein auf der Wiese; M6a `pilz`
+12 im Saum (türkis, h 1,0 bis 1,8), 4 klein auf der Wiese, `teich` (gesetzt wurde einer).
+Stärke 0,3.
+- M5b: **Seed 13** → `diorama/mission05b-rohbild.png`. Prompt: `hand-painted mobile strategy game battlefield seen from above at a 40 degree angle, stylized 3D, cool silver evening light, lush grass with small flowers, a winding packed-dirt road with grass tufts along its edges, low grassy hills as building plots framed by dry stone walls of grey field stones, a cobbled forecourt at the end of the road, short grey castle walls with round towers with blue slate roofs leading into the forest at the right, round leafy forest trees around the edge with soft shadows, in the surrounding forest edge only: broken stone archways overgrown with ivy, column stumps and carved rubble, a cave entrance of mossy boulders at the left, rich painterly textures, high detail, even lighting, no glow, no light rays, no text, no characters`.
+  Zwei Figuren, die FLUX auf den Weg malte, sind mit Wegstücken aus derselben Zeile überdeckt
+  (1024 × 576 bei 622,190 und 388,194, je 55 bzw. 45 px daneben).
+  **Verworfen:** Seed 5 (Vorderkante von Innenhof und Brücke-Süd ohne Mauer), 23 (Innenhof
+  oben offen).
+- M6a: **Seed 5** → `diorama/mission06a-rohbild.png`. Prompt: `hand-painted mobile strategy game battlefield seen from above at a 40 degree angle, stylized 3D, bright cool blue-green night light with soft mist, no moon, no sky, the clearing itself well lit, deep green mossy grass, a winding packed-dirt road with grass tufts along its edges, low grassy hills as building plots framed by dry stone walls of grey field stones, a cobbled forecourt at the end of the road, short grey castle walls with round towers with blue slate roofs leading into the forest at the right, twisted mangrove trees and weeping willows around the edge, in the surrounding forest edge only: glowing teal mushrooms and dark bog pools, a cave entrance of mossy boulders at the left, rich painterly textures, high detail, even lighting, no glow, no light rays, no text, no characters`.
+  **Verworfen:** Seed 17 (Figuren auf dem Weg), 23 (Gras gelb, Tümpel wird Rasenfleck).
+
+Vergleich: `diorama/vorher-nachher-mission05b.jpg`, `…-mission06a.jpg` (Grafik 07/08 gegen 0.53.0).
+
 ## `map_mission03_ground` (neu), `map_mission04_ground`, `map_mission05a_ground` ab 0.52.0: Ortsteile in 3D (Review 2, R2-2, D-210)
 
 29.11.2026. Ablauf wie M2 und M3 in 0.51.0 (Abschnitt darunter), mit zwei Neuerungen im Plan

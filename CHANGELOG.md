@@ -11,6 +11,19 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - Ein Eintrag, der nichts an der App ändert (nur Dokumente), hebt die Version
   nicht und löst keinen Bau aus. Dort steht „Dokumente, kein Bau“ (D-023).
 
+## 0.53.0 – 29.11.2026 (Review 2, Teil 4: Mission 5b und 6a)
+
+### Geändert
+- **Mission 5b und 6a sind Dioramen wie Mission 1** (R2-2, D-210): Boden aus der gemeinsamen
+  Kamera, Wald im Rand, Torburg am Wegende, gebaut wird nur auf Grashügeln (M5b fünf, M6a
+  sieben). Die Ruinen (M5b) haben zerfallene Mauern und stehende Säulen im Waldsaum, das Tiefe
+  Moor (M6a) türkise Pilze und einen dunklen Tümpel. Vergleich:
+  `art/karten/diorama/vorher-nachher-mission05b.jpg` und `…-mission06a.jpg`.
+
+### Tests
+- Simulation: `RegionZoneTests` prüft auch M5b und M6a.
+- art-check: Diorama-Prüfungen laufen über die neuen Ortsdateien von M5b und M6a.
+
 ## 0.52.0 – 29.11.2026 (Review 2, Teil 3: Mission 4 und 5a, Mission 3 mit Pilzen) · Bau 72 VALID
 
 ### Geändert
