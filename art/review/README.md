@@ -13,6 +13,7 @@ Keine Spielgrafik, nicht im Atlas.
 | `welt/b-erdung-nah.jpg` | dasselbe Bild, Ausschnitte Turmfuß und Festung, vergrößert |
 | `welt/d-sockel-vorher-nachher.jpg`, `welt/e-fuss-nah.jpg` | aus den Atlasbildern zusammengesetzt (Boden, Türme, Schatten wie in der Szene, ohne Torburg), oben Stand 0.47.0 aus git mit Sockel, unten 0.49.0 (D-196) |
 | `welt/c-vorher-nachher.jpg` | aus den Atlasbildern zusammengesetzt (Boden, Türme, Sockel, Torburg wie in der Szene), links Stand 0.45.0 aus git, rechts 0.47.0 |
+| `f-stand-region-1.jpg` | Kontaktabzug der CI vom 24.11.2026 (Lauf auf dem Zweig von PR #117, Stand 0.48.0): Mission 1 Bild 3 als Soll, M3 Bild 3, M5a Bild 1, M7 Bild 4; Nummern = Befunde in [Review 2](../../docs/konzepte/aaa-review-2-gesamtstand.md) |
 | `e-blickwinkel.jpg` | Vorschau Bosslichtung aus Grafik 09 (Projektordner `grafik/kampfplatz-bosslichtung-m7.jpg`), Ausschnitt |
 
 Markierungen mit Python und Pillow (Schrift DejaVu Sans Bold), Ablauf im Skill
