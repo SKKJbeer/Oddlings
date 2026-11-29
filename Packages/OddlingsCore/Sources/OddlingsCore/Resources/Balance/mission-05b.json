@@ -46,6 +46,13 @@
         17,
         2.5
       ]
+    ],
+    "zones": [
+      { "id": "innenhof",    "kind": "turn",    "rects": [[6, 3, 4, 3]] },
+      { "id": "mauer-nord",  "kind": "longSide","rects": [[7, 0, 3, 2]] },
+      { "id": "saeulen-west","kind": "longSide","rects": [[0, 3, 5, 3]] },
+      { "id": "letzte-linie","kind": "lastLine","rects": [[11, 3, 5, 3]] },
+      { "id": "bruecke-sued","kind": "outpost", "rects": [[6, 7, 4, 2]] }
     ]
   },
   "_ability": "Fähigkeit wie in Mission 1; in der App setzt das Volk des Avatars sie.",
