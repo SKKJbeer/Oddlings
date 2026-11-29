@@ -225,6 +225,56 @@ for i, d in enumerate(plan["dinge"]):
             halm = bpy.context.object
             halm.rotation_euler = (rnd.uniform(-0.5, 0.5), rnd.uniform(-0.5, 0.5), 0)
             halm.data.materials.append(mat("farn", d["farbe"] + k))
+    elif art == "pilz":
+        # Riesenpilze im Pilzhain (M3): Büschel aus Stiel und flachem Hut.
+        for k in range(3):
+            off = Vector((rnd.uniform(-r, r) * 0.5, rnd.uniform(-r, r) * 0.4, 0))
+            s = (1.0, 0.7, 0.5)[k]
+            zylinder(p + off, r * 0.12 * s, h * 0.6 * s, mat("pilzstiel", 0))
+            klumpen(p + off + Vector((0, 0, h * 0.6 * s)), (r * 0.42 * s, r * 0.42 * s, h * 0.22 * s),
+                    mat("pilz", d["farbe"] + k), 2, 0.04, i * 7 + k)
+    elif art == "ruine":
+        # Mauerrest (Ruinenrand M4, Ruinenhof M5b): drei Quader, die Mitte am höchsten.
+        dreh = d.get("dreh", 0)
+        for k in range(3):
+            hk = h * (1.0 - 0.35 * abs(k - 1)) * rnd.uniform(0.6, 1.0)
+            versatz = (k - 1) * r * 0.55
+            bpy.ops.mesh.primitive_cube_add(size=1, location=p + Vector((versatz * math.cos(dreh), versatz * math.sin(dreh), hk / 2)))
+            ob = bpy.context.object
+            ob.scale = (r * 0.6, r * 0.32, hk)
+            ob.rotation_euler = (0, 0, dreh)
+            ob.data.materials.append(mat("ruine", d["farbe"] + k))
+    elif art == "saeule":
+        # Säule, stehend oder umgestürzt (Ruinen).
+        if d["farbe"] == 0:
+            bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=r * 0.3, depth=h * 1.6,
+                                                location=p + Vector((0, 0, r * 0.3)))
+            ob = bpy.context.object
+            ob.rotation_euler = (math.pi / 2, 0, d.get("dreh", 0))
+            bpy.ops.object.shade_smooth()
+            ob.data.materials.append(mat("ruine", 1))
+        else:
+            zylinder(p, r * 0.3, h, mat("ruine", d["farbe"]))
+            zylinder(p, r * 0.42, h * 0.12, mat("ruine", 0))
+    elif art == "teich":
+        # Dunkler Tümpel (Sumpf), flach: liegt im Boden.
+        bpy.ops.mesh.primitive_cylinder_add(vertices=24, radius=1, depth=0.02, location=p + Vector((0, 0, 0.01)))
+        ob = bpy.context.object
+        ob.scale = (r, r * 0.7, 1)
+        ob.rotation_euler = (0, 0, d.get("dreh", 0))
+        ob.data.materials.append(farbmaterial("teich", F.get("teich", (30, 52, 50)), rau=0.15, streuung=0.05))
+    elif art == "schilf":
+        # Schilf mit Rohrkolben (Sumpf).
+        for k in range(9):
+            a = rnd.uniform(0, 2 * math.pi)
+            q = p + Vector((math.cos(a) * r * rnd.uniform(0, 0.6), math.sin(a) * r * rnd.uniform(0, 0.5), 0))
+            lang = h * rnd.uniform(0.7, 1.1)
+            bpy.ops.mesh.primitive_cone_add(vertices=5, radius1=0.025, depth=lang, location=q + Vector((0, 0, lang / 2)))
+            halm = bpy.context.object
+            halm.rotation_euler = (rnd.uniform(-0.25, 0.25), rnd.uniform(-0.25, 0.25), 0)
+            halm.data.materials.append(mat("farn", d["farbe"] + k))
+            if k % 3 == 0:
+                zylinder(q + Vector((0, 0, lang * 0.75)), 0.035, lang * 0.2, mat("stumpf", 0))
     elif art == "hoehle":
         # Felsbuckel mit dunklem Maul nach rechts: Die Gegner kommen heraus.
         fels = farbmaterial("hoehle", F["hoehle"], streuung=0.25)

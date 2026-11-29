@@ -1,6 +1,6 @@
 # Review 2: Gesamtstand nach Mission 1 auf AAA-Niveau
 
-Status: **[ENTSCHIEDEN]** S38 „Bildstand wie Mission 1“ (Steffen 29.11.2026, D-210); R2-1 in 0.50.0, R2-2 M2 und M3 in 0.51.0 · Stand 29.11.2026 · Thread
+Status: **[ENTSCHIEDEN]** S38 „Bildstand wie Mission 1“ (Steffen 29.11.2026, D-210); R2-1 in 0.50.0, R2-2 M2 und M3 in 0.51.0, M4 und M5a in 0.52.0 (M3 mit Pilzen) · Stand 29.11.2026 · Thread
 „Ganzes Spiel auf einheitlichen AAA-Stand bringen“ · Nummern D-210 bis D-229
 Grundlage: [Review 1](aaa-review.md) (16.11.), [Grafik 11](grafik-11-kampfplatz-in-der-welt.md),
 [Leveldesign](aaa-leveldesign.md), Skill `aaa-pruefung`.
