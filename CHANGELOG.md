@@ -40,7 +40,7 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - E2E: `GuideE2ETests` (Leistungsprobe nur in den Einstellungen, Tafel passt),
   `AvatarE2ETests` (Art der Mission liegt ganz im Bild).
 
-## 0.49.0 – 24.11.2026 (Türme stehen im Licht der Welt und im Gras) · Bau folgt
+## 0.49.0 – 24.11.2026 (Türme stehen im Licht der Welt und im Gras) · Bau 69
 
 ### Geändert
 - **Türme haben eine Schattenseite** (D-200): Die gemalten Türme waren von vorn gleichmäßig
