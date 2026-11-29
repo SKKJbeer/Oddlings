@@ -24,10 +24,14 @@ final class CampaignPanelTests: XCTestCase {
         return flow
     }
 
-    /// Höhe des Inhalts bei der Breite der Tafel, mit ihren Rändern.
+    /// Höhe des Inhalts bei der Breite der Tafel, mit ihren Rändern. Gemessen
+    /// wird die ideale Höhe wie bei `ViewThatFits`: Ohne `fixedSize` füllt der
+    /// Abstandshalter über dem Start-Knopf jede angebotene Höhe.
     private func height(_ panel: MissionPanel, race: Bool, novelty: Bool) -> CGFloat {
         let inner = CampaignStyle.panelWidth - 36
-        let view = panel.content(race: race, novelty: novelty).frame(width: inner)
+        let view = panel.content(race: race, novelty: novelty)
+            .frame(width: inner)
+            .fixedSize(horizontal: false, vertical: true)
         let size = UIHostingController(rootView: view).sizeThatFits(in: CGSize(width: inner, height: 2000))
         return size.height + 2 * CampaignStyle.panelPadding
     }
