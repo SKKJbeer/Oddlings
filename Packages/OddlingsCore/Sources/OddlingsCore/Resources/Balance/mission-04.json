@@ -21,7 +21,17 @@
     "width": 16,
     "height": 9,
     "minDistanceFromPath": 0.9,
-    "path": [[-1, 6.5], [4.5, 6.5], [4.5, 1.5], [14.5, 1.5], [14.5, 6.5], [17, 6.5]]
+    "path": [[-1, 6.5], [4.5, 6.5], [4.5, 1.5], [14.5, 1.5], [14.5, 6.5], [17, 6.5]],
+    "zones": [
+      { "id": "kehre-west",  "kind": "turn",    "rects": [[5, 2, 2, 4]] },
+      { "id": "kehre-ost",   "kind": "turn",    "rects": [[11, 2, 3, 4]] },
+      { "id": "ruinenhof",   "kind": "longSide","rects": [[8, 2, 2, 4]] },
+      { "id": "torhang",     "kind": "outpost", "rects": [[1, 2, 3, 4]] },
+      { "id": "vorposten",   "kind": "outpost", "rects": [[0, 7, 4, 2]] },
+      { "id": "mauerkrone",  "kind": "longSide","rects": [[7, 0, 5, 1]] },
+      { "id": "letzte-linie","kind": "lastLine","rects": [[15, 1, 1, 5]] },
+      { "id": "torweg",      "kind": "lastLine","rects": [[12, 7, 4, 2]] }
+    ]
   },
   "_ability": "Fähigkeit wie in Mission 1; in der App setzt das Volk des Avatars sie.",
   "ability": {

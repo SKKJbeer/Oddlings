@@ -176,6 +176,25 @@ def plane(mission, ort, ziel, C=96):
 
     # Höhle am Eingang: steht vor dem Weg, darf ihn verdecken (Gegner kommen heraus)
     dinge.append({"art": "hoehle", "x": HOEHLE_X, "y": pfad[0][1], "r": 1.0, "h": 1.0})
+    # Ortsteile (Review 2, D-210): was den Ort einer Mission ausmacht (Pilze, Ruinen,
+    # Schilf, Tümpel), vor dem Wald gesetzt, damit keine Krone sie verdeckt. "rand" liegt
+    # im inneren Waldsaum, "feld" auf der Wiese zwischen Weg und Inseln.
+    saum = [(x + 0.5, y + 0.5) for y in range(-MY, H + MY) for x in range(-MX, W + MX)
+            if not im_feld(x + 0.5, y + 0.5) and -1.6 < x < W + 0.6 and -1.4 < y < H + 0.6]
+    feld = [(x + 0.5, y + 0.5) for y in range(H) for x in range(W)
+            if (x, y) not in inseln and wegabstand(pfad, x + 0.5, y + 0.5) >= 0.9]
+    for art, anzahl, (hmin, hmax), rf, wo in o.get("ortsteile", []):
+        orte = saum if wo == "rand" else feld
+        for _ in range(anzahl * 20):
+            if sum(1 for d in dinge if d["art"] == art and d.get("wo") == wo) >= anzahl:
+                break
+            cx, cy = rnd.choice(orte)
+            h = rnd.uniform(hmin, hmax)
+            d = {"art": art, "x": round(cx + rnd.uniform(-0.3, 0.3), 3), "y": round(cy + rnd.uniform(-0.3, 0.3), 3),
+                 "r": round(h * rf, 3), "h": round(h, 3), "farbe": rnd.randrange(3), "wo": wo,
+                 "dreh": round(rnd.uniform(0, math.pi), 3)}
+            if frei(d) and not (art == "hoehle"):
+                dinge.append(d)
     # Wald im Rand: dicht, groß; zuerst die großen, damit kleine die Lücken füllen
     for versuch in range(o["wald"]["versuche"]):
         x = rnd.uniform(-MX + 0.2, W + MX - 0.2)
@@ -280,6 +299,11 @@ def boden(plan, o, ziel, rnd):
     tonung = Image.effect_noise((max(2, BB // (C * 3)), max(2, HH // (C * 3))), 60).resize((BB, HH), Image.BICUBIC)
     gras = Image.composite(ImageEnhance.Brightness(gras).enhance(0.86), gras,
                            tonung.point(lambda v: max(0, min(255, (v - 128) * 4))))
+    # Warmes Licht (später Nachmittag) macht Gras gelb wie ein Stoppelfeld; `grastoene`
+    # gleicht das am Gras selbst aus, damit Licht und Sonne des Orts bleiben (Review 2).
+    if "grastoene" in o:
+        kanaele = [k.point(lambda v, f=f: min(255, round(v * f))) for k, f in zip(gras.split(), o["grastoene"])]
+        gras = Image.merge("RGB", kanaele)
     erde = flaeche(o["texturen"]["weg"], C // 8, 1.1)
     erde = ImageEnhance.Color(erde.filter(ImageFilter.MedianFilter(max(3, 2 * (C // 10) + 1)))).enhance(0.75)
     erde = Image.blend(erde, erde.filter(ImageFilter.GaussianBlur(C * 0.08)), 0.5)

@@ -11,7 +11,7 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - Ein Eintrag, der nichts an der App ändert (nur Dokumente), hebt die Version
   nicht und löst keinen Bau aus. Dort steht „Dokumente, kein Bau“ (D-023).
 
-## 0.51.0 – 29.11.2026 (Review 2, Teil 2: Mission 2 und 3 auf dem Stand von Mission 1)
+## 0.51.0 – 29.11.2026 (Review 2, Teil 2: Mission 2 und 3 auf dem Stand von Mission 1) · Bau 71 VALID
 
 ### Geändert
 - **Mission 2 und 3 sind Dioramen wie Mission 1** (R2-2, D-210, Karte S38 „Bildstand wie
