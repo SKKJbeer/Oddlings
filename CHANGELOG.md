@@ -29,6 +29,9 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - art-check: Die Diorama-Prüfungen von Mission 1 gelten für jede Mission mit Ortsdatei
   (nichts Hohes auf Weg oder Insel, Bodenplan deckt die Zellen, Inseln sind Grashügel mit
   grauer Mauer); mit dem alten Boden von Mission 2 rot.
+- E2E: `RegionIslandsE2ETests` (Mission 2: auf der Wiese öffnet kein Baumenü, auf der Insel
+  schon). `SpecializationE2ETests` und `AvatarE2ETests` warten vor dem zweiten Tippen auf die
+  Bestätigung; ein zu schnelles Tippen ging einmal verloren (170 statt 135 Gold).
 
 ## 0.50.0 – 24.11.2026 (Review 2, Teil 1: Oberfläche) · Bau 70 VALID
 

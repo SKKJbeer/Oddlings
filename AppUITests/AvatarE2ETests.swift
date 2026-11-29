@@ -88,6 +88,8 @@ final class AvatarE2ETests: XCTestCase {
         XCTAssertTrue(e2e.build(.watch).waitForExistence(timeout: 5))
         XCTAssertTrue(e2e.build(.watch).label.contains("\(price)"), e2e.build(.watch).label)
         e2e.build(.watch).tap()
+        // Vorschau abwarten wie in `E2EApp.build(_:at:)`, sonst geht das zweite Tippen verloren.
+        XCTAssertTrue(e2e.app.staticTexts["panel.title"].waitForExistence(timeout: 5), "Vorschau erscheint")
         e2e.build(.watch).tap()
         e2e.waitFor(e2e.gold, toBe: gold - price, "der Zwergenpreis wird abgebucht")
         XCTAssertTrue(e2e.ability.waitForExistence(timeout: 5))
