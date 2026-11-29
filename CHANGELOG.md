@@ -76,7 +76,7 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
   Kampfplatzbodens unter dem Fuß, Maske folgt Aufwerten und Spezialisieren),
   `testEveryTowerPictureHasGrass`.
 
-## 0.48.0 – 24.11.2026 (A-5 Teil 3: Türme zielen)
+## 0.48.0 – 24.11.2026 (A-5 Teil 3: Türme zielen) · Bau 68
 
 ### Neu
 - **Schütze auf dem Wachturm** (D-185, D-186): Auf der Plattform steht ein Schütze nach
