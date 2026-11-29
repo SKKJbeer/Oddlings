@@ -11,7 +11,7 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - Ein Eintrag, der nichts an der App ändert (nur Dokumente), hebt die Version
   nicht und löst keinen Bau aus. Dort steht „Dokumente, kein Bau“ (D-023).
 
-## 0.52.0 – 29.11.2026 (Review 2, Teil 3: Mission 4 und 5a, Mission 3 mit Pilzen)
+## 0.52.0 – 29.11.2026 (Review 2, Teil 3: Mission 4 und 5a, Mission 3 mit Pilzen) · Bau 72 VALID
 
 ### Geändert
 - **Mission 4 und 5a sind Dioramen wie Mission 1** (R2-2, D-210): Boden aus der gemeinsamen
