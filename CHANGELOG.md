@@ -11,6 +11,22 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - Ein Eintrag, der nichts an der App ändert (nur Dokumente), hebt die Version
   nicht und löst keinen Bau aus. Dort steht „Dokumente, kein Bau“ (D-023).
 
+## 0.52.0 – 29.11.2026 (Review 2, Teil 3: Mission 4 und 5a, Mission 3 mit Pilzen)
+
+### Geändert
+- **Mission 4 und 5a sind Dioramen wie Mission 1** (R2-2, D-210): Boden aus der gemeinsamen
+  Kamera, Wald im Rand, Torburg am Wegende, gebaut wird nur auf Grashügeln (M4 acht, M5a
+  sieben). Vergleich: `art/karten/diorama/vorher-nachher-mission04.jpg` und `…-mission05a.jpg`.
+- **Jeder Ort ist wieder zu erkennen**: Der Pilzhain (M3) hat große Pilze im Waldsaum, der
+  Ruinenrand (M4) zerfallene Mauern und Säulen, der Sumpfpfad (M5a) Tümpel und Schilf. In
+  0.51.0 waren die Pilze von M3 beim Übermalen verschwunden; jetzt stehen sie als 3D-Teile im
+  Diorama (`ortsteile` in `tools/kampfplatz-3d/orte/`). Das Gras von M4 ist nicht mehr gelb
+  wie ein Stoppelfeld (`grastoene`).
+
+### Tests
+- Simulation: `RegionZoneTests` prüft auch M4 und M5a.
+- art-check: Diorama-Prüfungen laufen über die neuen Ortsdateien von M4 und M5a.
+
 ## 0.51.0 – 29.11.2026 (Review 2, Teil 2: Mission 2 und 3 auf dem Stand von Mission 1) · Bau 71 VALID
 
 ### Geändert

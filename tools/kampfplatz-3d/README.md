@@ -13,14 +13,26 @@ wird danach mit FLUX im Stil übermalt (Skill `spielgrafik`). Konzept:
 | `massstab.py` | Maßstabsbild (D-166): heutige Figuren, Turm und Festung in Zielhöhe auf dem Boden |
 | `orte/<mission>.json` | Ort: Zufall, Rand, Licht (gleich `kampfplatzlicht.json`), Texturen, Farben, Landschaft |
 
-## Ablauf (Mission 1)
+Zwei Schlüssel im Ort kamen mit Review 2 (D-210) dazu:
+
+- `ortsteile`: Liste `[art, anzahl, [hmin, hmax], rf, wo]`. Setzt, was einen Ort ausmacht, als
+  3D-Teil vor dem Wald: `pilz`, `ruine`, `saeule`, `teich`, `schilf`. `wo` ist `rand` (innerer
+  Waldsaum) oder `feld` (Wiese zwischen Weg und Inseln, mindestens 0,9 Zellen vom Weg).
+  Grund: Mit FLUX-Stärke 0,3 bleiben Mauern und Inseln heil, aber FLUX malt dann kaum
+  noch eigene Deko. Was im Bild zu sehen sein soll, muss schon im Diorama stehen.
+- `grastoene`: Faktoren je Farbkanal (R, G, B) für das Gras. Warmes Licht macht Gras
+  sonst gelb wie ein Stoppelfeld (Mission 4).
+
+Mission 1 nutzt keinen der beiden Schlüssel, ihr Bild bleibt unverändert.
+
+## Ablauf (Mission 1, alle anderen genauso)
 
 ```bash
 M=Packages/OddlingsCore/Sources/OddlingsCore/Resources/Balance/mvp-mission-01.json
 python3 tools/kampfplatz-3d/plan.py $M tools/kampfplatz-3d/orte/mission-01.json /tmp/d 64
 (cd tools/kampfplatz-3d && $HOME/bpy/bin/python -I diorama.py /tmp/d /tmp/d/render.png 24)
 $HOME/bpy/bin/python -I tools/kampfplatz-3d/bauten.py torburg /tmp/torburg.png
-# render.png → 1024×576 → FLUX Bild-zu-Bild (STAERKE 0.4, VERSCHIEBUNG 0.5) → hochskalieren.sh → atlas.py
+# render.png → 1024×576 → FLUX Bild-zu-Bild (STAERKE 0.4 für M1, 0.3 ab M2; VERSCHIEBUNG 0.5) → hochskalieren.sh → atlas.py
 python3 tools/kampfplatz-3d/massstab.py <boden.jpg> art/karten/diorama/massstab-mission01.jpg
 ```
 

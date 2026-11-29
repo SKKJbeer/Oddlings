@@ -86,6 +86,37 @@ gemalt. Alle Bilder FLUX.1-schnell (Apache 2.0), euler, 4 Schritte, unter
 Plastikrand, auf der Karte wie Schachteln. Blätter in 1024 × 1024 liefen auf dem
 Container über den Speicher (sd-cli, 14 GB), deshalb 768.
 
+## `map_mission03_ground` (neu), `map_mission04_ground`, `map_mission05a_ground` ab 0.52.0: Ortsteile in 3D (Review 2, R2-2, D-210)
+
+29.11.2026. Ablauf wie M2 und M3 in 0.51.0 (Abschnitt darunter), mit zwei Neuerungen im Plan
+(`tools/kampfplatz-3d/README.md`):
+
+- **`ortsteile`:** Bei Stärke 0,3 bleiben Mauern und Inseln heil, aber FLUX malt die Deko des
+  Orts kaum. Was den Ort ausmacht, steht deshalb schon als 3D-Teil im Diorama: M3 große Pilze
+  (14 im Waldsaum, 5 klein auf der Wiese), M4 zerfallene Mauern und Säulen (8 und 8 im Saum,
+  je 3 auf der Wiese), M5a Tümpel und Schilf (5 Tümpel, 16 Schilfbüsche im Saum, 5 auf der
+  Wiese). Ein erster Versuch in halber Größe ging im Bild unter.
+- **`grastoene` (M4):** `[0,84, 1,0, 1,12]` auf das Gras; das warme Licht des späten
+  Nachmittags machte es sonst gelb wie ein Stoppelfeld.
+
+Übermalen mit **Stärke 0,3**, Prompt aus der Ortsdatei:
+- M3: **Seed 17** (Prompt wie in 0.51.0) → `diorama/mission03-rohbild.png`. Die Pilze bleiben
+  und die Torburg steht. **Verworfen:** Seed 5 (zwei Inseln verschmolzen).
+- M4: **Seed 23** → `diorama/mission04-rohbild.png`. Prompt: `hand-painted mobile strategy game battlefield seen from above at a 40 degree angle, stylized 3D, warm golden late afternoon light, lush deep green meadow with small flowers, fresh green grass despite the warm light, a winding packed-dirt road with grass tufts along its edges, low green grassy hills as building plots framed by dry stone walls of grey field stones, a cobbled forecourt at the end of the road, short grey castle walls with round towers with blue slate roofs leading into the forest at the right, round leafy forest trees around the edge with long soft shadows, in the surrounding forest edge only: crumbling grey stone ruin walls and fallen mossy pillars, a cave entrance of mossy boulders at the left, rich painterly textures, high detail, even lighting, no glow, no light rays, no text, no characters`.
+  Ruinen und Säulen malt FLUX als graue Blöcke und Felsen. **Verworfen:** Seed 5 (bräunliche
+  Mauern), 7 (mittlere Insel zerfällt, Figuren auf dem Weg), 13 (Höhle wird eine Hütte),
+  19 (zwei Inseln verschmolzen), 29 (mittlere Insel zu kurz).
+- M5a: **Seed 5** → `diorama/mission05a-rohbild.png`. Prompt: `hand-painted mobile strategy game battlefield seen from above at a 40 degree angle, stylized 3D, soft greenish dusk light, olive mossy marsh grass, a winding packed-dirt road with grass tufts along its edges, low grassy hills as building plots framed by dry stone walls of grey field stones, a cobbled forecourt at the end of the road, short grey castle walls with round towers with blue slate roofs leading into the forest at the right, gnarled swamp trees around the edge with soft shadows, in the surrounding forest edge only: reeds, cattails and small dark bog ponds with lily pads, a cave entrance of mossy boulders at the left, rich painterly textures, high detail, even lighting, no glow, no light rays, no text, no characters`.
+  FLUX schrieb trotz „no text“ zwei Buchstaben über die mittlere Insel; die Stelle ist mit
+  einem ruhigen Grasstück aus demselben Bild (1024 × 576, Ausschnitt 228,462 bis 325,511)
+  weich überdeckt. **Verworfen:** Seed 7 (mittlere Insel verrutscht), 17 (Tümpel werden Fels,
+  Torburg fehlt), 23 (Inselmauern offen).
+
+Jede Fassung geprüft wie `test_bild_zeigt_die_inseln_als_grashuegel` (Mitte Gras,
+Vorderkante dunkel und grau) und mit Auge auf verschmolzene oder offene Inseln.
+Hochrechnen und Atlas wie unten. Vergleich: `diorama/vorher-nachher-mission03.jpg` (0.51.0
+gegen 0.52.0), `…-mission04.jpg`, `…-mission05a.jpg` (Grafik 06/07 gegen 0.52.0).
+
 ## `map_mission02_ground`, `map_mission03_ground` ab 0.51.0: Diorama wie Mission 1 (Review 2, R2-2, D-210)
 
 29.11.2026, [Review 2](../../docs/konzepte/aaa-review-2-gesamtstand.md), Karte S38 „Bildstand
@@ -107,8 +138,8 @@ Balance-Labor gelegt.
      (Mauer der letzten Linie fehlt), Seed 11 (Pilzwiese ohne Mauer, eckig verzogen), Seed 13
      mit Stärke 0,3 (Torburg wird ein blaues Haus). Geprüft je Insel wie der Test
      `test_bild_zeigt_die_inseln_als_grashuegel`: Mitte Gras, Vorderkante dunkel und grau.
-     Die großen Pilze aus Grafik 06 malt FLUX bei dieser Stärke nicht; der Pilzhain liest
-     sich über Licht und Waldfarbe. Pilze als eigene Teile im Plan folgen mit R2-2.
+     Die großen Pilze aus Grafik 06 malt FLUX bei dieser Stärke nicht; seit 0.52.0 stehen
+     sie deshalb als 3D-Teile im Plan (Abschnitt darüber), M3 bis 0.51.0 ohne Pilze.
 3. **Hochrechnen und Atlas:** `hochskalieren.sh rohbild gross.png 3096x1677`,
    `atlas.py gross.png map_mission0N_ground 24x13 voll _ App/Assets.xcassets/Maps`.
 
