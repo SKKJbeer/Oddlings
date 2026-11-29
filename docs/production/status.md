@@ -97,7 +97,7 @@ davor 0.27.0 (Wahl zwischen zwei Spezialisierungen, Mission 6a „Sumpfpfad II�
 
 | Thread | Woran | Nächster Schritt |
 |---|---|---|
-| Kampfplatz immersiv in die Welt einbetten (Grafik 11) | 0.47.0: Review mit zehn Befunden, Torburg am Wegende, Bauinseln als Grashügel; 0.49.0: Sockel wieder raus, Schatten aus dem gemalten Fuß (D-196), Schattenseite, Baumschatten, Gras vor dem Fuß (D-200 bis D-203) | PR, Bau in TestFlight, dein Blick am Gerät |
+| Kampfplatz immersiv in die Welt einbetten (Grafik 11) | 0.47.0: Review mit zehn Befunden, Torburg am Wegende, Bauinseln als Grashügel; 0.49.0: Sockel wieder raus, Schatten aus dem gemalten Fuß (D-196), Schattenseite, Baumschatten, Gras vor dem Fuß (D-200 bis D-203) | Bau 69 in TestFlight, dein Blick am Gerät |
 | Kopfleiste und Effekte veredeln (A-5 Teil 2) | 0.45.0: Kopfleiste als Schilder, Effektbudget, Wolken unter den Figuren, Gold gebündelt | fertig, Bau 66 VALID; offen: Türme zielen (A-5 Teil 3) |
 | Türme bauen hochwertig inszenieren (A-2) | 0.44.0: Vorschau vor dem Kauf, Turm wächst aus dem Boden, Auftritte für Aufwerten und Spezialisieren, Tafel weicht Weg und Festung, Wellenvorschau | fertig, Bau 65 VALID |
 | Haupt-Thread | 0.28.0 Mission 7, der Moorkönig (P3-4), Bau 51 in TestFlight | deine Karten S16 (Gewitterkrone), S17 (Bossregel) und S21 bis S23 (Nebenmissionen N1/N2, Konzept P3-5); Spieltest der ganzen Region 1 |

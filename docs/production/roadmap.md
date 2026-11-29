@@ -141,8 +141,8 @@ Jede Zeile ist eine Version im [CHANGELOG](../../CHANGELOG.md).
 | A-6 vorgezogen: Moorhexe (Heiler) und Pilzbalg (Teiler) in M6a, M6b, M7 (D-175 bis D-178) | 0.42.0 | 63 | [Konzept](../konzepte/a-6-heiler-und-teiler.md) |
 | Pilzbalg und Sporling als 3D-Figuren (D-178) | 0.43.0 | 64 | [Konzept](../konzepte/a-6-heiler-und-teiler.md) |
 | Grafik 11: Kampfplatz in der Welt, Türme auf Steinsockeln mit Kontaktdunkel, Torburg am Wegende, Bauinseln als Grashügel (D-190 bis D-195) | 0.47.0 | 67 | [Konzept](../konzepte/grafik-11-kampfplatz-in-der-welt.md) |
-| Türme ohne Sockel: Schatten und Kontakt aus dem Grundriss jedes Turmbilds (D-196, hebt D-190 und D-193 auf) | 0.49.0 | folgt | [Nachtrag](../konzepte/grafik-11-kampfplatz-in-der-welt.md#nachtrag-0490-der-sockel-war-der-falsche-weg-d-196) |
-| Türme im Licht der Welt: Schattenseite, Schatten wie die Bäume, Gras vor dem Fuß (D-200 bis D-203) | 0.49.0 | folgt | [Nachtrag 2](../konzepte/grafik-11-kampfplatz-in-der-welt.md#nachtrag-2-0490-licht-und-gras-d-200-bis-d-203) |
+| Türme ohne Sockel: Schatten und Kontakt aus dem Grundriss jedes Turmbilds (D-196, hebt D-190 und D-193 auf) | 0.49.0 | 69 | [Nachtrag](../konzepte/grafik-11-kampfplatz-in-der-welt.md#nachtrag-0490-der-sockel-war-der-falsche-weg-d-196) |
+| Türme im Licht der Welt: Schattenseite, Schatten wie die Bäume, Gras vor dem Fuß (D-200 bis D-203) | 0.49.0 | 69 | [Nachtrag 2](../konzepte/grafik-11-kampfplatz-in-der-welt.md#nachtrag-2-0490-licht-und-gras-d-200-bis-d-203) |
 
 ## Gilt für jedes Paket
 
