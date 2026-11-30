@@ -50,8 +50,50 @@ enum UITheme {
     }
 }
 
-/// Holztafel: Pause, Ergebnis, Infotafel. Nimmt `ui_panel_wood`, sonst die
-/// gezeichnete Form.
+/// Die eine Haut aller Holzflächen (D-180, R2-4): Tafeln, Zeilen, Schilder der
+/// Kopfleiste und Bänder. Licht von oben (heller Kopf, dunkler Fuß), Innenkante,
+/// Kontur und eine dunkle Kante darunter, damit die Fläche Dicke hat. Vorher gab es
+/// fünf eigene Fassungen davon, und die großen Tafeln waren flaches Braun (U6).
+struct WoodSkin<S: InsettableShape>: View {
+    enum Tone { case wood, gold, color(Color) }
+    let shape: S
+    var tone: Tone = .wood
+    /// Rahmen in dieser Farbe statt der Kontur, z. B. Gold für „gewählt“.
+    var highlight: Color? = nil
+    var lift: CGFloat = 3
+
+    var body: some View {
+        ZStack {
+            shape.fill(UITheme.outline).offset(y: lift)
+            face
+            shape.inset(by: UITheme.line).strokeBorder(rim, lineWidth: 2)
+            shape.strokeBorder(highlight ?? UITheme.outline, lineWidth: highlight == nil ? UITheme.line : 4)
+        }
+    }
+
+    @ViewBuilder private var face: some View {
+        switch tone {
+        case .wood:
+            shape.fill(LinearGradient(colors: [UITheme.woodFace, UITheme.wood], startPoint: .top, endPoint: .bottom))
+        case .gold:
+            shape.fill(LinearGradient(colors: [UITheme.goldFace, UITheme.goldShade], startPoint: .top, endPoint: .bottom))
+        case .color(let color):
+            shape.fill(color)
+                .overlay(shape.fill(LinearGradient(colors: [.white.opacity(0.12), .black.opacity(0.22)],
+                                                   startPoint: .top, endPoint: .bottom)))
+        }
+    }
+
+    private var rim: Color {
+        switch tone {
+        case .wood: UITheme.woodRim
+        case .gold, .color: UITheme.cream.opacity(0.45)
+        }
+    }
+}
+
+/// Holztafel: Pause, Ergebnis, Infotafel, Avatar. Nimmt `ui_panel_wood`, sonst
+/// die Haut, mit weichem Schatten, damit die Tafel über dem Bild schwebt.
 struct WoodBackground: View {
     var radius: CGFloat = UITheme.panelRadius
 
@@ -59,14 +101,29 @@ struct WoodBackground: View {
         if let picture = UITheme.image("ui_panel_wood") {
             Image(uiImage: picture).resizable()
         } else {
-            let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
-            ZStack {
-                shape.fill(UITheme.outline).offset(y: 6)
-                shape.fill(UITheme.wood)
-                shape.inset(by: UITheme.line).strokeBorder(UITheme.woodRim, lineWidth: UITheme.line)
-                shape.strokeBorder(UITheme.outline, lineWidth: UITheme.line)
+            WoodSkin(shape: RoundedRectangle(cornerRadius: radius, style: .continuous), lift: 6)
+                .compositingGroup()
+                .shadow(color: .black.opacity(0.35), radius: 10, x: 0, y: 4)
+        }
+    }
+}
+
+/// Gemalter Grund hinter Schirmen ohne eigenes Bild (Avatar): der Kampfplatz von
+/// Mission 1, abgedunkelt, damit die Tafeln davor lesbar bleiben (U6).
+struct PaintedBackdrop: View {
+    var body: some View {
+        GeometryReader { geometry in
+            if let ground = UITheme.image(BattleSprites.groundName(missionID: "mission-01")) {
+                Image(uiImage: ground).resizable().scaledToFill()
+                    .frame(width: geometry.size.width, height: geometry.size.height).clipped()
+                    .blur(radius: 3)
+                    .overlay(UITheme.outline.opacity(0.55))
+            } else {
+                LinearGradient(colors: [UITheme.wood, UITheme.woodRim], startPoint: .top, endPoint: .bottom)
             }
         }
+        .ignoresSafeArea()
+        .accessibilityHidden(true)
     }
 }
 
@@ -75,6 +132,12 @@ extension View {
         self.padding(padding)
             .foregroundStyle(UITheme.cream)
             .background(WoodBackground(radius: radius))
+    }
+
+    /// Zeile oder Karte in einer Tafel (Talent, Ausrüstung, Schmiede, Volk).
+    func woodCard(highlight: Color? = nil) -> some View {
+        background(WoodSkin(shape: RoundedRectangle(cornerRadius: UITheme.panelRadius, style: .continuous),
+                            highlight: highlight))
     }
 }
 

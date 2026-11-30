@@ -162,14 +162,7 @@ private struct RaceCard: View {
             }
             .padding(12)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-            .background(
-                RoundedRectangle(cornerRadius: UITheme.panelRadius, style: .continuous)
-                    .fill(LinearGradient(colors: [UITheme.woodFace, UITheme.wood], startPoint: .top, endPoint: .bottom))
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: UITheme.panelRadius, style: .continuous)
-                    .stroke(chosen ? UITheme.coin : UITheme.outline, lineWidth: chosen ? 4 : UITheme.line)
-            )
+            .woodCard(highlight: chosen ? UITheme.coin : nil)
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)

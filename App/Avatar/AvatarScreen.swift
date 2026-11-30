@@ -34,8 +34,7 @@ struct AvatarScreen: View {
             .padding(.vertical, 14)
             .frame(width: geometry.size.width, height: geometry.size.height, alignment: .topLeading)
         }
-        .background(LinearGradient(colors: [UITheme.wood, UITheme.woodRim], startPoint: .top, endPoint: .bottom)
-            .ignoresSafeArea())
+        .background(PaintedBackdrop())
         .statusBarHidden()
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("avatar.screen")
@@ -189,14 +188,7 @@ private struct EquipmentPanel: View {
             .padding(.horizontal, 12)
             .padding(.vertical, 6)
             .frame(maxWidth: .infinity, minHeight: 50, alignment: .leading)
-            .background(
-                RoundedRectangle(cornerRadius: UITheme.panelRadius, style: .continuous)
-                    .fill(LinearGradient(colors: [UITheme.woodFace, UITheme.wood], startPoint: .top, endPoint: .bottom))
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: UITheme.panelRadius, style: .continuous)
-                    .stroke(equipped ? UITheme.coin : UITheme.outline, lineWidth: equipped ? 4 : UITheme.line)
-            )
+            .woodCard(highlight: equipped ? UITheme.coin : nil)
             .opacity(owned ? 1 : 0.55)
         }
         .buttonStyle(.plain)
@@ -293,14 +285,7 @@ private struct ForgePanel: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 6)
-        .background(
-            RoundedRectangle(cornerRadius: UITheme.panelRadius, style: .continuous)
-                .fill(LinearGradient(colors: [UITheme.woodFace, UITheme.wood], startPoint: .top, endPoint: .bottom))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: UITheme.panelRadius, style: .continuous)
-                .stroke(UITheme.outline, lineWidth: UITheme.line)
-        )
+        .woodCard()
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("forge.row.\(piece.id)")
     }
@@ -374,14 +359,7 @@ private struct TalentRowView: View {
             .padding(.horizontal, 12)
             .padding(.vertical, 6)
             .frame(maxWidth: .infinity, minHeight: 50, alignment: .leading)
-            .background(
-                RoundedRectangle(cornerRadius: UITheme.panelRadius, style: .continuous)
-                    .fill(LinearGradient(colors: [UITheme.woodFace, UITheme.wood], startPoint: .top, endPoint: .bottom))
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: UITheme.panelRadius, style: .continuous)
-                    .stroke(selected ? UITheme.coin : UITheme.outline, lineWidth: selected ? 4 : UITheme.line)
-            )
+            .woodCard(highlight: selected ? UITheme.coin : nil)
         }
         .buttonStyle(.plain)
         // Der Knopf selbst bleibt das Bedienelement: Ein eigenes
