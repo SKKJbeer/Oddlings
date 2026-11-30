@@ -11,7 +11,7 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - Ein Eintrag, der nichts an der App ändert (nur Dokumente), hebt die Version
   nicht und löst keinen Bau aus. Dort steht „Dokumente, kein Bau“ (D-023).
 
-## 0.56.0 – 30.11.2026 (Review 2, R2-4: Tafeln in der Haut der Holzschilder)
+## 0.56.0 – 30.11.2026 (Review 2, R2-4: Tafeln in der Haut der Holzschilder) · Bau 76 VALID
 
 ### Geändert
 - **Alle Tafeln haben die Haut der Holzschilder** (R2-4, Befunde U6 und U7,
@@ -27,7 +27,7 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - Regeln: Keine eigene Holzfläche außerhalb von `UITheme.swift`. Mit dem alten Stand war die
   Prüfung rot (vier Stellen in Avatar und Volkswahl).
 
-## 0.55.0 – 30.11.2026 (Review 2, R2-3: Zwergenbank wie die Türme)
+## 0.55.0 – 30.11.2026 (Review 2, R2-3: Zwergenbank wie die Türme) · Bau 75 VALID
 
 ### Geändert
 - **Die Zwergenbank passt zu den Türmen** (R2-3, Befund K6): Sie war ein eckiges Haus in scharfer
