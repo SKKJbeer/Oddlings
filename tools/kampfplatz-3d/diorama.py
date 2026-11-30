@@ -138,23 +138,34 @@ def rundrechteck(x, y, b, h, r, n=8):
     return pkt
 
 
+# Anhöhe (A-7, D-238): dieselbe Kuppe, aber deutlich höher und mit einer Stirnseite aus
+# gesetztem Stein, damit man das alte Fundament schon von weitem als erhöhten Platz liest.
+# Sie rückt um ihre eigene Höhe nach vorn; ihre Oberseite deckt ebenso genau die Zellen.
+HOCH = plan.get("anhoehe", 2.5)
+hoch_oben = bildmaterial("insel_hoch", "insel.png", dy=dy * HOCH)
+hoch_seite = farbmaterial("anhoehe", F.get("fundament", (122, 116, 106)), streuung=0.3)
+
 for z in plan["inseln"]:
+    hz, dz = (hi * HOCH, dy * HOCH) if z.get("kind") == "height" else (hi, dy)
     for rx, ry, rb, rh in z["rects"]:
         # Gerundeter Grundriss, um die Höhe nach unten gezogen; Oberseite deckt die Zellen.
         bm = bmesh.new()
-        unten = [bm.verts.new(welt(px, py, -hi) + Vector((0, dy, 0)))
+        unten = [bm.verts.new(welt(px, py, -hz) + Vector((0, dz, 0)))
                  for px, py in rundrechteck(rx + 0.03, ry + 0.03, rb - 0.06, rh - 0.06, ECKE)]
         flaeche = bm.faces.new(unten)
         ex = bmesh.ops.extrude_face_region(bm, geom=[flaeche])
         hoch = [e for e in ex["geom"] if isinstance(e, bmesh.types.BMVert)]
-        bmesh.ops.translate(bm, verts=hoch, vec=Vector((0, 0, 2 * hi)))
+        bmesh.ops.translate(bm, verts=hoch, vec=Vector((0, 0, 2 * hz)))
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
         me = bpy.data.meshes.new("insel")
         bm.to_mesh(me); bm.free()
         ob = bpy.data.objects.new("insel", me)
         sc.collection.objects.link(ob)
         bev = ob.modifiers.new("kante", "BEVEL"); bev.width = 0.05; bev.segments = 3
-        ob.data.materials.append(oben); ob.data.materials.append(seite)
+        if z.get("kind") == "height":
+            ob.data.materials.append(hoch_oben); ob.data.materials.append(hoch_seite)
+        else:
+            ob.data.materials.append(oben); ob.data.materials.append(seite)
         for p in ob.data.polygons:
             p.material_index = 0 if p.normal.z > 0.9 else 1
 
@@ -185,7 +196,9 @@ def zylinder(ort, r, h, material):
 stamm = farbmaterial("stamm", F["stamm"])
 for i, d in enumerate(plan["dinge"]):
     # Kantensteine sitzen auf der Inselkante und rücken mit ihr nach vorn.
-    p = welt(d["x"], d["y"]) + (Vector((0, dy, hi * 0.5 + d.get("lage", 0) * 0.08)) if d.get("insel") else Vector())
+    hz = d.get("hoehe", 1) * hi
+    p = welt(d["x"], d["y"]) + (Vector((0, dy * d.get("hoehe", 1), hz - hi * 0.5 + d.get("lage", 0) * 0.08))
+                                if d.get("insel") else Vector())
     art, r, h = d["art"], d["r"], d["h"]
     if art == "baum":
         zylinder(p, h * 0.07, h * 0.45, stamm)

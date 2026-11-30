@@ -10,9 +10,6 @@ davor 0.27.0 (Wahl zwischen zwei Spezialisierungen, Mission 6a „Sumpfpfad II�
 
 ## Wartet auf dich
 
-0. Welches Gelände Region 1 bekommt: Entscheidungskarte S39 im Thread „AAA-Plan A-6 und A-7
-   umsetzen“. Gebaut wird die Empfehlung, Anhöhe und Furt (0.57.0 Regeln, 0.58.0 in M4, M5a und
-   M7, D-230).
 0. Wo Moorhexe und Pilzbalg auftreten: Entscheidungskarte S33 im Thread „Moorhexe und
    Pilzbalg einbauen“. Gebaut ist die Empfehlung: Hexe in M6a, Balg in M6b, beide in M7
    früh einzeln vorgestellt (0.42.0, D-177).

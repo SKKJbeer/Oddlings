@@ -27,6 +27,7 @@ ECKE = 0.45           # Halbmesser der Wegecken; A-1 lässt die Figuren auf dems
 WEG_FREI = 0.62       # so weit vom Weg darf nichts Hohes ins Bild ragen (halbe Breite + Luft)
 INSEL_FREI = 0.08     # Luft um eine Insel für Dinge mit Höhe
 INSEL_ECKE = 0.32     # Halbmesser der gerundeten Inselecken (Grafik 11, D-192)
+ANHOEHE = 2.5         # so viel höher als eine Insel steht die Anhöhe (A-7, D-238)
 HOEHLE_X = -0.95      # Mitte der Höhle am Wegeingang, wie kampfplatz.py
 TURM_ABSTAND = 0.825  # Turmmitte der Torburg von ihrem Fuß, quer zum Tor (bauten.py)
 MAUER_FREI = 0.55     # so weit von der Mauerlinie bleibt der Wald weg
@@ -222,19 +223,26 @@ def plane(mission, ort, ziel, C=96):
     # Trockenmauer um jede Insel (Grafik 11, D-192): zwei Lagen Feldsteine auf der
     # gerundeten Kante, damit man den Bauplatz als gebauten Hügel liest. Sie liegen auf
     # dem Rand, ihre Höhe ist klein, deshalb gilt die Prüfung oben nicht für sie.
+    # Die Anhöhe (A-7, D-238) trägt dieselbe Mauer auf ihrer höheren Kuppe, geschlossen und
+    # aus größeren Steinen: ein altes Fundament, kein Hügel wie die anderen.
     for z in karte.get("zones", []):
+        hoch = z.get("kind") == "height"
         for rx, ry, rb, rh in z["rects"]:
             kante = rundrechteck(rx + 0.04, ry + 0.04, rb - 0.08, rh - 0.08, INSEL_ECKE, 0.22)
             for schicht, versatz in ((0, 0.0), (1, 0.5)):
                 for k in range(len(kante)):
                     a, b = kante[k], kante[(k + 1) % len(kante)]
                     sx, sy = a[0] + (b[0] - a[0]) * versatz, a[1] + (b[1] - a[1]) * versatz
-                    if schicht and rnd.random() < 0.35:
+                    if schicht and not hoch and rnd.random() < 0.35:
                         continue  # obere Lage mit Lücken: gesetzt, nicht gemauert
-                    dinge.append({"art": "kantenstein", "x": round(sx + rnd.uniform(-0.03, 0.03), 3),
-                                  "y": round(sy + rnd.uniform(-0.03, 0.03), 3), "r": round(rnd.uniform(0.1, 0.14), 3),
-                                  "h": round(rnd.uniform(0.09, 0.13), 3), "farbe": rnd.randrange(3), "insel": True,
-                                  "lage": schicht})
+                    g = 1.25 if hoch else 1.0
+                    stein = {"art": "kantenstein", "x": round(sx + rnd.uniform(-0.03, 0.03), 3),
+                             "y": round(sy + rnd.uniform(-0.03, 0.03), 3), "r": round(rnd.uniform(0.1, 0.14) * g, 3),
+                             "h": round(rnd.uniform(0.09, 0.13) * g, 3), "farbe": rnd.randrange(3), "insel": True,
+                             "lage": schicht}
+                    if hoch:
+                        stein["hoehe"] = o.get("anhoehe", ANHOEHE)
+                    dinge.append(stein)
 
     for (ax, ay), (bx, by) in zip(weglinie, weglinie[1:]):
         lang = math.dist((ax, ay), (bx, by))
@@ -256,7 +264,8 @@ def plane(mission, ort, ziel, C=96):
     plan = {
         "kamera": kamera, "sonne": sonne, "licht": o["licht"], "himmel": o["himmel"],
         "breite": W, "hoehe": H, "rand": [MX, MY], "px": C, "bild": [BB, HH],
-        "inselhoehe": o["inselhoehe"], "weglinie": [[round(a, 4), round(b, 4)] for a, b in weglinie],
+        "inselhoehe": o["inselhoehe"], "anhoehe": o.get("anhoehe", ANHOEHE),
+        "furten": karte.get("fords", []), "weglinie": [[round(a, 4), round(b, 4)] for a, b in weglinie],
         "inseln": karte.get("zones", []), "festung": list(fest), "dinge": dinge,
         "tor": list(lage["tor"]), "blick": list(lage["blick"]), "inselecke": INSEL_ECKE,
         "mauern": [[[round(a, 3), round(b, 3)] for a, b in gerundet(m, 0.3)] for m in lage["mauern"]], "farben": o["farben"],
@@ -351,6 +360,31 @@ def boden(plan, o, ziel, rnd):
             x1, y1 = at(px + 0.055, py + 0.05)
             zeichnen.rounded_rectangle((x0, y0, x1, y1), radius=C * 0.02, fill=(g, g - 6, g - 14))
     bild.paste(pflaster, (0, 0), platz)
+    # Furt (A-7, D-238): Wasser über dem Weg, so weit die Furt reicht, mit Trittsteinen in
+    # der Spur. Klar vom Tümpel des Sumpfs zu unterscheiden: heller, mit Uferkante quer zum Weg.
+    if plan["furten"]:
+        wasser = Image.new("L", (BB, HH), 0)
+        for rx, ry, rb, rh in plan["furten"]:
+            ImageDraw.Draw(wasser).rounded_rectangle((*at(rx - 0.1, ry - 0.1), *at(rx + rb + 0.1, ry + rh + 0.1)),
+                                                      radius=C * 0.35, fill=255)
+        wasser = ImageChops.multiply(wasser, wegmaske(C * (WEGBREITE + 0.5))).filter(ImageFilter.GaussianBlur(C * 0.08))
+        ufer = wasser.filter(ImageFilter.MaxFilter(max(3, 2 * (C // 12) + 1)))
+        bild.paste(Image.new("RGB", (BB, HH), (58, 50, 34)), (0, 0), ufer.point(lambda v: int(v * 0.6)))
+        flut = Image.new("RGB", (BB, HH), tuple(o["farben"].get("furt", (78, 120, 118))))
+        flut = Image.composite(ImageEnhance.Brightness(flut).enhance(1.25), flut, rauschen.point(lambda v: 255 if v > 150 else 0)
+                               .filter(ImageFilter.GaussianBlur(C * 0.05)))
+        bild.paste(flut, (0, 0), wasser.point(lambda v: int(v * 0.85)))
+        steine = ImageDraw.Draw(bild)
+        for rx, ry, rb, rh in plan["furten"]:
+            for k in range(int(max(rb, rh) * 4)):
+                t = (k + 0.5) / (max(rb, rh) * 4)
+                px, py = (rx + rb * t, ry + rh / 2) if rb >= rh else (rx + rb / 2, ry + rh * t)
+                px += rnd.uniform(-0.18, 0.18); py += rnd.uniform(-0.18, 0.18)
+                if wegabstand(plan["weglinie"], px, py) > WEGBREITE / 2:
+                    continue
+                g = rnd.randint(132, 170)
+                steine.ellipse((*at(px - 0.09, py - 0.06), *at(px + 0.09, py + 0.06)), fill=(g, g - 4, g - 12))
+        wasser.save(os.path.join(ziel, "maske-furt.png"))
     wegmaske(C * WEGBREITE).save(os.path.join(ziel, "maske-weg.png"))
 
     # Inseln: festgetretene Erde, etwas heller und wärmer als der Weg, damit man sie als
