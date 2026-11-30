@@ -56,6 +56,14 @@ public struct ConfigIssue: Hashable, Sendable, CustomStringConvertible {
         case zoneOutsideMap            // Rechteck ragt über den Kartenrand
         case zoneOnPath                // Zelle der Insel liegt näher am Weg als minDistanceFromPath
         case zonesOverlap              // eine Zelle gehört zu zwei Inseln
+        case mustBeAtLeastOne          // Geländefaktor, der nie schwächer macht
+        case terrainMissing            // Anhöhe oder Furt in der Karte ohne Werte in `terrain`
+        case terrainUnused             // Werte in `terrain` ohne Anhöhe oder Furt in der Karte
+        case heightTooLarge            // Anhöhe größer als `terrain.height.maxCells`
+        case fordOffPath               // Furt berührt den Weg nicht, wirkt also nie
+        case rolesIncomplete           // manche Wellen mit Rolle, manche ohne
+        case roleOutOfPlace            // erste nicht Einführung, letzte nicht Finale, Einführung/Finale woanders
+        case needsOnePeak              // nicht genau eine Spitze vor dem Finale
     }
 
     public init(field: String, rule: Rule) {
@@ -103,6 +111,14 @@ public struct ConfigIssue: Hashable, Sendable, CustomStringConvertible {
         case .zoneOutsideMap: "\(field) ragt über den Rand der Karte"
         case .zoneOnPath: "\(field) liegt zu nah am Weg"
         case .zonesOverlap: "\(field) überschneidet eine andere Insel"
+        case .mustBeAtLeastOne: "\(field) muss mindestens 1 sein"
+        case .terrainMissing: "\(field) braucht Werte in terrain"
+        case .terrainUnused: "\(field) hat keine Anhöhe bzw. Furt in der Karte"
+        case .heightTooLarge: "\(field) ist größer als terrain.height.maxCells"
+        case .fordOffPath: "\(field) berührt den Weg nicht"
+        case .rolesIncomplete: "\(field) braucht eine Rolle, wenn eine andere Welle eine hat"
+        case .roleOutOfPlace: "\(field) hat eine Rolle, die hier nicht stehen darf (erste intro, letzte finale)"
+        case .needsOnePeak: "\(field) braucht genau eine Welle mit Rolle peak vor dem Finale"
         case .starsOutOfOrder: "\(field) braucht 0 < two ≤ three ≤ fortressLives"
         case .invalidID: "\(field) darf nur Kleinbuchstaben, Ziffern und Bindestriche enthalten"
         case .duplicateID: "\(field) ist doppelt vergeben"
@@ -211,6 +227,8 @@ extension BalanceConfig {
         nonNegative(map.minDistanceFromPath, "map.minDistanceFromPath")
         if map.path.count < 2 { found.append(.init(field: "map.path", rule: .pathTooShort)) }
         found += zoneIssues()
+        found += terrainIssues()
+        found += waveRoleIssues()
 
         if towers[.bank] != nil { found.append(.init(field: "towers.bank", rule: .bankNotATower)) }
         for kind in TowerKind.combat {
@@ -371,6 +389,85 @@ extension BalanceConfig {
             }
             seen += cells
         }
+        return found
+    }
+
+    /// Gelände (A-6, D-230 bis D-232): Werte nur mit Ort, Ort nur mit Werten,
+    /// Faktoren, die nie schwächer machen, und eine Furt, die der Weg berührt.
+    private func terrainIssues() -> [ConfigIssue] {
+        var found: [ConfigIssue] = []
+        let heights = (map.zones ?? []).enumerated().filter { $0.element.kind == .height }
+        let fords = map.fords ?? []
+        if let height = terrain?.height {
+            if !(height.rangeFactor >= 1 && height.rangeFactor.isFinite) {
+                found.append(.init(field: "terrain.height.rangeFactor", rule: .mustBeAtLeastOne))
+            }
+            if height.maxCells < 1 { found.append(.init(field: "terrain.height.maxCells", rule: .mustBePositive)) }
+            if heights.isEmpty { found.append(.init(field: "terrain.height", rule: .terrainUnused)) }
+            for (z, zone) in heights where height.maxCells >= 1 && zone.cells.count > height.maxCells {
+                found.append(.init(field: "map.zones[\(z)]", rule: .heightTooLarge))
+            }
+        } else {
+            for (z, _) in heights { found.append(.init(field: "map.zones[\(z)]", rule: .terrainMissing)) }
+        }
+        if let ford = terrain?.ford {
+            if !(ford.speedFactor > 0 && ford.speedFactor <= 1) {
+                found.append(.init(field: "terrain.ford.speedFactor", rule: .mustBeFraction))
+            }
+            if !(ford.chainRadiusFactor >= 1 && ford.chainRadiusFactor.isFinite) {
+                found.append(.init(field: "terrain.ford.chainRadiusFactor", rule: .mustBeAtLeastOne))
+            }
+            if fords.isEmpty { found.append(.init(field: "terrain.ford", rule: .terrainUnused)) }
+        } else if !fords.isEmpty {
+            found.append(.init(field: "map.fords", rule: .terrainMissing))
+        }
+        let path = map.path.count >= 2 ? PathGeometry(points: map.path) : nil
+        for (f, rect) in fords.enumerated() {
+            let field = "map.fords[\(f)]"
+            if rect.width < 1 || rect.height < 1 {
+                found.append(.init(field: field, rule: .mustBePositive))
+                continue
+            }
+            if rect.x < 0 || rect.y < 0 || rect.x + rect.width > map.width || rect.y + rect.height > map.height {
+                found.append(.init(field: field, rule: .zoneOutsideMap))
+            }
+            // Berührt, wenn ein Wegpunkt im Abstand eines halben Schritts im Rechteck liegt.
+            if let path {
+                var touches = false
+                var d = 0.0
+                while d <= path.length && !touches {
+                    let p = path.position(at: d)
+                    touches = p.x >= Double(rect.x) && p.x <= Double(rect.x + rect.width)
+                        && p.y >= Double(rect.y) && p.y <= Double(rect.y + rect.height)
+                    d += 0.25
+                }
+                if !touches { found.append(.init(field: field, rule: .fordOffPath)) }
+            }
+        }
+        return found
+    }
+
+    /// Wellenbogen (D-233): ganz oder gar nicht, Einführung vorn, Finale hinten,
+    /// genau eine Spitze dazwischen.
+    private func waveRoleIssues() -> [ConfigIssue] {
+        let roles = waves.map(\.role)
+        guard roles.contains(where: { $0 != nil }) else { return [] }
+        var found: [ConfigIssue] = []
+        for (w, role) in roles.enumerated() where role == nil {
+            found.append(.init(field: "waves[\(w)].role", rule: .rolesIncomplete))
+        }
+        let last = waves.count - 1
+        for (w, role) in roles.enumerated() {
+            guard let role else { continue }
+            let misplaced = switch role {
+            case .intro: w != 0
+            case .finale: w != last
+            // Damit stehen Einführung und Finale zwingend an ihrem Platz.
+            case .probe, .breather, .peak: w == 0 || w == last
+            }
+            if misplaced { found.append(.init(field: "waves[\(w)].role", rule: .roleOutOfPlace)) }
+        }
+        if roles.filter({ $0 == .peak }).count != 1 { found.append(.init(field: "waves", rule: .needsOnePeak)) }
         return found
     }
 

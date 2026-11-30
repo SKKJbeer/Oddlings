@@ -561,6 +561,13 @@ struct WaveForecastTag: View {
         .frame(width: BattleStyle.forecastWidth(entries: forecast.entries.count),
                height: BattleStyle.forecastHeight)
         .background(HudPlaque())
+        .overlay {
+            // Spitze und Finale (D-236): roter Rand statt Text, die Größe bleibt.
+            if forecast.isClimax {
+                RoundedRectangle(cornerRadius: BattleStyle.plaqueRadius, style: .continuous)
+                    .strokeBorder(UITheme.heart, lineWidth: 2)
+            }
+        }
         .allowsHitTesting(false)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(BattleTexts.forecast(forecast))

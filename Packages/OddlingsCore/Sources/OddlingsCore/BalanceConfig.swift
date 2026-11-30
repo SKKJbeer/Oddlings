@@ -30,13 +30,17 @@ public struct BalanceConfig: Codable, Equatable, Sendable {
     /// Stufe 2 die höchste. Nur zum Nachschlagen; gefragt wird über
     /// `specializations(for:)`, das `Specialization.allCases` durchgeht (Regel 6).
     public var specializations: [Specialization: SpecializationConfig]?
+    /// Gelände mit Regel (A-6, D-230 bis D-232): Faktoren für Anhöhe und Furt.
+    /// Wo sie liegen, steht in `map`. Fehlt der Abschnitt, gibt es kein Gelände,
+    /// und alles rechnet wie bis 0.56.0.
+    public var terrain: TerrainConfig?
 
     public init(
         simulation: SimulationConfig, mission: MissionConfig, map: MapConfig,
         towers: [TowerKind: TowerConfig], enemies: [EnemyKind: EnemyConfig], waves: [WaveConfig],
         simStrategies: [String: [StrategyStep]]? = nil, demoStrategy: String? = nil,
         ability: AbilityConfig? = nil, bank: BankConfig? = nil, upgrades: [TowerKind: UpgradeConfig]? = nil,
-        specializations: [Specialization: SpecializationConfig]? = nil
+        specializations: [Specialization: SpecializationConfig]? = nil, terrain: TerrainConfig? = nil
     ) {
         self.simulation = simulation
         self.mission = mission
@@ -50,6 +54,7 @@ public struct BalanceConfig: Codable, Equatable, Sendable {
         self.bank = bank
         self.upgrades = upgrades
         self.specializations = specializations
+        self.terrain = terrain
     }
 
     /// Was die Mission zu bauen anbietet, in fester Reihenfolge: die
@@ -398,13 +403,55 @@ public struct MapConfig: Codable, Equatable, Sendable {
     /// Bauplatz wie bis 0.29; so bleiben die Missionen, die noch keine Inseln
     /// haben, und ihre Prüfsummen unverändert.
     public var zones: [BuildZone]?
+    /// Furten (A-6, D-232): Rechtecke, in denen ein Gegner nass ist. Die Wirkung
+    /// steht in `BalanceConfig.terrain.ford`.
+    public var fords: [CellRect]?
 
-    public init(width: Int, height: Int, minDistanceFromPath: Double, path: [Point], zones: [BuildZone]? = nil) {
+    public init(width: Int, height: Int, minDistanceFromPath: Double, path: [Point], zones: [BuildZone]? = nil,
+                fords: [CellRect]? = nil) {
         self.width = width
         self.height = height
         self.minDistanceFromPath = minDistanceFromPath
         self.path = path
         self.zones = zones
+        self.fords = fords
+    }
+}
+
+/// Wirkung des Geländes (A-6). Nur Faktoren; wo das Gelände liegt, sagt die Karte.
+public struct TerrainConfig: Codable, Equatable, Sendable {
+    public var height: HeightConfig?
+    public var ford: FordConfig?
+
+    public init(height: HeightConfig? = nil, ford: FordConfig? = nil) {
+        self.height = height
+        self.ford = ford
+    }
+
+    /// Anhöhe (D-231): eine kleine Insel, von der ein Turm weiter sieht.
+    public struct HeightConfig: Codable, Equatable, Sendable {
+        /// Reichweite eines Turms auf der Anhöhe mal diesen Faktor, mindestens 1.
+        public var rangeFactor: Double
+        /// So viele Felder hat eine Anhöhe höchstens; sonst wäre sie eine lange Seite mit Bonus.
+        public var maxCells: Int
+
+        public init(rangeFactor: Double, maxCells: Int) {
+            self.rangeFactor = rangeFactor
+            self.maxCells = maxCells
+        }
+    }
+
+    /// Furt (D-232): Gegner im Wasser sind langsamer und leiten den Blitz weiter.
+    public struct FordConfig: Codable, Equatable, Sendable {
+        /// Tempo eines nassen Gegners mal diesen Faktor, in (0, 1].
+        public var speedFactor: Double
+        /// Sprungradius des Blitzes von einem nassen Gegner aus mal diesen Faktor, mindestens 1.
+        public var chainRadiusFactor: Double
+
+        public init(speedFactor: Double, chainRadiusFactor: Double) {
+            self.speedFactor = speedFactor
+            self.chainRadiusFactor = chainRadiusFactor
+        }
     }
 }
 
@@ -426,6 +473,9 @@ public struct BuildZone: Codable, Equatable, Sendable {
         case outpost
         /// Vor der Festung: Sicherheit, wenn vorn etwas durchbricht.
         case lastLine
+        /// Anhöhe (D-231): klein und erhöht, ein Turm darauf sieht weiter. Die
+        /// einzige Art mit Regel; der Faktor steht in `terrain.height`.
+        case height
     }
 
     public init(id: String, kind: Kind, rects: [CellRect]) {
@@ -700,11 +750,29 @@ public struct BossConfig: Codable, Equatable, Sendable {
 public struct WaveConfig: Codable, Equatable, Sendable {
     public var hpScale: Double
     public var groups: [SpawnGroup]
+    /// Rolle im Spannungsbogen (A-6, D-233). Nur Beschreibung und Prüfung,
+    /// keine Regel: Die Simulation liest sie nie.
+    public var role: WaveRole?
 
-    public init(hpScale: Double, groups: [SpawnGroup]) {
+    public init(hpScale: Double, groups: [SpawnGroup], role: WaveRole? = nil) {
         self.hpScale = hpScale
         self.groups = groups
+        self.role = role
     }
+}
+
+/// Rolle einer Welle im Bogen der Mission ([Leveldesign](docs/konzepte/aaa-leveldesign.md#wellendramaturgie)).
+public enum WaveRole: String, Codable, CaseIterable, Sendable {
+    /// Eine Art, wenige, langsam: die erste Welle.
+    case intro
+    /// Eine neue Mischung, mittel.
+    case probe
+    /// Wenig Gegner, Zeit zum Ausbauen.
+    case breather
+    /// Die Frage der Mission in voller Härte; genau eine je Mission.
+    case peak
+    /// Alles Gelernte oder der Boss: die letzte Welle.
+    case finale
 }
 
 public struct SpawnGroup: Codable, Equatable, Sendable {

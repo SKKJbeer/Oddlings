@@ -46,6 +46,9 @@
   "targets": {
     "dominanceMargin": 0.35,
     "minBuildShare": 0.05,
+    "zoneUse": 0.6,
+    "focusZones": 2,
+    "focusShare": 0.34,
     "humanWinRate": {
       "m1": 0.9,
       "m2": 0.75,

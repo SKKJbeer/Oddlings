@@ -248,7 +248,7 @@ final class BattleController {
 
     /// Zielwahl ab Stufe 2 und nur bei Türmen mit Einzelziel (07, „Zielwahl“).
     func hasTargetMode(_ tower: Tower) -> Bool {
-        tower.level >= 2 && model.sim.config.stats(of: tower)?.targeting == .first
+        tower.level >= 2 && model.sim.stats(of: tower)?.targeting == .first
     }
 
     /// Erstes Tippen zeigt Stufe 2 in Tafel und Kreis, zweites kauft. Die
@@ -307,7 +307,7 @@ final class BattleController {
         case .none, .aiming, .cell(_, choice: nil):
             return nil
         case .cell(let cell, let kind?):
-            guard let stats = model.sim.config.towers[kind] else { return nil }
+            guard let stats = model.sim.stats(of: kind, level: 1, at: cell) else { return nil }
             return (center: cell.center, range: stats.range)
         case .tower:
             // Beim ersten Tippen auf Aufwerten zeigt der Kreis schon die nächste Stufe (07).
@@ -323,15 +323,17 @@ final class BattleController {
     /// Werte wie der Kreis (`previewStats`), damit Tafel und Kreis nie
     /// Verschiedenes zeigen.
     func statChanges(for tower: Tower) -> [TowerChange] {
-        guard let now = model.sim.config.stats(of: tower) else { return [] }
+        guard let now = model.sim.stats(of: tower) else { return [] }
         let sheet = TowerSheet(kind: tower.kind, stats: now)
         guard upgradeArmed, let next = previewStats(of: tower) else { return sheet.changes(to: sheet) }
         return sheet.changes(to: TowerSheet(kind: tower.kind, stats: next))
     }
 
-    /// Kennzahlen vor dem Bau, mit Volk und Ausrüstung.
-    func statChanges(for kind: TowerKind) -> [TowerChange] {
-        guard let stats = model.sim.config.towers[kind] else { return [] }
+    /// Kennzahlen vor dem Bau, mit Volk und Ausrüstung und, mit Zelle, dem
+    /// Gelände dort (Anhöhe, D-231).
+    func statChanges(for kind: TowerKind, at cell: Cell? = nil) -> [TowerChange] {
+        let lifted = cell.flatMap { model.sim.stats(of: kind, level: 1, at: $0) }
+        guard let stats = lifted ?? model.sim.config.towers[kind] else { return [] }
         let sheet = TowerSheet(kind: kind, stats: stats)
         return sheet.changes(to: sheet)
     }
@@ -341,13 +343,17 @@ final class BattleController {
         max(0, model.state.tick - tower.builtTick) / model.sim.config.simulation.ticksPerSecond
     }
 
+    /// Steht die Zelle auf einer Anhöhe (D-231)? Die Tafel nennt dann den Grund
+    /// der größeren Reichweite.
+    func isRaised(_ cell: Cell) -> Bool { model.sim.rangeFactor(at: cell) > 1 }
+
     private func previewStats(of tower: Tower) -> TowerConfig? {
-        let config = model.sim.config
-        guard upgradeArmed else { return config.stats(of: tower) }
+        let sim = model.sim
+        guard upgradeArmed else { return sim.stats(of: tower) }
         if let specialization = armedSpecialization {
-            return config.stats(of: tower.kind, specialization: specialization)
+            return sim.stats(of: tower.kind, specialization: specialization, at: tower.cell)
         }
-        return config.stats(of: tower.kind, level: tower.level + 1)
+        return sim.stats(of: tower.kind, level: tower.level + 1, at: tower.cell)
     }
 
     // MARK: Eingaben

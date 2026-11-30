@@ -691,7 +691,10 @@ final class BattleScene: SKScene {
             switch tower.kind {
             case .watch: fx.arrow(from: tower, at: hit)
             case .lightning: fx.bolt(from: tower, through: hit)
-            case .spore: fx.spores(from: tower, range: model.sim.config.stats(of: .spore, level: tower.level)?.range ?? 0)
+            case .spore:
+                // Mit Anhöhe (D-231): dieselbe Reichweite, die die Simulation rechnet.
+                let range = model.state.towers.first { $0.id == towerID }.flatMap(model.sim.stats(of:))?.range
+                fx.spores(from: tower, range: range ?? model.sim.config.stats(of: .spore, level: tower.level)?.range ?? 0)
             case .bank: break
             }
         case .bankPaid(let towerID, let gold, _):

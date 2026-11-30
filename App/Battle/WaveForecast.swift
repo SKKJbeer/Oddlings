@@ -21,6 +21,8 @@ struct WaveForecast: Equatable {
     /// Welle, ab 0 gezählt, wie `GameState.waveIndex`.
     let wave: Int
     let entries: [Entry]
+    /// Rolle im Bogen (D-233); der Zettel hebt Spitze und Finale hervor (D-236).
+    let role: WaveRole?
 
     /// nil, wenn es die Welle nicht gibt oder sie leer ist.
     init?(waves: [WaveConfig], index: Int) {
@@ -41,10 +43,14 @@ struct WaveForecast: Equatable {
         }
         guard !kinds.isEmpty else { return nil }
         wave = index
+        role = waves[index].role
         entries = zip(kinds, counts).prefix(Self.maxEntries).map {
             Entry(kind: $0.0, count: $0.1, isNew: index > 0 && !seen.contains($0.0))
         }
     }
 
     var hasNew: Bool { entries.contains(where: \.isNew) }
+
+    /// Spitze oder Finale: Darauf soll man sich einstellen (Säule 3).
+    var isClimax: Bool { role == .peak || role == .finale }
 }

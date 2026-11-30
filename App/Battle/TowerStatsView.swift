@@ -8,6 +8,9 @@ struct TowerStatBlock {
     let changes: [TowerChange]
     /// Alt → neu zeigen; sonst nur der heutige Wert.
     let comparing: Bool
+    /// Der Turm steht (oder stünde) auf einer Anhöhe (D-231): Die Kachel der
+    /// Reichweite nennt den Grund, damit der Faktor keine unsichtbare Zahl ist.
+    var raised = false
 }
 
 /// Vier Kacheln im Holz der Infotafel. Die erste ist die Leitzahl und trägt
@@ -23,7 +26,8 @@ struct TowerStatGrid: View {
         let shown = Array(block.changes.prefix(4))
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 5), count: columns), spacing: 5) {
             ForEach(shown.indices, id: \.self) { index in
-                StatTile(change: shown[index], kind: block.kind, comparing: block.comparing, lead: index == 0)
+                StatTile(change: shown[index], kind: block.kind, comparing: block.comparing, lead: index == 0,
+                         raised: block.raised && shown[index].figure == .range)
             }
         }
     }
@@ -34,12 +38,13 @@ private struct StatTile: View {
     let kind: TowerKind
     let comparing: Bool
     let lead: Bool
+    var raised = false
 
     var body: some View {
         let figure = change.figure
         let changed = comparing && !change.isUnchanged
         VStack(alignment: .leading, spacing: 1) {
-            Text(TowerStatTexts.label(figure, kind: kind).uppercased())
+            Text(TowerStatTexts.label(figure, kind: kind, raised: raised).uppercased())
                 .font(UITheme.bodyHeavy(8.5))
                 .tracking(0.8)
                 .foregroundStyle(UITheme.parchment.opacity(0.85))
@@ -75,7 +80,7 @@ private struct StatTile: View {
         .overlay(RoundedRectangle(cornerRadius: 9)
             .strokeBorder(lead ? UITheme.coin.opacity(0.35) : Color.black.opacity(0.3), lineWidth: 1))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(TowerStatTexts.spoken(change, kind: kind, comparing: comparing))
+        .accessibilityLabel(TowerStatTexts.spoken(change, kind: kind, comparing: comparing, raised: raised))
         .accessibilityValue(comparing ? (TowerStatTexts.delta(change) ?? "") : "")
         .accessibilityIdentifier("stat.\(change.figure.rawValue)")
     }

@@ -184,8 +184,19 @@ enum BattleTexts {
     static func forecast(_ forecast: WaveForecast) -> String {
         let parts = forecast.entries.map { enemy($0.kind, count: $0.count) }.joined(separator: ", ")
         let fresh = forecast.entries.filter(\.isNew).map { enemy($0.kind, count: $0.count) }
-        let head = "\(nextWaveShort(forecast.wave + 1)): \(parts)"
+        let named = waveRole(forecast.role).map { "\(nextWaveShort(forecast.wave + 1)), \($0)" }
+        let head = "\(named ?? nextWaveShort(forecast.wave + 1)): \(parts)"
         return fresh.isEmpty ? head : "\(head), neu: \(fresh.joined(separator: ", "))"
+    }
+    /// Gelände (A-6, D-231): kurz genug für die Kachel der Reichweite.
+    static let heightName = "Anhöhe"
+    /// Rolle der nächsten Welle für VoiceOver am Zettel (D-236); nur Spitze und Finale.
+    static func waveRole(_ role: WaveRole?) -> String? {
+        switch role {
+        case .peak: "Spitze"
+        case .finale: "Finale"
+        default: nil
+        }
     }
     static let bossArrives = "Der Moorkönig kommt!"
     static let bossShield = "Schild! Er ruft Verstärkung."

@@ -51,6 +51,22 @@ final class BuildAidsTests: XCTestCase {
         }
     }
 
+    /// Spitze und Finale (D-236): Der Zettel hebt sie hervor, VoiceOver nennt sie;
+    /// Einführung, Probe und Atempause bleiben schlicht.
+    func testForecastMarksPeakAndFinale() throws {
+        let config = try BalanceConfig.missionOne()
+        let peak = try XCTUnwrap(config.waves.firstIndex { $0.role == .peak })
+        let atPeak = try XCTUnwrap(WaveForecast(waves: config.waves, index: peak))
+        XCTAssertTrue(atPeak.isClimax)
+        XCTAssertTrue(BattleTexts.forecast(atPeak).hasPrefix("Welle \(peak + 1), Spitze:"), BattleTexts.forecast(atPeak))
+        let finale = try XCTUnwrap(WaveForecast(waves: config.waves, index: config.waves.count - 1))
+        XCTAssertTrue(finale.isClimax)
+        XCTAssertTrue(BattleTexts.forecast(finale).contains("Finale"))
+        let first = try XCTUnwrap(WaveForecast(waves: config.waves, index: 0))
+        XCTAssertFalse(first.isClimax)
+        XCTAssertTrue(BattleTexts.forecast(first).hasPrefix("Welle 1:"))
+    }
+
     /// Jede Gegnerart hat einen eigenen Namen auf dem Zettel, auch Heiler und Teiler.
     func testEveryEnemyKindHasAForecastName() {
         let names = EnemyKind.allCases.map { BattleTexts.enemy($0, count: 2) }

@@ -408,6 +408,23 @@ Keine Verletzung. Die größte Abweichung trifft die schwächste Bauweise, die o
 die Mix-Bauweisen bleiben gleich. Die Warnung „kein Zufallslauf gewonnen“ stand für M5b und
 M6a schon vorher im Bericht. Menschenbot beim ersten Spielen: M5b 83 %, M6a 75 %.
 
+### Leveldesign im Labor, erster Lauf (A-6, 0.57.0) [HYPOTHESE]
+
+Die Bauweisen rechnen unverändert: Keine Mission hat in 0.57.0 Gelände, und die Rollen der
+Wellen ändern nichts an der Simulation (D-235). Neu sind drei Kennzahlen je Mission (D-234),
+gemessen an den gewonnenen Zufalls- und Menschenläufen der Stufe `pr` (420 Läufe):
+
+| Kennzahl | Ziel | Ergebnis |
+|---|---|---|
+| Inseln in Siegen bebaut | ≥ 60 % | überall erfüllt (75 % bis 100 %); nie bebaut: M4 `torweg`, M6a `nord-ost`, M6b `tempel-ost` und `nord`, M7 `anhoehe` |
+| Inseln, die einen Sieg als Schwerpunkt tragen | ≥ 2 | M2, M4 und M7 nur eine (`kehre-ost`, `torhang`, `kehre-west`) |
+| Spitze kostet die meisten Leben | keine Welle davor mehr | in keiner Mission: Der Menschenbot verliert seine Leben in den ersten Wellen, solange er noch baut; die Spitze (Welle 9) kostet meist 0 Leben |
+
+Lesart: Die Inseln tragen, die Lösungsvielfalt ist in M2, M4 und M7 eng, und der Wellenbogen
+hat seine schwerste Stelle am Anfang statt an der Spitze. Die Insel `anhoehe` in M7 wird nie
+bebaut; genau dort setzt A-7 die Anhöhe mit Reichweite an. Wellenzahl und Gewicht der Spitze
+stimmt A-8 ab. Alle drei bleiben Warnungen, bis der Spieltest die Ziele bestätigt.
+
 ### Bauinseln in Mission 4 und 5a, Ergebnis der Prüfung (0.52.0) [HYPOTHESE]
 
 Gleiche Regeln wie für M2 und M3: M4 hat acht, M5a sieben Inseln. Labor, Stufe `pr`, gegen

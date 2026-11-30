@@ -228,6 +228,20 @@ Alle drei sind seit 0.43.0 eigene 3D-Figuren in drei Blickrichtungen; der Sporli
 deutlich kleiner als der Balg (0,65 gegen 0,8 Felder), damit man drei aus einem als
 „wenig, aber viele“ liest.
 
+## Gelände mit Regel (A-6, 0.57.0) [ENTSCHIEDEN: Empfehlung D-230, Karte S39 offen]
+
+Zwei Geländearten, beide nur als Vorteil, nie als Strafe (Säule 2: Kombination statt Zahl):
+
+- **Anhöhe**: eine kleine Bauinsel (höchstens zwei Felder). Ein Turm darauf reicht
+  1,2-mal so weit, auch nach Aufwerten und Spezialisieren. Vorschau und Tafel rechnen
+  dasselbe.
+- **Furt**: ein Stück Weg im Wasser. Gegner laufen dort 0,85-mal so schnell (multipliziert
+  mit den Sporen), und der Blitz springt von einem Gegner in der Furt 1,3-mal so weit.
+  Sporen vor der Furt und Blitz an der Furt sind damit eine Ortslektion der Kernsynergie.
+
+Die Werte stehen in `terrain` der Missionsdatei (D-232). In Missionen kommt Gelände mit A-7
+(0.58.0), zusammen mit seinem Bild im Diorama (D-235).
+
 ## Schaden
 
 **[VORSCHLAG]** Ein Schadenstyp, keine Rüstung, keine Resistenzen im MVP.

@@ -11,6 +11,32 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - Ein Eintrag, der nichts an der App ändert (nur Dokumente), hebt die Version
   nicht und löst keinen Bau aus. Dort steht „Dokumente, kein Bau“ (D-023).
 
+## 0.57.0 – 30.11.2026 (A-6: Gelände mit Regel und Wellenbogen)
+
+### Neu
+- **Gelände mit Regel** (A-6, [Konzept](docs/konzepte/a-6-gelaende-und-wellenbogen.md),
+  D-230 bis D-233). Eine Bauinsel der Art `height` ist eine **Anhöhe**: Ein Turm dort
+  reicht 1,2-mal so weit, auch nach Aufwerten und Spezialisieren. Eine **Furt**
+  (`map.fords`) liegt auf dem Weg: Gegner laufen darin 0,85-mal so schnell, und der
+  Blitz springt dort 1,3-mal so weit. Die Werte stehen in `terrain` der
+  Missionsdatei, die Simulation rechnet sie an genau einer Stelle (`Simulation.stats`).
+  Im Spiel steht Gelände erst ab A-7 (0.58.0, D-235); diese Version bringt die Regel.
+- **Jede Welle hat eine Rolle im Bogen** (D-233): Auftakt, Probe, Atempause, Spitze,
+  Finale. Die Prüfung beim Laden verlangt die Rolle an jeder Welle, Auftakt vorn,
+  Finale hinten und genau eine Spitze.
+- **Der Zettel der Wellenvorschau hebt Spitze und Finale hervor** (D-236): roter Rand
+  statt mehr Text, VoiceOver sagt „Welle 9, Spitze“. Auf der Tafel heißt die Reichweite eines Turms auf der
+  Anhöhe „Reichweite · Anhöhe“.
+- **Das Balance-Labor misst Leveldesign** (D-234): welche Inseln in Siegen bebaut
+  werden, wie viele Inseln einen Sieg als Schwerpunkt tragen und ob die Spitze die
+  meisten Leben kostet. Vorerst nur Warnungen.
+
+### Tests
+- `TerrainTests` (Anhöhe, Furt, Prüfung beim Laden, Determinismus) und
+  `WaveRoleTests`; beide einmal rot gesehen. Labor: `levelDesignWarns`,
+  `runMeasuresZonesAndWaves`. App: Zettel markiert Spitze und Finale, Tafel zeigt die
+  Anhöhe, E2E: die erste Welle trägt keine Markierung.
+
 ## 0.56.0 – 30.11.2026 (Review 2, R2-4: Tafeln in der Haut der Holzschilder) · Bau 76 VALID
 
 ### Geändert

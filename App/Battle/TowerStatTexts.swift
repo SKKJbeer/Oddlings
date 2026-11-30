@@ -5,6 +5,12 @@ import OddlingsCore
 /// unabhängig von der Spracheinstellung des Geräts, damit Tests und
 /// Bildschirmfotos dieselben Zeichen sehen.
 enum TowerStatTexts {
+    /// Auf einer Anhöhe (D-231) nennt die Reichweite ihren Grund.
+    static func label(_ figure: TowerFigure, kind: TowerKind, raised: Bool) -> String {
+        let name = label(figure, kind: kind)
+        return raised && figure == .range ? "\(name) · \(BattleTexts.heightName)" : name
+    }
+
     static func label(_ figure: TowerFigure, kind: TowerKind) -> String {
         switch figure {
         case .damagePerSecond: kind == .lightning ? "Schaden/s, Kette" : "Schaden/s"
@@ -63,8 +69,8 @@ enum TowerStatTexts {
     static let same = "gleich"
 
     /// Für VoiceOver: „Schaden: 12 auf 18, +6“.
-    static func spoken(_ change: TowerChange, kind: TowerKind, comparing: Bool) -> String {
-        let name = label(change.figure, kind: kind)
+    static func spoken(_ change: TowerChange, kind: TowerKind, comparing: Bool, raised: Bool = false) -> String {
+        let name = label(change.figure, kind: kind, raised: raised)
         guard let after = change.after else { return name }
         let now = value(change.figure, after)
         guard comparing, let before = change.before, !change.isUnchanged else { return "\(name): \(now)" }

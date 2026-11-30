@@ -42,12 +42,15 @@ public struct MissionMap: Equatable, Sendable {
     /// Index in `zones` je Zelle, -1 außerhalb; ein Feld statt einer Tabelle,
     /// weil die Simulation nie über Tabellen läuft.
     private let zoneIndex: [Int]
+    /// Furten (D-232) wie in der Datei; leer ohne Furt.
+    public let fords: [CellRect]
 
     public init(config: MapConfig) {
         width = config.width
         height = config.height
         path = PathGeometry(points: config.path)
         zones = config.zones ?? []
+        fords = config.fords ?? []
         var index = [Int](repeating: -1, count: max(0, config.width * config.height))
         for (i, zone) in zones.enumerated() {
             for cell in zone.cells where cell.x >= 0 && cell.y >= 0 && cell.x < config.width && cell.y < config.height
@@ -79,6 +82,20 @@ public struct MissionMap: Equatable, Sendable {
         guard contains(cell) else { return nil }
         let i = zoneIndex[cell.y * width + cell.x]
         return i >= 0 ? zones[i] : nil
+    }
+
+    /// Liegt die Zelle auf einer Anhöhe (D-231)? Nur Inseln der Art `height`.
+    public func isHeight(_ cell: Cell) -> Bool { zone(of: cell)?.kind == .height }
+
+    /// Ist ein Punkt nass (D-232)? Ein Punkt auf der Kante zählt zur Furt, damit
+    /// eine Furt über zwei Rechtecke keine trockene Naht hat.
+    public func isFord(_ point: Point) -> Bool {
+        guard !fords.isEmpty else { return false }
+        for rect in fords where point.x >= Double(rect.x) && point.x <= Double(rect.x + rect.width)
+            && point.y >= Double(rect.y) && point.y <= Double(rect.y + rect.height) {
+            return true
+        }
+        return false
     }
 
     public func contains(_ cell: Cell) -> Bool {

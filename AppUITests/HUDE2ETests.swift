@@ -62,6 +62,9 @@ final class HUDE2ETests: XCTestCase {
         XCTAssertTrue(tag.label.hasPrefix("Welle 1: "), tag.label)
         XCTAssertTrue(tag.label.contains("\(raiders) Plünderer"), tag.label)
         XCTAssertFalse(tag.label.contains("neu"), "in der ersten Welle ist nichts neu: \(tag.label)")
+        // Wellenbogen (D-236): Welle 1 ist die Einführung, der Zettel nennt keine Rolle.
+        XCTAssertEqual(e2e.config.waves[0].role, .intro)
+        XCTAssertFalse(tag.label.contains("Spitze") || tag.label.contains("Finale"), tag.label)
 
         e2e.nextWave.tap()
         e2e.waitFor(e2e.app.staticTexts["hud.wave"], label: "Welle 1/\(e2e.config.waves.count)")
