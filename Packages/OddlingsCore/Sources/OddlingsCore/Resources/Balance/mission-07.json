@@ -237,6 +237,7 @@
   },
   "waves": [
     {
+      "role": "intro",
       "hpScale": 0.67,
       "groups": [
         {
@@ -253,6 +254,7 @@
       ]
     },
     {
+      "role": "probe",
       "hpScale": 0.71,
       "groups": [
         {
@@ -281,6 +283,7 @@
       ]
     },
     {
+      "role": "probe",
       "hpScale": 0.77,
       "groups": [
         {
@@ -297,6 +300,7 @@
       ]
     },
     {
+      "role": "probe",
       "hpScale": 0.83,
       "groups": [
         {
@@ -313,6 +317,7 @@
       ]
     },
     {
+      "role": "probe",
       "hpScale": 0.9,
       "groups": [
         {
@@ -341,6 +346,7 @@
       ]
     },
     {
+      "role": "probe",
       "hpScale": 0.99,
       "groups": [
         {
@@ -363,6 +369,7 @@
       ]
     },
     {
+      "role": "probe",
       "hpScale": 1.1,
       "groups": [
         {
@@ -379,6 +386,7 @@
       ]
     },
     {
+      "role": "probe",
       "hpScale": 1.2,
       "groups": [
         {
@@ -407,6 +415,7 @@
       ]
     },
     {
+      "role": "peak",
       "hpScale": 1.33,
       "groups": [
         {
@@ -429,6 +438,7 @@
       ]
     },
     {
+      "role": "finale",
       "hpScale": 1.0,
       "groups": [
         {

@@ -34,12 +34,12 @@ struct RingMenu: View {
         switch controller.selection {
         case .none, .aiming:
             EmptyView()
-        case .cell(_, let choice):
+        case .cell(let chosenCell, let choice):
             let kinds = controller.buildable
             let points = hud.ring(at: cell, count: kinds.count)
             ZStack {
                 if let choice {
-                    let stats = buildStats(choice)
+                    let stats = buildStats(choice, at: chosenCell)
                     let place = panelPlace(for: cell, avoiding: points, hud: hud, stats: stats != nil)
                     let rect = place.rect
                     InfoPanel(title: BattleTexts.name(choice), lines: previewLines(choice), stats: stats, wide: place.wide,
@@ -130,15 +130,17 @@ extension RingMenu {
     }
 
     /// Turmwerte vor dem Bau (D-130); die Bank hat keine.
-    fileprivate func buildStats(_ kind: TowerKind) -> TowerStatBlock? {
-        let changes = controller.statChanges(for: kind)
-        return changes.isEmpty ? nil : TowerStatBlock(kind: kind, changes: changes, comparing: false)
+    fileprivate func buildStats(_ kind: TowerKind, at cell: Cell) -> TowerStatBlock? {
+        let changes = controller.statChanges(for: kind, at: cell)
+        return changes.isEmpty ? nil
+            : TowerStatBlock(kind: kind, changes: changes, comparing: false, raised: controller.isRaised(cell))
     }
 
     /// Turmwerte am gebauten Turm, beim vorgemerkten Kauf als Vergleich (D-130).
     fileprivate func towerStats(_ tower: Tower, upgradeArmed: Bool) -> TowerStatBlock? {
         let changes = controller.statChanges(for: tower)
-        return changes.isEmpty ? nil : TowerStatBlock(kind: tower.kind, changes: changes, comparing: upgradeArmed)
+        return changes.isEmpty ? nil
+            : TowerStatBlock(kind: tower.kind, changes: changes, comparing: upgradeArmed, raised: controller.isRaised(tower.cell))
     }
 
     /// Beim Vergleich nennt der Titel das Ziel: „Wachturm → II“, „Wachturm → Salve“.

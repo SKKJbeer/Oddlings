@@ -35,6 +35,19 @@ public struct BotRun: Sendable {
     public var violations: [String] = []
     /// Je Turmart, wie oft sie gebaut wurde.
     public var built: [TowerKind: Int] = [:]
+    /// Verlorene Leben je Welle, ab Welle 1 gezählt (A-6, Spitze).
+    public var livesLostPerWave: [Int] = []
+
+    /// Gold in den Türmen, die am Ende stehen, je Bauinsel (A-6, D-234). Leer bei
+    /// Missionen ohne Inseln; Türme außerhalb einer Insel gibt es dann nicht.
+    public func zoneGold(on map: MissionMap) -> [String: Int] {
+        var gold: [String: Int] = [:]
+        for tower in state.towers {
+            guard let zone = map.zone(of: tower.cell) else { continue }
+            gold[zone.id, default: 0] += tower.spent
+        }
+        return gold
+    }
 }
 
 extension Simulation {
@@ -56,10 +69,12 @@ extension Simulation {
             let wave = max(0, run.state.waveIndex)
             for event in step(&run.state, commands: commands) {
                 switch event {
-                case .enemyLeaked:
+                case .enemyLeaked(_, let damage):
                     run.leaks += 1
                     while run.leaksPerWave.count <= wave { run.leaksPerWave.append(0) }
                     run.leaksPerWave[wave] += 1
+                    while run.livesLostPerWave.count <= wave { run.livesLostPerWave.append(0) }
+                    run.livesLostPerWave[wave] += damage
                 case .towerBuilt(let id):
                     if let kind = run.state.towers.first(where: { $0.id == id })?.kind { run.built[kind, default: 0] += 1 }
                 case .missionEnded:

@@ -74,6 +74,10 @@ public struct LabRecord: Equatable, Sendable {
     public var reserve: Double?
     public var built: [TowerKind: Int]
     public var violations: [String]
+    /// Gold je Bauinsel in den Türmen am Ende (A-6, D-234).
+    public var zoneGold: [String: Int] = [:]
+    /// Verlorene Leben je Welle, ab Welle 1.
+    public var livesLostPerWave: [Int] = []
 
     /// Feste Reihenfolge, unabhängig davon, welcher Kern zuerst fertig war.
     public var sortKey: String {
@@ -129,7 +133,8 @@ public enum Lab {
                        reserve: Double? = nil) -> LabRecord {
         LabRecord(node: play.node, race: play.race, bot: bot, variant: variant, won: run.state.outcome == .won,
                   livesLeft: run.state.fortressLives, leaks: run.leaks, ticks: run.state.tick, goldLeft: run.state.gold,
-                  reserve: reserve, built: run.built, violations: run.violations)
+                  reserve: reserve, built: run.built, violations: run.violations,
+                  zoneGold: run.zoneGold(on: MissionMap(config: play.mission.map)), livesLostPerWave: run.livesLostPerWave)
     }
 
     static func greedy(_ play: FirstPlay, _ strategy: String, _ order: [StrategyStep], _ lab: LabConfig) -> LabRecord {
@@ -234,8 +239,51 @@ public enum Lab {
                                           text: "\(play.node): \(kind.rawValue) steht in \(percent(share)) der gewonnenen Zufallsläufe, mindestens \(percent(targets.minBuildShare))"))
                 }
             }
+            findings += levelDesign(play.mission, node: node, lab: lab)
         }
         return applyingKnown(findings, lab.known)
+    }
+
+    /// Leveldesign je Mission (A-6, D-234): Inselnutzung, Lösungsvielfalt, Spitze.
+    /// Nur Warnungen, solange die Ziele Hypothesen bis zum Spieltest sind.
+    static func levelDesign(_ mission: BalanceConfig, node records: [LabRecord], lab: LabConfig) -> [LabFinding] {
+        guard let name = records.first?.node else { return [] }
+        var findings: [LabFinding] = []
+        let targets = lab.targets
+        let wins = records.filter { ($0.bot == .random || $0.bot == .human) && $0.won }
+        let zones = mission.map.zones ?? []
+        if !zones.isEmpty, !wins.isEmpty {
+            let used = zones.filter { zone in wins.contains { ($0.zoneGold[zone.id] ?? 0) > 0 } }
+            let share = Double(used.count) / Double(zones.count)
+            let idle = zones.filter { zone in !used.contains { $0.id == zone.id } }.map(\.id)
+            findings.append(.init(level: share + 1e-9 < targets.zoneUse ? .warning : .ok, id: "inseln|\(name)",
+                                  text: "\(name): \(used.count) von \(zones.count) Inseln in Siegen bebaut (\(percent(share)), Ziel \(percent(targets.zoneUse)))"
+                                      + (idle.isEmpty ? "" : ", nie: \(idle.joined(separator: ", "))")))
+            var focus: [String] = []
+            for win in wins {
+                let total = win.zoneGold.values.reduce(0, +)
+                guard total > 0 else { continue }
+                for zone in zones where Double(win.zoneGold[zone.id] ?? 0) >= targets.focusShare * Double(total)
+                    && !focus.contains(zone.id) {
+                    focus.append(zone.id)
+                }
+            }
+            findings.append(.init(level: focus.count < targets.focusZones ? .warning : .ok, id: "vielfalt|\(name)",
+                                  text: "\(name): \(focus.count) Inseln tragen einen Sieg als Schwerpunkt (\(focus.joined(separator: ", "))), Ziel \(targets.focusZones)"))
+        }
+        if let peak = mission.waves.firstIndex(where: { $0.role == .peak }) {
+            let humans = records.filter { $0.bot == .human }
+            var danger = [Int](repeating: 0, count: mission.waves.count)
+            for run in humans {
+                for (wave, lost) in run.livesLostPerWave.enumerated() where wave < danger.count { danger[wave] += lost }
+            }
+            let harder = (0..<peak).filter { danger[$0] > danger[peak] }
+            let text = harder.isEmpty
+                ? "\(name): Spitze Welle \(peak + 1) kostet \(danger[peak]) Leben, keine Welle davor mehr"
+                : "\(name): vor der Spitze (Welle \(peak + 1), \(danger[peak]) Leben) kostet Welle \(harder.map { "\($0 + 1)" }.joined(separator: ", ")) mehr"
+            findings.append(.init(level: harder.isEmpty ? .ok : .warning, id: "spitze|\(name)", text: text))
+        }
+        return findings
     }
 
     /// Bekannte Befunde stehen mit Grund in `labor.json`. Ein Eintrag, dessen

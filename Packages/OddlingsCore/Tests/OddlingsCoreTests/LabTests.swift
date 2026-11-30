@@ -99,6 +99,38 @@ struct LabTests {
         #expect(!red.contains("nutzung|m1|watch"))
     }
 
+    @Test("Leveldesign: ungenutzte Inseln, ein einziger Schwerpunkt und eine Welle härter als die Spitze sind Warnungen, nie rot")
+    func levelDesignWarns() throws {
+        let play = try #require(try FirstPlay.all(races: [.dwarves]).first)
+        let zones = try #require(play.mission.map.zones)
+        let peak = try #require(play.mission.waves.firstIndex { $0.role == .peak })
+        var win = record(.random, "0", won: true)
+        win.zoneGold = [zones[0].id: 300, zones[1].id: 20]
+        var human = record(.human, "1", won: true)
+        human.zoneGold = [zones[0].id: 200]
+        human.livesLostPerWave = Array(repeating: 0, count: peak + 1)
+        human.livesLostPerWave[1] = 3
+        var targets = lab
+        targets.known = []
+        let findings = Lab.evaluate([win, human], plays: [play], lab: targets)
+        let warned = findings.filter { $0.level == .warning }.map(\.id)
+        #expect(warned.contains("inseln|m1"), "nur zwei Inseln bebaut")
+        #expect(warned.contains("vielfalt|m1"), "nur eine Insel trägt einen Sieg")
+        #expect(warned.contains("spitze|m1"), "Welle 2 kostet mehr als die Spitze")
+        #expect(!findings.contains { $0.level == .failure && ["inseln|m1", "vielfalt|m1", "spitze|m1"].contains($0.id) })
+    }
+
+    @Test("Gold je Insel stammt aus den stehenden Türmen, Leben je Welle summieren sich zu den verlorenen")
+    func runMeasuresZonesAndWaves() throws {
+        let config = try BalanceConfig.missionOne()
+        let sim = Simulation(config: config)
+        let order = try #require(Strategies.of(config).first).order
+        let run = sim.play(order, castsAbility: true, lab: lab)
+        let gold = run.zoneGold(on: sim.map)
+        #expect(gold.values.reduce(0, +) == run.state.towers.map(\.spent).reduce(0, +), "jeder Turm steht auf einer Insel")
+        #expect(run.livesLostPerWave.reduce(0, +) == config.mission.fortressLives - run.state.fortressLives)
+    }
+
     @Test("Ein bekannter Befund hält die CI nicht auf, meldet sich aber, sobald er behoben ist")
     func knownFindingsOnlyShrink() {
         let failing = LabFinding(level: .failure, id: "monokultur|m2|elves|lightning", text: "gewinnt")

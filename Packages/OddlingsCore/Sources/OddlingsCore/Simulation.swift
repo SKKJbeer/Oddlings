@@ -12,6 +12,37 @@ public struct Simulation: Sendable {
         map = MissionMap(config: config.map)
     }
 
+    /// Die Werte, mit denen ein Turm hier kämpft: `BalanceConfig.stats(of:)` mit
+    /// dem Gelände seiner Zelle (A-6, D-231). Die einzige Stelle mit dem Faktor der
+    /// Anhöhe; Simulation, Bot, Kreis und Tafel fragen hier.
+    public func stats(of tower: Tower) -> TowerConfig? {
+        config.stats(of: tower).map { onTerrain($0, at: tower.cell) }
+    }
+
+    /// Werte einer Stufe an einer Zelle, für die Vorschau vor dem Bau.
+    public func stats(of kind: TowerKind, level: Int, at cell: Cell) -> TowerConfig? {
+        config.stats(of: kind, level: level).map { onTerrain($0, at: cell) }
+    }
+
+    /// Werte einer Spezialisierung an einer Zelle, für den Vergleich vor dem Kauf.
+    public func stats(of kind: TowerKind, specialization: Specialization, at cell: Cell) -> TowerConfig? {
+        config.stats(of: kind, specialization: specialization).map { onTerrain($0, at: cell) }
+    }
+
+    /// Faktor der Reichweite an einer Zelle: der der Anhöhe, sonst 1.
+    public func rangeFactor(at cell: Cell) -> Double {
+        guard let height = config.terrain?.height, map.isHeight(cell) else { return 1 }
+        return height.rangeFactor
+    }
+
+    private func onTerrain(_ stats: TowerConfig, at cell: Cell) -> TowerConfig {
+        let factor = rangeFactor(at: cell)
+        guard factor != 1 else { return stats }
+        var lifted = stats
+        lifted.range *= factor
+        return lifted
+    }
+
     public func newGame(seed: UInt64) -> GameState {
         GameState(
             tick: 0,
@@ -135,7 +166,7 @@ public struct Simulation: Sendable {
                 return events.append(.commandRejected(command, reason: .unknownTower))
             }
             let tower = state.towers[index]
-            guard tower.level >= 2, config.stats(of: tower)?.targeting == .first else {
+            guard tower.level >= 2, stats(of: tower)?.targeting == .first else {
                 return events.append(.commandRejected(command, reason: .targetModeLocked))
             }
             guard tower.targetMode != mode else { return }
@@ -330,7 +361,7 @@ public struct Simulation: Sendable {
             if state.towers[index].cooldownTicks > 0 { state.towers[index].cooldownTicks -= 1 }
             guard state.towers[index].cooldownTicks == 0 else { continue }
             let tower = state.towers[index]
-            guard let stats = config.stats(of: tower) else { continue }
+            guard let stats = self.stats(of: tower) else { continue }
             switch tower.kind {
             case .bank:
                 continue
@@ -435,10 +466,12 @@ public struct Simulation: Sendable {
         let keepsOnSlowed = stats.keepsDamageOnSlowed ?? false
         for _ in 0..<jumps {
             var next: Int?, nextDistance = Double.infinity
+            // Furt (D-232): Von einem nassen Gegner aus springt der Blitz weiter.
+            let reach = radius * (map.isFord(positions[current]) ? config.terrain?.ford?.chainRadiusFactor ?? 1 : 1)
             for (index, enemy) in enemies.enumerated() where enemy.hp > 0 && !hits.contains(where: { $0.index == index }) {
                 let distance = positions[index].distance(to: positions[current])
                 // Strikt kleiner: Bei gleichem Abstand bleibt der ältere (kleinere ID).
-                if distance <= radius && distance < nextDistance {
+                if distance <= reach && distance < nextDistance {
                     next = index
                     nextDistance = distance
                 }
@@ -478,7 +511,7 @@ public struct Simulation: Sendable {
     /// ihnen. Dieselbe Zielwahl wie `fireTowers`, damit Bild und Regel nie
     /// auseinanderlaufen; ändert nichts am Zustand.
     public func aim(of tower: Tower, in state: GameState) -> [Int] {
-        guard let stats = config.stats(of: tower) else { return [] }
+        guard let stats = self.stats(of: tower) else { return [] }
         let indices: [Int]
         switch tower.kind {
         case .bank:
@@ -498,7 +531,7 @@ public struct Simulation: Sendable {
     /// Ladung des Turms von 0 (eben geschossen) bis 1 (bereit), aus der
     /// Abklingzeit und dem Takt seiner Stufe (D-187). Nur zum Anzeigen.
     public func charge(of tower: Tower) -> Double {
-        guard let stats = config.stats(of: tower) else { return 1 }
+        guard let stats = self.stats(of: tower) else { return 1 }
         let interval = ticks(stats.attackInterval)
         guard interval > 0 else { return 1 }
         return min(1, max(0, 1 - Double(tower.cooldownTicks) / Double(interval)))
@@ -665,6 +698,9 @@ public struct Simulation: Sendable {
                 if slow.untilTick > state.tick { factor = slow.factor } else { state.enemies[index].slow = nil }
             }
             let before = state.enemies[index].distance
+            // Furt (D-232): mal dem Faktor, zusätzlich zu den Sporen. „Kein Stapeln“
+            // gilt zwischen Sporentürmen, nicht zwischen Turm und Gelände.
+            if let ford = config.terrain?.ford, map.isFord(map.path.position(at: before)) { factor *= ford.speedFactor }
             var next = before + enemy.speed * factor * perTick
             // Wer vor der Mauer ist, kommt bis an sie heran und nicht weiter; wer
             // schon dahinter ist, läuft weiter (r-4-voelker.md).

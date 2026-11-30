@@ -69,6 +69,15 @@ Status: **gilt**, umgesetzt bis 0.12.0; Ende-zu-Ende-Tests **[ENTSCHIEDEN D-029]
   keine). Der gierige Bot der `BalanceTests` lebt jetzt in `OddlingsLab`. CI-Schritt
   „Balance-Labor (Stufe pr)“ in `core-linux`, Bericht in der Zusammenfassung und im
   Artefakt `balance-labor`.
+- Seit A-6 (0.57.0): `TerrainTests` (Anhöhe ×Reichweite auch für Vorschau und
+  Spezialisierung, trifft weiter als ohne; Furt bremst und multipliziert sich mit den
+  Sporen, Blitz springt aus der Furt weiter; Prüfung beim Laden; Determinismus) und
+  `WaveRoleTests` (jede Welle eine Rolle, Auftakt vorn, Finale hinten, genau eine
+  Spitze, alle neun Missionen gültig). `LabTests.levelDesignWarns` und
+  `runMeasuresZonesAndWaves` prüfen die neuen Labor-Kennzahlen (Inseln, Vielfalt,
+  Spitze, D-234). In der App `BuildAidsTests.testForecastMarksPeakAndFinale`,
+  `TowerStatsTests.testHeightLiftsRangeOnTheSheet`, E2E: der Zettel der ersten Welle
+  nennt keine Rolle.
 - Seit P2-5 (0.16.0): `BankTests` (Auszahlung, Deckel, Höchstzahl, Verkauf,
   alter Spielstand), `EarlyCallTests` (Bonus abgerundet, Ereignis, ohne Bonus
   nichts) und `MissionTwoTests` (Karte mit ruhigen Zellen, Bauweisen mit und ohne

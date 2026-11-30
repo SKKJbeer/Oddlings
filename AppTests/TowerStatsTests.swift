@@ -51,6 +51,34 @@ final class TowerStatsTests: XCTestCase {
         XCTAssertTrue(controller.statChanges(for: .bank).isEmpty)
     }
 
+    /// Anhöhe (D-231): Vorschau, Tafel und Kreis rechnen den Faktor der Zelle, und
+    /// die Kachel der Reichweite nennt den Grund.
+    func testHeightLiftsRangeOnTheSheet() throws {
+        var lifted = config
+        var zones = try XCTUnwrap(lifted.map.zones)
+        let cell = zones[0].cells[0]
+        zones[0] = BuildZone(id: zones[0].id, kind: .height, rects: [CellRect(x: cell.x, y: cell.y, width: 1, height: 1)])
+        lifted.map.zones = zones
+        lifted.terrain = TerrainConfig(height: .init(rangeFactor: 1.2, maxCells: 2))
+        let model = BattleModel(config: lifted, seed: 1, autoplay: false)
+        let controller = BattleController(model: model, interactive: true)
+        let base = try XCTUnwrap(lifted.towers[.watch]).range
+
+        XCTAssertTrue(controller.isRaised(cell))
+        let preview = controller.statChanges(for: .watch, at: cell).first { $0.figure == .range }
+        XCTAssertEqual(try XCTUnwrap(preview?.after), base * 1.2, accuracy: 1e-9)
+        controller.tap(cell)
+        controller.choose(.watch)
+        XCTAssertEqual(try XCTUnwrap(controller.previewRange).range, base * 1.2, accuracy: 1e-9, "Kreis = Tafel")
+        controller.choose(.watch)
+        controller.afterFrame(events: model.step())
+        let tower = try XCTUnwrap(model.state.towers.last)
+        let built = controller.statChanges(for: tower).first { $0.figure == .range }
+        XCTAssertEqual(try XCTUnwrap(built?.after), base * 1.2, accuracy: 1e-9, "gebaut wird, was die Vorschau zeigte")
+        XCTAssertEqual(TowerStatTexts.label(.range, kind: .watch, raised: true), "Reichweite · Anhöhe")
+        XCTAssertEqual(TowerStatTexts.label(.damage, kind: .watch, raised: true), "Schaden", "nur die Reichweite nennt den Grund")
+    }
+
     func testTallyCountsSecondsSinceBuilding() throws {
         let tower = try build(.watch)
         for _ in 0..<(config.simulation.ticksPerSecond * 3) { stepAndRefresh() }

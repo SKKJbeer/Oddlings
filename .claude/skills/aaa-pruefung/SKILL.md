@@ -36,7 +36,7 @@ Grundsatz: **ansehen, nicht vermuten.** Ein Befund ohne Bild oder Zahl ist keine
 | Laufen | Blick in Laufrichtung auf senkrechten Stücken, Ecken, übereinanderliegende Gegner | Konzept A-1 |
 | Bauen | Vorschau vor dem Kauf, Raster, Auftritt, Tafel auf Weg oder Festung, abgeschnittener Text | Konzept A-2 |
 | Lesbarkeit | Gegner unter Effekten (Kontaktabzug „verdeckt“, höchstens 2 % der Bilder), Wellenvorschau, sichere Ränder | Säule 2, D-181 bis D-184 |
-| Leveldesign | Frage, Moment, Bauinseln, mehr als ein Siegort, Wellenbogen | `aaa-leveldesign.md` |
+| Leveldesign | Frage, Moment, Bauinseln, mehr als ein Siegort, Wellenbogen; Zahlen dazu im Labor-Bericht: `inseln`, `vielfalt`, `spitze` (D-234); Gelände (Anhöhe, Furt) nur, wo das Bild es zeigt (D-235) | `aaa-leveldesign.md`, `a-6-gelaende-und-wellenbogen.md` |
 
 ## 3 Aufschreiben
 

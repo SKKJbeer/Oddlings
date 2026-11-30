@@ -141,7 +141,7 @@ public struct LabBot: Sendable {
             let d = Double(index) * weights.sampleStep
             guard distances.filter({ $0 <= d && $0 > d - weights.wallApproach }).count >= 2 else { continue }
             let cover = state.towers.filter { tower in
-                tower.kind != .spore && tower.kind != .bank && p.distance(to: tower.cell.center) <= sim.config.stats(of: tower)!.range
+                tower.kind != .spore && tower.kind != .bank && p.distance(to: tower.cell.center) <= sim.stats(of: tower)!.range
             }.count
             if cover > bestCover {
                 best = p
@@ -177,16 +177,18 @@ public struct LabBot: Sendable {
         let free = candidates.filter { cell in !placed.contains { $0.cell == cell } }
         let values = free.map { cell -> Double in
             let p = cell.center
+            // Anhöhe (D-231): Der Bot sieht dieselbe Reichweite wie der Turm später.
+            let range = stats.range * sim.rangeFactor(at: cell)
             var value = 0.0
             if kind == .spore {
-                for q in samples where q.distance(to: p) <= stats.range + weights.sporeReach {
+                for q in samples where q.distance(to: p) <= range + weights.sporeReach {
                     let shooters = placed.filter { other in
-                        other.kind != .spore && other.kind != .bank && q.distance(to: other.cell.center) <= sim.config.towers[other.kind]!.range
+                        other.kind != .spore && other.kind != .bank && q.distance(to: other.cell.center) <= sim.config.towers[other.kind]!.range * sim.rangeFactor(at: other.cell)
                     }.count
                     value += weights.coverWeight * Double(1 + shooters)
                 }
             } else {
-                value = weights.coverWeight * Double(samples.filter { $0.distance(to: p) <= stats.range }.count)
+                value = weights.coverWeight * Double(samples.filter { $0.distance(to: p) <= range }.count)
             }
             if kind == .lightning {
                 value += weights.lightningNearSpore

@@ -78,6 +78,12 @@ public struct LabConfig: Codable, Equatable, Sendable {
         public var minBuildShare: Double
         /// Siegquote des Menschenbots beim ersten Spielen je Missionsknoten (Warnung bis zum Spieltest).
         public var humanWinRate: [String: Double]
+        /// Anteil der Bauinseln, die in mindestens einem Sieg bebaut sind (A-6, Warnung).
+        public var zoneUse: Double
+        /// So viele verschiedene Inseln tragen mindestens einen Sieg als Schwerpunkt (Warnung).
+        public var focusZones: Int
+        /// Schwerpunkt heißt: mindestens dieser Anteil des Goldes eines Siegs liegt auf der Insel.
+        public var focusShare: Double
     }
 
     /// Was an der Datei nicht stimmt, je Feld ein Satz.
@@ -112,6 +118,9 @@ public struct LabConfig: Codable, Equatable, Sendable {
         }
         if !(targets.dominanceMargin >= 0) { found.append("targets.dominanceMargin darf nicht negativ sein") }
         rate(targets.minBuildShare, "targets.minBuildShare")
+        rate(targets.zoneUse, "targets.zoneUse")
+        positive(targets.focusZones, "targets.focusZones")
+        if !(targets.focusShare > 0 && targets.focusShare <= 1) { found.append("targets.focusShare muss größer als 0 und höchstens 1 sein") }
         for node in targets.humanWinRate.keys.sorted() { rate(targets.humanWinRate[node]!, "targets.humanWinRate.\(node)") }
         for (index, entry) in known.enumerated() {
             if entry.reason.trimmingCharacters(in: .whitespaces).isEmpty { found.append("known.\(entry.id) braucht einen Grund") }

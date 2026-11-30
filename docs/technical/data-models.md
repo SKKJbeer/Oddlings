@@ -20,15 +20,26 @@ struct BalanceConfig: Codable {
                                              // earlyCallBonus: Double? (Gold je eingesparter Sekunde, P2-5)
     var map: MapConfig                       // width, height, path [[x,y]], minDistanceFromPath,
                                              // zones: [BuildZone]? (Bauinseln, A-4, D-141)
+                                             // fords: [CellRect]? (Furten auf dem Weg, A-6, D-231)
     var towers: [TowerKind: TowerConfig]     // nur Kampftürme (TowerKind.combat)
     var bank: BankConfig?                    // Zwergenbank, nur wo die Mission sie anbietet (P2-5, D-083)
     var upgrades: [TowerKind: UpgradeConfig]? // Stufe 2 je Kampfturm, ab Mission 3 (P2-6, D-084)
     var enemies: [EnemyKind: EnemyConfig]
     var waves: [WaveConfig]
+    var terrain: TerrainConfig?              // Werte für Anhöhe und Furt (A-6, D-230 bis D-232)
 }
 
+// Gelände (A-6): Eine Insel mit kind `height` ist eine Anhöhe, ein Turm dort hat
+// Reichweite × terrain.height.rangeFactor (≥ 1, Insel höchstens maxCells Zellen).
+// Eine Furt (map.fords) liegt auf dem Weg: Tempo × terrain.ford.speedFactor (0 < f ≤ 1),
+// Sprungradius des Blitzes × chainRadiusFactor (≥ 1), wenn der springende Gegner in
+// der Furt steht. ConfigValidation: Gelände ohne Werte (terrainMissing), Werte ohne
+// Gelände (terrainUnused), zu große Anhöhe, Furt abseits des Wegs. Wirkung an genau
+// einer Stelle: Simulation.stats(of: tower) und stats(of:level:at:) für die Vorschau.
+struct TerrainConfig: Codable { var height: HeightConfig?; var ford: FordConfig? }
+
 // Bauinsel (A-4): id (Kennung wie bei Ausrüstung), kind (turn, longSide, outpost,
-// lastLine; nur Beschreibung, keine Regel), rects als [x, y, Breite, Höhe] in Zellen.
+// lastLine; nur Beschreibung, keine Regel; height = Anhöhe mit Regel, A-6), rects als [x, y, Breite, Höhe] in Zellen.
 // Fehlt `zones`, ist jede Zelle mit Abstand zum Weg Bauplatz (wie bis 0.29) und das
 // Feld wird nicht kodiert, Prüfsummen anderer Missionen bleiben gleich. Mit `zones`
 // ist Bauplatz nur, was in genau einer Insel liegt; sonst `Placement.outsideZone`,
@@ -58,7 +69,10 @@ struct EnemyConfig: Codable { var hp: Double; var speed: Double; var reward: Int
                               var armor: Double?; var armorMinShare: Double? }   // Rüstung, nur M4 (P2-10)
                               // ab 0.42.0 optional: heal: HealConfig? (radius, interval, share), Moorhexe, D-175
                               //                     split: SplitConfig? (into, count, spread), Pilzbalg, D-176
-struct WaveConfig: Codable { var hpScale: Double; var groups: [SpawnGroup] }
+struct WaveConfig: Codable { var hpScale: Double; var groups: [SpawnGroup]
+                             var role: WaveRole? }   // intro, probe, breather, peak, finale (A-6, D-233)
+// Rollen: an jeder Welle oder an keiner; erste intro, letzte finale, genau eine peak
+// vor dem Finale (ConfigValidation: rolesIncomplete, roleOutOfPlace, needsOnePeak).
 struct SpawnGroup: Codable { var enemy: EnemyKind; var count: Int; var interval: Double; var delay: Double? }
 ```
 
