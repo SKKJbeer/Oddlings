@@ -271,7 +271,8 @@ Die Mission läuft weiter, während das Kreismenü offen ist (D-019).
 - „Bewegung reduzieren" schaltet Hochzählen und Aufspringen ab.
 - Menüs folgen der Systemschriftgröße bis zur Grenze der Tafel; das HUD hat feste
   Größen, weil es Teil der Spielgrafik ist.
-- Kontrast: Text auf Holz ≥ 4,5 : 1 (Creme `#FFF4DC` auf `#2E1F14`).
+- Kontrast: Text auf Holz ≥ 4,5 : 1 (Creme `#FFF4DC` auf `#2E1F14`, auf dem hellen Kopf `#4A3122` über 9 : 1).
+- Holzflächen haben eine Haut (`WoodSkin` in `UITheme`, R2-4): Licht von oben, Innenkante, Kontur, Dicke. Tafeln, Zeilen, Schilder und Bänder nehmen sie, keine eigene Fassung.
 
 ## 7 Schrift
 

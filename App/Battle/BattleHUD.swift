@@ -119,14 +119,7 @@ struct HudPlaque: View {
     }
 
     private func skin<S: InsettableShape>(_ shape: S) -> some View {
-        let face = LinearGradient(colors: gold ? [UITheme.goldFace, UITheme.goldShade] : [UITheme.woodFace, UITheme.wood],
-                                  startPoint: .top, endPoint: .bottom)
-        return ZStack {
-            shape.fill(UITheme.outline).offset(y: 3)
-            shape.fill(face)
-            shape.inset(by: UITheme.line).strokeBorder(gold ? UITheme.cream.opacity(0.55) : UITheme.woodRim, lineWidth: 2)
-            shape.strokeBorder(UITheme.outline, lineWidth: UITheme.line)
-        }
+        WoodSkin(shape: shape, tone: gold ? .gold : .wood)
     }
 }
 
@@ -479,17 +472,15 @@ private struct ResultCard: View {
     }
 }
 
-/// Band über der Ergebnistafel; `ui_banner_*` ersetzt es, sobald es da ist.
+/// Band über der Ergebnistafel in der Haut der Schilder (U7); `ui_banner_*`
+/// ersetzt es, sobald es da ist.
 private struct Banner: View {
     let color: Color
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
-        ZStack {
-            shape.fill(UITheme.outline).offset(y: 4)
-            shape.fill(color)
-            shape.strokeBorder(UITheme.outline, lineWidth: UITheme.line)
-        }
+        WoodSkin(shape: RoundedRectangle(cornerRadius: 10, style: .continuous), tone: .color(color), lift: 4)
+            .compositingGroup()
+            .shadow(color: .black.opacity(0.35), radius: 6, x: 0, y: 3)
     }
 }
 

@@ -11,6 +11,22 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - Ein Eintrag, der nichts an der App ändert (nur Dokumente), hebt die Version
   nicht und löst keinen Bau aus. Dort steht „Dokumente, kein Bau“ (D-023).
 
+## 0.56.0 – 30.11.2026 (Review 2, R2-4: Tafeln in der Haut der Holzschilder)
+
+### Geändert
+- **Alle Tafeln haben die Haut der Holzschilder** (R2-4, Befunde U6 und U7,
+  [Konzept](docs/konzepte/r2-4-tafeln.md)). Avatar, Talente, Ausrüstung, Schmiede, Volkswahl,
+  Pause und Ergebnis haben jetzt Licht von oben, eine Innenkante und Dicke, wie die Schilder
+  der Kopfleiste. Vorher waren sie flaches Braun. Die großen Tafeln werfen einen weichen
+  Schatten.
+- **Das Band über Sieg und Niederlage** ist ein Schild derselben Art statt einer grauen Fläche.
+- **Der Avatar-Schirm** steht auf dem abgedunkelten Kampfplatz von Mission 1 statt auf einem
+  braunen Verlauf.
+
+### Tests
+- Regeln: Keine eigene Holzfläche außerhalb von `UITheme.swift`. Mit dem alten Stand war die
+  Prüfung rot (vier Stellen in Avatar und Volkswahl).
+
 ## 0.55.0 – 30.11.2026 (Review 2, R2-3: Zwergenbank wie die Türme)
 
 ### Geändert
@@ -24,7 +40,7 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - art-check: Alle Grundtürme kommen aus `art/spielfeld` mit Herkunftszeile, das Baumenü aus
   demselben Bild. Mit der alten Bank war der Test rot.
 
-## 0.54.0 – 30.11.2026 (Review 2, Teil 5: Mission 6b und 7, alle Kampfplätze wie Mission 1)
+## 0.54.0 – 30.11.2026 (Review 2, Teil 5: Mission 6b und 7, alle Kampfplätze wie Mission 1) · Bau 74 VALID
 
 ### Geändert
 - **Mission 6b und 7 sind Dioramen wie Mission 1** (R2-2, D-210): Boden aus der gemeinsamen

@@ -67,6 +67,14 @@ while IFS= read -r schrift; do
   ls "$ordner"/OFL*.txt >/dev/null 2>&1 || melde "$schrift: keine Lizenzdatei (OFL*.txt) daneben"
 done < <(git ls-files -co --exclude-standard -- '*.ttf' '*.otf')
 
+# Eine Haut für alle Holzflächen (R2-4, U6): Tafeln und Zeilen nehmen `WoodSkin`,
+# `woodPanel` oder `woodCard` aus UITheme.swift. Eigene Holzflächen liefen fünfmal
+# auseinander, und die großen Tafeln blieben flaches Braun ohne Licht.
+if git grep -nE '\.fill\(LinearGradient\(colors: \[UITheme\.woodFace' -- 'App/*.swift' ':!App/UI/UITheme.swift' >/dev/null; then
+  git grep -nE '\.fill\(LinearGradient\(colors: \[UITheme\.woodFace' -- 'App/*.swift' ':!App/UI/UITheme.swift'
+  melde "Eigene Holzfläche statt WoodSkin/woodCard (R2-4)"
+fi
+
 # Doku wächst mit jeder Auslieferung (D-067). Was sich prüfen lässt, prüfen wir:
 # Die neueste Version steht im Stand von CLAUDE.md, in status.md und in der Roadmap,
 # und die Architektur kennt jeden App-Ordner und jede Kerndatei. Sonst beschreiben
