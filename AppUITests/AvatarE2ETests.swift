@@ -145,7 +145,10 @@ final class AvatarE2ETests: XCTestCase {
                     e2e.app.buttons["talent.1.a"], e2e.app.buttons["talent.1.b"]],
                    in: e2e, hittable: false)
         second.tap()
-        XCTAssertTrue(second.isSelected)
+        // Die Auswahl kommt einen Lauf der Oberfläche nach dem Tippen an; sofort
+        // gelesen, stand sie in einem CI-Lauf noch auf A (0.53.0).
+        expectation(for: NSPredicate(format: "isSelected == true"), evaluatedWith: second)
+        waitForExpectations(timeout: 5)
         XCTAssertFalse(first.isSelected)
         e2e.app.buttons["avatar.back"].tap()
         XCTAssertTrue(e2e.mapStart.waitForExistence(timeout: 5), "zurück zur Karte")

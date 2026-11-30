@@ -375,6 +375,22 @@ Inseln:
 Keine Verletzung, keine Warnung. Menschenbot in M2 75 % beim ersten Spielen (Ziel 75 %);
 in einem früheren Entwurf ohne Vorposten oben links fiel er auf 58 %.
 
+### Bauinseln in Mission 5b und 6a, Ergebnis der Prüfung (0.53.0) [HYPOTHESE]
+
+Gleiche Regeln wie für M2 bis M5a: M5b hat fünf, M6a sieben Inseln. Labor, Stufe `pr`, gegen
+den Stand ohne Inseln:
+
+| Mission | Volk | gierig | Menschenbot | Zufallsbot | Reserve, größte Abweichung |
+|---|---|---|---|---|---|
+| m5b | Zwerge | 4/9 | 5/6 | 0/6 | −0,05 („Nur Wachtürme“ 0,57 → 0,52) |
+| m5b | Elfen | 4/9 | 5/6 | 0/6 | −0,01 („Nur Wachtürme“ 0,53 → 0,52) |
+| m6a | Zwerge | 6/13 | 6/6 | 0/6 | +0,02 („Nur Wachtürme“ 0,73 → 0,75) |
+| m6a | Elfen | 5/13 | 3/6 | 0/6 | −0,03 („Nur Wachtürme“ 0,70 → 0,67) |
+
+Keine Verletzung. Die größte Abweichung trifft die schwächste Bauweise, die ohnehin verliert;
+die Mix-Bauweisen bleiben gleich. Die Warnung „kein Zufallslauf gewonnen“ stand für M5b und
+M6a schon vorher im Bericht. Menschenbot beim ersten Spielen: M5b 83 %, M6a 75 %.
+
 ### Bauinseln in Mission 4 und 5a, Ergebnis der Prüfung (0.52.0) [HYPOTHESE]
 
 Gleiche Regeln wie für M2 und M3: M4 hat acht, M5a sieben Inseln. Labor, Stufe `pr`, gegen

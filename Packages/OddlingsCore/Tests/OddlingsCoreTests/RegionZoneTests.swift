@@ -7,7 +7,7 @@ import Testing
 @Suite("Bauinseln der Region")
 struct RegionZoneTests {
     // Wächst mit jedem Paar Missionen, das seinen Diorama-Boden bekommt (R2-2, D-210).
-    static let missions = ["mission-02", "mission-03", "mission-04", "mission-05a"]
+    static let missions = ["mission-02", "mission-03", "mission-04", "mission-05a", "mission-05b", "mission-06a"]
 
     /// Die Schilder der Kopfleiste decken Zeile 0 links bis x = 6 und rechts ab
     /// x = 12 (gemessen an `d-130-vergleich.png`, Review 2, U4). Dazwischen
