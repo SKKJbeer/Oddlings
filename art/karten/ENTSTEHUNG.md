@@ -86,6 +86,21 @@ gemalt. Alle Bilder FLUX.1-schnell (Apache 2.0), euler, 4 Schritte, unter
 Plastikrand, auf der Karte wie Schachteln. Blätter in 1024 × 1024 liefen auf dem
 Container über den Speicher (sd-cli, 14 GB), deshalb 768.
 
+## `map_mission06b_ground`, `map_mission07_ground` ab 0.54.0 (Review 2, R2-2, D-210)
+
+30.11.2026. Ablauf und Prüfung wie M4 und M5a (Abschnitt weiter unten). Ortsteile: M6b
+`ruine` 9 und `saeule` 10 im Saum (h 1,0 bis 1,8), 3 kleine Säulen auf der Wiese; M7
+`saeule` 10 und `schilf` 14 im Saum, 4 Schilfbüsche auf der Wiese, `teich` 3 (keiner fand
+Platz). Stärke 0,3.
+- M6b: **Seed 5** → `diorama/mission06b-rohbild.png`. Prompt: `hand-painted mobile strategy game battlefield seen from above at a 40 degree angle, stylized 3D, bright silver-blue night light with warm firelight pools, no moon, no sky, the clearing itself well lit, lush grass with small flowers, a winding packed-dirt road with grass tufts along its edges, low grassy hills as building plots framed by dry stone walls of grey field stones, a cobbled forecourt at the end of the road, short grey castle walls with round towers with blue slate roofs leading into the forest at the right, dense round tree canopies around the edge, in the surrounding forest edge only: crumbling temple walls, stone fire braziers and glowing teal crystals, a cave entrance of mossy boulders at the left, rich painterly textures, high detail, even lighting, no glow, no light rays, no text, no characters`.
+  Ein Tierchen, das FLUX ins Gras malte, ist mit einem Stück Gras daneben überdeckt.
+  **Verworfen:** Seed 13 (Höhle wurde ein Gebäude), 23 (Mauer der unteren Kehre fehlt).
+- M7: **Seed 5** → `diorama/mission07-rohbild.png`. Prompt: `hand-painted mobile strategy game battlefield seen from above at a 40 degree angle, stylized 3D, eerie greenish storm light with soft mist, no moon, no sky, the clearing itself well lit, deep green mossy grass, a winding packed-dirt road with grass tufts along its edges, low grassy hills as building plots framed by dry stone walls of grey field stones, a cobbled forecourt at the end of the road, short grey castle walls with round towers with blue slate roofs leading into the forest at the right, hollow swamp trees around the edge, in the surrounding forest edge only: mossy standing stones, crooked antler totems and tall reeds, a cave entrance of mossy boulders at the left, rich painterly textures, high detail, even lighting, no glow, no light rays, no text, no characters`.
+  Drei Tierchen im Gras sind mit Grasstücken daneben überdeckt.
+  **Verworfen:** Seed 13 (Hütten und Türme, runde Insel), 23 (Mauer der Anhöhe nicht grau).
+
+Vergleich: `diorama/vorher-nachher-mission06b.jpg`, `…-mission07.jpg` (Grafik 08/09 gegen 0.54.0).
+
 ## `map_mission05b_ground`, `map_mission06a_ground` ab 0.53.0 (Review 2, R2-2, D-210)
 
 29.11.2026. Ablauf und Prüfung wie M4 und M5a (Abschnitt darunter). Ortsteile: M5b

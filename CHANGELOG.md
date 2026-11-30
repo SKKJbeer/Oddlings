@@ -11,6 +11,20 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - Ein Eintrag, der nichts an der App ändert (nur Dokumente), hebt die Version
   nicht und löst keinen Bau aus. Dort steht „Dokumente, kein Bau“ (D-023).
 
+## 0.54.0 – 30.11.2026 (Review 2, Teil 5: Mission 6b und 7, alle Kampfplätze wie Mission 1)
+
+### Geändert
+- **Mission 6b und 7 sind Dioramen wie Mission 1** (R2-2, D-210): Boden aus der gemeinsamen
+  Kamera, Wald im Rand, Torburg am Wegende, gebaut wird nur auf Grashügeln (M6b acht, M7
+  sieben). Die Ruinen II (M6b) haben Tempelmauern und Säulen im Saum, die Bosslichtung (M7)
+  stehende Steine und Schilf. Damit stehen alle Kampfplätze von Region 1 auf dem Stand von
+  Mission 1. Vergleich: `art/karten/diorama/vorher-nachher-mission06b.jpg` und
+  `…-mission07.jpg`.
+
+### Tests
+- Simulation: `RegionZoneTests` prüft auch M6b und M7, also alle Missionen 2 bis 7.
+- art-check: Diorama-Prüfungen laufen über die neuen Ortsdateien von M6b und M7.
+
 ## 0.53.0 – 29.11.2026 (Review 2, Teil 4: Mission 5b und 6a)
 
 ### Geändert
