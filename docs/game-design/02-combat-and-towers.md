@@ -228,19 +228,24 @@ Alle drei sind seit 0.43.0 eigene 3D-Figuren in drei Blickrichtungen; der Sporli
 deutlich kleiner als der Balg (0,65 gegen 0,8 Felder), damit man drei aus einem als
 „wenig, aber viele“ liest.
 
-## Gelände mit Regel (A-6, 0.57.0) [ENTSCHIEDEN: Empfehlung D-230, Karte S39 offen]
+## Gelände mit Regel (A-6, 0.57.0; in Missionen ab A-7, 0.58.0) [ENTSCHIEDEN: D-230, Karte S39]
 
 Zwei Geländearten, beide nur als Vorteil, nie als Strafe (Säule 2: Kombination statt Zahl):
 
 - **Anhöhe**: eine kleine Bauinsel (höchstens zwei Felder). Ein Turm darauf reicht
   1,2-mal so weit, auch nach Aufwerten und Spezialisieren. Vorschau und Tafel rechnen
   dasselbe.
-- **Furt**: ein Stück Weg im Wasser. Gegner laufen dort 0,85-mal so schnell (multipliziert
+- **Furt**: ein Stück Weg im Wasser. Gegner laufen dort 0,9-mal so schnell (D-239, multipliziert
   mit den Sporen), und der Blitz springt von einem Gegner in der Furt 1,3-mal so weit.
   Sporen vor der Furt und Blitz an der Furt sind damit eine Ortslektion der Kernsynergie.
 
-Die Werte stehen in `terrain` der Missionsdatei (D-232). In Missionen kommt Gelände mit A-7
-(0.58.0), zusammen mit seinem Bild im Diorama (D-235).
+Die Werte stehen in `terrain` der Missionsdatei (D-232). Seit A-7 (0.58.0, D-237) steht
+Gelände mit seinem Bild im Diorama in drei Missionen: eine Anhöhe auf dem alten
+Turmfundament im Ruinenhof von M4, eine Furt am Abstieg des Sumpfpfads M5a, und in M7 beides
+an einer Stelle, die der Moorkönig passiert. Die Anhöhe ist ein höherer Grashügel mit einer
+Stirn aus gesetztem Stein, die Furt helles, flaches Wasser mit Trittsteinen über dem Weg
+(D-238, [Konzept](../konzepte/a-7-gelaende-in-region-1.md)). Mit 0,85 gewann in M5a „Nur
+Blitz, spezialisiert“ (gegen D-075); deshalb 0,9.
 
 ## Schaden
 

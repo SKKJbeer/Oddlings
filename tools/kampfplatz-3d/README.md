@@ -25,6 +25,17 @@ Zwei Schlüssel im Ort kamen mit Review 2 (D-210) dazu:
 
 Mission 1 nutzt keinen der beiden Schlüssel, ihr Bild bleibt unverändert.
 
+Gelände mit Regel (A-7, D-238) liest `plan.py` aus der Missionsdatei, nicht aus dem Ort:
+
+- Eine Insel mit `kind: height` ist eine **Anhöhe**: derselbe Grashügel, aber
+  `ANHOEHE` (2,5)-mal so hoch, mit einer Stirn aus gesetztem Stein (Farbe `fundament`) und
+  einer geschlossenen Mauer aus größeren Steinen. So liest man ein altes Fundament.
+- `map.fords` sind **Furten**: helles, flaches Wasser über dem Weg (Farbe `furt` im Ort,
+  sonst ein kühles Türkisgrau), dunkle Uferkante, Trittsteine in der Spur. Heller als die
+  Tümpel, damit niemand sie für Deko hält. Maske: `maske-furt.png`.
+- Im FLUX-Prompt keine Bauten auf der Anhöhe nennen: Seed 23 in M4 malte sonst ein Haus
+  darauf und die Torburg weg.
+
 ## Ablauf (Mission 1, alle anderen genauso)
 
 ```bash

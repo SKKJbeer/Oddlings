@@ -425,6 +425,28 @@ hat seine schwerste Stelle am Anfang statt an der Spitze. Die Insel `anhoehe` in
 bebaut; genau dort setzt A-7 die Anhöhe mit Reichweite an. Wellenzahl und Gewicht der Spitze
 stimmt A-8 ab. Alle drei bleiben Warnungen, bis der Spieltest die Ziele bestätigt.
 
+### Gelände in Mission 4, 5a und 7 (A-7, 0.58.0) [HYPOTHESE]
+
+Jeder Ort ging zuerst durch das Labor (Stufe `pr`), dann durch die Missionstests
+([Konzept](../konzepte/a-7-gelaende-in-region-1.md), D-237 bis D-239). Ergebnis mit dem
+gewählten Ort:
+
+| Mission | Gelände | Volk | gierig | Menschenbot | Zufallsbot | Inseln in Siegen bebaut |
+|---|---|---|---|---|---|---|
+| m4 | Anhöhe (8,2) | Zwerge | 3/7 | 6/6 | 0/6 | 8 von 8 (vorher 8 von 9, `torweg` nie) |
+| m4 | | Elfen | 3/7 | 5/6 | 0/6 | |
+| m5a | Furt (6, 3 bis 5) | Zwerge | 5/8 | 5/6 | 0/6 | 7 von 7, drei tragen einen Sieg |
+| m5a | | Elfen | 5/8 | 4/6 | 1/6 | |
+| m7 | Anhöhe (7,6), Furt (y 7) | Zwerge | 5/15 | 1/6 | 0/6 | 6 von 6 (vorher `anhoehe` nie) |
+| m7 | | Elfen | 5/15 | 4/6 | 0/6 | |
+
+Menschenbot beim ersten Spielen: M4 92 %, M5a 75 %, M7 42 % (Ziel 40 %), alle wie vorher.
+Keine Verletzung. Verworfen: die Anhöhe an der westlichen Kehre von M4 (Menschenbot 75 %,
+macht die stärkste Stelle stärker), jede Furt mit Tempo × 0,85 in M5a („Nur Blitz,
+spezialisiert“ gewinnt, gegen D-075) und die Furt unten am Steg (die Gewitterkrone trägt ihre
+Bauweise nicht mehr). Die Warnungen zur Vielfalt (M4, M7 nur eine Schwerpunkt-Insel) und zur
+Spitze bleiben für A-8.
+
 ### Bauinseln in Mission 4 und 5a, Ergebnis der Prüfung (0.52.0) [HYPOTHESE]
 
 Gleiche Regeln wie für M2 und M3: M4 hat acht, M5a sieben Inseln. Labor, Stufe `pr`, gegen
