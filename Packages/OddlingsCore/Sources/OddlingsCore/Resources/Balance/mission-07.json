@@ -46,6 +46,15 @@
         17,
         1.5
       ]
+    ],
+    "zones": [
+      { "id": "kehre-west",   "kind": "turn",    "rects": [[2, 2, 3, 5]] },
+      { "id": "kehre-ost",    "kind": "turn",    "rects": [[11, 2, 3, 5]] },
+      { "id": "lichtung-sued","kind": "longSide","rects": [[6, 5, 4, 2]] },
+      { "id": "anhoehe",      "kind": "outpost", "rects": [[7, 2, 2, 2]] },
+      { "id": "sued",         "kind": "longSide","rects": [[3, 8, 10, 1]] },
+      { "id": "vorposten",    "kind": "outpost", "rects": [[0, 2, 1, 5]] },
+      { "id": "letzte-linie", "kind": "lastLine","rects": [[15, 2, 1, 5]] }
     ]
   },
   "_ability": "Fähigkeit wie in Mission 1; in der App setzt das Volk des Avatars sie.",
