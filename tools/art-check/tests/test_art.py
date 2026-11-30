@@ -666,6 +666,16 @@ class TuermeImLicht(unittest.TestCase):
         for name in bilder:
             self.assertTrue(os.path.isdir(os.path.join(self.ATLAS, f"{name}_grass.imageset")), name)
 
+    def test_grundtuerme_aus_einer_malerei(self):
+        # Review 2, K6 (R2-3): Die Zwergenbank stammte aus einem anderen Lauf mit eigener
+        # Kamera und wirkte neben den Türmen fremd. Alle Grundtürme kommen aus derselben
+        # Malerei in art/spielfeld mit Herkunftszeile, das Baumenü aus demselben Bild.
+        entstehung = open(os.path.join(WURZEL, "art/spielfeld/ENTSTEHUNG.md")).read()
+        for turm in ("tower_watch", "tower_lightning", "tower_spore", "tower_bank"):
+            self.assertTrue(os.path.isfile(os.path.join(WURZEL, "art/spielfeld", f"{turm}-frei.png")), turm)
+            self.assertIn(f"| `{turm}` |", entstehung, turm)
+        self.assertIn("art/spielfeld/tower_bank-frei.png", open(os.path.join(WURZEL, "art/ui/ENTSTEHUNG.md")).read())
+
     def test_umriss_bleibt_pixelgenau(self):
         # Kronen und Schützen (D-185) sitzen auf Punkten im Bild; das Licht darf nichts verschieben.
         for name in self.namen():
