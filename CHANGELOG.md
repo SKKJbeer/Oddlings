@@ -11,6 +11,19 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - Ein Eintrag, der nichts an der App ändert (nur Dokumente), hebt die Version
   nicht und löst keinen Bau aus. Dort steht „Dokumente, kein Bau“ (D-023).
 
+## 0.55.0 – 30.11.2026 (Review 2, R2-3: Zwergenbank wie die Türme)
+
+### Geändert
+- **Die Zwergenbank passt zu den Türmen** (R2-3, Befund K6): Sie war ein eckiges Haus in scharfer
+  Draufsicht aus Phase 2 und stand daneben wie aus einem anderen Spiel. Jetzt ist sie ein runder
+  Turm aus warmem grauem Stein mit Messingkuppel und Goldkessel. Sie ist aus derselben Malerei
+  und Kamera wie Wach-, Blitz- und Sporenturm, mit Schattenseite, Schatten und Gras am Fuß.
+  Das Baumenü zeigt dasselbe Bild. Vergleich: `art/spielfeld/vorher-nachher-tower_bank.jpg`.
+
+### Tests
+- art-check: Alle Grundtürme kommen aus `art/spielfeld` mit Herkunftszeile, das Baumenü aus
+  demselben Bild. Mit der alten Bank war der Test rot.
+
 ## 0.54.0 – 30.11.2026 (Review 2, Teil 5: Mission 6b und 7, alle Kampfplätze wie Mission 1)
 
 ### Geändert
@@ -25,7 +38,7 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - Simulation: `RegionZoneTests` prüft auch M6b und M7, also alle Missionen 2 bis 7.
 - art-check: Diorama-Prüfungen laufen über die neuen Ortsdateien von M6b und M7.
 
-## 0.53.0 – 29.11.2026 (Review 2, Teil 4: Mission 5b und 6a)
+## 0.53.0 – 29.11.2026 (Review 2, Teil 4: Mission 5b und 6a) · Bau 73 VALID
 
 ### Geändert
 - **Mission 5b und 6a sind Dioramen wie Mission 1** (R2-2, D-210): Boden aus der gemeinsamen
