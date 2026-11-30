@@ -23,6 +23,8 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 ### Tests
 - Simulation: `RegionZoneTests` prüft auch M5b und M6a.
 - art-check: Diorama-Prüfungen laufen über die neuen Ortsdateien von M5b und M6a.
+- E2E: `AvatarE2ETests` wartet nach dem Tippen auf das zweite Talent, bis es ausgewählt ist;
+  sofort gelesen stand die Auswahl in einem CI-Lauf noch auf A.
 
 ## 0.52.0 – 29.11.2026 (Review 2, Teil 3: Mission 4 und 5a, Mission 3 mit Pilzen) · Bau 72 VALID
 
