@@ -67,20 +67,25 @@ struct MissionSixTests {
     /// Kern der Mission: Die Wahl lohnt. Wer auf dem Sumpfpfad die Formen des
     /// Sumpfpfads nimmt und in den Ruinen die der Ruinen, liegt vorn; wer
     /// immer dieselbe Form nimmt, verliert Reserve.
-    @Test("Die passende Wahl schlägt die unpassende, die freie Wahl schlägt beide", arguments: MissionSixTests.files)
+    @Test("Die passende Wahl schlägt die unpassende; in M6a lohnt die Reichweite (D-247)", arguments: MissionSixTests.files)
     func choiceMatters(file: String) throws {
         let (sim, strategies) = try setup(file)
         let swamp = sim.reserve(try order("Mix mit Sumpf-Spezialisierungen", in: strategies))
         let ruins = sim.reserve(try order("Mix mit Ruinen-Spezialisierungen", in: strategies))
         let free = sim.reserve(try order("Mix mit freier Wahl", in: strategies))
-        let (fitting, other) = file == "mission-06a" ? (swamp, ruins) : (ruins, swamp)
+        let upgraded = sim.reserve(try order("Mix mit Aufwertung", in: strategies))
+        guard file == "mission-06b" else {
+            // D-247 (Karte S42): Mit dem zweiten Eingang fragt M6a „teilen oder bündeln“;
+            // die Reichweite der Ruinenformen liegt vorn. Spezialisieren lohnt weiter.
+            #expect(ruins >= swamp, "\(file): Ruinen \(ruins), Sumpf \(swamp)")
+            #expect(free >= swamp, "\(file): frei \(free), Sumpf \(swamp)")
+            #expect(min(swamp, ruins) >= upgraded + 0.05, "\(file): spezialisiert \(min(swamp, ruins)), nur Stufe 2 \(upgraded)")
+            return
+        }
+        let (fitting, other) = (ruins, swamp)
         #expect(fitting >= other + 0.05, "\(file): passend \(fitting), unpassend \(other)")
         #expect(free >= other, "\(file): frei \(free), unpassend \(other)")
-        let upgraded = sim.reserve(try order("Mix mit Aufwertung", in: strategies))
-        // D-240 (Karte S40): M6a steht an der Kurve von D-146; dort bleibt der
-        // Vorsprung der passenden Form vor Stufe 2 kleiner, aber sichtbar.
-        let lead = file == "mission-06a" ? 0.02 : 0.05
-        #expect(fitting >= upgraded + lead, "\(file): passend \(fitting), nur Stufe 2 \(upgraded)")
+        #expect(fitting >= upgraded + 0.05, "\(file): passend \(fitting), nur Stufe 2 \(upgraded)")
     }
 
     /// Gegen die Dominanz aus dem Labor (S16): Eine eingespielte Kombination

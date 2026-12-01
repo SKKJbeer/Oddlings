@@ -133,3 +133,4 @@ Spielstand mit `route` außerhalb der Wege wird verworfen wie jeder ungültige S
 | D-244 | Weg je Gruppe statt je Welle | Claude, umkehrbar |
 | D-245 | Wege teilen sich nie | Claude, umkehrbar |
 | D-246 | Fähigkeiten wirken an einer Stelle der Welt | Claude, umkehrbar |
+| D-247 | M6a lehrt Teilen: Mit zwei Eingängen liegen die Ruinenformen (Reichweite) vor den Sumpfformen; die passende Form lehren M5a, M5b und M6b (Karte S42) | entschieden: Steffen, 01.12.2026 |

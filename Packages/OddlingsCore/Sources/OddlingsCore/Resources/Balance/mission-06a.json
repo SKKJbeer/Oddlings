@@ -215,7 +215,7 @@
   "waves": [
     {
       "role": "intro",
-      "hpScale": 0.72,
+      "hpScale": 0.74,
       "groups": [
         {
           "enemy": "runner",
@@ -232,7 +232,7 @@
     },
     {
       "role": "probe",
-      "hpScale": 0.77,
+      "hpScale": 0.79,
       "groups": [
         {
           "enemy": "raider",
@@ -255,7 +255,7 @@
     },
     {
       "role": "probe",
-      "hpScale": 0.84,
+      "hpScale": 0.87,
       "groups": [
         {
           "enemy": "runner",
@@ -272,7 +272,7 @@
     },
     {
       "role": "probe",
-      "hpScale": 0.81,
+      "hpScale": 0.83,
       "groups": [
         {
           "enemy": "brute",
@@ -290,7 +290,7 @@
     },
     {
       "role": "probe",
-      "hpScale": 0.91,
+      "hpScale": 0.94,
       "groups": [
         {
           "enemy": "runner",
@@ -308,7 +308,7 @@
     },
     {
       "role": "probe",
-      "hpScale": 1.03,
+      "hpScale": 1.06,
       "groups": [
         {
           "enemy": "raider",
