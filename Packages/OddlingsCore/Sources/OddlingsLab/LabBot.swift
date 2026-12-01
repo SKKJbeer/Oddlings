@@ -31,6 +31,9 @@ public struct LabBot: Sendable {
     private var nextActionTick = 0
     private let candidates: [Cell]
     private let samples: [Point]
+    /// Je Probe: Weg, Strecke darauf und Gewicht (A-9). Das Gewicht ist der Anteil der
+    /// Gegner auf dem Weg mal der Zahl der Wege, bei einem Weg also genau 1.
+    private let sampleRoutes: [(route: Int, along: Double, weight: Double)]
 
     public init(sim: Simulation, order: [StrategyStep], profile: Profile, weights: LabConfig.GreedyWeights,
                 seed: UInt64 = 0) {
@@ -41,12 +44,18 @@ public struct LabBot: Sendable {
         rng = SplitMix64(seed: seed)
         candidates = sim.map.buildableCells.sorted { ($0.x, $0.y) < ($1.x, $1.y) }
         var points: [Point] = []
-        var d = 0.0
-        while d < sim.map.path.length {
-            points.append(sim.map.path.position(at: d))
-            d += weights.sampleStep
+        var routes: [(route: Int, along: Double, weight: Double)] = []
+        let count = Double(sim.map.routes.count)
+        for (index, path) in sim.map.routes.enumerated() {
+            var d = 0.0
+            while d < path.length {
+                points.append(path.position(at: d))
+                routes.append((index, d, sim.map.routeWeights[index] * count))
+                d += weights.sampleStep
+            }
         }
         samples = points
+        sampleRoutes = routes
     }
 
     public mutating func commands(for state: GameState) -> [Command] {
@@ -135,11 +144,12 @@ public struct LabBot: Sendable {
     /// Der Wegpunkt mit den meisten Türmen in Reichweite, vor dem mindestens
     /// zwei Gegner heranlaufen. Bei Gleichstand der frühere Punkt.
     private func wallPoint(in state: GameState) -> Point? {
-        let distances = state.enemies.filter { $0.hp > 0 }.map(\.distance)
+        let alive = state.enemies.filter { $0.hp > 0 }
         var best: Point?, bestCover = 0
         for (index, p) in samples.enumerated() {
-            let d = Double(index) * weights.sampleStep
-            guard distances.filter({ $0 <= d && $0 > d - weights.wallApproach }).count >= 2 else { continue }
+            let (route, d, _) = sampleRoutes[index]
+            guard alive.filter({ ($0.route ?? 0) == route && $0.distance <= d && $0.distance > d - weights.wallApproach })
+                .count >= 2 else { continue }
             let cover = state.towers.filter { tower in
                 tower.kind != .spore && tower.kind != .bank && p.distance(to: tower.cell.center) <= sim.stats(of: tower)!.range
             }.count
@@ -154,7 +164,7 @@ public struct LabBot: Sendable {
     /// Die Gegnerposition mit den meisten Nachbarn im Wirkkreis, ohne
     /// vorauszuzielen: Der Bot soll eine Untergrenze messen, keinen Meister.
     private func densestPoint(in state: GameState, radius: Double) -> Point? {
-        let points = state.enemies.filter { $0.hp > 0 }.map { sim.map.path.position(at: $0.distance) }
+        let points = state.enemies.filter { $0.hp > 0 }.map { sim.map.position(of: $0) }
         var best: Point?, bestCount = 1
         for p in points {
             let count = points.filter { $0.distance(to: p) <= radius }.count
@@ -169,7 +179,7 @@ public struct LabBot: Sendable {
     /// Die Bank dorthin, wo am wenigsten Weg in Reichweite eines Turms läge.
     private func quietCells(placed: [(kind: TowerKind, cell: Cell)]) -> [Cell] {
         let free = candidates.filter { cell in !placed.contains { $0.cell == cell } }
-        let values = free.map { cell in -Double(samples.filter { $0.distance(to: cell.center) <= weights.bankProbe }.count) }
+        let values = free.map { cell in -weighted { $0.distance(to: cell.center) <= weights.bankProbe } }
         return Self.ranked(free, values)
     }
 
@@ -181,14 +191,14 @@ public struct LabBot: Sendable {
             let range = stats.range * sim.rangeFactor(at: cell)
             var value = 0.0
             if kind == .spore {
-                for q in samples where q.distance(to: p) <= range + weights.sporeReach {
+                for (index, q) in samples.enumerated() where q.distance(to: p) <= range + weights.sporeReach {
                     let shooters = placed.filter { other in
                         other.kind != .spore && other.kind != .bank && q.distance(to: other.cell.center) <= sim.config.towers[other.kind]!.range * sim.rangeFactor(at: other.cell)
                     }.count
-                    value += weights.coverWeight * Double(1 + shooters)
+                    value += weights.coverWeight * Double(1 + shooters) * sampleRoutes[index].weight
                 }
             } else {
-                value = weights.coverWeight * Double(samples.filter { $0.distance(to: p) <= range }.count)
+                value = weights.coverWeight * weighted { $0.distance(to: p) <= range }
             }
             if kind == .lightning {
                 value += weights.lightningNearSpore
@@ -197,6 +207,14 @@ public struct LabBot: Sendable {
             return value
         }
         return Self.ranked(free, values)
+    }
+
+    /// Summe der Gewichte der Proben, die `include` erfüllen. Bei einem Weg genau ihre
+    /// Zahl, damit Missionen mit einem Weg dieselben Zellen wählen wie bis 0.59.
+    private func weighted(_ include: (Point) -> Bool) -> Double {
+        var total = 0.0
+        for (index, q) in samples.enumerated() where include(q) { total += sampleRoutes[index].weight }
+        return total
     }
 
     /// Bester Wert zuerst; bei Gleichstand die frühere Zelle in Kartenreihenfolge,

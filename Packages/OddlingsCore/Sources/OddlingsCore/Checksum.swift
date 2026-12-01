@@ -41,6 +41,8 @@ extension GameState {
             sum.add(spawn.tick)
             sum.add(spawn.enemy.rawValue)
             sum.add(spawn.hpScale)
+            // Nur mit Weg: Missionen mit einem Weg behalten ihre Prüfsummen (A-9).
+            if let route = spawn.route { sum.add(route) }
         }
         sum.add(towers.count)
         for tower in towers {
@@ -73,6 +75,7 @@ extension GameState {
             } else {
                 sum.add(0)
             }
+            if let route = enemy.route { sum.add(route) }
         }
         sum.add(ability.readyTick)
         if let strike = ability.strike {
@@ -87,6 +90,9 @@ extension GameState {
             sum.add(1)
             sum.add(barrier.distance)
             sum.add(barrier.untilTick)
+            for along in barrier.routeDistances ?? [] {
+                if let along { sum.add(1); sum.add(along) } else { sum.add(0) }
+            }
         } else {
             sum.add(0)
         }

@@ -32,7 +32,13 @@ public enum Placement: Equatable, Sendable {
 public struct MissionMap: Equatable, Sendable {
     public let width: Int
     public let height: Int
+    /// Weg 0. Bei Missionen mit einem Weg der einzige (A-9).
     public let path: PathGeometry
+    /// Alle Wege, Weg 0 zuerst (A-9). Alle enden an derselben Festung.
+    public let routes: [PathGeometry]
+    /// Anteil der Gegner je Weg in der Mission, Summe 1; gewichtet die Abdeckung
+    /// beim Wählen einer Bauzelle. Bei einem Weg genau [1].
+    public let routeWeights: [Double]
     /// Zeilenweise sortiert (y, dann x), damit jede Iteration dieselbe Reihenfolge hat.
     public let buildableCells: [Cell]
     /// Bauinseln in der Reihenfolge der Datei; leer bei Missionen ohne Inseln.
@@ -45,10 +51,20 @@ public struct MissionMap: Equatable, Sendable {
     /// Furten (D-232) wie in der Datei; leer ohne Furt.
     public let fords: [CellRect]
 
-    public init(config: MapConfig) {
+    /// `routeWeights` je Weg; fehlt es oder passt die Länge nicht, zählt jeder Weg gleich.
+    public init(config: MapConfig, routeWeights: [Double]? = nil) {
         width = config.width
         height = config.height
-        path = PathGeometry(points: config.path)
+        let routes = config.allPaths.map { PathGeometry(points: $0) }
+        self.routes = routes
+        path = routes[0]
+        let total = routeWeights?.reduce(0, +) ?? 0
+        if let routeWeights, routeWeights.count == routes.count, total > 0 {
+            self.routeWeights = routeWeights.map { $0 / total }
+        } else {
+            let share = 1 / Double(routes.count)
+            self.routeWeights = routes.map { _ in share }
+        }
         zones = config.zones ?? []
         fords = config.fords ?? []
         var index = [Int](repeating: -1, count: max(0, config.width * config.height))
@@ -64,7 +80,7 @@ public struct MissionMap: Equatable, Sendable {
         for y in 0..<config.height {
             for x in 0..<config.width {
                 let cell = Cell(x: x, y: y)
-                let far = path.distance(from: cell.center) >= config.minDistanceFromPath
+                let far = routes.allSatisfy { $0.distance(from: cell.center) >= config.minDistanceFromPath }
                 let ok = far && (config.zones == nil || index[y * config.width + x] >= 0)
                 distance.append(far)
                 flags.append(ok)
@@ -123,7 +139,7 @@ public struct MissionMap: Equatable, Sendable {
     public func bestCell(radius: Double, excluding occupied: [Cell], least: Bool = false) -> Cell? {
         var best: Cell?, bestValue = -Double.infinity
         for cell in buildableCells where !occupied.contains(cell) {
-            let cover = path.coverage(around: cell.center, radius: radius)
+            let cover = coverage(around: cell.center, radius: radius)
             let value = least ? -cover : cover
             if value > bestValue {
                 best = cell
@@ -131,5 +147,40 @@ public struct MissionMap: Equatable, Sendable {
             }
         }
         return best
+    }
+
+    /// Weg eines Gegners; nil heißt Weg 0. Die Wegnummer prüft das Laden.
+    public func route(_ index: Int?) -> PathGeometry { routes[index ?? 0] }
+
+    /// Ort eines Gegners auf seinem Weg.
+    public func position(of enemy: Enemy) -> Point { route(enemy.route).position(at: enemy.distance) }
+
+    /// Abgedeckte Weglänge, über alle Wege nach dem Anteil ihrer Gegner gewichtet.
+    /// Bei einem Weg ist das Gewicht genau 1 und das Ergebnis bitgleich zu vorher.
+    public func coverage(around center: Point, radius: Double) -> Double {
+        var total = 0.0
+        for (index, route) in routes.enumerated() {
+            total += routeWeights[index] * route.coverage(around: center, radius: radius)
+        }
+        return total
+    }
+
+    /// Kürzester Abstand eines Punkts zu irgendeinem Weg.
+    public func distanceToPaths(from point: Point) -> Double {
+        routes.map { $0.distance(from: point) }.min() ?? .infinity
+    }
+
+    /// Nächster Wegpunkt auf irgendeinem Weg (D-246); bei gleichem Abstand gewinnt
+    /// der Weg mit der kleineren Nummer.
+    public func nearestOnPaths(to point: Point) -> (point: Point, route: Int, distance: Double) {
+        var best = routes[0].nearest(to: point), bestRoute = 0
+        for index in routes.indices.dropFirst() {
+            let candidate = routes[index].nearest(to: point)
+            if candidate.point.distance(to: point) < best.point.distance(to: point) {
+                best = candidate
+                bestRoute = index
+            }
+        }
+        return (best.point, bestRoute, best.distance)
     }
 }
