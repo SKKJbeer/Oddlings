@@ -73,14 +73,6 @@
   },
   "known": [
     {
-      "id": "kurve|m6a",
-      "reason": "Schwerere späte Wellen nehmen der passenden Spezialisierung ihren Vorsprung vor Stufe 2 (MissionSixTests, 0,05). Näher an 1,20 nur, wenn diese Regel fällt; entscheidet Karte S40."
-    },
-    {
-      "id": "kurve|m7",
-      "reason": "Bei 1,12 verliert die freie Mischung ohne Rang und Ausrüstung (MissionSevenTests). Strenger nur, wenn diese Regel fällt; entscheidet Karte S40."
-    },
-    {
       "id": "kurve|m1",
       "reason": "Die Elfen-Reserve 1,91 kommt aus der bekannten Dominanz von Blitz + Sporen (dominanz|m1|elves); die Zwerge liegen mit 1,40 auf der Kurve."
     },

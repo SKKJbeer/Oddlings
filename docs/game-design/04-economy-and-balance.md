@@ -428,6 +428,16 @@ stehen als bekannte Befunde in `labor.json`: In M6a verlöre die passende Spezia
 ihren Vorsprung vor Stufe 2, in M7 verlöre bei 1,12 die freie Mischung ohne Rang und
 Ausrüstung. Strenger geht es nur, wenn diese Missionstests fallen (Karte S40).
 
+**Nachtrag 0.59.1 (Karte S40, D-240):** Steffen hat die Zielkurve für alle Missionen gewählt.
+M6a bekommt auf die Wellen 7 bis 10 noch einmal ×1,1 (Reserve 1,39 → 1,29, Menschenbot 50 %),
+M7 ×1,15 (Reserve 1,38 → 1,25, Menschenbot 42 %); beide liegen damit innerhalb der Abweichung
+0,15, die bekannten Befunde `kurve|m6a` und `kurve|m7` entfallen. Näher an 1,20 und 1,12
+ging es nicht: In M6a kehrt sich darunter die Wahl um (beim ersten Spielen läge die
+Ruinen-Form vor der Sumpf-Form), in M7 fällt der Menschenbot ab ×1,2 von 42 auf 25 %.
+Beim Boss gewinnen beim ersten Spielen nur noch die Ruinen-Mischung (1,05 bis 1,09), Fäulnis
+mit Falkenhorsten (1,20 bis 1,25) und Gewitterkronen mit Fäulnis; die freie Mischung
+(0,96) und alle Monokulturen verlieren. Ohne Rang und Ausrüstung verliert dort jede Bauweise.
+
 Der erste Entwurf mit leichteren frühen Wellen traf die Kurve fast überall, machte aber in
 M2 die Bank zur Pflicht (mit 1,30, ohne 1,05) und in M3 das Aufwerten wertlos; verworfen.
 Schwerpunkt-Inseln, neu gemessen als reichste Insel je Sieg (D-242): überall mindestens zwei.

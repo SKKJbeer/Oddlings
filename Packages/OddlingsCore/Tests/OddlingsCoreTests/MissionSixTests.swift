@@ -77,7 +77,10 @@ struct MissionSixTests {
         #expect(fitting >= other + 0.05, "\(file): passend \(fitting), unpassend \(other)")
         #expect(free >= other, "\(file): frei \(free), unpassend \(other)")
         let upgraded = sim.reserve(try order("Mix mit Aufwertung", in: strategies))
-        #expect(fitting >= upgraded + 0.05, "\(file): passend \(fitting), nur Stufe 2 \(upgraded)")
+        // D-240 (Karte S40): M6a steht an der Kurve von D-146; dort bleibt der
+        // Vorsprung der passenden Form vor Stufe 2 kleiner, aber sichtbar.
+        let lead = file == "mission-06a" ? 0.02 : 0.05
+        #expect(fitting >= upgraded + lead, "\(file): passend \(fitting), nur Stufe 2 \(upgraded)")
     }
 
     /// Gegen die Dominanz aus dem Labor (S16): Eine eingespielte Kombination

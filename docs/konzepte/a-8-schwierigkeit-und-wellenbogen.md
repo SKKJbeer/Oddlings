@@ -89,6 +89,30 @@ Aufwerten in M4, die Bank bleibt in M2 eine Wahl, Völker heben höchstens 0,1.
 Spürbar schwerer werden M4, M5a, M5b und der Boss. Der Menschenbot verliert weiter früh;
 die späten Wellen fordern vor allem den, der den Anfang übersteht.
 
+## Nachtrag 0.59.1: M6a und M7 an der Kurve (Karte S40)
+
+Steffen hat am 01.12.2026 „Zielkurve wie D-146“ gewählt. Wieder im Raster gemessen, diesmal
+gegen die Kurve und den Menschenbot statt gegen die alten Missionstests:
+
+| | Faktor Wellen 7–10 (auf 0.59.0) | Reserve | Menschenbot | Was kippt, wenn es strenger wird |
+|---|---|---|---|---|
+| M6a | ×1,10 | 1,39 → 1,29 | 50 % | ab ×1,15 liegt beim ersten Spielen die Ruinen-Form vor der Sumpf-Form, die Wahl der Mission kehrt sich um |
+| M7 | ×1,15 | 1,38 → 1,25 | 42 % | ab ×1,2 fällt der Menschenbot auf 25 %, ab ×1,25 auf 17 % |
+
+Beide liegen innerhalb der Abweichung 0,15; `kurve|m6a` und `kurve|m7` sind keine bekannten
+Befunde mehr. Gelockert sind genau die Regeln, die Karte S40 benannt hat:
+
+- **M7:** Sieg, Niederlage und Boss gelten für das erste Spielen, mit jedem Volk. Ohne Rang
+  und Ausrüstung darf jede Bauweise verlieren. Die freie Mischung reicht am Boss nicht mehr
+  (0,96); gewinnen müssen die Ruinen-Mischung und Fäulnis mit Falkenhorsten. Alle
+  Monokulturen und die reinen Gruppen- oder Einzelziel-Bauweisen verlieren weiter.
+- **M6a:** Die passende Spezialisierung liegt mindestens 0,02 statt 0,05 vor Stufe 2.
+- **Alle Missionen:** Die beste Mischung beim ersten Spielen braucht die Kurve minus 0,1,
+  höchstens 1,1 (M7: 1,02).
+
+Damit ist M7 die schwerste Mission nach der Reserve neben M2 (1,19, dort trägt die Bank).
+Ob die Kurve sich so anfühlt, bleibt [HYPOTHESE] bis zu Steffens Spiel.
+
 ## Tests
 
 - `LabTests`: Kurve rot außerhalb, still innerhalb; Schwerpunkt als reichste Insel; das
@@ -100,14 +124,16 @@ die späten Wellen fordern vor allem den, der den Anfang übersteht.
 
 | Nr. | Was | Stand |
 |---|---|---|
-| D-240 | Wie fordernd Region 1 wird (Karte S40) | wartet auf Steffen |
+| D-240 | Wie fordernd Region 1 wird (Karte S40) | Steffen 01.12.2026: Zielkurve wie D-146, umgesetzt in 0.59.1 |
 | D-241 | Späte Wellen schwerer, gemessen gegen Labor und Missionstests; naive Mischung darf ab M4 verlieren | Claude, umkehrbar |
 | D-242 | Höhepunkt schließt das Finale ein, Schwerpunkt ist die reichste Insel; kein neuer Zuschnitt | Claude, umkehrbar |
 
 ## Risiken und Offenes
 
 - Die Reserve misst den gierigen Bot, nicht Steffen. Ob es sich fordernd anfühlt, zeigt
-  sein Spiel; die Kurve bleibt [HYPOTHESE].
+  sein Spiel; die Kurve bleibt [HYPOTHESE]. Steffen am 01.12.2026 nach Karte S40 und
+  Spieltest auf Bau 78/79 (vor A-8): „soweit gut“. Das Urteil über die schwereren Wellen
+  steht mit Bau 80 (0.59.0) und dem Bau von 0.59.1 aus.
 - Der Menschenbot verliert seine Leben in den ersten Wellen. Ob das an den Wellen liegt oder
   an seiner Bauweise (er reagiert langsam und streut die Plätze), ist offen.
 - Der Zufallsbot gewinnt in M4 bis M7 keinen Lauf (neu in M5a); die Prüfung „jeder Turm

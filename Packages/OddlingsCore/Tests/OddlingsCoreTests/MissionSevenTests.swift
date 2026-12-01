@@ -16,14 +16,24 @@ struct MissionSevenTests {
         strategies = Strategies.of(config)
     }
 
+    /// D-240 (Karte S40): Der Boss steht an der Kurve von D-146 (Reserve 1,12
+    /// beim ersten Spielen). Ohne Rang und Ausrüstung darf dort jede Bauweise
+    /// verlieren; Sieg und Boss gelten für das erste Spielen, mit jedem Volk.
+    /// Die freie Wahl reicht dort nicht mehr, der Boss verlangt die Ruinen-Formen
+    /// oder Fäulnis mit Falkenhorsten.
+    private func firstPlays() throws -> [(race: Race, sim: Simulation)] {
+        try FirstPlay.all(races: Race.allCases).filter { $0.mission.mission.id == "mission-07" }
+            .map { ($0.race, Simulation(config: $0.greedyConfig)) }
+    }
+
     private func order(_ name: String) throws -> [StrategyStep] {
         try #require(strategies.first { $0.name == name }, "\(name)").order
     }
 
     /// Wie weit der Boss beim Spielen einer Bauweise kam: kleinster Lebensanteil
     /// und ob er den Schild gehoben hat.
-    private func bossRun(_ name: String) throws -> (outcome: Outcome?, lowest: Double, shield: Bool) {
-        var bot = LabBot(sim: sim, order: try order(name), profile: .greedy(castsAbility: false),
+    private func bossRun(_ name: String, on sim: Simulation) throws -> (outcome: Outcome?, lowest: Double, shield: Bool) {
+        var bot = LabBot(sim: sim, order: try order(name), profile: .greedy(castsAbility: true),
                          weights: LabConfig.standard.greedy)
         var state = sim.newGame(seed: 1)
         var lowest = 1.0, shield = false
@@ -80,13 +90,15 @@ struct MissionSevenTests {
         }
     }
 
-    @Test("Mischungen mit beiden Seiten gewinnen, jede Monokultur verliert")
+    @Test("Beim ersten Spielen gewinnen Bauweisen mit beiden Seiten, jede Monokultur verliert")
     func outcomes() throws {
-        for name in ["Mix mit freier Wahl", "Mix mit Ruinen-Spezialisierungen", "Fäulnis mit Falkenhorsten"] {
-            #expect(sim.play(try order(name)).state.outcome == .won, "\(name)")
-        }
-        for name in ["Nur Wachtürme", "Salven", "Falkenhorste", "Nur Blitz", "Nur Blitz, Gewitterkronen", "Nur Blitz, Funkensäulen"] {
-            #expect(sim.play(try order(name)).state.outcome == .lost, "\(name)")
+        for (race, sim) in try firstPlays() {
+            for name in ["Mix mit Ruinen-Spezialisierungen", "Fäulnis mit Falkenhorsten"] {
+                #expect(sim.play(try order(name), castsAbility: true).state.outcome == .won, "\(race) \(name)")
+            }
+            for name in ["Nur Wachtürme", "Salven", "Falkenhorste", "Nur Blitz", "Nur Blitz, Gewitterkronen", "Nur Blitz, Funkensäulen"] {
+                #expect(sim.play(try order(name), castsAbility: true).state.outcome == .lost, "\(race) \(name)")
+            }
         }
     }
 
@@ -94,14 +106,16 @@ struct MissionSevenTests {
     /// bringt ihn an den Schild, verliert aber dort oder danach.
     @Test("Reine Gruppen- und reine Einzelziel-Bauweise erreichen den Boss und verlieren an ihm")
     func bossNeedsBothKinds() throws {
-        for name in ["Nur Gruppenschaden", "Nur Einzelschaden"] {
-            let run = try bossRun(name)
-            #expect(run.outcome == .lost, "\(name)")
-            #expect(run.lowest < 1, "\(name) erreicht den Boss")
+        for (race, sim) in try firstPlays() {
+            for name in ["Nur Gruppenschaden", "Nur Einzelschaden"] {
+                let run = try bossRun(name, on: sim)
+                #expect(run.outcome == .lost, "\(race) \(name)")
+                #expect(run.lowest < 1, "\(race) \(name) erreicht den Boss")
+            }
+            let mix = try bossRun("Mix mit Ruinen-Spezialisierungen", on: sim)
+            #expect(mix.outcome == .won, "\(race)")
+            #expect(mix.shield, "\(race): der Sieg führt durch den Schild")
         }
-        let mix = try bossRun("Mix mit freier Wahl")
-        #expect(mix.outcome == .won)
-        #expect(mix.shield, "der Sieg führt durch den Schild")
     }
 
     @Test("Keine Kombination liegt mehr als 0,3 vor der besten Mischung")
