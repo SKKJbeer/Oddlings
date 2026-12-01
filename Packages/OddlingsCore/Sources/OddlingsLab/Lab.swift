@@ -78,6 +78,8 @@ public struct LabRecord: Equatable, Sendable {
     public var zoneGold: [String: Int] = [:]
     /// Verlorene Leben je Welle, ab Welle 1.
     public var livesLostPerWave: [Int] = []
+    /// Je Weg, ob am Ende ein Turm ihn sieht (A-9); ein Eintrag bei einem Weg.
+    public var routeCover: [Bool] = []
 
     /// Feste Reihenfolge, unabhängig davon, welcher Kern zuerst fertig war.
     public var sortKey: String {
@@ -134,7 +136,8 @@ public enum Lab {
         LabRecord(node: play.node, race: play.race, bot: bot, variant: variant, won: run.state.outcome == .won,
                   livesLeft: run.state.fortressLives, leaks: run.leaks, ticks: run.state.tick, goldLeft: run.state.gold,
                   reserve: reserve, built: run.built, violations: run.violations,
-                  zoneGold: run.zoneGold(on: MissionMap(config: play.mission.map)), livesLostPerWave: run.livesLostPerWave)
+                  zoneGold: run.zoneGold(on: MissionMap(config: play.mission.map)), livesLostPerWave: run.livesLostPerWave,
+                  routeCover: run.routeCover(with: Simulation(config: play.mission)))
     }
 
     static func greedy(_ play: FirstPlay, _ strategy: String, _ order: [StrategyStep], _ lab: LabConfig) -> LabRecord {
@@ -278,6 +281,15 @@ public enum Lab {
             }
             findings.append(.init(level: focus.count < targets.focusZones ? .warning : .ok, id: "vielfalt|\(name)",
                                   text: "\(name): \(focus.count) Inseln tragen einen Sieg als Schwerpunkt (\(focus.joined(separator: ", "))), Ziel \(targets.focusZones)"))
+        }
+        // Mehrere Wege (A-9): Jeder Weg braucht in Siegen einen Turm in Reichweite.
+        let routes = mission.map.allPaths.count
+        if routes > 1, !wins.isEmpty {
+            let idle = (0..<routes).filter { route in !wins.contains { route < $0.routeCover.count && $0.routeCover[route] } }
+            findings.append(.init(level: idle.isEmpty ? .ok : .warning, id: "wege|\(name)",
+                                  text: idle.isEmpty
+                                      ? "\(name): jeder der \(routes) Wege hat in Siegen einen Turm in Reichweite"
+                                      : "\(name): Weg \(idle.map(String.init).joined(separator: ", ")) hat in keinem Sieg einen Turm in Reichweite"))
         }
         if let peak = mission.waves.firstIndex(where: { $0.role == .peak }) {
             let humans = records.filter { $0.bot == .human }

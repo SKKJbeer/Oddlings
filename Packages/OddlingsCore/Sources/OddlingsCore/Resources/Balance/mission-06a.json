@@ -55,6 +55,9 @@
         3.5
       ]
     ],
+    "paths": [
+      [[6.5, 10], [6.5, 7.5], [8.5, 7.5], [13.5, 7.5], [13.5, 3.5], [17, 3.5]]
+    ],
     "zones": [
       { "id": "kehre-west",  "kind": "turn",    "rects": [[4, 2, 4, 3]] },
       { "id": "kehre-ost",   "kind": "turn",    "rects": [[9, 4, 4, 3]] },
@@ -280,7 +283,8 @@
           "enemy": "runner",
           "count": 16,
           "interval": 0.5,
-          "delay": 6
+          "delay": 6,
+          "path": 1
         }
       ]
     },
@@ -297,7 +301,8 @@
           "enemy": "brute",
           "count": 3,
           "interval": 2.5,
-          "delay": 6
+          "delay": 6,
+          "path": 1
         }
       ]
     },
@@ -314,7 +319,8 @@
           "enemy": "runner",
           "count": 20,
           "interval": 0.45,
-          "delay": 8
+          "delay": 8,
+          "path": 1
         },
         {
           "enemy": "brute",
@@ -326,7 +332,8 @@
           "enemy": "witch",
           "count": 2,
           "interval": 2.5,
-          "delay": 11
+          "delay": 11,
+          "path": 1
         }
       ]
     },
@@ -337,7 +344,8 @@
         {
           "enemy": "runner",
           "count": 40,
-          "interval": 0.38
+          "interval": 0.38,
+          "path": 1
         },
         {
           "enemy": "brute",
@@ -360,7 +368,8 @@
         {
           "enemy": "brute",
           "count": 8,
-          "interval": 1.8
+          "interval": 1.8,
+          "path": 1
         },
         {
           "enemy": "runner",
@@ -372,7 +381,8 @@
           "enemy": "witch",
           "count": 3,
           "interval": 1.8,
-          "delay": 1
+          "delay": 1,
+          "path": 1
         }
       ]
     },
@@ -389,7 +399,8 @@
           "enemy": "runner",
           "count": 34,
           "interval": 0.36,
-          "delay": 6
+          "delay": 6,
+          "path": 1
         },
         {
           "enemy": "brute",
@@ -401,7 +412,8 @@
           "enemy": "witch",
           "count": 3,
           "interval": 2.0,
-          "delay": 11
+          "delay": 11,
+          "path": 1
         }
       ]
     },
@@ -412,7 +424,8 @@
         {
           "enemy": "runner",
           "count": 48,
-          "interval": 0.33
+          "interval": 0.33,
+          "path": 1
         },
         {
           "enemy": "raider",
@@ -424,7 +437,8 @@
           "enemy": "brute",
           "count": 9,
           "interval": 1.6,
-          "delay": 12
+          "delay": 12,
+          "path": 1
         },
         {
           "enemy": "witch",
