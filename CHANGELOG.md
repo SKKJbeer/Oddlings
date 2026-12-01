@@ -11,7 +11,7 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - Ein Eintrag, der nichts an der App ändert (nur Dokumente), hebt die Version
   nicht und löst keinen Bau aus. Dort steht „Dokumente, kein Bau“ (D-023).
 
-## 0.59.1 – 01.12.2026 (A-8: M6a und M7 an der Kurve, Karte S40)
+## 0.59.1 – 01.12.2026 (A-8: M6a und M7 an der Kurve, Karte S40) · Bau 81 VALID
 
 ### Geändert
 - Steffen hat auf Karte S40 die Zielkurve aus D-146 gewählt (D-240). Die Wellen 7 bis 10
