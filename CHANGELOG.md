@@ -11,7 +11,30 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - Ein Eintrag, der nichts an der App ändert (nur Dokumente), hebt die Version
   nicht und löst keinen Bau aus. Dort steht „Dokumente, kein Bau“ (D-023).
 
-## 0.58.1 – 01.12.2026 (Korrektur: Namen auf der Regionskarte)
+## 0.59.0 – 01.12.2026 (A-8: Schwierigkeit und Wellenbogen)
+
+### Geändert
+- Die Wellen 7 bis 10 haben mehr Leben: M2 ×1,10, M3 ×1,05, M4 ×1,15, M5a ×1,30,
+  M5b ×1,35 (dort Wellen 2 bis 4 ×0,9), M6a ×1,04, M7 ×1,25; M6b bleibt. Die Reserve der
+  besten Bauweise sinkt in M5a von 1,51 auf 1,29, in M7 von 1,65 auf 1,38; der Menschenbot
+  gewinnt M4 nur noch zu 75 % statt 92 %, M5b zu 67 % statt 83 %
+  ([Konzept](docs/konzepte/a-8-schwierigkeit-und-wellenbogen.md), D-241).
+- Labor: Der Höhepunkt eines Wellenbogens ist die Spitze oder das Finale danach; Schwerpunkt
+  eines Siegs ist die Insel mit dem meisten Gold (D-242). `targets.focusShare` entfällt.
+
+### Neu
+- Labor-Prüfung `kurve`: Reserve der besten Bauweise im Mittel der Völker gegen die
+  Zielkurve aus D-146 (`targets.difficultyCurve`, Abweichung höchstens
+  `targets.curveTolerance` = 0,15), sonst rot. M1, M6a und M7 stehen mit Grund unter
+  `known` (D-240, Karte S40).
+
+### Tests
+- `LabTests.difficultyCurveHolds`, `focusIsTheRichestZone`, `finaleCountsAsClimax`, alle
+  einmal rot gesehen.
+- Missionstests M4, M5a, M5b: Die naive Mischung ohne die Neuheit der Mission muss nicht
+  mehr gewinnen (D-146); alle übrigen Regeln unverändert. 423 Tests grün.
+
+## 0.58.1 – 01.12.2026 (Korrektur: Namen auf der Regionskarte) · Bau 79 VALID
 
 ### Behoben
 - Auf der Regionskarte stand in den Knoten von Mission 5a, 5b, 6a und 6b der ganze Name

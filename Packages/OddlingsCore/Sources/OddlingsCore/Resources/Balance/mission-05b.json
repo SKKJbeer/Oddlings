@@ -189,7 +189,7 @@
     },
     {
       "role": "probe",
-      "hpScale": 0.92,
+      "hpScale": 0.83,
       "groups": [
         {
           "enemy": "brute",
@@ -206,7 +206,7 @@
     },
     {
       "role": "probe",
-      "hpScale": 1.0,
+      "hpScale": 0.9,
       "groups": [
         {
           "enemy": "raider",
@@ -223,7 +223,7 @@
     },
     {
       "role": "breather",
-      "hpScale": 1.08,
+      "hpScale": 0.97,
       "groups": [
         {
           "enemy": "brute",
@@ -268,7 +268,7 @@
     },
     {
       "role": "probe",
-      "hpScale": 1.4,
+      "hpScale": 1.89,
       "groups": [
         {
           "enemy": "brute",
@@ -285,7 +285,7 @@
     },
     {
       "role": "probe",
-      "hpScale": 1.54,
+      "hpScale": 2.08,
       "groups": [
         {
           "enemy": "raider",
@@ -302,7 +302,7 @@
     },
     {
       "role": "peak",
-      "hpScale": 1.7,
+      "hpScale": 2.29,
       "groups": [
         {
           "enemy": "brute",
@@ -319,7 +319,7 @@
     },
     {
       "role": "finale",
-      "hpScale": 1.9,
+      "hpScale": 2.56,
       "groups": [
         {
           "enemy": "raider",

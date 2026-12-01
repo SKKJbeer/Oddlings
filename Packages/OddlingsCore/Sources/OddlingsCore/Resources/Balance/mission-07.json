@@ -373,7 +373,7 @@
     },
     {
       "role": "probe",
-      "hpScale": 1.1,
+      "hpScale": 1.38,
       "groups": [
         {
           "enemy": "runner",
@@ -390,7 +390,7 @@
     },
     {
       "role": "probe",
-      "hpScale": 1.2,
+      "hpScale": 1.5,
       "groups": [
         {
           "enemy": "raider",
@@ -419,7 +419,7 @@
     },
     {
       "role": "peak",
-      "hpScale": 1.33,
+      "hpScale": 1.66,
       "groups": [
         {
           "enemy": "brute",
@@ -442,7 +442,7 @@
     },
     {
       "role": "finale",
-      "hpScale": 1.0,
+      "hpScale": 1.25,
       "groups": [
         {
           "enemy": "moorKing",

@@ -80,10 +80,14 @@ public struct LabConfig: Codable, Equatable, Sendable {
         public var humanWinRate: [String: Double]
         /// Anteil der Bauinseln, die in mindestens einem Sieg bebaut sind (A-6, Warnung).
         public var zoneUse: Double
-        /// So viele verschiedene Inseln tragen mindestens einen Sieg als Schwerpunkt (Warnung).
+        /// So viele verschiedene Inseln sind in mindestens einem Sieg der Schwerpunkt, also die
+        /// Insel mit dem meisten Gold (Warnung). Ein fester Anteil zählte zwei gleich starke Inseln
+        /// eines Siegs als keinen Schwerpunkt (A-8, D-242).
         public var focusZones: Int
-        /// Schwerpunkt heißt: mindestens dieser Anteil des Goldes eines Siegs liegt auf der Insel.
-        public var focusShare: Double
+        /// Reserve der besten Bauweise je Missionsknoten, gemittelt über die Völker (D-146, A-8).
+        public var difficultyCurve: [String: Double]
+        /// So weit darf die gemittelte Reserve von der Kurve abweichen, sonst rot.
+        public var curveTolerance: Double
     }
 
     /// Was an der Datei nicht stimmt, je Feld ein Satz.
@@ -120,7 +124,8 @@ public struct LabConfig: Codable, Equatable, Sendable {
         rate(targets.minBuildShare, "targets.minBuildShare")
         rate(targets.zoneUse, "targets.zoneUse")
         positive(targets.focusZones, "targets.focusZones")
-        if !(targets.focusShare > 0 && targets.focusShare <= 1) { found.append("targets.focusShare muss größer als 0 und höchstens 1 sein") }
+        positive(targets.curveTolerance, "targets.curveTolerance")
+        for node in targets.difficultyCurve.keys.sorted() { positive(targets.difficultyCurve[node]!, "targets.difficultyCurve.\(node)") }
         for node in targets.humanWinRate.keys.sorted() { rate(targets.humanWinRate[node]!, "targets.humanWinRate.\(node)") }
         for (index, entry) in known.enumerated() {
             if entry.reason.trimmingCharacters(in: .whitespaces).isEmpty { found.append("known.\(entry.id) braucht einen Grund") }

@@ -107,7 +107,7 @@ Neu je Lauf: Gold je Insel (`zoneGold`, über die Inselkennung) und verlorene Le
 | Kennzahl | Was | Ziel [HYPOTHESE] | Stufe |
 |---|---|---|---|
 | **Inselnutzung** | Anteil der Inseln, die in mindestens einem Sieg bebaut sind | ≥ 60 % (`targets.zoneUse`) | Warnung |
-| **Lösungsvielfalt** | verschiedene Inseln, auf die ein Sieg mindestens ein Drittel seines Goldes setzt | ≥ 2 (`targets.focusZones`, `targets.focusShare`) | Warnung |
+| **Lösungsvielfalt** | verschiedene Inseln, die in einem Sieg das meiste Gold tragen (bis 0.58.0: mindestens ein Drittel, siehe [A-8](a-8-schwierigkeit-und-wellenbogen.md)) | ≥ 2 (`targets.focusZones`) | Warnung |
 | **Spitze** | keine Welle vor der Spitze kostet in Menschenläufen mehr Leben als sie | ja | Warnung |
 
 Warnung, nicht rot: Die Ziele sind Hypothesen bis zum Spieltest (wie die Siegquote des

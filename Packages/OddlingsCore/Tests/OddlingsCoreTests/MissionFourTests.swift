@@ -61,9 +61,11 @@ struct MissionFourTests {
         #expect(waves.dropFirst().allSatisfy { $0 })
     }
 
-    @Test("Mischungen gewinnen, jede Monokultur verliert, auch aufgewertet")
+    /// Ab M4 verliert die naive Mischung ohne die Neuheit der Mission (D-146, A-8):
+    /// gegen Panzer heißt das Aufwerten, „Mix ohne Aufwertung“ muss nicht mehr gewinnen.
+    @Test("Mischungen mit Aufwertung gewinnen, jede Monokultur verliert, auch aufgewertet")
     func outcomes() throws {
-        for name in ["Mix mit Aufwertung", "Mix ohne Aufwertung", "Mix mit Bank und Aufwertung"] {
+        for name in ["Mix mit Aufwertung", "Mix mit Bank und Aufwertung"] {
             #expect(sim.play(try order(name)).state.outcome == .won, "\(name)")
         }
         for name in ["Nur Wachtürme", "Nur Wachtürme, aufgewertet", "Nur Blitz", "Nur Blitz, aufgewertet"] {
