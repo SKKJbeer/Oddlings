@@ -42,6 +42,7 @@ zusätzlich im Projektchat. Kurzstand: [status.md](status.md), Pakete im Einzeln
 | S33 | Wo Moorhexe und Pilzbalg auftreten (Entscheidungskarte seit 17.11.) | Thread „Moorhexe und Pilzbalg einbauen“, [Konzept](../konzepte/a-6-heiler-und-teiler.md) | nichts, gebaut ist die Empfehlung (0.42.0, D-177) | Hexe in M6a, Balg in M6b, M7 stellt beide früh vor |
 | S34 | **Urteil am Gerät: Mission 1 auf AAA-Niveau** (D-142) mit Bau 66 (0.45.0): Laufen, Bauen, Diorama, 3D-Gegner, Kopfleiste, Effekte | Thread „Kopfleiste und Effekte veredeln (A-5 Teil 2)“, [Review](../konzepte/aaa-review.md) | nichts mehr: Steffen hat am 30.11.2026 mit „mach weiter“ A-6 und A-7 freigegeben | Mission 1 einmal ganz spielen, einmal 2× schnell; auf Bauen, Lesbarkeit im Turmhaufen und Kopfleiste achten |
 | S11 | Blitz allein gewinnt Mission 2 und 3 beim ersten Spielen: wann beheben (Entscheidungskarte seit 03.11.) | Haupt-Thread, [Labor](../konzepte/p2-6b-balance-labor.md#erster-lauf-03112026-stufe-pr-164-läufe-etwa-25-sekunden) | nichts, gebaut ist die Empfehlung (P2-11, D-075) | Jetzt, als eigenes Paket |
+| S40 | Wie fordernd Region 1 mit A-8 wird (Entscheidungskarte seit 01.12.) | Thread „Gelände und Schwierigkeit in Region 1 bauen“, [Konzept](../konzepte/a-8-schwierigkeit-und-wellenbogen.md) | nichts, gebaut wird die Empfehlung | Zielkurve wie D-146 |
 
 ## Als Nächstes
 
