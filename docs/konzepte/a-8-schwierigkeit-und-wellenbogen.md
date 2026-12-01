@@ -131,7 +131,9 @@ Ob die Kurve sich so anfühlt, bleibt [HYPOTHESE] bis zu Steffens Spiel.
 ## Risiken und Offenes
 
 - Die Reserve misst den gierigen Bot, nicht Steffen. Ob es sich fordernd anfühlt, zeigt
-  sein Spiel; die Kurve bleibt [HYPOTHESE].
+  sein Spiel; die Kurve bleibt [HYPOTHESE]. Steffen am 01.12.2026 nach Karte S40 und
+  Spieltest auf Bau 78/79 (vor A-8): „soweit gut“. Das Urteil über die schwereren Wellen
+  steht mit Bau 80 (0.59.0) und dem Bau von 0.59.1 aus.
 - Der Menschenbot verliert seine Leben in den ersten Wellen. Ob das an den Wellen liegt oder
   an seiner Bauweise (er reagiert langsam und streut die Plätze), ist offen.
 - Der Zufallsbot gewinnt in M4 bis M7 keinen Lauf (neu in M5a); die Prüfung „jeder Turm
