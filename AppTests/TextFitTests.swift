@@ -141,4 +141,19 @@ final class TextFitTests: XCTestCase {
         let room = BattleStyle.forecastEntry - BattleStyle.forecastIcon - 2  // Abstand im HStack des Zettels
         try assertFits(["\(most)"], .display, 15, in: room, "Anzahl auf dem Zettel")
     }
+
+    /// Die Kennung im Knoten der Regionskarte passt in den Kreis (0.58.1): „Sumpfpfad II“
+    /// lief über Kreis und Nachbarknoten.
+    func testCampaignNodeLabelsFitTheCircle() throws {
+        let campaign = try CampaignConfig.regionOne()
+        for node in campaign.nodes {
+            let size: CGFloat = switch node.kind {
+            case .main: CampaignStyle.mainNode
+            case .boss: CampaignStyle.bossNode
+            case .side: CampaignStyle.sideNode
+            }
+            try assertFits([CampaignTexts.short(node.id)], .display, size * CampaignStyle.nodeLabelScale,
+                           in: size - CampaignStyle.ring * 2, "Knoten \(node.id)")
+        }
+    }
 }
