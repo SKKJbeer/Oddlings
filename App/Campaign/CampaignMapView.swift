@@ -268,7 +268,10 @@ private struct NodeButton: View {
                             .foregroundStyle(state == .completed(stars: stars) ? CampaignStyle.ink : CampaignStyle.woodDark.opacity(0.8))
                     } else {
                         Text(CampaignTexts.short(node.id))
-                            .font(UITheme.display(size * 0.42))
+                            .font(UITheme.display(size * CampaignStyle.nodeLabelScale))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
+                            .frame(maxWidth: size - CampaignStyle.ring * 2)
                             .foregroundStyle(CampaignStyle.ink)
                     }
                 }

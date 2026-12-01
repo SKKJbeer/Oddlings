@@ -41,6 +41,8 @@ enum CampaignStyle {
     static let starSize: CGFloat = 13
     static let trailWidth: CGFloat = 5
     static let ring: CGFloat = 4
+    /// Schriftgröße der Kennung im Knoten, als Anteil des Knotens.
+    static let nodeLabelScale: CGFloat = 0.42
     static let pulse: Double = 1.4
     static func raceSymbol(_ race: Race) -> String {
         switch race {

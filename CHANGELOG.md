@@ -11,7 +11,21 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - Ein Eintrag, der nichts an der App ändert (nur Dokumente), hebt die Version
   nicht und löst keinen Bau aus. Dort steht „Dokumente, kein Bau“ (D-023).
 
-## 0.58.0 – 30.11.2026 (A-7: Gelände in Region 1)
+## 0.58.1 – 01.12.2026 (Korrektur: Namen auf der Regionskarte)
+
+### Behoben
+- Auf der Regionskarte stand in den Knoten von Mission 5a, 5b, 6a und 6b der ganze Name
+  („Sumpfpfad II“) in voller Größe. Er lief über den Kreis und über den Nachbarknoten.
+  Im Kreis steht jetzt die Kennung wie bei den anderen Missionen („5a“, „6b“), der Name
+  steht in der Tafel rechts und bleibt der Name für VoiceOver. Als Netz schrumpft die
+  Kennung, falls sie doch einmal nicht passt.
+
+### Tests
+- `TextFitTests.testCampaignNodeLabelsFitTheCircle`: Jede Kennung passt mit der echten
+  Schrift in den inneren Kreis ihres Knotens. Mit den alten Namen rot (gemessen mit
+  Lilita One: „Sumpfpfad II“ braucht 127 pt, „Ruinen“ 65 pt, der Kreis hat 44 pt).
+
+## 0.58.0 – 30.11.2026 (A-7: Gelände in Region 1) · Bau 78 VALID
 
 ### Neu
 - **Anhöhe und Furt stehen in den Missionen** (A-7,

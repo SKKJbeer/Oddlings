@@ -44,10 +44,10 @@ enum CampaignTexts {
         }
     }
 
-    /// Kurzer Name für Knoten und Sperrgründe.
+    /// Kennung im Knoten der Karte: Nummer mit Buchstabe („5a“). Der Name steht in
+    /// der Tafel daneben; im Kreis lief „Sumpfpfad II“ über Kreis und Nachbarn (0.58.1).
     static func short(_ id: String) -> String {
         switch id {
-        case "m5a", "m6a", "m5b", "m6b": name(id)
         case "n1": "N1"
         case "n2": "N2"
         default: id.dropFirst().description

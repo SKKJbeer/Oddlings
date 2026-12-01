@@ -189,7 +189,8 @@ Erscheint als Tafel über der stehenden Karte, ohne Ladezeit.
 Gemalte Region 1 nach K4 (D-027): sieben Hauptmissionen mit Gabelung nach
 Mission 4 (Sumpfpfad oder Ruinen, beide führen zum Boss), zwei Nebenmissionen
 als Rauten, die sich ab 6 und ab 15 Sternen öffnen (gedimmt bis dahin), Bossknoten.
-Sternsumme der Region oben neben dem Namen. Sterne unter erledigten Knoten. Rechts die Missionstafel: Art, Name,
+Sternsumme der Region oben neben dem Namen. Im Knoten steht nur die Kennung („1“, „5a“, „N1“),
+der Name steht in der Tafel (0.58.1). Sterne unter erledigten Knoten. Rechts die Missionstafel: Art, Name,
 Sterne, kurzer Satz, „Neu: Panzerbestie" (eine Neuheit je Mission, wie in 02
 und Marktanalyse 2 „Lehren ohne Text"), Starten unten rechts. Namen im Entwurf
 sind Platzhalter. Umfang und Regeln stehen in [05](05-campaign-and-progression.md).
