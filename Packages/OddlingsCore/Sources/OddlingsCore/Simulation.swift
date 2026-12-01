@@ -213,7 +213,7 @@ public struct Simulation: Sendable {
                 return events.append(.commandRejected(command, reason: .abilityNotReady))
             }
             // Mehrere Wege (D-246): Die Stelle rastet am nächsten Punkt irgendeines Wegs ein.
-            let (center, _, along) = map.nearestOnPaths(to: point)
+            let (center, snapped, along) = map.nearestOnPaths(to: point)
             guard center.distance(to: point) <= ability.snapDistance else {
                 return events.append(.commandRejected(command, reason: .notOnPath))
             }
@@ -228,7 +228,10 @@ public struct Simulation: Sendable {
                 // vorbei sind, wäre keine Planung, sondern Glück.
                 let until = state.tick + ticks(ability.duration ?? 0)
                 var barrier = Barrier(distance: along, untilTick: until)
-                if map.routes.count > 1 { barrier.routeDistances = barrierDistances(at: center) }
+                if map.routes.count > 1 {
+                    barrier.routeDistances = barrierDistances(at: center)
+                    if snapped != 0 { barrier.route = snapped }
+                }
                 state.ability.barrier = barrier
                 events.append(.abilityCast(center: center, impactTick: state.tick))
                 events.append(.barrierRaised(distance: along, untilTick: until))

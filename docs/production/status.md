@@ -10,9 +10,6 @@ davor 0.27.0 (Wahl zwischen zwei Spezialisierungen, Mission 6a „Sumpfpfad II�
 
 ## Wartet auf dich
 
-0. Woher die nächste Welle kommt, wenn es zwei Eingänge gibt: Entscheidungskarte S41 im
-   Thread „Mehrere Wege in Region 1 bauen“. Gebaut wird die Empfehlung: Der Zettel der
-   Wellenvorschau nennt den Eingang, am Eingang leuchtet ein Pfeil.
 0. Wo Moorhexe und Pilzbalg auftreten: Entscheidungskarte S33 im Thread „Moorhexe und
    Pilzbalg einbauen“. Gebaut ist die Empfehlung: Hexe in M6a, Balg in M6b, beide in M7
    früh einzeln vorgestellt (0.42.0, D-177).

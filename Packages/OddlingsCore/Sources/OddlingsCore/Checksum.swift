@@ -90,6 +90,7 @@ extension GameState {
             sum.add(1)
             sum.add(barrier.distance)
             sum.add(barrier.untilTick)
+            if let route = barrier.route { sum.add(route) }
             for along in barrier.routeDistances ?? [] {
                 if let along { sum.add(1); sum.add(along) } else { sum.add(0) }
             }

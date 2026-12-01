@@ -92,7 +92,10 @@ public struct SuspendedBattle: Codable, Equatable, Sendable {
             check(strike.impactTick >= s.tick, "Einschlag in der Vergangenheit")
         }
         if let barrier = s.ability.barrier {
-            check(barrier.distance.isFinite && barrier.distance >= 0 && barrier.distance <= sim.map.path.length,
+            let route = barrier.route ?? 0
+            check((0..<routes).contains(route), "Mauer auf Weg \(route)")
+            let length = route >= 0 && route < routes ? sim.map.routes[route].length : 0
+            check(barrier.distance.isFinite && barrier.distance >= 0 && barrier.distance <= length,
                   "Mauer \(barrier.distance)")
             if let along = barrier.routeDistances {
                 check(along.count == routes, "Mauer auf \(along.count) Wegen")

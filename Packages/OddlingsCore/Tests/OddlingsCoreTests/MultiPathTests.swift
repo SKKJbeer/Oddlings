@@ -155,6 +155,16 @@ struct MultiPathTests {
         #expect(apart.ability.barrier?.routeDistances == [5, nil])
         for _ in 0..<59 { sim.step(&apart) }
         #expect((enemy(1, in: apart)?.distance ?? 0) > 2.9)
+
+        // Auf Weg 1 eingerastet: Strecke und Weg gelten für Weg 1, Weg 0 läuft frei.
+        var south = game([onSouth(1, at: 5), TestConfig.enemy(2, at: 5)], sim: sim)
+        sim.step(&south, commands: [.useAbility(Point(x: 20.4, y: 5))])
+        #expect(south.ability.barrier?.route == 1)
+        #expect(south.ability.barrier?.distance == 6.5)
+        #expect(south.ability.barrier?.routeDistances == [nil, 6.5])
+        for _ in 0..<59 { sim.step(&south) }
+        #expect(enemy(1, in: south)?.distance == 6.5)
+        #expect((enemy(2, in: south)?.distance ?? 0) > 6.9)
     }
 
     @Test("Prüfsumme unterscheidet den Weg; ein Weg 0 ändert sie nicht")

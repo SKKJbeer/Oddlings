@@ -129,7 +129,7 @@ Spielstand mit `route` außerhalb der Wege wird verworfen wie jeder ungültige S
 
 | Nr. | Was | Stand |
 |---|---|---|
-| D-243 | Woher die Welle kommt, sieht der Spieler wie (Karte S41) | wartet auf Steffen, gebaut wird die Empfehlung A |
+| D-243 | Woher die Welle kommt, sieht der Spieler wie (Karte S41) | entschieden: A „Zettel und Pfeil“ (Steffen, 01.12.2026) |
 | D-244 | Weg je Gruppe statt je Welle | Claude, umkehrbar |
 | D-245 | Wege teilen sich nie | Claude, umkehrbar |
 | D-246 | Fähigkeiten wirken an einer Stelle der Welt | Claude, umkehrbar |

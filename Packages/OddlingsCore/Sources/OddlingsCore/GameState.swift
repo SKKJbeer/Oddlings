@@ -165,6 +165,8 @@ public struct Barrier: Codable, Equatable, Sendable {
     /// der nicht an ihr vorbeiführt. Fehlt das Feld, hat die Mission nur einen Weg und
     /// `distance` gilt für ihn.
     public var routeDistances: [Double?]? = nil
+    /// Weg, auf dem die Mauer eingerastet ist und auf dem `distance` gilt; nil heißt Weg 0.
+    public var route: Int? = nil
 
     /// Stelle der Mauer auf einem Weg; nil, wenn sie dort niemanden aufhält.
     public func distance(onRoute route: Int?) -> Double? {
