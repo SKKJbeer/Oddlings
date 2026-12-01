@@ -408,6 +408,31 @@ Keine Verletzung. Die größte Abweichung trifft die schwächste Bauweise, die o
 die Mix-Bauweisen bleiben gleich. Die Warnung „kein Zufallslauf gewonnen“ stand für M5b und
 M6a schon vorher im Bericht. Menschenbot beim ersten Spielen: M5b 83 %, M6a 75 %.
 
+### Zwei Eingänge in Mission 6a (A-9, 0.60.0) [HYPOTHESE]
+
+Werte in `mission-06a.json`. Ein zweiter Weg kommt von Süden (x 6,5) und trifft den alten
+vor der östlichen Kehre (8,5 | 7,5); ab dort laufen beide gemeinsam. Weg je Gruppe (D-244):
+Welle 1 bis 3 nur Westen, ab Welle 4 kommt je Welle eine oder zwei Arten von Süden (Flitzer
+in 4, 6, 7, 9, 10; Panzerbestien in 5, 8, 10; Moorhexen in 6, 8, 9). Anzahl und Arten der
+Gruppen sind unverändert.
+
+Mit zwei Eingängen war M6a deutlich schwerer (Reserve der besten Bauweise 1,02, Kurve 1,20).
+Alle Leben ×0,85, Wellen 1 bis 6 darauf ×1,03:
+
+| | 0.59.1 | 0.60.0 |
+|---|---|---|
+| Reserve beste Bauweise, Mittel der Völker | 1,29 | 1,19 (Zwerge 1,16, Elfen 1,22; Kurve 1,20) |
+| Menschenbot beim ersten Spielen | 50 % | 58 % (Ziel 45 %) |
+| `wege|m6a` | – | jeder Weg hat in Siegen einen Turm in Reichweite |
+
+Die Form der Wahl dreht sich (Karte S42, D-247): Mit einem Weg lagen die Sumpfformen vorn
+(ohne Volk 1,108 gegen Ruinen 1,026), mit zwei Eingängen in acht geprüften Verteilungen der
+Gruppen die Ruinenformen (heute ohne Volk Sumpf 1,081, Ruinen 1,115, frei 1,108, Stufe 2
+0,883). Reichweite deckt beide Wege an der Mündung. Steffen hat entschieden, dass M6a damit
+das Teilen lehrt; die passende Form lehren M5a, M5b und M6b. Unverändert: Blitz allein
+verliert (D-075), Monokulturen verlieren beim ersten Spielen. Warnungen wie vorher: kein
+Zufallslauf gewinnt, nur `kehre-ost` trägt einen Sieg als Schwerpunkt.
+
 ### Schwierigkeit und Wellenbogen (A-8, 0.59.0) [HYPOTHESE]
 
 Die Wellen 7 bis 10 sind schwerer, in M5b die Wellen 2 bis 4 etwas leichter

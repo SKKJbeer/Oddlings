@@ -120,15 +120,38 @@ def bildflaeche(ding, kosinus):
     return (x - r, y - r * 0.6 - h * kosinus, x + r, y + r * 0.6)
 
 
-def verdeckt(flaeche, weglinie, inseln, festung):
-    """True, wenn die Fläche Weg, Insel oder Festungsplatz berührt."""
+def wegeabstand(wege, x, y):
+    """Kleinster Abstand zu irgendeinem der Wege (A-9)."""
+    return min(wegabstand(w, x, y) for w in wege)
+
+
+def zweig(pfad, haupt, W, H, MX, MY):
+    """Weiterer Weg (A-9) bis dahin, wo er auf den Hauptweg trifft; davor bis über
+    den Rand des Bilds verlängert, damit er aus dem Wald kommt wie der Hauptweg."""
+    teil = [tuple(pfad[0])]
+    for p in pfad[1:]:
+        teil.append(tuple(p))
+        if wegabstand(haupt, *p) < 1e-6:
+            break
+    (ax, ay), (bx, by) = teil[0], teil[1]
+    lang = math.dist(teil[0], teil[1])
+    ex, ey = (ax - bx) / lang, (ay - by) / lang
+    t = 0.0
+    while -MX <= ax + ex * t <= W + MX and -MY <= ay + ey * t <= H + MY:
+        t += 0.05
+    teil[0] = (ax + ex * (t + 0.35), ay + ey * (t + 0.35))
+    return teil
+
+
+def verdeckt(flaeche, wege, inseln, festung):
+    """True, wenn die Fläche einen Weg, eine Insel oder den Festungsplatz berührt."""
     x0, y0, x1, y1 = flaeche
     for px in (x0, (x0 + x1) / 2, x1):
         for py in (y0, (y0 + y1) / 2, y1):
-            if wegabstand(weglinie, px, py) < WEG_FREI:
+            if wegeabstand(wege, px, py) < WEG_FREI:
                 return True
     # Kante des Rechtecks gegen jede Weg-Stützstelle (Rechteck größer als die Wegbreite)
-    for wx, wy in weglinie:
+    for wx, wy in (p for w in wege for p in w):
         if x0 - WEG_FREI < wx < x1 + WEG_FREI and y0 - WEG_FREI < wy < y1 + WEG_FREI:
             return True
     for cx, cy in inseln:
@@ -153,6 +176,10 @@ def plane(mission, ort, ziel, C=96):
     fest = (lage["fuss"][0], lage["fuss"][1], 1.7)  # Festungsplatz
     # Der Weg endet im Tor (D-194), nicht hinter der Burg.
     weglinie = gerundet([(HOEHLE_X - 0.35, pfad[0][1])] + pfad[1:-1] + [lage["tor"]])
+    # Weitere Eingänge (A-9): jeder Weg aus der Missionsdatei kommt durch eine Öffnung im
+    # Wald und mündet in den Hauptweg; alle Wege zusammen halten Wald und Dinge frei.
+    alle = [pfad] + [[tuple(p) for p in w] for w in karte.get("paths", [])]
+    weglinien = [weglinie] + [gerundet(zweig(w, pfad, W, H, MX, MY)) for w in alle[1:]]
     inseln = inselzellen(karte)
     rnd = random.Random(o.get("seed", 7))
 
@@ -160,7 +187,7 @@ def plane(mission, ort, ziel, C=96):
     dinge = []
 
     def frei(d):
-        if verdeckt(bildflaeche(d, kos), weglinie, inseln, fest):
+        if verdeckt(bildflaeche(d, kos), weglinien, inseln, fest):
             return False
         # Nichts steht auf der Mauer oder verdeckt sie mit der Krone.
         x0, y0, x1, y1 = bildflaeche(d, kos)
@@ -183,7 +210,7 @@ def plane(mission, ort, ziel, C=96):
     saum = [(x + 0.5, y + 0.5) for y in range(-MY, H + MY) for x in range(-MX, W + MX)
             if not im_feld(x + 0.5, y + 0.5) and -1.6 < x < W + 0.6 and -1.4 < y < H + 0.6]
     feld = [(x + 0.5, y + 0.5) for y in range(H) for x in range(W)
-            if (x, y) not in inseln and wegabstand(pfad, x + 0.5, y + 0.5) >= 0.9]
+            if (x, y) not in inseln and wegeabstand(alle, x + 0.5, y + 0.5) >= 0.9]
     for art, anzahl, (hmin, hmax), rf, wo in o.get("ortsteile", []):
         orte = saum if wo == "rand" else feld
         for _ in range(anzahl * 20):
@@ -209,7 +236,7 @@ def plane(mission, ort, ziel, C=96):
             dinge.append(d)
     # Landschaft zwischen den Inseln (G2): nur auf Zellen, die weder Weg noch Insel sind
     landschaft = [(x, y) for y in range(H) for x in range(W)
-                  if (x, y) not in inseln and wegabstand(pfad, x + 0.5, y + 0.5) >= 0.9]
+                  if (x, y) not in inseln and wegeabstand(alle, x + 0.5, y + 0.5) >= 0.9]
     for art, anzahl, (hmin, hmax), rf in o["landschaft"]:
         for _ in range(anzahl * 12):
             if sum(1 for d in dinge if d["art"] == art) >= anzahl:
@@ -244,7 +271,7 @@ def plane(mission, ort, ziel, C=96):
                         stein["hoehe"] = o.get("anhoehe", ANHOEHE)
                     dinge.append(stein)
 
-    for (ax, ay), (bx, by) in zip(weglinie, weglinie[1:]):
+    for (ax, ay), (bx, by) in ((a, b) for w in weglinien for a, b in zip(w, w[1:])):
         lang = math.dist((ax, ay), (bx, by))
         if lang < 1e-6:
             continue
@@ -266,6 +293,7 @@ def plane(mission, ort, ziel, C=96):
         "breite": W, "hoehe": H, "rand": [MX, MY], "px": C, "bild": [BB, HH],
         "inselhoehe": o["inselhoehe"], "anhoehe": o.get("anhoehe", ANHOEHE),
         "furten": karte.get("fords", []), "weglinie": [[round(a, 4), round(b, 4)] for a, b in weglinie],
+        "weglinien": [[[round(a, 4), round(b, 4)] for a, b in w] for w in weglinien],
         "inseln": karte.get("zones", []), "festung": list(fest), "dinge": dinge,
         "tor": list(lage["tor"]), "blick": list(lage["blick"]), "inselecke": INSEL_ECKE,
         "mauern": [[[round(a, 3), round(b, 3)] for a, b in gerundet(m, 0.3)] for m in lage["mauern"]], "farben": o["farben"],
@@ -325,14 +353,16 @@ def boden(plan, o, ziel, rnd):
     bild.paste(gras, (0, 0), offen.filter(ImageFilter.GaussianBlur(C * 0.3)))
 
     rauschen = Image.effect_noise((BB // 12, HH // 12), 70).resize((BB, HH), Image.BICUBIC)
-    linie = [at(*p) for p in plan["weglinie"]]
+    wege = plan.get("weglinien", [plan["weglinie"]])
+    linien = [[at(*p) for p in w] for w in wege]
 
     def wegmaske(breite):
         m = Image.new("L", (BB, HH), 0)
-        ImageDraw.Draw(m).line(linie, fill=255, width=round(breite), joint="curve")
         r = breite / 2
-        for x, y in (linie[0], linie[-1]):
-            ImageDraw.Draw(m).ellipse((x - r, y - r, x + r, y + r), fill=255)
+        for linie in linien:
+            ImageDraw.Draw(m).line(linie, fill=255, width=round(breite), joint="curve")
+            for x, y in (linie[0], linie[-1]):
+                ImageDraw.Draw(m).ellipse((x - r, y - r, x + r, y + r), fill=255)
         return m
 
     furche = wegmaske(C * (WEGBREITE + 0.25)).filter(ImageFilter.GaussianBlur(C * 0.06))
@@ -380,7 +410,7 @@ def boden(plan, o, ziel, rnd):
                 t = (k + 0.5) / (max(rb, rh) * 4)
                 px, py = (rx + rb * t, ry + rh / 2) if rb >= rh else (rx + rb / 2, ry + rh * t)
                 px += rnd.uniform(-0.18, 0.18); py += rnd.uniform(-0.18, 0.18)
-                if wegabstand(plan["weglinie"], px, py) > WEGBREITE / 2:
+                if wegeabstand(wege, px, py) > WEGBREITE / 2:
                     continue
                 g = rnd.randint(132, 170)
                 steine.ellipse((*at(px - 0.09, py - 0.06), *at(px + 0.09, py + 0.06)), fill=(g, g - 4, g - 12))

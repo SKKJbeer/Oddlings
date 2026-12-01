@@ -134,3 +134,32 @@ Spielstand mit `route` außerhalb der Wege wird verworfen wie jeder ungültige S
 | D-245 | Wege teilen sich nie | Claude, umkehrbar |
 | D-246 | Fähigkeiten wirken an einer Stelle der Welt | Claude, umkehrbar |
 | D-247 | M6a lehrt Teilen: Mit zwei Eingängen liegen die Ruinenformen (Reichweite) vor den Sumpfformen; die passende Form lehren M5a, M5b und M6b (Karte S42) | entschieden: Steffen, 01.12.2026 |
+
+## Nachtrag 0.60.0: Regel und Mission 6a
+
+**Weg in M6a.** Weg 1 kommt von Süden bei x 6,5 und mündet bei (8,5 | 7,5) vor der östlichen
+Kehre in den alten Weg; das Stück bis zur Torburg teilen sich beide. Welle 1 bis 3 kommen nur
+von Westen, damit der Spieler erst baut wie gewohnt; ab Welle 4 schickt jede Welle eine oder
+zwei Gruppen von Süden. Zahlen und Ergebnis der Prüfung:
+[04, Zwei Eingänge in Mission 6a](../game-design/04-economy-and-balance.md#zwei-eingänge-in-mission-6a-a-9-0600-hypothese).
+
+**Was das Spiel lehrt (D-247).** Mit zwei Eingängen liegen in M6a die Ruinenformen
+(Reichweite) vor den Sumpfformen: Wer an der Mündung baut, deckt beide Wege. Steffen hat auf
+Karte S42 entschieden, dass M6a so das Teilen und Bündeln lehrt; die passende Form lehren
+M5a, M5b und M6b. `MissionSixTests` verlangt für M6a: Ruinen- und freie Formen mindestens
+so gut wie Sumpf, die bessere Wahl 0,05 vor Stufe 2.
+
+**Darstellung (D-243).** Der Zettel der Wellenvorschau hat je Art und Eingang einen Eintrag
+mit einem kleinen Pfeil in Laufrichtung unten am Bild (höchstens vier Einträge statt drei);
+VoiceOver liest „20 Flitzer von Süden“. Der Eingang ist der Kartenrand, an dem der Weg
+beginnt. Solange eine Welle wartet, leuchtet an jedem Eingang, an dem sie kommt, ein
+goldener Pfeil auf dem Weg, kurz hinter dem Waldrand; bei „Bewegung reduzieren“ ohne Atmen.
+Mit einem Weg gibt es weder Pfeil noch Eingang am Zettel. Der Pfeil ist vorerst eine Form in
+den Farben der Schilder; ein gemalter Pfeil kann ihn ersetzen, ohne die Regel zu ändern.
+
+**Diorama.** `plan.py` zeichnet jeden Weg aus der Missionsdatei: weitere Wege kommen durch
+eine eigene Öffnung im Wald und münden in den Hauptweg; Wald, Dinge und Grasbüschel halten
+Abstand zu allen Wegen. Herkunft des Bilds: `art/karten/ENTSTEHUNG.md`.
+
+**Nicht geändert.** Missionen ohne `paths` laufen bitgleich zu 0.59 (alle Erstspiele mit
+gleicher Prüfsumme), die Wegvorschläge in `art/karten/wegvorschlaege/` tragen die Wege mit.

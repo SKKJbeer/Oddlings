@@ -35,6 +35,35 @@ final class BattleSceneTests: XCTestCase {
         XCTAssertEqual(model.state, model.sim.newGame(seed: 1))
     }
 
+    /// A-9, D-243: In M6a steht an jedem Eingang ein Pfeil. Er leuchtet nur,
+    /// solange eine Welle auf seinem Weg wartet; mit einem Weg gibt es keinen.
+    func testEntranceArrowGlowsWhileItsWaveWaits() throws {
+        XCTAssertTrue(BattleScene(model: BattleModel(config: try BalanceConfig.missionOne(), seed: 1, autoplay: false))
+            .entranceArrows.isEmpty)
+        let config = try BalanceConfig.bundledMission(named: "mission-06a")
+        let model = BattleModel(config: config, seed: 1, autoplay: true)
+        let controller = BattleController(model: model, interactive: false)
+        let scene = BattleScene(model: model)
+        scene.controller = controller
+        XCTAssertEqual(scene.entranceArrows.count, 2)
+        let frameTime = 1 / Double(config.simulation.ticksPerSecond)
+        var seen: [[Bool]] = []
+        var frames = 0
+        while !model.state.isOver && frames < 200_000 {
+            scene.frame(after: frameTime)
+            let shown = scene.entranceArrows.map { !$0.isHidden }
+            if model.state.nextWaveTick == nil {
+                XCTAssertEqual(shown, [false, false], "Bild \(frames): keine wartende Welle")
+            } else if let forecast = controller.forecast {
+                XCTAssertEqual(shown, [forecast.routes.contains(0), forecast.routes.contains(1)], "Bild \(frames)")
+                if !seen.contains(shown) { seen.append(shown) }
+            }
+            frames += 1
+        }
+        XCTAssertTrue(seen.contains([true, true]), "eine Welle von beiden Seiten: \(seen)")
+        XCTAssertTrue(seen.contains([true, false]), "die ersten Wellen nur von Westen: \(seen)")
+    }
+
     /// 2× heißt doppelt so viele feste Schritte, nicht größere (Architekturregel 5).
     func testDoubleSpeedTakesTwiceTheSteps() throws {
         let config = try BalanceConfig.missionOne()

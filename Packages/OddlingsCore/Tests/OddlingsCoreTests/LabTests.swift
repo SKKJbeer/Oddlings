@@ -120,6 +120,26 @@ struct LabTests {
         #expect(!findings.contains { $0.level == .failure && ["inseln|m1", "vielfalt|m1", "spitze|m1"].contains($0.id) })
     }
 
+    @Test("Mehrere Wege: ein Weg ohne Turm in Reichweite in allen Siegen ist eine Warnung (A-9)")
+    func idleRouteWarns() throws {
+        let play = try #require(try FirstPlay.all(races: [.dwarves]).first { $0.node == "m6a" })
+        #expect(play.mission.map.allPaths.count == 2)
+        func level(_ covers: [[Bool]]) -> LabFinding.Level? {
+            let records = covers.map { cover -> LabRecord in
+                var win = record(.random, "0", won: true)
+                win.node = "m6a"
+                win.routeCover = cover
+                return win
+            }
+            var targets = lab
+            targets.known = []
+            return Lab.evaluate(records, plays: [play], lab: targets).first { $0.id == "wege|m6a" }?.level
+        }
+        #expect(level([[true, false], [true, false]]) == .warning, "den Süden verteidigt niemand")
+        #expect(level([[true, false], [false, true]]) == .ok, "jeder Weg in irgendeinem Sieg")
+        #expect(level([[true, true]]) == .ok)
+    }
+
     @Test("Schwierigkeitskurve: Reserve fern der Kurve wird rot, nah daran schweigt (A-8)")
     func difficultyCurveHolds() throws {
         let play = try #require(try FirstPlay.all(races: [.dwarves]).first)

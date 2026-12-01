@@ -297,7 +297,7 @@ final class BattleController {
     /// etwas verspricht, das abgelehnt wird.
     func snappedTarget(for point: Point) -> Point? {
         guard let ability = model.sim.config.ability else { return nil }
-        let center = map.path.nearestPoint(to: point)
+        let center = map.nearestOnPaths(to: point).point
         return center.distance(to: point) <= ability.snapDistance ? center : nil
     }
 
@@ -594,7 +594,8 @@ final class BattleController {
             let perSecond = model.sim.config.simulation.ticksPerSecond
             return (ticks + perSecond - 1) / perSecond
         }
-        let next = seconds == nil ? nil : WaveForecast(waves: model.sim.config.waves, index: state.waveIndex + 1)
+        let next = seconds == nil ? nil : WaveForecast(waves: model.sim.config.waves, index: state.waveIndex + 1,
+                                                           map: model.sim.config.map)
         if forecast != next { forecast = next }
         if secondsToNextWave != seconds {
             // Ein Countdown beginnt, wo die Restzeit springt statt sinkt.

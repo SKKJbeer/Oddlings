@@ -182,11 +182,23 @@ enum BattleTexts {
 
     /// Was VoiceOver am Zettel liest: „Welle 2: 8 Plünderer, 4 Flitzer, neu: Flitzer“.
     static func forecast(_ forecast: WaveForecast) -> String {
-        let parts = forecast.entries.map { enemy($0.kind, count: $0.count) }.joined(separator: ", ")
+        let parts = forecast.entries.map { entry in
+            let name = enemy(entry.kind, count: entry.count)
+            return entry.entrance.map { "\(name) \(from($0))" } ?? name
+        }.joined(separator: ", ")
         let fresh = forecast.entries.filter(\.isNew).map { enemy($0.kind, count: $0.count) }
         let named = waveRole(forecast.role).map { "\(nextWaveShort(forecast.wave + 1)), \($0)" }
         let head = "\(named ?? nextWaveShort(forecast.wave + 1)): \(parts)"
         return fresh.isEmpty ? head : "\(head), neu: \(fresh.joined(separator: ", "))"
+    }
+    /// Eingang am Zettel für VoiceOver (A-9, D-243): „16 Flitzer von Süden“.
+    static func from(_ entrance: Entrance) -> String {
+        switch entrance {
+        case .west: "von Westen"
+        case .east: "von Osten"
+        case .north: "von Norden"
+        case .south: "von Süden"
+        }
     }
     /// Gelände (A-6, D-231): kurz genug für die Kachel der Reichweite.
     static let heightName = "Anhöhe"

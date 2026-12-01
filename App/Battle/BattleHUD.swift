@@ -532,7 +532,7 @@ struct WaveForecastTag: View {
 
     var body: some View {
         HStack(spacing: BattleStyle.forecastSpacing) {
-            ForEach(forecast.entries, id: \.kind) { entry in
+            ForEach(Array(forecast.entries.enumerated()), id: \.offset) { _, entry in
                 HStack(spacing: 2) {
                     EnemyPicture(kind: entry.kind)
                         .frame(width: BattleStyle.forecastIcon, height: BattleStyle.forecastIcon)
@@ -545,6 +545,19 @@ struct WaveForecastTag: View {
                                     .background(Circle().fill(UITheme.heart))
                                     .overlay(Circle().strokeBorder(UITheme.outline, lineWidth: 1.5))
                                     .offset(x: 4, y: -3)
+                            }
+                        }
+                        .overlay(alignment: .bottomLeading) {
+                            // Eingang (A-9, D-243): wohin die Gruppe hereinläuft.
+                            if let entrance = entry.entrance {
+                                Image(systemName: entrance.symbol)
+                                    .font(.system(size: 8, weight: .black))
+                                    .foregroundStyle(UITheme.outline)
+                                    .frame(width: 13, height: 13)
+                                    .background(Circle().fill(UITheme.cream))
+                                    .overlay(Circle().strokeBorder(UITheme.outline, lineWidth: 1.5))
+                                    .offset(x: -4, y: 3)
+                                    .accessibilityIdentifier("hud.forecast.entrance")
                             }
                         }
                     Text("\(entry.count)")
