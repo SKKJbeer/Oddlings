@@ -24,7 +24,7 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
   liegt die passende Spezialisierung mindestens 0,02 (statt 0,05) vor Stufe 2; die beste
   Mischung beim ersten Spielen braucht Kurve minus 0,1, höchstens 1,1.
 
-## 0.59.0 – 01.12.2026 (A-8: Schwierigkeit und Wellenbogen)
+## 0.59.0 – 01.12.2026 (A-8: Schwierigkeit und Wellenbogen) · Bau 80 VALID
 
 ### Geändert
 - Die Wellen 7 bis 10 haben mehr Leben: M2 ×1,10, M3 ×1,05, M4 ×1,15, M5a ×1,30,
