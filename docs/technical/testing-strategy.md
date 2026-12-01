@@ -10,7 +10,7 @@ Status: **gilt**, umgesetzt bis 0.12.0; Ende-zu-Ende-Tests **[ENTSCHIEDEN D-029]
 | Konfigurationstests | JSON lädt, Validierung greift, ungültige Werte werden abgewiesen | Paket | bei jeder Änderung |
 | Determinismus | Gleiche Befehlsfolge → gleiche Prüfsumme des Endzustands; 1× = 2×; Speichern/Laden mitten in der Welle ändert das Ergebnis nicht | Paket | bei jeder Änderung |
 | Balancetests | Bot-Bauweisen aus der Konfiguration: „Mischung gewinnt", „nur Sporen verliert", Reserve-Grenzen | Paket | bei jeder Änderung an Werten |
-| Balance-Labor | Gierige, zufällige und menschenähnliche Bots spielen jede Mission beim ersten Spielen; rot bei Dominanz, siegreicher Monokultur, ungenutztem Turm, verletzter Invariante; Bericht als Artefakt ([P2-6b](../konzepte/p2-6b-balance-labor.md)) | `oddlings-balance --stufe pr` im Job `core-linux` | bei jedem PR |
+| Balance-Labor | Gierige, zufällige und menschenähnliche Bots spielen jede Mission beim ersten Spielen; rot bei Dominanz, siegreicher Monokultur, ungenutztem Turm, verletzter Invariante, Reserve fern der Schwierigkeitskurve (A-8); Bericht als Artefakt ([P2-6b](../konzepte/p2-6b-balance-labor.md)) | `oddlings-balance --stufe pr` im Job `core-linux` | bei jedem PR |
 | Architekturtest | `OddlingsCore` importiert kein SpriteKit/SwiftUI/UIKit | Paket | bei jeder Änderung |
 | Darstellung | Szene startet, Knotenzahl folgt dem Zustand | XCTest in der App | im CI auf macOS |
 | Oberfläche | Mission starten, Turm bauen, Mission zu Ende spielen (2× Tempo, Bot-Befehle) | XCUITest | im CI, vor TestFlight |
@@ -75,7 +75,10 @@ Status: **gilt**, umgesetzt bis 0.12.0; Ende-zu-Ende-Tests **[ENTSCHIEDEN D-029]
   `WaveRoleTests` (jede Welle eine Rolle, Auftakt vorn, Finale hinten, genau eine
   Spitze, alle neun Missionen gültig). `LabTests.levelDesignWarns` und
   `runMeasuresZonesAndWaves` prüfen die neuen Labor-Kennzahlen (Inseln, Vielfalt,
-  Spitze, D-234). In der App `BuildAidsTests.testForecastMarksPeakAndFinale`,
+  Spitze, D-234). Seit A-8 (0.59.0) dazu `difficultyCurveHolds` (Reserve gegen die Kurve
+  aus `labor.json`, rot außerhalb), `focusIsTheRichestZone` und `finaleCountsAsClimax`;
+  die Missionstests verlangen ab M4 nicht mehr, dass die naive Mischung ohne die Neuheit
+  gewinnt (D-146). In der App `BuildAidsTests.testForecastMarksPeakAndFinale`,
   `TowerStatsTests.testHeightLiftsRangeOnTheSheet`, E2E: der Zettel der ersten Welle
   nennt keine Rolle.
 - Seit A-7 (0.58.0): `RegionTerrainTests` (jede Anhöhe in M4 und M7 sieht mit ihrem Faktor

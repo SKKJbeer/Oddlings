@@ -229,6 +229,16 @@ public enum Lab {
                 findings.append(.init(level: rate + 1e-9 < target ? .warning : .ok, id: "mensch|\(play.node)",
                                       text: "\(play.node): Menschenbot gewinnt \(percent(rate)) beim ersten Spielen, Ziel \(percent(target))"))
             }
+            if let target = targets.difficultyCurve[play.node] {
+                let races = node.reduce(into: [Race]()) { if !$0.contains($1.race) { $0.append($1.race) } }
+                let best = races.compactMap { race in node.filter { $0.bot == .greedy && $0.race == race }.compactMap(\.reserve).max() }
+                if !best.isEmpty {
+                    let mean = best.reduce(0, +) / Double(best.count)
+                    let gap = mean - target
+                    findings.append(.init(level: abs(gap) > targets.curveTolerance + 1e-9 ? .failure : .ok, id: "kurve|\(play.node)",
+                                          text: "\(play.node): Reserve der besten Bauweise \(format(mean)) im Mittel der Völker, Kurve \(format(target)), Abstand \(format(gap)), erlaubt \(format(targets.curveTolerance))"))
+                }
+            }
             let wonRandom = node.filter { $0.bot == .random && $0.won }
             if wonRandom.isEmpty {
                 findings.append(.init(level: .warning, id: "zufall|\(play.node)", text: "\(play.node): kein Zufallslauf gewonnen, Nutzung der Türme nicht messbar"))
@@ -261,12 +271,10 @@ public enum Lab {
                                       + (idle.isEmpty ? "" : ", nie: \(idle.joined(separator: ", "))")))
             var focus: [String] = []
             for win in wins {
-                let total = win.zoneGold.values.reduce(0, +)
-                guard total > 0 else { continue }
-                for zone in zones where Double(win.zoneGold[zone.id] ?? 0) >= targets.focusShare * Double(total)
-                    && !focus.contains(zone.id) {
-                    focus.append(zone.id)
-                }
+                // Schwerpunkt ist die Insel mit dem meisten Gold; bei Gleichstand die erste der Karte.
+                guard let top = zones.max(by: { (win.zoneGold[$0.id] ?? 0) < (win.zoneGold[$1.id] ?? 0) }),
+                      (win.zoneGold[top.id] ?? 0) > 0, !focus.contains(top.id) else { continue }
+                focus.append(top.id)
             }
             findings.append(.init(level: focus.count < targets.focusZones ? .warning : .ok, id: "vielfalt|\(name)",
                                   text: "\(name): \(focus.count) Inseln tragen einen Sieg als Schwerpunkt (\(focus.joined(separator: ", "))), Ziel \(targets.focusZones)"))
@@ -277,10 +285,12 @@ public enum Lab {
             for run in humans {
                 for (wave, lost) in run.livesLostPerWave.enumerated() where wave < danger.count { danger[wave] += lost }
             }
-            let harder = (0..<peak).filter { danger[$0] > danger[peak] }
+            // Der Höhepunkt ist die Spitze oder, mit dem Boss, das Finale danach (A-8, D-241).
+            let climax = (peak..<danger.count).max { danger[$0] < danger[$1] } ?? peak
+            let harder = (0..<peak).filter { danger[$0] >= danger[climax] && danger[$0] > 0 }
             let text = harder.isEmpty
-                ? "\(name): Spitze Welle \(peak + 1) kostet \(danger[peak]) Leben, keine Welle davor mehr"
-                : "\(name): vor der Spitze (Welle \(peak + 1), \(danger[peak]) Leben) kostet Welle \(harder.map { "\($0 + 1)" }.joined(separator: ", ")) mehr"
+                ? "\(name): Höhepunkt Welle \(climax + 1) kostet \(danger[climax]) Leben, keine Welle vor der Spitze so viele"
+                : "\(name): vor der Spitze kostet Welle \(harder.map { "\($0 + 1)" }.joined(separator: ", ")) so viele Leben wie der Höhepunkt (Welle \(climax + 1), \(danger[climax]) Leben) oder mehr"
             findings.append(.init(level: harder.isEmpty ? .ok : .warning, id: "spitze|\(name)", text: text))
         }
         return findings

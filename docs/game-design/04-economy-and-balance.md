@@ -408,6 +408,32 @@ Keine Verletzung. Die größte Abweichung trifft die schwächste Bauweise, die o
 die Mix-Bauweisen bleiben gleich. Die Warnung „kein Zufallslauf gewonnen“ stand für M5b und
 M6a schon vorher im Bericht. Menschenbot beim ersten Spielen: M5b 83 %, M6a 75 %.
 
+### Schwierigkeit und Wellenbogen (A-8, 0.59.0) [HYPOTHESE]
+
+Die Wellen 7 bis 10 sind schwerer, in M5b die Wellen 2 bis 4 etwas leichter
+([Konzept](../konzepte/a-8-schwierigkeit-und-wellenbogen.md), D-241). Gemessen in einem
+Raster aus Labor (Stufe `pr`) und Missionstests; gewählt ist je Mission das schwerste, bei
+dem alle Missionstests halten. Reserve der besten Bauweise im Mittel von Zwergen und Elfen
+und Siegquote des Menschenbots beim ersten Spielen:
+
+| | M2 | M3 | M4 | M5a | M5b | M6a | M6b | M7 |
+|---|---|---|---|---|---|---|---|---|
+| Faktor Wellen 7–10 | 1,10 | 1,05 | 1,15 | 1,30 | 1,35 | 1,04 | 1,00 | 1,25 |
+| Reserve 0.58.0 → 0.59.0 | 1,22 → 1,19 | 1,47 → 1,44 | 1,30 → 1,23 | 1,51 → 1,29 | 1,44 → 1,34 | 1,42 → 1,39 | 1,26 | 1,65 → 1,38 |
+| Kurve D-146 | 1,32 | 1,34 | 1,24 | 1,30 | 1,30 | 1,20 | 1,20 | 1,12 |
+| Menschenbot | 75 % | 92 % | 92 → 75 % | 75 % | 83 → 67 % | 75 % | 50 % | 42 % |
+
+Die neue Prüfung `kurve` (Abweichung höchstens 0,15) hält M2 bis M5b und M6b. M1, M6a und M7
+stehen als bekannte Befunde in `labor.json`: In M6a verlöre die passende Spezialisierung
+ihren Vorsprung vor Stufe 2, in M7 verlöre bei 1,12 die freie Mischung ohne Rang und
+Ausrüstung. Strenger geht es nur, wenn diese Missionstests fallen (Karte S40).
+
+Der erste Entwurf mit leichteren frühen Wellen traf die Kurve fast überall, machte aber in
+M2 die Bank zur Pflicht (mit 1,30, ohne 1,05) und in M3 das Aufwerten wertlos; verworfen.
+Schwerpunkt-Inseln, neu gemessen als reichste Insel je Sieg (D-242): überall mindestens zwei.
+Der Höhepunkt liegt in M4, M5b und M7 an Spitze oder Finale; in M2, M3, M5a, M6a und M6b
+kosten frühe Wellen den Menschenbot noch so viel wie der Höhepunkt (Warnung).
+
 ### Leveldesign im Labor, erster Lauf (A-6, 0.57.0) [HYPOTHESE]
 
 Die Bauweisen rechnen unverändert: Keine Mission hat in 0.57.0 Gelände, und die Rollen der
@@ -445,7 +471,7 @@ Keine Verletzung. Verworfen: die Anhöhe an der westlichen Kehre von M4 (Mensche
 macht die stärkste Stelle stärker), jede Furt mit Tempo × 0,85 in M5a („Nur Blitz,
 spezialisiert“ gewinnt, gegen D-075) und die Furt unten am Steg (die Gewitterkrone trägt ihre
 Bauweise nicht mehr). Die Warnungen zur Vielfalt (M4, M7 nur eine Schwerpunkt-Insel) und zur
-Spitze bleiben für A-8.
+Spitze bleiben für A-8 (siehe dort).
 
 ### Bauinseln in Mission 4 und 5a, Ergebnis der Prüfung (0.52.0) [HYPOTHESE]
 

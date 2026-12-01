@@ -55,9 +55,11 @@ struct MissionFiveATests {
         #expect(sim.config.map == expected)
     }
 
-    @Test("Mischungen gewinnen, jede Monokultur verliert, auch spezialisiert")
+    /// Die naive Mischung nur mit Stufe 2 muss ab M4 nicht mehr gewinnen (D-146, A-8);
+    /// die Neuheit der Mission sind die Spezialisierungen.
+    @Test("Mischungen mit Spezialisierung gewinnen, jede Monokultur verliert, auch spezialisiert")
     func outcomes() throws {
-        for name in ["Mix mit Spezialisierung", "Mix mit Aufwertung", "Gewitterkronen mit Sporen"] {
+        for name in ["Mix mit Spezialisierung", "Gewitterkronen mit Sporen"] {
             #expect(sim.play(try order(name)).state.outcome == .won, "\(name)")
         }
         for name in ["Nur Wachtürme", "Salven", "Nur Blitz", "Nur Blitz, spezialisiert"] {

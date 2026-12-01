@@ -48,7 +48,18 @@
     "minBuildShare": 0.05,
     "zoneUse": 0.6,
     "focusZones": 2,
-    "focusShare": 0.34,
+    "curveTolerance": 0.15,
+    "difficultyCurve": {
+      "m1": 1.45,
+      "m2": 1.32,
+      "m3": 1.34,
+      "m4": 1.24,
+      "m5a": 1.3,
+      "m5b": 1.3,
+      "m6a": 1.2,
+      "m6b": 1.2,
+      "m7": 1.12
+    },
     "humanWinRate": {
       "m1": 0.9,
       "m2": 0.75,
@@ -61,6 +72,18 @@
     }
   },
   "known": [
+    {
+      "id": "kurve|m6a",
+      "reason": "Schwerere späte Wellen nehmen der passenden Spezialisierung ihren Vorsprung vor Stufe 2 (MissionSixTests, 0,05). Näher an 1,20 nur, wenn diese Regel fällt; entscheidet Karte S40."
+    },
+    {
+      "id": "kurve|m7",
+      "reason": "Bei 1,12 verliert die freie Mischung ohne Rang und Ausrüstung (MissionSevenTests). Strenger nur, wenn diese Regel fällt; entscheidet Karte S40."
+    },
+    {
+      "id": "kurve|m1",
+      "reason": "Die Elfen-Reserve 1,91 kommt aus der bekannten Dominanz von Blitz + Sporen (dominanz|m1|elves); die Zwerge liegen mit 1,40 auf der Kurve."
+    },
     {
       "id": "dominanz|m1|elves",
       "reason": "Blitz + Sporen liegt bei Elfen 0,49 vor der Mischung, das Mondmal verstärkt genau die Kernsynergie. Wird mit der Behebung oben angesehen."

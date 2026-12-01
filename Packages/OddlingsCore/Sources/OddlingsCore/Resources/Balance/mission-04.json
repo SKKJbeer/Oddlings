@@ -219,7 +219,7 @@
     },
     {
       "role": "probe",
-      "hpScale": 1.32,
+      "hpScale": 1.52,
       "groups": [
         {
           "enemy": "raider",
@@ -236,7 +236,7 @@
     },
     {
       "role": "probe",
-      "hpScale": 1.47,
+      "hpScale": 1.69,
       "groups": [
         {
           "enemy": "runner",
@@ -253,7 +253,7 @@
     },
     {
       "role": "peak",
-      "hpScale": 1.62,
+      "hpScale": 1.86,
       "groups": [
         {
           "enemy": "brute",
@@ -270,7 +270,7 @@
     },
     {
       "role": "finale",
-      "hpScale": 1.8,
+      "hpScale": 2.07,
       "groups": [
         {
           "enemy": "raider",

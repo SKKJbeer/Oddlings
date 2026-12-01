@@ -120,6 +120,52 @@ struct LabTests {
         #expect(!findings.contains { $0.level == .failure && ["inseln|m1", "vielfalt|m1", "spitze|m1"].contains($0.id) })
     }
 
+    @Test("Schwierigkeitskurve: Reserve fern der Kurve wird rot, nah daran schweigt (A-8)")
+    func difficultyCurveHolds() throws {
+        let play = try #require(try FirstPlay.all(races: [.dwarves]).first)
+        let target = try #require(lab.targets.difficultyCurve["m1"])
+        var targets = lab
+        targets.known = []
+        func level(_ reserve: Double) -> LabFinding.Level? {
+            let records = [record(.greedy, "Mix", won: true, reserve: reserve), record(.greedy, "Rest", won: true, reserve: 1.0)]
+            return Lab.evaluate(records, plays: [play], lab: targets).first { $0.id == "kurve|m1" }?.level
+        }
+        #expect(level(target + lab.targets.curveTolerance + 0.05) == .failure, "zu leicht")
+        #expect(level(target - lab.targets.curveTolerance - 0.05) == .failure, "zu schwer")
+        #expect(level(target) == .ok)
+        #expect(level(target + lab.targets.curveTolerance / 2) == .ok)
+    }
+
+    @Test("Schwerpunkt ist die Insel mit dem meisten Gold, auch wenn zwei Inseln fast gleich viel tragen (A-8)")
+    func focusIsTheRichestZone() throws {
+        let play = try #require(try FirstPlay.all(races: [.dwarves]).first)
+        let zones = try #require(play.mission.map.zones)
+        var one = record(.human, "1", won: true)
+        one.zoneGold = [zones[0].id: 310, zones[1].id: 300, zones[2].id: 290]
+        var two = record(.human, "2", won: true)
+        two.zoneGold = [zones[0].id: 290, zones[1].id: 300, zones[2].id: 280]
+        let finding = try #require(Lab.evaluate([one, two], plays: [play], lab: lab).first { $0.id == "vielfalt|m1" })
+        #expect(finding.level == .ok, "\(finding.text)")
+        #expect(finding.text.contains(zones[0].id) && finding.text.contains(zones[1].id))
+    }
+
+    @Test("Der Boss im Finale ist der Höhepunkt; eine frühe Welle zählt erst, wenn sie ihn erreicht (A-8)")
+    func finaleCountsAsClimax() throws {
+        let play = try #require(try FirstPlay.all(races: [.dwarves]).first)
+        let peak = try #require(play.mission.waves.firstIndex { $0.role == .peak })
+        let waves = play.mission.waves.count
+        func level(early: Int, finale: Int) -> LabFinding.Level? {
+            var human = record(.human, "1", won: true)
+            human.livesLostPerWave = Array(repeating: 0, count: waves)
+            human.livesLostPerWave[1] = early
+            human.livesLostPerWave[waves - 1] = finale
+            return Lab.evaluate([human], plays: [play], lab: lab).first { $0.id == "spitze|m1" }?.level
+        }
+        #expect(waves - 1 > peak, "m1 hat ein Finale nach der Spitze")
+        #expect(level(early: 3, finale: 9) == .ok)
+        #expect(level(early: 9, finale: 9) == .warning)
+    }
+
     @Test("Gold je Insel stammt aus den stehenden Türmen, Leben je Welle summieren sich zu den verlorenen")
     func runMeasuresZonesAndWaves() throws {
         let config = try BalanceConfig.missionOne()
