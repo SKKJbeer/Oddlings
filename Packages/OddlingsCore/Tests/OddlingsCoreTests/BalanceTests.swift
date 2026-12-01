@@ -193,7 +193,9 @@ struct BalanceTests {
             let mixes = (sim.config.simStrategies ?? [:]).keys.sorted().filter { $0.hasPrefix("Mix") }
             #expect(!mixes.isEmpty, "\(play.node)")
             let best = mixes.map { sim.reserve(sim.config.simStrategies![$0]!, castsAbility: true) }.max() ?? 0
-            #expect(best > 1.1, "\(play.node) \(play.race): beste Mischung \(best)")
+            // D-240: Wo die Kurve von D-146 unter 1,2 sinkt (der Boss), reicht ein Sieg mit Abstand.
+            let floor = min(1.1, (LabConfig.standard.targets.difficultyCurve[play.node] ?? 1.2) - 0.1)
+            #expect(best > floor, "\(play.node) \(play.race): beste Mischung \(best), verlangt \(floor)")
         }
     }
 }

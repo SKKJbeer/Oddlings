@@ -11,6 +11,19 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - Ein Eintrag, der nichts an der App ändert (nur Dokumente), hebt die Version
   nicht und löst keinen Bau aus. Dort steht „Dokumente, kein Bau“ (D-023).
 
+## 0.59.1 – 01.12.2026 (A-8: M6a und M7 an der Kurve, Karte S40)
+
+### Geändert
+- Steffen hat auf Karte S40 die Zielkurve aus D-146 gewählt (D-240). Die Wellen 7 bis 10
+  haben in M6a noch einmal ×1,1 mehr Leben, in M7 ×1,15. Reserve der besten Bauweise:
+  M6a 1,39 → 1,29, M7 1,38 → 1,25; der Menschenbot gewinnt weiter 50 % und 42 %. Die
+  bekannten Befunde `kurve|m6a` und `kurve|m7` entfallen.
+- Am Moorkönig reicht die freie Mischung nicht mehr; er verlangt die Ruinen-Formen oder
+  Fäulnis mit Falkenhorsten.
+- Tests: In M7 gelten Sieg, Niederlage und Boss für das erste Spielen mit jedem Volk; in M6a
+  liegt die passende Spezialisierung mindestens 0,02 (statt 0,05) vor Stufe 2; die beste
+  Mischung beim ersten Spielen braucht Kurve minus 0,1, höchstens 1,1.
+
 ## 0.59.0 – 01.12.2026 (A-8: Schwierigkeit und Wellenbogen)
 
 ### Geändert

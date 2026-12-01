@@ -78,7 +78,10 @@ Status: **gilt**, umgesetzt bis 0.12.0; Ende-zu-Ende-Tests **[ENTSCHIEDEN D-029]
   Spitze, D-234). Seit A-8 (0.59.0) dazu `difficultyCurveHolds` (Reserve gegen die Kurve
   aus `labor.json`, rot außerhalb), `focusIsTheRichestZone` und `finaleCountsAsClimax`;
   die Missionstests verlangen ab M4 nicht mehr, dass die naive Mischung ohne die Neuheit
-  gewinnt (D-146). In der App `BuildAidsTests.testForecastMarksPeakAndFinale`,
+  gewinnt (D-146). Seit 0.59.1 (D-240) prüfen `MissionSevenTests.outcomes` und
+  `bossNeedsBothKinds` das erste Spielen (`FirstPlay`, jedes Volk), weil ohne Rang und
+  Ausrüstung am Boss jede Bauweise verlieren darf; `BalanceTests` verlangt von der besten
+  Mischung Kurve minus 0,1, höchstens 1,1. In der App `BuildAidsTests.testForecastMarksPeakAndFinale`,
   `TowerStatsTests.testHeightLiftsRangeOnTheSheet`, E2E: der Zettel der ersten Welle
   nennt keine Rolle.
 - Seit A-7 (0.58.0): `RegionTerrainTests` (jede Anhöhe in M4 und M7 sieht mit ihrem Faktor
