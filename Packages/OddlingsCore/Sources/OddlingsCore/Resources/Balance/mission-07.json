@@ -47,16 +47,19 @@
         1.5
       ]
     ],
+    "_fords": "A-7 (D-237): Furt auf der Lichtung, die Anhöhe am Ufer sieht auf sie hinab.",
+    "fords": [[6, 7, 4, 1]],
     "zones": [
       { "id": "kehre-west",   "kind": "turn",    "rects": [[2, 2, 3, 5]] },
       { "id": "kehre-ost",    "kind": "turn",    "rects": [[11, 2, 3, 5]] },
-      { "id": "lichtung-sued","kind": "longSide","rects": [[6, 5, 4, 2]] },
-      { "id": "anhoehe",      "kind": "outpost", "rects": [[7, 2, 2, 2]] },
+      { "id": "anhoehe",      "kind": "height",  "rects": [[7, 6, 2, 1]] },
       { "id": "sued",         "kind": "longSide","rects": [[3, 8, 10, 1]] },
       { "id": "vorposten",    "kind": "outpost", "rects": [[0, 2, 1, 5]] },
       { "id": "letzte-linie", "kind": "lastLine","rects": [[15, 2, 1, 5]] }
     ]
   },
+  "_terrain": "A-7 (D-237): Anhöhe und Furt wie in Mission 4 und 5a.",
+  "terrain": { "height": { "rangeFactor": 1.2, "maxCells": 2 }, "ford": { "speedFactor": 0.9, "chainRadiusFactor": 1.3 } },
   "_ability": "Fähigkeit wie in Mission 1; in der App setzt das Volk des Avatars sie.",
   "ability": {
     "radius": 1.2,

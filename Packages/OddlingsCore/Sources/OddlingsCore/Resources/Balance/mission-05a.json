@@ -63,6 +63,8 @@
         4.5
       ]
     ],
+    "_fords": "A-7 (D-237): Furt am Abstieg zwischen Kehre und Steg, Gegner langsamer, Blitz springt weiter.",
+    "fords": [[6, 3, 1, 3]],
     "zones": [
       { "id": "kehre-west",  "kind": "turn",    "rects": [[3, 2, 3, 3]] },
       { "id": "steg-mitte",  "kind": "turn",    "rects": [[7, 2, 3, 5]] },
@@ -73,6 +75,8 @@
       { "id": "letzte-linie","kind": "lastLine","rects": [[14, 2, 2, 2]] }
     ]
   },
+  "_terrain": "A-7 (D-237): Werte der Furt.",
+  "terrain": { "ford": { "speedFactor": 0.9, "chainRadiusFactor": 1.3 } },
   "_ability": "Fähigkeit wie in Mission 1; in der App setzt das Volk des Avatars sie.",
   "ability": {
     "radius": 1.2,

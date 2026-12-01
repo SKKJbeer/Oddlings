@@ -51,6 +51,7 @@ struct MissionFiveATests {
         // Der Weg bleibt der Vorschlag; Bauinseln kamen mit Review 2 dazu (R2-2, D-210).
         var expected = proposal.map
         expected.zones = sim.config.map.zones
+        expected.fords = sim.config.map.fords   // Furten kamen mit A-7 dazu (D-237)
         #expect(sim.config.map == expected)
     }
 

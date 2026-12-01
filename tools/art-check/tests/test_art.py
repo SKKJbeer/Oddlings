@@ -477,13 +477,20 @@ class Kampfplatzbild(unittest.TestCase):
                 bild = Image.open(os.path.join(WURZEL, regel["ordner"], f"{name}.imageset", f"{name}@3x.jpg")).convert("RGB")
                 z = bild.width / regel["zellen"][0]
                 px = lambda x, y: bild.getpixel((int((x + mx) * z), int((y + my) * z)))
-                for x, y in karte["path"][1:-1]:
+                # A-7 (D-238): In einer Furt ist der Weg Wasser, nicht Erde.
+                in_furt = lambda x, y: any(fx <= x < fx + fb and fy <= y < fy + fh
+                                           for fx, fy, fb, fh in karte.get("fords", []))
+                def weg(x, y):
                     p = px(x, y)
-                    self.assertGreater(p[0], p[1], (x, y))  # Erde, nicht Gras
+                    if in_furt(x, y):
+                        self.assertGreater(p[2], p[0], ("Furt ist Wasser", x, y))
+                    else:
+                        self.assertGreater(p[0], p[1], (x, y))  # Erde, nicht Gras
+                for x, y in karte["path"][1:-1]:
+                    weg(x, y)
                 # Mitte jedes geraden Wegstuecks ebenso: Ecken allein liessen einen verschobenen Weg durch.
                 for (ax, ay), (bx, by) in zip(karte["path"][1:-2], karte["path"][2:-1]):
-                    p = px((ax + bx) / 2, (ay + by) / 2)
-                    self.assertGreater(p[0], p[1], ((ax + bx) / 2, (ay + by) / 2))
+                    weg((ax + bx) / 2, (ay + by) / 2)
                 hell = lambda x, y: sum(px(x, y)) / 3
                 feld = sum(hell(x + 0.5, y + 0.5) for x in range(karte["width"]) for y in range(karte["height"])) / (karte["width"] * karte["height"])
                 # Rand als Streifen gemittelt, nicht als Einzelpixel: Ein heller Busch im Wald

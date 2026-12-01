@@ -86,6 +86,35 @@ gemalt. Alle Bilder FLUX.1-schnell (Apache 2.0), euler, 4 Schritte, unter
 Plastikrand, auf der Karte wie Schachteln. Blätter in 1024 × 1024 liefen auf dem
 Container über den Speicher (sd-cli, 14 GB), deshalb 768.
 
+## `map_mission04_ground`, `map_mission05a_ground`, `map_mission07_ground` ab 0.58.0: Anhöhe und Furt (A-7, D-238)
+
+30.11.2026, [Konzept](../../docs/konzepte/a-7-gelaende-in-region-1.md). Ablauf wie R2-2
+(Abschnitte weiter unten), neu im Plan: Inseln mit `kind: height` sind 2,5-mal so hoch mit
+einer Stirn aus gesetztem Stein, `map.fords` liegen als helles Wasser mit Trittsteinen über
+dem Weg (`tools/kampfplatz-3d/README.md`). Neu gerendert, Stärke 0,3, Verschiebung 0,5.
+Retusche: ein Stück desselben Bildes (oder des Renders) mit weicher Kante darübergelegt.
+
+- M4: **Seed 5** → `diorama/mission04-rohbild.png`. Prompt: `hand-painted mobile strategy game battlefield seen from above at a 40 degree angle, stylized 3D, warm golden late afternoon light, lush deep green meadow with small flowers, fresh green grass despite the warm light, a winding packed-dirt road with grass tufts along its edges, low green grassy hills as building plots framed by dry stone walls of grey field stones, a cobbled forecourt at the end of the road, short grey castle walls with round towers with blue slate roofs leading into the forest at the right, round leafy forest trees around the edge with long soft shadows, in the surrounding forest edge only: crumbling grey stone ruin walls and fallen mossy pillars, a cave entrance of mossy boulders at the left, rich painterly textures, high detail, even lighting, no glow, no light rays, no text, no characters`.
+  Retusche: eine Figur auf dem Weg mit Weg darunter überdeckt; den Brunnen, den FLUX auf den
+  Torplatz malte, durch den Torplatz aus dem Render ersetzt (die Torburg ist ein eigenes Bild
+  darüber); die Vorderkanten von `kehre-ost`, `ruinenhof` und `letzte-linie` um gut die Hälfte
+  entsättigt, die Steine waren violett.
+  **Verworfen:** Seed 23 zweimal (mit dem alten Prompt „building plot raised higher on an
+  old foundation“ ein Haus auf der Anhöhe und keine Torburg; ohne ihn ein Felsblock statt der
+  Anhöhe).
+- M5a: **Seed 13** → `diorama/mission05a-rohbild.png`. Prompt: `hand-painted mobile strategy game battlefield seen from above at a 40 degree angle, stylized 3D, soft greenish dusk light, olive mossy marsh grass, a winding packed-dirt road with grass tufts along its edges, low grassy hills as building plots framed by dry stone walls of grey field stones, a shallow clear ford of bright water across the road with flat stepping stones, a cobbled forecourt at the end of the road, short grey castle walls with round towers with blue slate roofs leading into the forest at the right, gnarled swamp trees around the edge with soft shadows, in the surrounding forest edge only: reeds, cattails and small dark bog ponds with lily pads, a cave entrance of mossy boulders at the left, rich painterly textures, high detail, even lighting, no glow, no light rays, no text, no characters`.
+  Retusche: einen Kiesweg mit Rondell oben in der Mitte (sah aus wie ein zweiter Weg) und ein
+  Brett auf dem Weg mit Gras und Weg daneben überdeckt. **Verworfen:** Seed 5 (Schriftzeichen
+  über dem Steg, Torplatz als Brunnen).
+- M7: **Seed 13** → `diorama/mission07-rohbild.png`. Prompt: `hand-painted mobile strategy game battlefield seen from above at a 40 degree angle, stylized 3D, eerie greenish storm light with soft mist, no moon, no sky, the clearing itself well lit, deep green mossy grass, a winding packed-dirt road with grass tufts along its edges, low grassy hills as building plots framed by dry stone walls of grey field stones, a shallow clear ford of bright water across the road with flat stepping stones, a cobbled forecourt at the end of the road, short grey castle walls with round towers with blue slate roofs leading into the forest at the right, hollow swamp trees around the edge, in the surrounding forest edge only: mossy standing stones, crooked antler totems and tall reeds, a cave entrance of mossy boulders at the left, rich painterly textures, high detail, even lighting, no glow, no light rays, no text, no characters`.
+  Die Anhöhe malt FLUX als achteckiges Fundament, die Furt mit Trittsteinen. Retusche: einen
+  Baum und Schutt auf der hinteren Hälfte der Anhöhe mit ihrem eigenen Gras überdeckt, dort
+  wird gebaut. **Verworfen:** Seed 5 (Torburg fehlt, goldene Kugel auf der Lichtung, Anhöhe
+  als Halbkreis).
+
+Vergleich: `diorama/vorher-nachher-mission04.jpg`, `…-mission05a.jpg`, `…-mission07.jpg`
+(0.54.0 gegen 0.58.0). Die Fassungen darunter galten bis 0.57.0.
+
 ## `map_mission06b_ground`, `map_mission07_ground` ab 0.54.0 (Review 2, R2-2, D-210)
 
 30.11.2026. Ablauf und Prüfung wie M4 und M5a (Abschnitt weiter unten). Ortsteile: M6b

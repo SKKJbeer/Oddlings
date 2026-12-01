@@ -11,7 +11,36 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - Ein Eintrag, der nichts an der App ändert (nur Dokumente), hebt die Version
   nicht und löst keinen Bau aus. Dort steht „Dokumente, kein Bau“ (D-023).
 
-## 0.57.0 – 30.11.2026 (A-6: Gelände mit Regel und Wellenbogen)
+## 0.58.0 – 30.11.2026 (A-7: Gelände in Region 1)
+
+### Neu
+- **Anhöhe und Furt stehen in den Missionen** (A-7,
+  [Konzept](docs/konzepte/a-7-gelaende-in-region-1.md), D-237 bis D-239, Steffen hat auf
+  Karte S39 „Anhöhe und Furt“ gewählt):
+  - **Mission 4 „Ruinenrand“:** eine Anhöhe auf dem alten Turmfundament oben im Ruinenhof
+    (zwei Felder). Ein Turm dort reicht 1,2-mal so weit. Die Insel `torweg`, die nie bebaut
+    wurde, entfällt; zwischen Anhöhe und Ruinenhof bleibt eine Reihe frei.
+  - **Mission 5a „Sumpfpfad“:** eine Furt am Abstieg zwischen Kehre und Steg. Gegner laufen
+    dort 0,9-mal so schnell, der Blitz springt 1,3-mal so weit.
+  - **Mission 7 „Der Moorkönig“:** die Anhöhe rückt ans Ufer über der langen Geraden, die
+    Furt liegt darunter. `lichtung-sued` entfällt.
+- **Das Bild zeigt das Gelände** (D-238): Die Anhöhe ist ein Grashügel, 2,5-mal so hoch wie
+  die anderen, mit einer Stirn aus gesetztem Stein; die Furt ist helles, flaches Wasser mit
+  Trittsteinen über dem Weg. Die Kampfplätze M4, M5a und M7 sind neu gerendert und mit FLUX
+  übermalt (`art/karten/ENTSTEHUNG.md`).
+
+### Geändert
+- Die Furt bremst auf 0,9 statt 0,85 (D-239): Mit 0,85 gewann in M5a „Nur Blitz,
+  spezialisiert“, das bricht D-075.
+
+### Tests
+- `RegionTerrainTests`: jede Anhöhe in M4 und M7 sieht mit ihrem Faktor mehr Weg, in jeder
+  Furt von M5a und M7 läuft ein Gegner langsamer, die anderen sechs Missionen haben kein
+  Gelände; einmal rot gesehen mit Faktor 1,0.
+- Missionstests von M4, M5a und M7 halten mit dem Gelände; Labor Stufe `pr` ohne neue
+  Verletzung (Menschenbot M4 92 %, M5a 75 %, M7 42 %, alle Inseln in Siegen bebaut).
+
+## 0.57.0 – 30.11.2026 (A-6: Gelände mit Regel und Wellenbogen) · Bau 77 VALID
 
 ### Neu
 - **Gelände mit Regel** (A-6, [Konzept](docs/konzepte/a-6-gelaende-und-wellenbogen.md),

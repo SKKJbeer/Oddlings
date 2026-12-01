@@ -78,6 +78,10 @@ Status: **gilt**, umgesetzt bis 0.12.0; Ende-zu-Ende-Tests **[ENTSCHIEDEN D-029]
   Spitze, D-234). In der App `BuildAidsTests.testForecastMarksPeakAndFinale`,
   `TowerStatsTests.testHeightLiftsRangeOnTheSheet`, E2E: der Zettel der ersten Welle
   nennt keine Rolle.
+- Seit A-7 (0.58.0): `RegionTerrainTests` (jede Anhöhe in M4 und M7 sieht mit ihrem Faktor
+  mehr als eine Zelle Weg mehr; in jeder Furt von M5a und M7 läuft ein Gegner langsamer als
+  davor; die anderen sechs Missionen haben kein Gelände). Die Missionstests von M4, M5a und
+  M7 halten mit dem Gelände, die Wegvorschläge in M5a und M7 übernehmen die Furten.
 - Seit P2-5 (0.16.0): `BankTests` (Auszahlung, Deckel, Höchstzahl, Verkauf,
   alter Spielstand), `EarlyCallTests` (Bonus abgerundet, Ereignis, ohne Bonus
   nichts) und `MissionTwoTests` (Karte mit ruhigen Zellen, Bauweisen mit und ohne
