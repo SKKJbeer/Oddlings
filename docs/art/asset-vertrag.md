@@ -50,7 +50,9 @@ Sie folgen den IDs der Simulation.
   fallen nach unten rechts. Lichtfarbe je Ort in `App/Battle/kampfplatzlicht.json`.
 - **Zielmaßstab (D-166):** `massstab` nennt die sichtbare Höhe in Feldern (Flitzer 0,7 ·
   Plünderer 0,8 · Panzerbestie 1,15 · Turm 1,4 · Boss 2,0 · Festung 2,6). Bilder werden
-  von den Paketen umgestellt, die sie malen; `art-check` hält die Reihenfolge.
+  von den Paketen umgestellt, die sie malen; `art-check` hält die Reihenfolge. Seit 0.64.0 misst
+  `art-check` die sichtbare Höhe jedes Gegners (höchstes Laufbild je Richtung, gemittelt) und
+  erlaubt 10 % Abweichung (D-281); `BattleStyle.enemyHeight` ist gleich der Bildseite (D-282).
 - **Lage der Festung (D-191):** `festung` nennt `tor` (Zellen hinter dem Kartenrand auf dem
   Weg), `torAbstand` (Fuß hinter dem Tor) und `gier` (Drehung, 0 = Tor zum Betrachter).
   `plan.py` und `FortressPlacement` rechnen damit; `art-check` hält App und Vertrag gleich.

@@ -21,6 +21,11 @@ Seitlich 45° gedreht, `walkFront` 20°, `walkBack` 160°.
 **Bildfolgen im Atlas** (`enemy_puffball_walk`, `enemy_puffball_walkFront`,
 `enemy_puffball_walkBack`, `enemy_puffball_hit`, `enemy_puffball_die`): `figur.py` mit 512
 Pixeln, `angleichen.py` (Stärke 1,0, Kontur 0) gegen die gemalte Vorlage, dann
-`tools/figuren-3d/folge.py` mit dem Konturpass, Seite 0.8 Zellen. Das Standbild
+`tools/figuren-3d/folge.py` mit dem Konturpass, Seite 0.8 Zellen (seit 0.64.0 1,03). Das Standbild
 `enemy_puffball` ist das erste Laufbild (gleicher Anker, gleicher Maßstab). Abnahme:
 `tools/figuren-3d/bildpaar.py enemy_puffball`.
+
+**Zielmaßstab** (02.12.2026, 0.64.0, D-280, [Konzept](../../../docs/konzepte/a-3-figurenmassstab.md)):
+Alle Folgen mit denselben Schritten neu gerendert (`figur.py` 512 Pixel, `angleichen.py`
+wie oben, `folge.py`), Seite 1,03 statt 0,8 Zellen, damit die sichtbare Höhe
+den Wert aus `massstab` trifft. Das Standbild hat dieselbe Seite.

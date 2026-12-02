@@ -21,6 +21,11 @@ Seitlich 45° gedreht, `walkFront` 20°, `walkBack` 160°.
 **Bildfolgen im Atlas** (`enemy_sporeling_walk`, `enemy_sporeling_walkFront`,
 `enemy_sporeling_walkBack`, `enemy_sporeling_hit`, `enemy_sporeling_die`): `figur.py` mit 512
 Pixeln, `angleichen.py` (Stärke 1,0, Kontur 0) gegen die gemalte Vorlage, dann
-`tools/figuren-3d/folge.py` mit dem Konturpass, Seite 0.65 Zellen. Das Standbild
+`tools/figuren-3d/folge.py` mit dem Konturpass, Seite 0.65 Zellen (seit 0.64.0 0,6). Das Standbild
 `enemy_sporeling` ist das erste Laufbild (gleicher Anker, gleicher Maßstab). Abnahme:
 `tools/figuren-3d/bildpaar.py enemy_sporeling`.
+
+**Zielmaßstab** (02.12.2026, 0.64.0, D-280, [Konzept](../../../docs/konzepte/a-3-figurenmassstab.md)):
+Alle Folgen mit denselben Schritten neu gerendert (`figur.py` 512 Pixel, `angleichen.py`
+wie oben, `folge.py`), Seite 0,6 statt 0,65 Zellen, damit die sichtbare Höhe
+den Wert aus `massstab` trifft. Das Standbild hat dieselbe Seite.

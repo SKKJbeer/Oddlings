@@ -47,6 +47,38 @@ def hat_kontur(bild):
 # Obergrenze der mittleren Helligkeit am Rand, siehe hat_kontur.
 KONTUR_HELLIGKEIT = 60
 
+# Erlaubte Abweichung der sichtbaren Höhe vom Zielmaßstab (D-281). So weit
+# schwankt eine Figur ohnehin innerhalb einer Laufrichtung (Plünderer 0,71 bis 0,78).
+MASSSTAB_TOLERANZ = 0.10
+RICHTUNGEN = ("walk", "walkFront", "walkBack")
+
+
+def sichtbare_hoehe(atlas, vertrag, figur):
+    """Sichtbare Höhe eines Gegners in Feldern (D-281), oder None ohne Laufbilder.
+
+    Je Laufrichtung zählt ihr höchstes Bild (deckende Pixel), gemittelt über die
+    Richtungen: Auf der Karte sieht man die Figur laufen, aus allen drei Blicken.
+    Das Standbild zählt nicht, es steht nur in der Wellenvorschau.
+    """
+
+    hoehen = []
+    for richtung in RICHTUNGEN:
+        regel = vertrag["assets"].get(f"{figur}_{richtung}")
+        if not regel or "folge" not in regel:
+            continue
+        beste = 0.0
+        for i in range(regel["folge"]):
+            pfad = os.path.join(atlas, f"{figur}_{richtung}_{i:02d}.imageset", f"{figur}_{richtung}_{i:02d}@3x.png")
+            if not os.path.exists(pfad):
+                continue
+            bild = Image.open(pfad).convert("RGBA")
+            box = bild.getchannel("A").point(lambda v: 255 if v > 128 else 0).getbbox()
+            if box:
+                beste = max(beste, (box[3] - box[1]) / bild.height * regel["seiteZellen"])
+        if beste:
+            hoehen.append(beste)
+    return sum(hoehen) / len(hoehen) if hoehen else None
+
 
 def pruefe(wurzel):
     fehler = []
@@ -109,6 +141,17 @@ def pruefe(wurzel):
             if not kamera["hoehe"] - kamera.get("figurenSpielraum", 0) <= hoehe <= kamera["hoehe"]:
                 fehler.append(f"{figur}: kameraHoehe {hoehe}°, gemeinsame Kamera {kamera['hoehe']}° "
                               f"(Spielraum {kamera.get('figurenSpielraum', 0)}°)")
+
+    # Zielmaßstab (D-166, D-281): Jeder Gegner mit Laufbildern trifft seine Höhe
+    # aus `massstab`. Geprüft wurde vorher nur die Reihenfolge der Zielwerte, die
+    # Bilder hatten die Größe ihres Pakets (Befund G4).
+    for figur, ziel in sorted(vertrag.get("massstab", {}).items()):
+        if not figur.startswith("enemy_"):
+            continue
+        hoehe = sichtbare_hoehe(atlas, vertrag, figur)
+        if hoehe is not None and abs(hoehe / ziel - 1) > MASSSTAB_TOLERANZ:
+            fehler.append(f"{figur}: sichtbar {hoehe:.2f} Felder hoch, Maßstab {ziel} (höchstens "
+                          f"{MASSSTAB_TOLERANZ:.0%} Abweichung)")
 
     for basis, eintrag in eintraege:
         name = eintrag[: -len(".imageset")]
