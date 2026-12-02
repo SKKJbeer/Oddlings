@@ -47,17 +47,19 @@
         7.5
       ]
     ],
+    "paths": [
+      [[7, -1], [7, 7.5], [17, 7.5]]
+    ],
     "zones": [
-      { "id": "obere-gasse", "kind": "longSide","rects": [[1, 2, 6, 2]] },
+      { "id": "obere-gasse", "kind": "longSide","rects": [[1, 2, 5, 2]] },
       { "id": "obere-kehre", "kind": "turn",    "rects": [[8, 2, 4, 2]] },
-      { "id": "untere-gasse","kind": "longSide","rects": [[4, 5, 5, 2]] },
+      { "id": "untere-gasse","kind": "longSide","rects": [[4, 5, 2, 2]] },
+      { "id": "kreuz-sued",  "kind": "longSide","rects": [[8, 5, 2, 2]] },
       { "id": "untere-kehre","kind": "turn",    "rects": [[0, 5, 3, 3]] },
-      { "id": "tempel-ost",  "kind": "longSide","rects": [[13, 2, 3, 2]] },
-      { "id": "letzte-linie","kind": "lastLine","rects": [[10, 5, 5, 2]] },
-      { "id": "nord",        "kind": "outpost", "rects": [[7, 0, 4, 1]] },
+      { "id": "letzte-linie","kind": "lastLine","rects": [[11, 5, 4, 2]] },
+      { "id": "nord",        "kind": "outpost", "rects": [[8, 0, 3, 1]] },
       { "id": "sued",        "kind": "longSide","rects": [[5, 8, 6, 1]] }
-    ]
-  },
+    ]  },
   "_ability": "Fähigkeit wie in Mission 1; in der App setzt das Volk des Avatars sie.",
   "ability": {
     "radius": 1.2,
@@ -211,7 +213,7 @@
   "waves": [
     {
       "role": "intro",
-      "hpScale": 0.85,
+      "hpScale": 0.82,
       "groups": [
         {
           "enemy": "raider",
@@ -228,7 +230,7 @@
     },
     {
       "role": "probe",
-      "hpScale": 0.91,
+      "hpScale": 0.77,
       "groups": [
         {
           "enemy": "brute",
@@ -237,6 +239,7 @@
         },
         {
           "enemy": "runner",
+          "path": 1,
           "count": 8,
           "interval": 0.8,
           "delay": 4
@@ -251,10 +254,11 @@
     },
     {
       "role": "probe",
-      "hpScale": 0.99,
+      "hpScale": 0.83,
       "groups": [
         {
           "enemy": "raider",
+          "path": 1,
           "count": 12,
           "interval": 0.9
         },
@@ -268,7 +272,7 @@
     },
     {
       "role": "probe",
-      "hpScale": 1.06,
+      "hpScale": 0.83,
       "groups": [
         {
           "enemy": "runner",
@@ -283,6 +287,7 @@
         },
         {
           "enemy": "puffball",
+          "path": 1,
           "count": 3,
           "interval": 2.0,
           "delay": 2
@@ -291,7 +296,7 @@
     },
     {
       "role": "probe",
-      "hpScale": 1.16,
+      "hpScale": 0.92,
       "groups": [
         {
           "enemy": "brute",
@@ -300,7 +305,8 @@
         },
         {
           "enemy": "puffball",
-          "count": 4,
+          "path": 1,
+          "count": 5,
           "interval": 1.8,
           "delay": 4
         }
@@ -308,7 +314,7 @@
     },
     {
       "role": "probe",
-      "hpScale": 1.27,
+      "hpScale": 1.02,
       "groups": [
         {
           "enemy": "raider",
@@ -317,12 +323,14 @@
         },
         {
           "enemy": "brute",
+          "path": 1,
           "count": 10,
           "interval": 1.6,
           "delay": 5
         },
         {
           "enemy": "runner",
+          "path": 1,
           "count": 10,
           "interval": 0.55,
           "delay": 9
@@ -331,7 +339,7 @@
     },
     {
       "role": "probe",
-      "hpScale": 1.41,
+      "hpScale": 1.25,
       "groups": [
         {
           "enemy": "brute",
@@ -340,12 +348,14 @@
         },
         {
           "enemy": "runner",
+          "path": 1,
           "count": 12,
           "interval": 0.5,
           "delay": 6
         },
         {
           "enemy": "puffball",
+          "path": 1,
           "count": 5,
           "interval": 1.6,
           "delay": 3
@@ -354,7 +364,7 @@
     },
     {
       "role": "probe",
-      "hpScale": 1.54,
+      "hpScale": 1.62,
       "groups": [
         {
           "enemy": "runner",
@@ -369,6 +379,7 @@
         },
         {
           "enemy": "puffball",
+          "path": 1,
           "count": 5,
           "interval": 1.6,
           "delay": 8
@@ -377,7 +388,7 @@
     },
     {
       "role": "peak",
-      "hpScale": 1.71,
+      "hpScale": 1.75,
       "groups": [
         {
           "enemy": "brute",
@@ -386,12 +397,14 @@
         },
         {
           "enemy": "runner",
+          "path": 1,
           "count": 16,
           "interval": 0.45,
           "delay": 8
         },
         {
           "enemy": "puffball",
+          "path": 1,
           "count": 6,
           "interval": 1.5,
           "delay": 3
@@ -400,10 +413,11 @@
     },
     {
       "role": "finale",
-      "hpScale": 1.9,
+      "hpScale": 1.73,
       "groups": [
         {
           "enemy": "raider",
+          "path": 1,
           "count": 20,
           "interval": 0.5
         },
@@ -413,14 +427,10 @@
           "interval": 1.1,
           "delay": 6
         },
-        {
-          "enemy": "runner",
-          "count": 18,
-          "interval": 0.4,
-          "delay": 12
-        },
+        
         {
           "enemy": "puffball",
+          "path": 1,
           "count": 7,
           "interval": 1.4,
           "delay": 4

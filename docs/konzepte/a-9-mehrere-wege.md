@@ -134,6 +134,7 @@ Spielstand mit `route` außerhalb der Wege wird verworfen wie jeder ungültige S
 | D-245 | Wege teilen sich nie | Claude, umkehrbar |
 | D-246 | Fähigkeiten wirken an einer Stelle der Welt | Claude, umkehrbar |
 | D-247 | M6a lehrt Teilen: Mit zwei Eingängen liegen die Ruinenformen (Reichweite) vor den Sumpfformen; die passende Form lehren M5a, M5b und M6b (Karte S42) | entschieden: Steffen, 01.12.2026 |
+| D-248 | Gepanzerte Gegner kommen in M6b auf dem langen Weg | Claude, umkehrbar |
 
 ## Nachtrag 0.60.0: Regel und Mission 6a
 
@@ -163,3 +164,23 @@ Abstand zu allen Wegen. Herkunft des Bilds: `art/karten/ENTSTEHUNG.md`.
 
 **Nicht geändert.** Missionen ohne `paths` laufen bitgleich zu 0.59 (alle Erstspiele mit
 gleicher Prüfsumme), die Wegvorschläge in `art/karten/wegvorschlaege/` tragen die Wege mit.
+
+## Nachtrag 0.61.0: Mission 6b mit Kreuzung
+
+**Weg in M6b.** Weg 1 kommt von Norden bei x 7, kreuzt die obere Gasse und mündet bei
+(7 | 7,5) in die untere Gasse; ab dort laufen beide gemeinsam zur Torburg. Die Wege kreuzen
+sich, sie teilen sich nicht (D-245 gilt weiter). Bauinseln an der Kreuzung (`nord`,
+`kreuz-sued`) decken beide Wege, die Insel `tempel-ost` entfällt (höchstens acht Inseln).
+
+**Gepanzerte Gegner auf dem langen Weg (D-248).** Auf dem kurzen Weg kam Panzerung immer
+durch, auch mit wenig Leben. Panzerbestien laufen deshalb nur den langen Weg; Flitzer,
+Plünderer und Pilzbälge kommen ab Welle 2 auch von Norden. Zahlen:
+[04, Kreuzung in Mission 6b](../game-design/04-economy-and-balance.md#kreuzung-in-mission-6b-a-9-0610-hypothese).
+
+**Zettel.** Missionen mit einem Weg zeigen höchstens drei Einträge, Missionen mit mehreren
+Wegen vier, wenn ihre Geometrie es trägt (`HudLayoutTests` prüft je Mission den breitesten
+Zettel). M6b bleibt bei drei Einträgen je Welle.
+
+**Diorama.** `plan.py` lässt einen weiteren Weg dort enden, wo er zum ersten Mal auf den
+Hauptweg trifft, statt ein Stück auf ihm doppelt zu zeichnen; für M6a ändert sich nichts.
+

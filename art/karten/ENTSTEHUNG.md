@@ -130,6 +130,19 @@ Hauptweg. Ortsdatei unverändert. Stärke 0,3, Verschiebung 0,5.
 
 Vergleich: `diorama/vorher-nachher-mission06a.jpg` (0.53.0 gegen 0.60.0).
 
+## `map_mission06b_ground` ab 0.61.0: Kreuzung mit Weg von Norden (A-9)
+
+02.12.2026. Ablauf wie M6a in 0.60.0: Plan aus `mission-06b.json` mit beiden Wegen
+(`plan.py` lässt Weg 1 an der ersten Berührung mit dem Hauptweg enden), Inseln wie in der
+Missionsdatei (`tempel-ost` entfällt, `nord` und `kreuz-sued` neu), Ortsdatei unverändert,
+Stärke 0,3.
+- **Seed 5**, Prompt wie in 0.54.0 → `diorama/mission06b-rohbild.png`. Retusche: FLUX malte
+  den Torplatz als leuchtende Sonnenuhr mit Strahlen; die Stelle (1024 × 576, 770,345 bis
+  965,515) ist mit dem Render an derselben Stelle weich überdeckt (dort steht die Torburg
+  als eigenes Bild). Seed 13 nicht mehr abgewartet (in 0.54.0 wurde die Höhle ein Gebäude).
+
+Vergleich: `diorama/vorher-nachher-mission06b.jpg` (0.54.0 gegen 0.61.0).
+
 ## `map_mission06b_ground`, `map_mission07_ground` ab 0.54.0 (Review 2, R2-2, D-210)
 
 30.11.2026. Ablauf und Prüfung wie M4 und M5a (Abschnitt weiter unten). Ortsteile: M6b

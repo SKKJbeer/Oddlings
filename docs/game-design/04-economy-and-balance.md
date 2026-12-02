@@ -408,6 +408,37 @@ Keine Verletzung. Die größte Abweichung trifft die schwächste Bauweise, die o
 die Mix-Bauweisen bleiben gleich. Die Warnung „kein Zufallslauf gewonnen“ stand für M5b und
 M6a schon vorher im Bericht. Menschenbot beim ersten Spielen: M5b 83 %, M6a 75 %.
 
+### Kreuzung in Mission 6b (A-9, 0.61.0) [HYPOTHESE]
+
+Werte in `mission-06b.json`. Ein zweiter Weg kommt von Norden (x 7) und kreuzt die obere
+Gasse, bevor er bei (7 | 7,5) in die untere Gasse mündet; der kurze Weg spart die westliche
+Schleife. Panzerbestien kommen auf dem langen Weg (D-248): Auf dem kurzen Weg lief jede
+Panzerung durch, egal wie viel Leben sie hatte. Flitzer, Plünderer und Pilzbälge kommen ab
+Welle 2 teils von Norden. Je Welle höchstens drei Einträge auf dem Zettel; im Finale fallen
+dafür die Flitzer weg, die Panzerbestien sind dort mehr. Die Insel `tempel-ost` entfällt,
+`nord` und `kreuz-sued` stehen an der Kreuzung.
+
+| | 0.60.0 | 0.61.0 |
+|---|---|---|
+| Reserve beste Bauweise im Labor | 1,37 | 1,32 (Kurve 1,20 ±0,15) |
+| Menschenbot beim ersten Spielen | 50 % | 58 % (Ziel 45 %) |
+
+Reserve ohne Volk (Missionstests), geteilt gegen alles auf einem Weg:
+
+| Bauweise | geteilt | ganz |
+|---|---|---|
+| Mix mit freier Wahl | 1,143 | 1,163 |
+| Mix mit Ruinen-Spezialisierungen | 1,129 | 1,156 |
+| Mix mit Sumpf-Spezialisierungen | 0,979 | 1,047 |
+| Fäulnis und Falkenhorst | 1,163 | – |
+| Nur Aufwertung auf Stufe 2 | 0,965 | – |
+| Gewitterkronen und Fäulnis | 1,286 | – |
+| Nur Blitz, Gewitterkronen | 0,965 (verliert) | – |
+
+Die Ruinenformen bleiben die bessere Wahl (D-077, D-079), Teilen kostet Reserve, alle vier
+Mischungen gewinnen, Monokulturen verlieren. Warnung wie vorher: Frühe Wellen kosten im
+Labor so viele Leben wie der Höhepunkt.
+
 ### Zwei Eingänge in Mission 6a (A-9, 0.60.0) [HYPOTHESE]
 
 Werte in `mission-06a.json`. Ein zweiter Weg kommt von Süden (x 6,5) und trifft den alten

@@ -11,7 +11,28 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - Ein Eintrag, der nichts an der App ändert (nur Dokumente), hebt die Version
   nicht und löst keinen Bau aus. Dort steht „Dokumente, kein Bau“ (D-023).
 
-## 0.60.0 – 01.12.2026 (A-9: mehrere Wege, Mission 6a mit zweitem Eingang)
+## 0.61.0 – 02.12.2026 (A-9 Teil 2: Mission 6b mit Kreuzung)
+
+### Neu
+- Mission 6b: Ein zweiter Weg kommt von Norden, kreuzt die obere und die mittlere Gasse
+  der Ruinen und mündet vor der letzten Linie in den alten Weg. Die Inseln zwischen den
+  beiden Kreuzen sehen beide Wege; der Kampfplatz ist neu gemalt, mit der Straße über
+  beide Kreuze.
+- Der Zettel nennt in M6b den Eingang jeder Gruppe, am wartenden Eingang leuchtet der
+  Pfeil (wie seit 0.60.0 in M6a).
+
+### Geändert
+- M6b: Inseln am Kreuz halten Abstand zum neuen Weg (obere Gasse und Nord schmaler,
+  untere Gasse geteilt in „untere Gasse“ und „Kreuz Süd“), die nie bebaute Insel
+  „Tempel Ost“ entfällt; acht Inseln.
+- M6b: Wellen auf beide Wege verteilt, Panzerbestien laufen den langen Weg (D-248), das
+  Finale bringt Plünderer, Panzerbestien und Pilzbälge (ohne Flitzer). Leben je Welle neu:
+  Reserve der besten Bauweise 1,32 (Kurve 1,20), Menschenbot 58 %; die Ruinenformen liegen
+  vorn, der Zerfall des Pilzbalgs kostet weiter Reserve, jede Monokultur verliert.
+- Werkzeug: Der Plan des Dioramas zeichnet einen weiteren Weg bis dorthin, wo er endgültig
+  in den Hauptweg mündet, auch über eine Kreuzung hinweg.
+
+## 0.60.0 – 01.12.2026 (A-9: mehrere Wege, Mission 6a mit zweitem Eingang) · Bau 82 VALID
 
 ### Neu
 - Eine Mission kann mehrere Wege haben (`map.paths`), jede Wellengruppe nennt ihren
