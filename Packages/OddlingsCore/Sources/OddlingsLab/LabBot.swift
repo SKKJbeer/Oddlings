@@ -32,7 +32,8 @@ public struct LabBot: Sendable {
     private let candidates: [Cell]
     private let samples: [Point]
     /// Je Probe: Weg, Strecke darauf und Gewicht (A-9). Das Gewicht ist der Anteil der
-    /// Gegner auf dem Weg mal der Zahl der Wege, bei einem Weg also genau 1.
+    /// Gegner auf dem Weg geteilt durch den Anteil des vollsten Wegs: Der Hauptweg zählt
+    /// wie in einer Mission mit einem Weg, ein Weg nur für den Boss zählt kaum.
     private let sampleRoutes: [(route: Int, along: Double, weight: Double)]
 
     public init(sim: Simulation, order: [StrategyStep], profile: Profile, weights: LabConfig.GreedyWeights,
@@ -45,12 +46,12 @@ public struct LabBot: Sendable {
         candidates = sim.map.buildableCells.sorted { ($0.x, $0.y) < ($1.x, $1.y) }
         var points: [Point] = []
         var routes: [(route: Int, along: Double, weight: Double)] = []
-        let count = Double(sim.map.routes.count)
+        let busiest = sim.map.routeWeights.max() ?? 1
         for (index, path) in sim.map.routes.enumerated() {
             var d = 0.0
             while d < path.length {
                 points.append(path.position(at: d))
-                routes.append((index, d, sim.map.routeWeights[index] * count))
+                routes.append((index, d, sim.map.routeWeights[index] / busiest))
                 d += weights.sampleStep
             }
         }
