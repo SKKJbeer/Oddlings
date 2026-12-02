@@ -126,13 +126,17 @@ def wegeabstand(wege, x, y):
 
 
 def zweig(pfad, haupt, W, H, MX, MY):
-    """Weiterer Weg (A-9) bis dahin, wo er auf den Hauptweg trifft; davor bis über
-    den Rand des Bilds verlängert, damit er aus dem Wald kommt wie der Hauptweg."""
-    teil = [tuple(pfad[0])]
-    for p in pfad[1:]:
-        teil.append(tuple(p))
-        if wegabstand(haupt, *p) < 1e-6:
-            break
+    """Weiterer Weg (A-9) bis dahin, wo er in den Hauptweg mündet; davor bis über
+    den Rand des Bilds verlängert, damit er aus dem Wald kommt wie der Hauptweg.
+    Er mündet am ersten Punkt, ab dem er bis zur Festung auf dem Hauptweg bleibt;
+    kreuzt er ihn vorher (M6b), läuft die Spur über das Kreuz hinweg."""
+    def auf(x, y):
+        return wegabstand(haupt, x, y) < 1e-6
+    mund = len(pfad) - 1
+    while mund > 0 and auf(*pfad[mund - 1]) and auf((pfad[mund - 1][0] + pfad[mund][0]) / 2,
+                                                       (pfad[mund - 1][1] + pfad[mund][1]) / 2):
+        mund -= 1
+    teil = [tuple(p) for p in pfad[:max(mund, 1) + 1]]
     (ax, ay), (bx, by) = teil[0], teil[1]
     lang = math.dist(teil[0], teil[1])
     ex, ey = (ax - bx) / lang, (ay - by) / lang
