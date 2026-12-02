@@ -64,4 +64,29 @@ final class CampaignE2ETests: XCTestCase {
         XCTAssertEqual(e2e.app.staticTexts["map.panel.title"].label, "Der Moorkönig")
         XCTAssertEqual(e2e.app.staticTexts["map.panel.status"].label, "Erst nach Sumpfpfad II oder Ruinen II")
     }
+
+    /// A-10 (D-148): Erst nach dem Sieg wählt die Tafel Normal oder Veteran, die
+    /// Sterne folgen der Wahl, und „Starten“ öffnet die Mission auf dieser Stufe.
+    @MainActor
+    func testVeteranStageAppearsAfterWinAndStarts() throws {
+        let e2e = try E2EApp(["--e2e-volle-sterne", "m1"], storage: "veteran", avatar: .dwarves)
+        let play = e2e.app.buttons["menu.play"]
+        XCTAssertTrue(play.waitForExistence(timeout: 15))
+        play.tap()
+        XCTAssertTrue(e2e.mapStart.waitForExistence(timeout: 5))
+        let normal = e2e.app.buttons["map.stage.normal"], veteran = e2e.app.buttons["map.stage.veteran"]
+        let stars = e2e.app.descendants(matching: .any)["map.panel.stars"]
+        e2e.node("m2").tap()
+        XCTAssertFalse(veteran.exists, "vor dem ersten Sieg keine Stufenwahl")
+        e2e.node("m1").tap()
+        XCTAssertTrue(veteran.waitForExistence(timeout: 5))
+        XCTAssertTrue(normal.isSelected, "Normal ist vorgewählt")
+        XCTAssertEqual(stars.label, "3 von 3 Sternen")
+        veteran.tap()
+        XCTAssertTrue(veteran.isSelected)
+        XCTAssertEqual(stars.label, "0 von 3 Sternen", "Veteran-Sterne zählen für sich")
+        e2e.mapStart.tap()
+        e2e.waitForBoard()
+    }
 }
+

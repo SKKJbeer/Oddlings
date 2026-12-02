@@ -72,7 +72,7 @@ struct SuspendedBattleTests {
         let decoded = try SaveGameCodec.decode(Data(#"{"schemaVersion":2,"progress":{"records":[]}}"#.utf8),
                                                campaign: campaign)
         #expect(decoded.save.battle == nil)
-        #expect(decoded.save.schemaVersion == 3)
+        #expect(decoded.save.schemaVersion == SaveGame.currentSchema)
         #expect(decoded.dropped == [])
     }
 

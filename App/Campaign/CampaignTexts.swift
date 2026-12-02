@@ -10,6 +10,14 @@ enum CampaignTexts {
     static let again = "Nochmal spielen"
     static let back = "Menü"
 
+    /// Stufe auf der Missionstafel (A-10).
+    static func stage(_ stage: MissionStage) -> String {
+        switch stage {
+        case .normal: "Normal"
+        case .veteran: "Veteran"
+        }
+    }
+
     static func race(_ race: Race) -> String {
         switch race {
         case .dwarves: "Zwerge"

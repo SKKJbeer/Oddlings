@@ -73,10 +73,14 @@ public struct CampaignConfig: Codable, Equatable, Sendable {
 public struct MissionRecord: Codable, Equatable, Sendable {
     public var mission: String
     public var bestStars: Int
+    /// Beste Wertung auf der Veteran-Stufe (A-10, D-148). Fehlt sie, war die Stufe
+    /// nie gewonnen; alte Spielstände bleiben so unverändert lesbar.
+    public var veteranStars: Int?
 
-    public init(mission: String, bestStars: Int) {
+    public init(mission: String, bestStars: Int, veteranStars: Int? = nil) {
         self.mission = mission
         self.bestStars = bestStars
+        self.veteranStars = veteranStars
     }
 }
 
@@ -95,14 +99,43 @@ public struct CampaignProgress: Codable, Equatable, Sendable {
 
     public var totalStars: Int { records.reduce(0) { $0 + $1.bestStars } }
 
+    /// Beste Wertung auf der Veteran-Stufe, 0 ohne Sieg dort.
+    public func veteranStars(for mission: String) -> Int {
+        records.first { $0.mission == mission }?.veteranStars ?? 0
+    }
+
+    /// Veteran-Sterne zählen für sich (D-261): Sie öffnen nichts und heben den Rang nicht.
+    public var totalVeteranStars: Int { records.reduce(0) { $0 + ($1.veteranStars ?? 0) } }
+
+    /// Sterne einer Stufe: Normal zählt für Kampagne und Rang, Veteran für sich.
+    public func stars(for mission: String, stage: MissionStage) -> Int {
+        stage == .veteran ? veteranStars(for: mission) : stars(for: mission)
+    }
+
+    /// Wie `recording(stars:for:)` für die Veteran-Stufe. Ohne Sieg auf Normal gibt
+    /// es keine Veteran-Stufe (D-148); ein solcher Eintrag ändert nichts.
+    public func recording(veteranStars stars: Int, for mission: String) -> CampaignProgress {
+        guard let record = records.first(where: { $0.mission == mission }), record.bestStars > 0,
+              stars > (record.veteranStars ?? 0) else { return self }
+        var next = records.filter { $0.mission != mission }
+        next.append(MissionRecord(mission: mission, bestStars: record.bestStars, veteranStars: stars))
+        return CampaignProgress(records: next)
+    }
+
+    public func recording(stars: Int, for mission: String, stage: MissionStage) -> CampaignProgress {
+        stage == .veteran ? recording(veteranStars: stars, for: mission) : recording(stars: stars, for: mission)
+    }
+
     /// Behält die beste Wertung: Eine schwächere Runde nimmt nichts weg, eine
     /// Niederlage (0 Sterne) ändert nichts.
     public func recording(stars: Int, for mission: String) -> CampaignProgress {
         guard stars > self.stars(for: mission) else { return self }
         var next = records.filter { $0.mission != mission }
-        next.append(MissionRecord(mission: mission, bestStars: stars))
+        next.append(MissionRecord(mission: mission, bestStars: stars, veteranStars: veteranRecord(mission)))
         return CampaignProgress(records: next)
     }
+
+    private func veteranRecord(_ mission: String) -> Int? { records.first { $0.mission == mission }?.veteranStars }
 }
 
 // MARK: - Regeln

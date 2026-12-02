@@ -34,13 +34,17 @@ public struct BalanceConfig: Codable, Equatable, Sendable {
     /// Wo sie liegen, steht in `map`. Fehlt der Abschnitt, gibt es kein Gelände,
     /// und alles rechnet wie bis 0.56.0.
     public var terrain: TerrainConfig?
+    /// Veteran-Stufe (A-10, D-148, D-260). Fehlt sie, hat die Mission keine;
+    /// gespielt wird sie über `veteranStage()`, die Simulation kennt keine Stufe.
+    public var veteran: VeteranConfig?
 
     public init(
         simulation: SimulationConfig, mission: MissionConfig, map: MapConfig,
         towers: [TowerKind: TowerConfig], enemies: [EnemyKind: EnemyConfig], waves: [WaveConfig],
         simStrategies: [String: [StrategyStep]]? = nil, demoStrategy: String? = nil,
         ability: AbilityConfig? = nil, bank: BankConfig? = nil, upgrades: [TowerKind: UpgradeConfig]? = nil,
-        specializations: [Specialization: SpecializationConfig]? = nil, terrain: TerrainConfig? = nil
+        specializations: [Specialization: SpecializationConfig]? = nil, terrain: TerrainConfig? = nil,
+        veteran: VeteranConfig? = nil
     ) {
         self.simulation = simulation
         self.mission = mission
@@ -55,6 +59,7 @@ public struct BalanceConfig: Codable, Equatable, Sendable {
         self.upgrades = upgrades
         self.specializations = specializations
         self.terrain = terrain
+        self.veteran = veteran
     }
 
     /// Was die Mission zu bauen anbietet, in fester Reihenfolge: die

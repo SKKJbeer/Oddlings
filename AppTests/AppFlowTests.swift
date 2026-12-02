@@ -408,4 +408,50 @@ final class AppFlowTests: XCTestCase {
         flow.suspend("m1", seed: 1, state: state)
         XCTAssertEqual(try makeFlow().screen, .menu)
     }
+
+    /// A-10 (D-148, D-261): Veteran erst nach dem Sieg auf Normal; die Stufe prägt
+    /// die Mission, ihre Sterne zählen für sich, und eine gesicherte Mission kehrt
+    /// auf ihrer Stufe zurück.
+    @MainActor
+    func testVeteranStageOpensAfterWinAndKeepsItsOwnStars() throws {
+        let flow = try makeFlow()
+        flow.showMap()
+        XCTAssertTrue(flow.createAvatar(race: .dwarves, name: "Brokk", portrait: "dwarf-1"))
+        XCTAssertFalse(flow.veteranOpen("m1"), "vor dem ersten Sieg keine Stufenwahl")
+        flow.start("m1", stage: .veteran)
+        XCTAssertEqual(flow.stage, .normal, "gesperrte Stufe startet nicht")
+
+        flow.finish("m1", outcome: .won, livesLeft: 1)
+        XCTAssertTrue(flow.veteranOpen("m1"))
+        let normal = try XCTUnwrap(flow.battleMission(for: "m1"))
+        flow.start("m1", stage: .veteran)
+        XCTAssertEqual(flow.screen, .battle(node: "m1"))
+        let veteran = try XCTUnwrap(flow.battleMission(for: "m1"))
+        XCTAssertNotEqual(veteran, normal)
+        XCTAssertGreaterThan(veteran.waves[0].hpScale, normal.waves[0].hpScale)
+
+        let oreBefore = flow.ore
+        XCTAssertEqual(flow.finish("m1", outcome: .won, livesLeft: try fullLives()), 3)
+        XCTAssertEqual(flow.progress.veteranStars(for: "m1"), 3)
+        XCTAssertEqual(flow.progress.stars(for: "m1"), 1, "Normal bleibt, wie es war")
+        XCTAssertEqual(flow.progress.totalStars, 1, "Veteran-Sterne öffnen nichts")
+        let forge = try XCTUnwrap(try EquipmentTable.bundled().forge)
+        XCTAssertEqual(flow.ore, oreBefore + forge.winOre, "Veteran gibt Erz wie ein wiederholter Sieg")
+        XCTAssertEqual(try makeFlow().progress.veteranStars(for: "m1"), 3, "steht in der Datei")
+
+        flow.start("m1", stage: .veteran)
+        let sim = Simulation(config: veteran)
+        var state = sim.newGame(seed: 1)
+        for _ in 0..<30 { sim.step(&state) }
+        flow.suspend("m1", seed: 1, state: state)
+        let reopened = try makeFlow()
+        XCTAssertEqual(reopened.screen, .battle(node: "m1"))
+        XCTAssertEqual(reopened.stage, .veteran)
+        XCTAssertEqual(reopened.resume?.state, state, "auf der Veteran-Stufe fortgesetzt")
+        XCTAssertEqual(reopened.battleMission(for: "m1"), veteran)
+
+        flow.start("m1")
+        XCTAssertEqual(flow.stage, .normal, "Starten ohne Wahl ist Normal")
+    }
 }
+

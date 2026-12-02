@@ -14,12 +14,16 @@ public struct SuspendedBattle: Codable, Equatable, Sendable {
     /// Mission beginnt wie vorher.
     public var seed: UInt64
     public var state: GameState
+    /// Stufe der Mission (A-10). Fehlt sie, war es Normal; der Fingerabdruck in
+    /// `rules` gehört zur Konfiguration dieser Stufe.
+    public var stage: MissionStage?
 
-    public init(node: String, rules: String, seed: UInt64, state: GameState) {
+    public init(node: String, rules: String, seed: UInt64, state: GameState, stage: MissionStage? = nil) {
         self.node = node
         self.rules = rules
         self.seed = seed
         self.state = state
+        self.stage = stage == .normal ? nil : stage
     }
 
     /// Was am Zustand nicht zu dieser Mission passt; leer heißt, die Simulation

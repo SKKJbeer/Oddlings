@@ -49,4 +49,21 @@ final class CampaignPanelTests: XCTestCase {
             XCTAssertLessThanOrEqual(small, 375, "\(node.id): knappe Tafel \(small) pt")
         }
     }
+
+    /// A-10: Nach dem Sieg kommt die Wahl Normal oder Veteran dazu; die knappste
+    /// Fassung passt weiter aufs iPhone SE.
+    func testPanelWithStagePickerFits() throws {
+        let flow = try flow()
+        for node in flow.campaign.nodes where node.kind != .side { flow.seedStarsForTests(3, on: node.id) }
+        for node in flow.campaign.nodes where node.kind != .side {
+            flow.selectedNode = node.id
+            XCTAssertTrue(flow.veteranOpen(node.id), node.id)
+            for stage in MissionStage.allCases {
+                flow.stage = stage
+                let small = height(MissionPanel(flow: flow), race: false, novelty: false)
+                XCTAssertLessThanOrEqual(small, 375, "\(node.id) \(stage): knappe Tafel \(small) pt")
+            }
+        }
+    }
 }
+

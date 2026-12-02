@@ -1083,5 +1083,7 @@
       "lightning+",
       "sparkColumn"
     ]
-  }
+  },
+  "_veteran": "A-10 (D-148, D-260): Veteran-Stufe nach dem ersten Sieg; im Labor abgestimmt, beste Mischung mit Ausrüstung nach drei Sternen hält etwa 1,08.",
+  "veteran": { "hpScale": 1.21, "countScale": 1.1, "startGold": 1 }
 }

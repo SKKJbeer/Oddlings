@@ -333,6 +333,28 @@ struct StarRow: View {
 
 // MARK: - Missionstafel
 
+/// Wahl der Stufe (A-10, D-148): erst nach dem Sieg auf Normal sichtbar, damit
+/// niemand vor dem ersten Spielen eine Stufe wählen muss. Die Sterne oben folgen
+/// der Wahl.
+private struct StagePicker: View {
+    let flow: AppFlow
+    let selected: MissionStage
+
+    var body: some View {
+        HStack(spacing: 8) {
+            ForEach(MissionStage.allCases, id: \.self) { stage in
+                Button { flow.stage = stage } label: {
+                    Text(CampaignTexts.stage(stage)).frame(maxWidth: .infinity)
+                }
+                .buttonStyle(ChunkyButtonStyle(kind: stage == selected ? .gold : .wood,
+                                               height: CampaignStyle.stageHeight, fontSize: 16))
+                .accessibilityIdentifier("map.stage.\(stage.rawValue)")
+                .accessibilityAddTraits(stage == selected ? .isSelected : [])
+            }
+        }
+    }
+}
+
 /// Der Avatar über „Starten" (R-5): wer spielt und was sein Volk tut. Keine
 /// Wahl mehr; das Volk ist seit dem Aufbau gesetzt (D-063). Das Abzeichen nennt
 /// sich selbst, eine eigene Überschrift kostete eine Zeile, die fehlte (U3).
@@ -387,6 +409,8 @@ struct MissionPanel: View {
     func content(race: Bool, novelty showNovelty: Bool) -> some View {
         let node = flow.campaign.node(flow.selectedNode) ?? flow.campaign.nodes[0]
         let state = flow.state(of: node)
+        let veteran = flow.veteranOpen(node.id)
+        let stage: MissionStage = veteran ? flow.stage : .normal
         return VStack(alignment: .leading, spacing: CampaignStyle.panelSpacing) {
             HStack(alignment: .center) {
                 Text(CampaignTexts.kind(node.kind).uppercased())
@@ -395,7 +419,8 @@ struct MissionPanel: View {
                     .foregroundStyle(CampaignStyle.gold)
                     .accessibilityIdentifier("map.panel.kind")
                 Spacer(minLength: 6)
-                StarRow(count: flow.progress.stars(for: node.id), size: 16)
+                StarRow(count: flow.progress.stars(for: node.id, stage: stage), size: 16)
+                    .accessibilityIdentifier("map.panel.stars")
             }
             Text(CampaignTexts.name(node.id))
                 .font(UITheme.display(28))
@@ -421,7 +446,8 @@ struct MissionPanel: View {
                 .foregroundStyle(state.isPlayable ? CampaignStyle.parchment : Color.white.opacity(0.6))
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("map.panel.status")
-            Button { flow.start(node.id) } label: {
+            if veteran { StagePicker(flow: flow, selected: stage) }
+            Button { flow.start(node.id, stage: stage) } label: {
                 Label(state == .open || !state.isPlayable ? CampaignTexts.start : CampaignTexts.again,
                       systemImage: "play.fill")
                     .frame(maxWidth: .infinity)

@@ -59,6 +59,9 @@ bringen.
 - Sterne nach verbleibendem Leben: 1 (gewonnen), 2 (ab 15), 3 (alle 20). Die
   Grenzen stehen in der Missionsdatei.
 - Sterne öffnen Nebenmissionen, nie Hauptmissionen. Niemand bleibt stecken.
+- Je Hauptmission eine **Veteran-Stufe** nach dem ersten Sieg (D-148, gebaut 0.63.0): dieselbe
+  Karte mit mehr Leben und mehr Gegnern, eigene Sterne, die nichts öffnen (D-260, D-261,
+  [Konzept](../konzepte/a-10-veteran-stufe.md)).
 - Je Mission ein **Eisern-Modus** nach dem ersten Sieg: eine Einschränkung
   („nur zwei Turmtypen", „Festung hat 1 Leben"). Gibt ein Abzeichen, keinen
   Spielvorteil.
