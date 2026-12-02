@@ -20,6 +20,8 @@ enum CampaignStyle {
     static let panelPadding: CGFloat = 14
     static let panelSpacing: CGFloat = 7
     static let startHeight: CGFloat = 54
+    /// Wahl Normal oder Veteran über „Starten“ (A-10): kleiner, sie ist keine Haupthandlung.
+    static let stageHeight: CGFloat = 34
 
     static let forestDeep = Color(red: 0.07, green: 0.14, blue: 0.10)
     static let forest = Color(red: 0.16, green: 0.30, blue: 0.19)

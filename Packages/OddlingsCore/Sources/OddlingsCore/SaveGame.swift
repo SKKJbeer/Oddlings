@@ -11,8 +11,9 @@ public struct SaveGame: Codable, Equatable, Sendable {
     /// Schema dieser App-Fassung. Jede Änderung am Aufbau hebt sie und bringt
     /// eine Migration in `SaveGameCodec.migrate` mit.
     /// 1: Fortschritt und Volk (0.7.0). 2: Avatar statt Volk (R-5).
-    /// 3: laufende Mission (P2-2).
-    public static let currentSchema = 3
+    /// 3: laufende Mission (P2-2). 4: Veteran-Sterne und Stufe der laufenden
+    /// Mission (A-10); eine ältere App liest den Stand so nicht und überschreibt ihn nicht.
+    public static let currentSchema = 4
 
     public var schemaVersion: Int
     public var progress: CampaignProgress
@@ -95,6 +96,14 @@ public enum SaveGameCodec {
             } else if records.contains(where: { $0.mission == record.mission }) {
                 dropped.append(.duplicateMission(record.mission))
             } else if record.bestStars > 0 {
+                var record = record
+                // Veteran-Sterne nur im Bereich (A-10); ein falscher Wert kostet sie, nicht die Mission.
+                if let veteran = record.veteranStars, !(0...StarRating.maximum).contains(veteran) {
+                    dropped.append(.starsOutOfRange(mission: record.mission, stars: veteran))
+                    record.veteranStars = nil
+                } else if record.veteranStars == 0 {
+                    record.veteranStars = nil
+                }
                 records.append(record)
             }
         }
@@ -140,6 +149,10 @@ public enum SaveGameCodec {
             // Schema 2 kannte keine laufende Mission; es gibt nichts umzubauen.
             raw.battle = .absent
             raw.schemaVersion = 3
+            return try migrate(raw)
+        case 3:
+            // Schema 3 kannte keine Veteran-Stufe; beide Felder fehlen und heißen Normal.
+            raw.schemaVersion = 4
             return try migrate(raw)
         case SaveGame.currentSchema: return raw
         default: throw .unknownSchema(raw.schemaVersion)

@@ -287,14 +287,14 @@ Nebenmissionen) und `novelty` (was die Mission neu einführt). Beim Laden geprü
 (`CampaignIssue`): doppelte IDs, unbekannte Bedingungen, Kreise, kein Start,
 Lage außerhalb der Karte.
 
-`CampaignProgress { records: [MissionRecord { mission, bestStars }] }` hält nur die
-besten Sterne je Mission, sortiert, ohne Wörterbuch. Daraus rechnet der Kern
+`CampaignProgress { records: [MissionRecord { mission, bestStars, veteranStars? }] }` hält nur die
+besten Sterne je Mission (Veteran-Sterne seit A-10 getrennt, `totalVeteranStars`; sie öffnen nichts, D-261), sortiert, ohne Wörterbuch. Daraus rechnet der Kern
 `state(of:)` (`completed`/`open`/`inPreparation`/`locked(Grund)`), `totalStars` und
 den Avatarrang. `StarRating` vergibt 1 bis 3 Sterne aus übrigen Leben.
 
 ## Speicherstand (umgesetzt R-1, R-5, R-6, P2-2)
 
-`SaveGame { schemaVersion = 3, progress: CampaignProgress, avatar: Avatar?, battle: SuspendedBattle? }` als
+`SaveGame { schemaVersion = 4, progress: CampaignProgress, avatar: Avatar?, battle: SuspendedBattle? }` als
 JSON in Application Support (`SaveLocation`). `SaveStore` schreibt atomar, behält die
 vorige Fassung und prüft beim Laden: Ein kaputter Teil kostet nur diesen Teil
 (Avatar, Talentwahl), nie den Fortschritt. Einstellungen (Lautstärke Klänge und Musik 0…1, beim Laden begrenzt; Vibration) liegen
@@ -308,7 +308,14 @@ wenn die Mission endet oder verlassen wird. Beim Lesen prüft der Codec nur, ob 
 Knoten zur Region gehört (`Dropped.unknownBattleNode`) und ob der Zustand lesbar ist
 (`Dropped.unreadableBattle`); den Zustand gegen die Mission prüft
 `SuspendedBattle.problems(for:)`, aufgerufen von `AppFlow` mit der gespielten
-Konfiguration. Migration 2 → 3 ohne Inhalt. Grenze der Datei 512 KB (vorher 64 KB).
+Konfiguration. Migration 2 → 3 ohne Inhalt.
+
+**Veteran-Stufe (A-10, Schema 4, D-260 bis D-263):** `MissionRecord.veteranStars` (fehlt = nie
+gewonnen, außerhalb 0…3 fällt nur dieser Wert weg, `Dropped.starsOutOfRange`) und
+`SuspendedBattle.stage` (fehlt = Normal). Die Stufe selbst ist keine Regel der Simulation:
+`BalanceConfig.veteran { hpScale ≥ 1, countScale ≥ 1, startGold in (0, 1] }` wird über
+`veteranStage()` bzw. `stage(_:)` zu einer gewöhnlichen Konfiguration ohne Veteran-Block
+gerechnet; ihr Fingerabdruck unterscheidet sie von Normal. Migration 3 → 4 ohne Inhalt. Grenze der Datei 512 KB (vorher 64 KB).
 [Konzept](../konzepte/p2-2-fortsetzen.md)
 
 ### Ursprünglicher Entwurf (Phase 0)

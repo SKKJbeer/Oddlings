@@ -408,6 +408,30 @@ Keine Verletzung. Die größte Abweichung trifft die schwächste Bauweise, die o
 die Mix-Bauweisen bleiben gleich. Die Warnung „kein Zufallslauf gewonnen“ stand für M5b und
 M6a schon vorher im Bericht. Menschenbot beim ersten Spielen: M5b 83 %, M6a 75 %.
 
+### Veteran-Stufe (A-10, 0.63.0) [HYPOTHESE]
+
+Gespielt wird Veteran frühestens nach dem Sieg auf Normal, gemessen also mit Rang, Talenten
+und Ausrüstung aus drei Sternen in dieser und allen vorigen Missionen. Anzahl ×1,1 und
+Startgold ×1 gelten überall (Anzahl allein bringt mehr Gold durch Erledigte und macht kaum
+schwerer; Startgold ×0,9 traf M6a und M7 zu hart). Gestellt wird über die Leben je Mission
+(`veteran.hpScale`, D-260):
+
+| Mission | Leben | beste Reserve Zwerge | Elfen |
+|---|---|---|---|
+| M1 | ×1,35 | 1,07 | 1,47 |
+| M2 | ×1,12 | 1,08 | 1,04 |
+| M3 | ×1,38 | 1,08 | 1,07 |
+| M4 | ×1,17 | 1,07 | 1,08 |
+| M5a | ×1,18 | 1,07 | 1,18 |
+| M6a | ×1,11 | 1,08 | 1,11 |
+| M5b | ×1,30 | 1,07 | 1,10 |
+| M6b | ×1,21 | 1,09 | 1,18 |
+| M7 | ×1,07 | 1,09 | 1,14 |
+
+Keine Monokultur gewinnt eine Veteran-Stufe. `VeteranBalanceTests` hält das schwächere Volk
+im Band 1,0 bis 1,2 und den Abstand der Völker unter 0,45 (D-262); in M1 trägt das Mondmal
+der Elfen ab Rang II weit. Am Gerät ungeprüft.
+
 ### Zweiter Eingang in Mission 7 (A-9, 0.62.0) [HYPOTHESE]
 
 Werte in `mission-07.json`. Weg 1 kommt von Norden bei x 9,5, windet sich durch die Mitte

@@ -237,6 +237,7 @@ extension BalanceConfig {
         found += pathIssues()
         found += zoneIssues()
         found += terrainIssues()
+        found += veteranIssues()
         found += waveRoleIssues()
 
         if towers[.bank] != nil { found.append(.init(field: "towers.bank", rule: .bankNotATower)) }

@@ -11,6 +11,25 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - Ein Eintrag, der nichts an der App ändert (nur Dokumente), hebt die Version
   nicht und löst keinen Bau aus. Dort steht „Dokumente, kein Bau“ (D-023).
 
+## 0.63.0 – 02.12.2026 (A-10: Veteran-Stufe)
+
+### Neu
+- Veteran-Stufe für jede Hauptmission (D-148): Nach dem ersten Sieg zeigt die Missionstafel
+  die Wahl „Normal“ oder „Veteran“. Veteran ist dieselbe Karte mit mehr Druck: Gegner mit
+  mehr Leben und je Gruppe etwa ein Zehntel mehr Gegner, ein Boss bleibt einer (D-260,
+  Empfehlung zu Karte S44). Die Faktoren stehen in jeder Missionsdatei unter `veteran` und
+  sind so abgestimmt, dass die beste Mischung mit Rang und Ausrüstung nach drei Sternen
+  knapp hält.
+- Eigene Veteran-Sterne je Mission, die Tafel zeigt die Sterne der gewählten Stufe. Sie
+  öffnen nichts und geben kein Erz für neue Sterne; ein Veteran-Sieg zählt fürs Erz wie
+  ein wiederholter Sieg (D-261, Empfehlung zu Karte S45).
+- Eine laufende Veteran-Mission übersteht das Beenden der App auf ihrer Stufe.
+
+### Geändert
+- Spielstand Schema 4: Veteran-Sterne je Mission und die Stufe der laufenden Mission.
+  Schema 3 wird ohne Verlust gelesen; eine ältere App liest Schema 4 nicht und
+  überschreibt es nicht.
+
 ## 0.62.0 – 02.12.2026 (A-9 Teil 3: Mission 7 mit zweitem Eingang)
 
 ### Neu

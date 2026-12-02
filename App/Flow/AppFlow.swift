@@ -27,6 +27,9 @@ final class AppFlow {
     private(set) var progress: CampaignProgress
     /// Gewählter Knoten auf der Karte; die Tafel zeigt ihn.
     var selectedNode: String
+    /// Stufe der laufenden oder nächsten Mission (A-10). Die Tafel stellt sie,
+    /// `start` und das Fortsetzen setzen sie; ohne Veteran-Stufe gilt Normal.
+    var stage: MissionStage = .normal
     /// Knoten, dessen Wertung gerade besser wurde. Die Karte hebt ihn hervor.
     private(set) var justImproved: String?
     /// Einmal aufgebaut, danach gesetzt (R-5, D-063).
@@ -109,7 +112,8 @@ final class AppFlow {
     /// Oberflächentests mit `--play` und die Vorführung wählen ihren Schirm selbst.
     private func restoreBattle() {
         guard let battle = save.battle, screen == .menu else { return }
-        guard avatar != nil, let node = campaign.node(battle.node), state(of: node).isPlayable,
+        stage = battle.stage ?? .normal
+        guard avatar != nil, stage == .normal || veteranOpen(battle.node), let node = campaign.node(battle.node), state(of: node).isPlayable,
               let mission = battleMission(for: node.id) else {
             Self.log.error("Gesicherte Mission \(battle.node, privacy: .public) nicht spielbar, verworfen")
             return discardSavedBattle()
@@ -139,7 +143,7 @@ final class AppFlow {
     /// liefert, nicht aus der Schlacht: Die trägt in Testläufen geänderte Zeiten.
     func suspend(_ nodeID: String, seed: UInt64, state: GameState) {
         guard store != nil, !state.isOver, let mission = battleMission(for: nodeID) else { return }
-        save.battle = SuspendedBattle(node: nodeID, rules: mission.fingerprint, seed: seed, state: state)
+        save.battle = SuspendedBattle(node: nodeID, rules: mission.fingerprint, seed: seed, state: state, stage: stage)
         persist()
     }
 
@@ -174,9 +178,11 @@ final class AppFlow {
 
     /// Startet nur, was die Regeln öffnen. Die Karte zeigt gesperrte Knoten
     /// ohne Startknopf; dies ist die zweite Sicherung dahinter.
-    func start(_ nodeID: String) {
+    func start(_ nodeID: String, stage: MissionStage = .normal) {
         guard avatar != nil else { return showMap() }
         guard let node = campaign.node(nodeID), state(of: node).isPlayable else { return }
+        guard stage == .normal || veteranOpen(nodeID) else { return }
+        self.stage = stage
         selectedNode = nodeID
         justImproved = nil
         resume = nil
@@ -188,10 +194,17 @@ final class AppFlow {
         return try? BalanceConfig.bundledMission(named: name)
     }
 
-    /// Die Mission, wie sie gespielt wird: mit dem Volk, falls eins gewählt ist.
-    /// Die Simulation bekommt eine fertige Konfiguration und kennt keine Völker.
+    /// Veteran-Stufe offen: Hauptmission mit Veteran-Block, auf Normal gewonnen (D-148).
+    func veteranOpen(_ nodeID: String) -> Bool {
+        guard let node = campaign.node(nodeID), node.kind != .side, progress.stars(for: nodeID) > 0 else { return false }
+        return mission(for: nodeID)?.veteran != nil
+    }
+
+    /// Die Mission, wie sie gespielt wird: auf der gewählten Stufe, mit dem Volk,
+    /// falls eins gewählt ist. Die Simulation bekommt eine fertige Konfiguration
+    /// und kennt weder Völker noch Stufen.
     func battleMission(for nodeID: String) -> BalanceConfig? {
-        guard let mission = mission(for: nodeID) else { return nil }
+        guard let base = mission(for: nodeID), let mission = base.stage(stage) else { return nil }
         guard let race, let config = races?[race] else { return mission }
         return mission.applying(config, talents: talents, equipment: equippedPieces)
     }
@@ -352,7 +365,9 @@ final class AppFlow {
     func finish(_ nodeID: String, outcome: Outcome, livesLeft: Int) -> Int {
         let thresholds = mission(for: nodeID)?.mission.stars
         let stars = StarRating.stars(outcome: outcome, livesLeft: livesLeft, thresholds: thresholds)
-        let next = progress.recording(stars: stars, for: nodeID)
+        let next = progress.recording(stars: stars, for: nodeID, stage: stage)
+        // Veteran-Sterne bringen kein Erz für neue Sterne (D-261): gerechnet wie ein wiederholter Sieg.
+        let normalAfter = stage == .veteran ? progress.stars(for: nodeID) : stars
         // Die Mission ist entschieden; fortgesetzt wird sie nicht mehr.
         let hadBattle = save.battle != nil
         save.battle = nil
@@ -361,7 +376,7 @@ final class AppFlow {
         lastOre = 0
         if var changed = avatar, let equipment {
             lastOre = equipment.credit(won: outcome == .won, starsBefore: progress.stars(for: nodeID),
-                                       starsAfter: stars, to: &changed.forge)
+                                       starsAfter: normalAfter, to: &changed.forge)
             if lastOre > 0 {
                 avatar = changed
                 save.avatar = changed
