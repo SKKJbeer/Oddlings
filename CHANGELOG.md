@@ -11,7 +11,7 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - Ein Eintrag, der nichts an der App ändert (nur Dokumente), hebt die Version
   nicht und löst keinen Bau aus. Dort steht „Dokumente, kein Bau“ (D-023).
 
-## 0.63.0 – 02.12.2026 (A-10: Veteran-Stufe)
+## 0.63.0 – 02.12.2026 (A-10: Veteran-Stufe) · Bau 85 VALID
 
 ### Neu
 - Veteran-Stufe für jede Hauptmission (D-148): Nach dem ersten Sieg zeigt die Missionstafel
@@ -30,7 +30,7 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
   Schema 3 wird ohne Verlust gelesen; eine ältere App liest Schema 4 nicht und
   überschreibt es nicht.
 
-## 0.62.0 – 02.12.2026 (A-9 Teil 3: Mission 7 mit zweitem Eingang)
+## 0.62.0 – 02.12.2026 (A-9 Teil 3: Mission 7 mit zweitem Eingang) · Bau 85 VALID (mit 0.63.0; der eigene Lauf fand keinen macOS-Läufer)
 
 ### Neu
 - Mission 7: Ein zweiter Weg kommt von Norden, windet sich durch die Mitte der Lichtung um
