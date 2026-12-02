@@ -25,6 +25,17 @@ final class HudLayoutTests: XCTestCase {
     ]
 
     private lazy var map: MissionMap = Simulation(config: try! BalanceConfig.missionOne()).map
+    /// Breitester Zettel der Mission; so breit hält `RingMenu` die Ecke frei.
+    /// Seit A-9 sind es bis zu vier Einträge, aber nur in Missionen mit zwei
+    /// Eingängen; die übrigen behalten ihre Ecke wie bis 0.59.
+    private var forecastEntries = 3
+
+    private func use(_ config: BalanceConfig) {
+        map = Simulation(config: config).map
+        forecastEntries = config.waves.indices
+            .compactMap { WaveForecast(waves: config.waves, index: $0, map: config.map)?.entries.count }
+            .max() ?? 1
+    }
 
     private func layout(_ device: Device, avoiding: Bool = false) -> HudLayout {
         // Die Karte füllt den Bildschirm, oben hält sie den Rand der Kopfleiste
@@ -36,10 +47,10 @@ final class HudLayoutTests: XCTestCase {
         return HudLayout(board: board, insets: insets, metrics: BattleStyle.hudMetrics, avoid: avoid)
     }
 
-    /// Fähigkeitsknopf und Wellenvorschau mit drei Arten, wie `RingMenu` sie meidet.
+    /// Fähigkeitsknopf und der breiteste Zettel der Mission, wie `RingMenu` sie meidet.
     private func corners(_ size: CGSize, _ insets: HudLayout.Insets) -> [CGRect] {
         [HudLayout.abilityRect(board: size, insets: insets),
-         HudLayout.forecastRect(board: size, insets: insets, entries: WaveForecast.maxEntries)]
+         HudLayout.forecastRect(board: size, insets: insets, entries: forecastEntries)]
     }
 
     private var allMissions: [BalanceConfig] {
@@ -125,7 +136,7 @@ final class HudLayoutTests: XCTestCase {
         let maps = [try BalanceConfig.missionOne()] + (try names.map { try BalanceConfig.bundledMission(named: $0) })
         var strips = 0
         for config in maps {
-            map = Simulation(config: config).map
+            use(config)
             for device in devices {
                 let hud = layout(device)
                 for cell in map.buildableCells {
@@ -169,7 +180,7 @@ final class HudLayoutTests: XCTestCase {
     func testStatPanelKeepsFortressAndCornersFree() throws {
         var onFortress = 0, cases = 0
         for config in try allMissions {
-            map = Simulation(config: config).map
+            use(config)
             for device in devices {
                 let hud = layout(device, avoiding: true)
                 let fortress = try XCTUnwrap(hud.avoid.fortress)
@@ -200,7 +211,7 @@ final class HudLayoutTests: XCTestCase {
     /// Unter den freien Lagen gewinnt die mit der kleinsten Strafe.
     func testPanelTakesTheLeastCoveringFreeSpot() throws {
         for config in try allMissions {
-            map = Simulation(config: config).map
+            use(config)
             for device in devices {
                 let hud = layout(device, avoiding: true)
                 for cell in map.buildableCells {
@@ -220,7 +231,7 @@ final class HudLayoutTests: XCTestCase {
     /// Weg und Festung zählen: Ohne Strafe läge die Tafel in Mission 1 auf
     /// dem iPhone 15 öfter auf der Festung (Gegenprobe zu D-158).
     func testPenaltyMovesPanelOffTheFortress() throws {
-        map = Simulation(config: try BalanceConfig.missionOne()).map
+        use(try BalanceConfig.missionOne())
         let hud = layout(devices[2], avoiding: true)
         let blind = HudLayout(board: hud.board, insets: .init(top: BattleStyle.boardTop, left: devices[2].side, bottom: devices[2].bottom,
                                                                right: devices[2].side),
@@ -243,7 +254,7 @@ final class HudLayoutTests: XCTestCase {
     func testRingKeepsCornersFree() throws {
         var blocked = 0, cases = 0
         for config in try allMissions {
-            map = Simulation(config: config).map
+            use(config)
             for device in devices {
                 let hud = layout(device, avoiding: true)
                 for cell in map.buildableCells {
@@ -279,7 +290,7 @@ final class HudLayoutTests: XCTestCase {
     /// Bogen und Tafel liegen nie im Rand der Schilder.
     func testMenusStayBelowThePlaques() throws {
         for config in try allMissions {
-            map = Simulation(config: config).map
+            use(config)
             for device in devices {
                 let hud = layout(device, avoiding: true)
                 for cell in map.buildableCells {

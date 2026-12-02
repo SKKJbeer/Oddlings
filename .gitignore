@@ -5,3 +5,5 @@ DerivedData/
 .build/
 .swiftpm/
 __pycache__/
+# Labor-Ausgabe (CI-Artefakt, nicht einchecken)
+build/balance/

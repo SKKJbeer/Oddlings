@@ -84,9 +84,6 @@ enum BattleStyle {
     /// Die Torburg (Grafik 11, D-191) steht im Rand hinter dem Wegende, nicht im
     /// Feld; wo genau, rechnet `FortressPlacement`.
     static let fortressAnchorY: CGFloat = 0.34
-    /// Reihenfolge innerhalb der Bodenebene. `ignoresSiblingOrder` zeichnet
-    /// Geschwister mit gleicher zPosition beliebig; bis 0.10.3 lag so die
-    /// Festung unter dem Boden.
     /// Pfeil am Eingang der wartenden Welle (A-9, D-243): Länge in Feldern, wie
     /// weit hinter dem Kartenrand er auf dem Weg steht, und wie er atmet.
     static let entranceArrowLength: CGFloat = 1.1
@@ -95,6 +92,9 @@ enum BattleStyle {
     static let entranceArrowDim: CGFloat = 0.55
     static let entranceArrowFill = SKColor(red: 1.0, green: 0.84, blue: 0.38, alpha: 1)
     static let entranceArrowLine = SKColor(red: 0x22 / 255, green: 0x16 / 255, blue: 0x0F / 255, alpha: 1)
+    /// Reihenfolge innerhalb der Bodenebene. `ignoresSiblingOrder` zeichnet
+    /// Geschwister mit gleicher zPosition beliebig; bis 0.10.3 lag so die
+    /// Festung unter dem Boden.
     static let groundZ: CGFloat = -1
     static let fortressZ: CGFloat = 1
     static func enemyHeight(_ kind: EnemyKind) -> CGFloat {
