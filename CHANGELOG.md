@@ -11,7 +11,23 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - Ein Eintrag, der nichts an der App ändert (nur Dokumente), hebt die Version
   nicht und löst keinen Bau aus. Dort steht „Dokumente, kein Bau“ (D-023).
 
-## 0.61.0 – 02.12.2026 (A-9 Teil 2: Mission 6b mit Kreuzung)
+## 0.62.0 – 02.12.2026 (A-9 Teil 3: Mission 7 mit zweitem Eingang)
+
+### Neu
+- Mission 7: Ein zweiter Weg kommt von Norden, windet sich durch die Mitte der Lichtung um
+  eine neue Insel und mündet unten in den langen Weg vor der Furt. Ab Welle 7 kommen
+  einzelne Gruppen als Vorboten von dort, im Finale der Moorkönig mit seinen Begleitern
+  (Karte S43, D-249). Zettel und Pfeil nennen den Eingang wie in M6a und M6b. Der
+  Kampfplatz ist neu gemalt, mit der Öffnung im Wald im Norden.
+
+### Geändert
+- M7: Die Wellen sind neu abgestimmt, weil die Verteidigung jetzt zwei Wege decken muss:
+  Welle 5 und 6 etwas schwerer, Welle 7 bis 9 leichter (Spitze Leben ×1,6 statt ×1,91).
+- Balance-Labor: Der Bot gewichtet jeden Weg gegen den vollsten statt mit der Zahl der
+  Wege (D-250). Ein Weg mit wenigen Gegnern hob vorher das Gewicht des Hauptwegs auf das
+  Doppelte. Missionen mit einem Weg bleiben bitgleich, M6a und M6b behalten ihre Ergebnisse.
+
+## 0.61.0 – 02.12.2026 (A-9 Teil 2: Mission 6b mit Kreuzung) · Bau 83 VALID
 
 ### Neu
 - Mission 6b: Ein zweiter Weg kommt von Norden, kreuzt die obere und die mittlere Gasse

@@ -135,6 +135,8 @@ Spielstand mit `route` außerhalb der Wege wird verworfen wie jeder ungültige S
 | D-246 | Fähigkeiten wirken an einer Stelle der Welt | Claude, umkehrbar |
 | D-247 | M6a lehrt Teilen: Mit zwei Eingängen liegen die Ruinenformen (Reichweite) vor den Sumpfformen; die passende Form lehren M5a, M5b und M6b (Karte S42) | entschieden: Steffen, 01.12.2026 |
 | D-248 | Gepanzerte Gegner kommen in M6b auf dem langen Weg | Claude, umkehrbar |
+| D-249 | Der Moorkönig kommt mit Vorboten ab Welle 7 vom zweiten Eingang (Karte S43) | entschieden: Steffen, 02.12.2026 |
+| D-250 | Labor-Bot gewichtet Wege gegen den vollsten | Claude, umkehrbar |
 
 ## Nachtrag 0.60.0: Regel und Mission 6a
 
@@ -183,4 +185,25 @@ Zettel). M6b bleibt bei drei Einträgen je Welle.
 
 **Diorama.** `plan.py` lässt einen weiteren Weg dort enden, wo er zum ersten Mal auf den
 Hauptweg trifft, statt ein Stück auf ihm doppelt zu zeichnen; für M6a ändert sich nichts.
+
+## Nachtrag 0.62.0: Mission 7 mit Vorboten
+
+**Weg in M7.** Weg 1 kommt von Norden bei x 9,5, läuft bis zur Mitte der Lichtung, nach
+Westen und hinunter und mündet bei (5,5 | 7,5) vor der Furt in den langen Weg. Die neue
+Insel `mitte` liegt in der Schleife und sieht drei Seiten von Weg 1.
+
+**Vorboten (D-249, Karte S43).** Der erste Plan ließ nur das Finale von Norden kommen. Dann
+steht vor dem Boss keine Verteidigung: Jede Bauweise verlor, auch auf einem Weg, der bald in
+den alten mündet. Steffen hat gewählt, dass ab Welle 7 einzelne Gruppen den neuen Weg
+ankündigen; Zettel und Pfeil zeigen es vor jeder Welle. Zahlen:
+[04, Zweiter Eingang in Mission 7](../game-design/04-economy-and-balance.md#zweiter-eingang-in-mission-7-a-9-0620-hypothese).
+
+**Bot (D-250).** Der Labor-Bot hatte das Gewicht eines Wegs als Anteil mal Zahl der Wege
+gerechnet. Bei einem Weg, der kaum Gegner trägt, verdoppelte das den Hauptweg, und kleine
+Gleichstände zwischen Zellen kippten anders als in einer Mission mit einem Weg. Jetzt gilt
+Anteil geteilt durch den größten Anteil: Der Hauptweg zählt wie bisher 1. M6a und M6b
+bestehen unverändert.
+
+**Diorama.** Neu gerendert und übermalt wie M6a und M6b; Herkunft in
+`art/karten/ENTSTEHUNG.md`.
 

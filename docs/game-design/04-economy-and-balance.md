@@ -408,6 +408,33 @@ Keine Verletzung. Die größte Abweichung trifft die schwächste Bauweise, die o
 die Mix-Bauweisen bleiben gleich. Die Warnung „kein Zufallslauf gewonnen“ stand für M5b und
 M6a schon vorher im Bericht. Menschenbot beim ersten Spielen: M5b 83 %, M6a 75 %.
 
+### Zweiter Eingang in Mission 7 (A-9, 0.62.0) [HYPOTHESE]
+
+Werte in `mission-07.json`. Weg 1 kommt von Norden bei x 9,5, windet sich durch die Mitte
+der Lichtung um die neue Insel `mitte` und mündet bei (5,5 | 7,5) vor der Furt in den langen
+Weg. Weg je Gruppe (D-249): Welle 1 bis 6 nur der alte Weg; Welle 7 die Flitzer, Welle 8
+Plünderer und Flitzer, Welle 9 Flitzer und Pilzbälge von Norden; im Finale der Moorkönig mit
+allen Begleitern.
+
+Ein König allein über einen unbebauten Weg war nicht zu halten: In jeder geprüften Form
+(kurzer Weg, langer Weg, Weg mit früher Mündung) verlor auch die beste Bauweise, oder eine
+reine Bauweise kam nicht bis zum Boss. Mit Vorboten bauen Bot und Spieler rechtzeitig um.
+Leben je Welle danach ×0,67 0,71 0,77 0,83 **0,95 1,1 1,4 1,5 1,6 1,45** (vorher ab Welle 5
+×0,9 0,99 1,59 1,72 1,91 1,44).
+
+| | 0.61.0 | 0.62.0 |
+|---|---|---|
+| Reserve beste Bauweise im Labor, Mittel der Völker | 1,25 | 1,21 (Kurve 1,12 ±0,15) |
+| Menschenbot beim ersten Spielen | – | 42 % (Ziel 40 %) |
+| `wege|m7` | – | jeder Weg hat in Siegen einen Turm in Reichweite |
+
+Unverändert erfüllt (`MissionSevenTests`): Ruinen-Mischung und Fäulnis mit Falkenhorsten
+gewinnen, jede Monokultur verliert, reine Gruppen- und reine Einzelziel-Bauweise erreichen
+den Boss und verlieren an ihm, der Sieg der Mischung führt durch den Schild, keine
+Kombination liegt mehr als 0,3 vor der besten Mischung. Warnung wie vorher: Nur
+`kehre-ost` trägt einen Sieg als Schwerpunkt; `mitte` bebaut der Bot nie (der Weg trägt
+weniger als ein Fünftel der Gegner).
+
 ### Kreuzung in Mission 6b (A-9, 0.61.0) [HYPOTHESE]
 
 Werte in `mission-06b.json`. Ein zweiter Weg kommt von Norden (x 7) und kreuzt die obere
