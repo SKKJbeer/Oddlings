@@ -28,7 +28,7 @@ P3-5), neue Gegner, neue Karten, eine freie Stufenwahl vor dem ersten Sieg (D-14
 ## Architektur
 
 **Daten.** Jede Missionsdatei bekommt einen optionalen Block `veteran`. Fehlt er, gibt es
-für die Mission keine Veteran-Stufe. Inhalt nach Entscheidung S44 (unten); gebaut ist
+für die Mission keine Veteran-Stufe. Inhalt nach Entscheidung S44 (unten), wie gebaut
 die Empfehlung, zum Beispiel Mission 7:
 
 ```json
@@ -65,7 +65,7 @@ bestätigt hat.
 
 | Frage | Empfehlung | Entschieden |
 |---|---|---|
-| S44 Wie die Veteran-Stufe schwerer wird | Faktoren je Mission (Leben, Anzahl, Startgold), abgestimmt | offen, gebaut die Empfehlung (D-260) |
+| S44 Wie die Veteran-Stufe schwerer wird | Faktoren je Mission (Leben, Anzahl, Startgold), abgestimmt | Steffen, Karte S44 (D-260) |
 | S45 Was Veteran-Sterne bringen | Eigene Sterne, eigener Zähler; öffnen nichts (Abzeichen je Region kommt mit den Abzeichen aus 05) | offen, gebaut die Empfehlung (D-261) |
 | Wahl auf der Missionstafel | zwei Knöpfe nach dem Sieg, Voreinstellung Normal | Claude, umkehrbar (D-263) |
 
