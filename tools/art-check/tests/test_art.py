@@ -795,8 +795,9 @@ class Diorama(unittest.TestCase):
                 # Die Spitze ragt um h·cos nach oben; dort darf keine Inselzelle liegen …
                 for cx, cy in inseln:
                     self.assertFalse(x0 < cx + 1 and x1 > cx and y0 < cy + 1 and y1 > cy, (d, cx, cy))
-                # … und keine Zellmitte des Wegs.
-                for (ax, ay), (bx, by) in zip(karte["path"], karte["path"][1:]):
+                # … und keine Zellmitte irgendeines Wegs (A-9: auch der zweite Eingang).
+                for (ax, ay), (bx, by) in ((a, b) for w in [karte["path"]] + karte.get("paths", [])
+                                           for a, b in zip(w, w[1:])):
                     for k in range(21):
                         wx, wy = ax + (bx - ax) * k / 20, ay + (by - ay) * k / 20
                         self.assertFalse(x0 < wx < x1 and y0 < wy < y1, (d, wx, wy))
@@ -804,6 +805,27 @@ class Diorama(unittest.TestCase):
             im_feld = [d for d in p["dinge"] if d["art"] in ("busch", "fels", "stumpf", "farn")
                        and 0 <= d["x"] <= karte["width"] and 0 <= d["y"] <= karte["height"]]
             self.assertGreaterEqual(len(im_feld), 12)
+
+    def test_jeder_weg_hat_seine_spur(self):
+        # A-9: Jeder Weg der Missionsdatei liegt im Bodenplan, ein weiterer Eingang kommt
+        # von außerhalb des Bilds und mündet in den Hauptweg.
+        for mission, ort, _ in self.DIORAMEN:
+            karte = json.load(open(mission))["map"]
+            if not karte.get("paths"):
+                continue
+            with self.subTest(ort=os.path.basename(ort)), tempfile.TemporaryDirectory() as t:
+                modul, p = self.plan(t, mission, ort)
+                self.assertEqual(len(p["weglinien"]), 1 + len(karte["paths"]))
+                MX, MY = p["rand"]
+                for weg, linie in zip(karte["paths"], p["weglinien"][1:]):
+                    sx, sy = linie[0]
+                    self.assertFalse(-MX <= sx <= karte["width"] + MX and -MY <= sy <= karte["height"] + MY, linie[0])
+                    for x, y in weg:
+                        if 0 <= x <= karte["width"] and 0 <= y <= karte["height"] and \
+                                modul.wegabstand(karte["path"], x, y) > 1e-6:
+                            self.assertLess(modul.wegabstand(linie, x, y), 0.2, (x, y))
+                    # Mündet im gezeichneten Hauptweg (dessen Ecken sind gerundet).
+                    self.assertLess(modul.wegabstand(p["weglinie"], *linie[-1]), modul.WEGBREITE / 2)
 
     def test_bodenplan_deckt_zellen_genau(self):
         for mission, ort, _ in self.DIORAMEN:

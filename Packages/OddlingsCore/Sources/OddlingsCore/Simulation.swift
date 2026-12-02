@@ -9,7 +9,26 @@ public struct Simulation: Sendable {
 
     public init(config: BalanceConfig) {
         self.config = config
-        map = MissionMap(config: config.map)
+        map = MissionMap(config: config.map, routeWeights: Self.routeWeights(config))
+    }
+
+    /// Anteil der Gegner je Weg über alle Wellen (A-9); gewichtet die Abdeckung beim
+    /// Wählen einer Bauzelle, damit Bot und Hand dort bauen, wo wirklich Gegner laufen.
+    static func routeWeights(_ config: BalanceConfig) -> [Double] {
+        var counts = [Double](repeating: 0, count: config.map.allPaths.count)
+        for wave in config.waves {
+            for group in wave.groups where (group.path ?? 0) < counts.count {
+                counts[group.path ?? 0] += Double(group.count)
+            }
+        }
+        return counts
+    }
+
+    /// Liegt `a` näher an der Festung als `b`? Auf demselben Weg zählt die Strecke wie
+    /// bis 0.59 (bitgleich), auf verschiedenen Wegen der Rest bis zur Festung.
+    func isAhead(_ a: Enemy, of b: Enemy) -> Bool {
+        if (a.route ?? 0) == (b.route ?? 0) { return a.distance > b.distance }
+        return map.route(a.route).length - a.distance < map.route(b.route).length - b.distance
     }
 
     /// Die Werte, mit denen ein Turm hier kämpft: `BalanceConfig.stats(of:)` mit
@@ -193,7 +212,8 @@ public struct Simulation: Sendable {
             guard state.tick >= state.ability.readyTick else {
                 return events.append(.commandRejected(command, reason: .abilityNotReady))
             }
-            let (center, along) = map.path.nearest(to: point)
+            // Mehrere Wege (D-246): Die Stelle rastet am nächsten Punkt irgendeines Wegs ein.
+            let (center, snapped, along) = map.nearestOnPaths(to: point)
             guard center.distance(to: point) <= ability.snapDistance else {
                 return events.append(.commandRejected(command, reason: .notOnPath))
             }
@@ -207,10 +227,25 @@ public struct Simulation: Sendable {
                 // Steht sofort: Eine Mauer, die erst kommt, wenn die Gegner schon
                 // vorbei sind, wäre keine Planung, sondern Glück.
                 let until = state.tick + ticks(ability.duration ?? 0)
-                state.ability.barrier = Barrier(distance: along, untilTick: until)
+                var barrier = Barrier(distance: along, untilTick: until)
+                if map.routes.count > 1 {
+                    barrier.routeDistances = barrierDistances(at: center)
+                    if snapped != 0 { barrier.route = snapped }
+                }
+                state.ability.barrier = barrier
                 events.append(.abilityCast(center: center, impactTick: state.tick))
                 events.append(.barrierRaised(distance: along, untilTick: until))
             }
+        }
+    }
+
+    /// Stelle einer Mauer auf jedem Weg, der durch `center` führt (D-246); nil für
+    /// einen Weg, der dort nicht vorbeikommt. Die Toleranz fängt nur Rundung ab:
+    /// Auf einem gemeinsamen Stück sind die Punkte beider Wege dieselben.
+    private func barrierDistances(at center: Point) -> [Double?] {
+        map.routes.map { route in
+            let (point, along) = route.nearest(to: center)
+            return point.distance(to: center) <= Double.ulpOfOne.squareRoot() ? along : nil
         }
     }
 
@@ -327,7 +362,8 @@ public struct Simulation: Sendable {
             let start = state.tick + ticks(spawnGroup.delay ?? 0)
             for number in 0..<spawnGroup.count {
                 let tick = start + ticks(Double(number) * spawnGroup.interval)
-                planned.append((PendingSpawn(tick: tick, enemy: spawnGroup.enemy, hpScale: wave.hpScale), group, number))
+                planned.append((PendingSpawn(tick: tick, enemy: spawnGroup.enemy, hpScale: wave.hpScale,
+                                             route: spawnGroup.path), group, number))
             }
         }
         // Gleicher Tick: Gruppe vor Gruppe, dann Nummer. Ausdrücklich, weil
@@ -349,7 +385,7 @@ public struct Simulation: Sendable {
             guard let enemy = config.enemies[pending.enemy] else {
                 preconditionFailure("BalanceConfig.validate lässt Wellen ohne Gegnerwerte nicht durch")
             }
-            let id = spawn(pending.enemy, hp: enemy.hp * pending.hpScale, at: 0, &state)
+            let id = spawn(pending.enemy, hp: enemy.hp * pending.hpScale, at: 0, route: pending.route, &state)
             events.append(.enemySpawned(id: id))
             spawned += 1
         }
@@ -416,18 +452,18 @@ public struct Simulation: Sendable {
     func target(in enemies: [Enemy], around center: Point, range: Double, mode: TargetMode) -> Int? {
         var best: Int?
         for (index, enemy) in enemies.enumerated() where enemy.hp > 0 {
-            guard map.path.position(at: enemy.distance).distance(to: center) <= range else { continue }
+            guard map.position(of: enemy).distance(to: center) <= range else { continue }
             guard let current = best else {
                 best = index
                 continue
             }
             let other = enemies[current]
             let better = switch mode {
-            case .first: enemy.distance > other.distance
-            case .last: enemy.distance < other.distance
+            case .first: isAhead(enemy, of: other)
+            case .last: isAhead(other, of: enemy)
             // Nach Höchstleben, damit der Turm an der Panzerbestie bleibt; dann
             // wie „erster“.
-            case .strongest: enemy.maxHP > other.maxHP || (enemy.maxHP == other.maxHP && enemy.distance > other.distance)
+            case .strongest: enemy.maxHP > other.maxHP || (enemy.maxHP == other.maxHP && isAhead(enemy, of: other))
             }
             if better { best = index }
         }
@@ -459,7 +495,7 @@ public struct Simulation: Sendable {
         let jumps = stats.chainJumps ?? 0
         let radius = stats.chainRadius ?? 0
         let falloff = stats.chainFalloff ?? 1
-        let positions = enemies.map { map.path.position(at: $0.distance) }
+        let positions = enemies.map { map.position(of: $0) }
         var hits: [(index: Int, damage: Double)] = [(first, stats.damage)]
         var damage = stats.damage
         var current = first
@@ -488,7 +524,7 @@ public struct Simulation: Sendable {
     /// Alle lebenden Gegner in Reichweite, in Zustandsreihenfolge (nach ID).
     func enemiesInRange(_ enemies: [Enemy], around center: Point, range: Double) -> [Int] {
         enemies.indices.filter { index in
-            enemies[index].hp > 0 && map.path.position(at: enemies[index].distance).distance(to: center) <= range
+            enemies[index].hp > 0 && map.position(of: enemies[index]).distance(to: center) <= range
         }
     }
 
@@ -597,7 +633,7 @@ public struct Simulation: Sendable {
             let hp = stats.hp * boss.summonHPScale
             var summoned: [Int] = []
             for _ in 0..<boss.summonCount {
-                let id = spawn(boss.summon, hp: hp, at: enemy.distance, &state)
+                let id = spawn(boss.summon, hp: hp, at: enemy.distance, route: enemy.route, &state)
                 events.append(.enemySpawned(id: id))
                 summoned.append(id)
             }
@@ -607,10 +643,13 @@ public struct Simulation: Sendable {
 
     /// Jeder neue Gegner entsteht hier: Erscheinen, Ruf des Bosses, Zerfall.
     /// Ein Heiler bekommt seinen Takt ab dem Erscheinen (D-175).
-    private func spawn(_ kind: EnemyKind, hp: Double, at distance: Double, _ state: inout GameState) -> Int {
+    private func spawn(_ kind: EnemyKind, hp: Double, at distance: Double, route: Int?,
+                       _ state: inout GameState) -> Int {
         let id = state.nextEntityID
         state.nextEntityID += 1
         var enemy = Enemy(id: id, kind: kind, hp: hp, maxHP: hp, distance: distance)
+        // Weg 0 bleibt nil, damit Stände und Prüfsummen mit einem Weg gleich bleiben.
+        if let route, route != 0 { enemy.route = route }
         if let heal = config.enemies[kind]?.heal { enemy.healTick = state.tick + max(1, ticks(heal.interval)) }
         state.enemies.append(enemy)
         return id
@@ -633,12 +672,12 @@ public struct Simulation: Sendable {
             }
             guard state.tick >= due else { continue }
             state.enemies[index].healTick = state.tick + interval
-            let center = map.path.position(at: healer.distance)
+            let center = map.position(of: healer)
             var healed: [Int] = [], total = 0.0
             for other in state.enemies.indices where other != index {
                 let patient = state.enemies[other]
                 guard patient.hp > 0, patient.hp < patient.maxHP, config.enemies[patient.kind]?.boss == nil,
-                      map.path.position(at: patient.distance).distance(to: center) <= heal.radius else { continue }
+                      map.position(of: patient).distance(to: center) <= heal.radius else { continue }
                 let amount = min(patient.maxHP - patient.hp, patient.maxHP * heal.share)
                 state.enemies[other].hp += amount
                 total += amount
@@ -673,7 +712,8 @@ public struct Simulation: Sendable {
             let hp = child.hp * parent.maxHP / stats.hp
             var born: [Int] = []
             for number in 0..<split.count {
-                let id = spawn(split.into, hp: hp, at: max(0, parent.distance - Double(number) * split.spread), &state)
+                let id = spawn(split.into, hp: hp, at: max(0, parent.distance - Double(number) * split.spread),
+                               route: parent.route, &state)
                 events.append(.enemySpawned(id: id))
                 born.append(id)
             }
@@ -698,13 +738,14 @@ public struct Simulation: Sendable {
                 if slow.untilTick > state.tick { factor = slow.factor } else { state.enemies[index].slow = nil }
             }
             let before = state.enemies[index].distance
+            let route = state.enemies[index].route
             // Furt (D-232): mal dem Faktor, zusätzlich zu den Sporen. „Kein Stapeln“
             // gilt zwischen Sporentürmen, nicht zwischen Turm und Gelände.
-            if let ford = config.terrain?.ford, map.isFord(map.path.position(at: before)) { factor *= ford.speedFactor }
+            if let ford = config.terrain?.ford, map.isFord(map.route(route).position(at: before)) { factor *= ford.speedFactor }
             var next = before + enemy.speed * factor * perTick
             // Wer vor der Mauer ist, kommt bis an sie heran und nicht weiter; wer
             // schon dahinter ist, läuft weiter (r-4-voelker.md).
-            if let barrier = state.ability.barrier, before <= barrier.distance { next = min(next, barrier.distance) }
+            if let wall = state.ability.barrier?.distance(onRoute: route), before <= wall { next = min(next, wall) }
             state.enemies[index].distance = next
         }
     }
@@ -722,7 +763,7 @@ public struct Simulation: Sendable {
     private func leak(_ state: inout GameState, _ events: inout [Event]) {
         var remaining: [Enemy] = []
         for (position, enemy) in state.enemies.enumerated() {
-            guard enemy.distance >= map.path.length else {
+            guard enemy.distance >= map.route(enemy.route).length else {
                 remaining.append(enemy)
                 continue
             }

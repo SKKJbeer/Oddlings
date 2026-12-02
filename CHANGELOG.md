@@ -11,7 +11,30 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - Ein Eintrag, der nichts an der App ändert (nur Dokumente), hebt die Version
   nicht und löst keinen Bau aus. Dort steht „Dokumente, kein Bau“ (D-023).
 
-## 0.59.1 – 01.12.2026 (A-8: M6a und M7 an der Kurve, Karte S40)
+## 0.60.0 – 01.12.2026 (A-9: mehrere Wege, Mission 6a mit zweitem Eingang)
+
+### Neu
+- Eine Mission kann mehrere Wege haben (`map.paths`), jede Wellengruppe nennt ihren
+  (`SpawnGroup.path`); alle Wege enden in derselben Torburg. Gegner bleiben auf ihrem Weg,
+  Kinder aus einem Zerfall auch. Steinregen und Mondmal treffen an einer Stelle der Welt,
+  das Bollwerk hält jeden Weg, der dort vorbeiführt (D-244 bis D-246,
+  [Konzept](docs/konzepte/a-9-mehrere-wege.md)).
+- Mission 6a: Ein zweiter Weg kommt ab Welle 4 von Süden und trifft den alten vor der
+  östlichen Kehre. Der Kampfplatz zeigt den zweiten Weg mit eigener Öffnung im Wald.
+- Wellenvorschau (Karte S41, D-243): Der Zettel nennt je Gruppe ihren Eingang mit einem
+  kleinen Pfeil, VoiceOver sagt „von Süden“; am Eingang der wartenden Welle leuchtet ein Pfeil
+  auf dem Weg. Mit einem Weg ändert sich nichts.
+- Labor: Prüfung `wege|<Mission>` (jeder Weg hat in Siegen einen Turm in Reichweite); der
+  gierige Bot gewichtet Abdeckung nach dem Anteil der Gegner je Weg.
+
+### Geändert
+- M6a: Leben ×0,85, Wellen 1 bis 6 darauf ×1,03; Reserve der besten Bauweise 1,29 → 1,19
+  (Kurve 1,20), Menschenbot 50 % → 58 %. Mit zwei Eingängen liegen die Ruinenformen vor den
+  Sumpfformen; M6a lehrt Teilen (Karte S42, D-247).
+- Der Zettel der Wellenvorschau zeigt in Missionen mit zwei Eingängen bis zu vier Einträge; mit einem Weg bleibt es bei drei, damit die Turmtafel nicht auf die Festung rutscht.
+- Missionen ohne zweiten Weg laufen bitgleich zu 0.59.1 (gleiche Prüfsummen).
+
+## 0.59.1 – 01.12.2026 (A-8: M6a und M7 an der Kurve, Karte S40) · Bau 81 VALID
 
 ### Geändert
 - Steffen hat auf Karte S40 die Zielkurve aus D-146 gewählt (D-240). Die Wellen 7 bis 10

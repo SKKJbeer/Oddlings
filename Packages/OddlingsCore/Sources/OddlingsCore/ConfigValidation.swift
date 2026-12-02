@@ -64,6 +64,10 @@ public struct ConfigIssue: Hashable, Sendable, CustomStringConvertible {
         case rolesIncomplete           // manche Wellen mit Rolle, manche ohne
         case roleOutOfPlace            // erste nicht Einführung, letzte nicht Finale, Einführung/Finale woanders
         case needsOnePeak              // nicht genau eine Spitze vor dem Finale
+        case pathsEndApart             // ein weiterer Weg endet nicht an der Festung von Weg 0 (A-9)
+        case unknownPath               // Gruppe nennt einen Weg, den die Karte nicht hat
+        case pathNotFinite             // Wegpunkt ist keine endliche Zahl
+        case pathUnused                // Weg, auf dem nie ein Gegner kommt
     }
 
     public init(field: String, rule: Rule) {
@@ -118,6 +122,10 @@ public struct ConfigIssue: Hashable, Sendable, CustomStringConvertible {
         case .fordOffPath: "\(field) berührt den Weg nicht"
         case .rolesIncomplete: "\(field) braucht eine Rolle, wenn eine andere Welle eine hat"
         case .roleOutOfPlace: "\(field) hat eine Rolle, die hier nicht stehen darf (erste intro, letzte finale)"
+        case .pathsEndApart: "\(field) endet nicht an der Festung wie map.path"
+        case .unknownPath: "\(field) nennt einen Weg, den map.paths nicht hat"
+        case .pathNotFinite: "\(field) hat einen Punkt, der keine endliche Zahl ist"
+        case .pathUnused: "\(field): auf diesem Weg kommt kein Gegner"
         case .needsOnePeak: "\(field) braucht genau eine Welle mit Rolle peak vor dem Finale"
         case .starsOutOfOrder: "\(field) braucht 0 < two ≤ three ≤ fortressLives"
         case .invalidID: "\(field) darf nur Kleinbuchstaben, Ziffern und Bindestriche enthalten"
@@ -226,6 +234,7 @@ extension BalanceConfig {
         positive(Double(map.height), "map.height")
         nonNegative(map.minDistanceFromPath, "map.minDistanceFromPath")
         if map.path.count < 2 { found.append(.init(field: "map.path", rule: .pathTooShort)) }
+        found += pathIssues()
         found += zoneIssues()
         found += terrainIssues()
         found += waveRoleIssues()
@@ -352,6 +361,41 @@ extension BalanceConfig {
         return found
     }
 
+    /// Mehrere Wege (A-9): Jeder Weg hat zwei Punkte, endliche Zahlen, endet an der
+    /// einen Festung, und jede genannte Wegnummer gibt es. Ein Weg ohne Gegner wäre
+    /// Bild ohne Regel.
+    private func pathIssues() -> [ConfigIssue] {
+        var found: [ConfigIssue] = []
+        let all = map.allPaths
+        for (index, points) in all.enumerated() {
+            let field = index == 0 ? "map.path" : "map.paths[\(index - 1)]"
+            if !points.allSatisfy({ $0.x.isFinite && $0.y.isFinite }) {
+                found.append(.init(field: field, rule: .pathNotFinite))
+            }
+            guard index > 0 else { continue }
+            if points.count < 2 {
+                found.append(.init(field: field, rule: .pathTooShort))
+            } else if let end = points.last, let fortress = map.path.last, end != fortress {
+                found.append(.init(field: field, rule: .pathsEndApart))
+            }
+        }
+        var used = [Bool](repeating: false, count: all.count)
+        for (w, wave) in waves.enumerated() {
+            for (g, group) in wave.groups.enumerated() {
+                let route = group.path ?? 0
+                if route < 0 || route >= all.count {
+                    found.append(.init(field: "waves[\(w)].groups[\(g)].path", rule: .unknownPath))
+                } else {
+                    used[route] = true
+                }
+            }
+        }
+        for index in all.indices.dropFirst() where !used[index] {
+            found.append(.init(field: "map.paths[\(index - 1)]", rule: .pathUnused))
+        }
+        return found
+    }
+
     /// Bauinseln (D-141): Jede Zelle einer Insel muss ein echter Bauplatz sein.
     /// Sonst zeigte das Bild eine Insel, auf der man an einer Stelle nicht bauen
     /// kann, und niemand sähe warum.
@@ -361,7 +405,7 @@ extension BalanceConfig {
         guard let zones = map.zones, map.width > 0, map.height > 0 else { return found }
         if zones.isEmpty { return [.init(field: "map.zones", rule: .noZones)] }
         // Ohne gültigen Weg meldet `pathTooShort` schon den Fehler; der Abstand entfällt.
-        let path = map.path.count >= 2 ? PathGeometry(points: map.path) : nil
+        let routes = map.allPaths.filter { $0.count >= 2 }.map { PathGeometry(points: $0) }
         var seen: [Cell] = []
         var ids: [String] = []
         for (z, zone) in zones.enumerated() {
@@ -379,7 +423,10 @@ extension BalanceConfig {
                 if rect.x < 0 || rect.y < 0 || rect.x + rect.width > map.width || rect.y + rect.height > map.height {
                     found.append(.init(field: rectField, rule: .zoneOutsideMap))
                 }
-                if let path, rect.cells.contains(where: { path.distance(from: $0.center) < map.minDistanceFromPath }) {
+                // Abstand zu jedem Weg (A-9), nicht nur zu Weg 0.
+                if rect.cells.contains(where: { cell in
+                    routes.contains { $0.distance(from: cell.center) < map.minDistanceFromPath }
+                }) {
                     found.append(.init(field: rectField, rule: .zoneOnPath))
                 }
             }
@@ -421,7 +468,7 @@ extension BalanceConfig {
         } else if !fords.isEmpty {
             found.append(.init(field: "map.fords", rule: .terrainMissing))
         }
-        let path = map.path.count >= 2 ? PathGeometry(points: map.path) : nil
+        let routes = map.allPaths.filter { $0.count >= 2 }.map { PathGeometry(points: $0) }
         for (f, rect) in fords.enumerated() {
             let field = "map.fords[\(f)]"
             if rect.width < 1 || rect.height < 1 {
@@ -432,14 +479,17 @@ extension BalanceConfig {
                 found.append(.init(field: field, rule: .zoneOutsideMap))
             }
             // Berührt, wenn ein Wegpunkt im Abstand eines halben Schritts im Rechteck liegt.
-            if let path {
+            // Eine Furt muss nur einen Weg berühren (A-9): Sie wirkt auf dem, der durch sie führt.
+            if !routes.isEmpty {
                 var touches = false
-                var d = 0.0
-                while d <= path.length && !touches {
-                    let p = path.position(at: d)
-                    touches = p.x >= Double(rect.x) && p.x <= Double(rect.x + rect.width)
-                        && p.y >= Double(rect.y) && p.y <= Double(rect.y + rect.height)
-                    d += 0.25
+                for path in routes where !touches {
+                    var d = 0.0
+                    while d <= path.length && !touches {
+                        let p = path.position(at: d)
+                        touches = p.x >= Double(rect.x) && p.x <= Double(rect.x + rect.width)
+                            && p.y >= Double(rect.y) && p.y <= Double(rect.y + rect.height)
+                        d += 0.25
+                    }
                 }
                 if !touches { found.append(.init(field: field, rule: .fordOffPath)) }
             }

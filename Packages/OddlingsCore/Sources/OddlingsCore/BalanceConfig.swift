@@ -406,16 +406,24 @@ public struct MapConfig: Codable, Equatable, Sendable {
     /// Furten (A-6, D-232): Rechtecke, in denen ein Gegner nass ist. Die Wirkung
     /// steht in `BalanceConfig.terrain.ford`.
     public var fords: [CellRect]?
+    /// Weitere Wege (A-9, D-244): `path` ist Weg 0, dies sind Weg 1, 2 …; alle enden in
+    /// derselben Festung. Fehlt das Feld, gibt es nur einen Weg wie bis 0.59 und die
+    /// Prüfsummen bleiben unverändert.
+    public var paths: [[Point]]?
 
     public init(width: Int, height: Int, minDistanceFromPath: Double, path: [Point], zones: [BuildZone]? = nil,
-                fords: [CellRect]? = nil) {
+                fords: [CellRect]? = nil, paths: [[Point]]? = nil) {
         self.width = width
         self.height = height
         self.minDistanceFromPath = minDistanceFromPath
         self.path = path
         self.zones = zones
         self.fords = fords
+        self.paths = paths
     }
+
+    /// Alle Wege in fester Reihenfolge, Weg 0 zuerst.
+    public var allPaths: [[Point]] { [path] + (paths ?? []) }
 }
 
 /// Wirkung des Geländes (A-6). Nur Faktoren; wo das Gelände liegt, sagt die Karte.
@@ -782,11 +790,14 @@ public struct SpawnGroup: Codable, Equatable, Sendable {
     public var interval: Double
     /// Sekunden ab Wellenbeginn
     public var delay: Double?
+    /// Weg der Gruppe (A-9, D-244); fehlt es, Weg 0.
+    public var path: Int?
 
-    public init(enemy: EnemyKind, count: Int, interval: Double, delay: Double? = nil) {
+    public init(enemy: EnemyKind, count: Int, interval: Double, delay: Double? = nil, path: Int? = nil) {
         self.enemy = enemy
         self.count = count
         self.interval = interval
         self.delay = delay
+        self.path = path
     }
 }

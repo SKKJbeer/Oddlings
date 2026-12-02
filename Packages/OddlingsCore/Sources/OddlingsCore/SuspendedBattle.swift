@@ -40,10 +40,13 @@ public struct SuspendedBattle: Codable, Equatable, Sendable {
         if let next = s.nextWaveTick { check(next >= 0, "nächste Welle \(next)") }
         check(s.nextEntityID >= 1, "nächste Kennung \(s.nextEntityID)")
 
+        // Mehrere Wege (A-9): Ein Stand mit einem Weg, den die Mission nicht hat, wird verworfen.
+        let routes = sim.map.routes.count
         for spawn in s.pendingSpawns {
             check(config.enemies[spawn.enemy] != nil, "Gegnerart \(spawn.enemy.rawValue) fehlt in der Mission")
             check(spawn.tick >= s.tick, "Erscheinen in der Vergangenheit (\(spawn.tick))")
             check(spawn.hpScale.isFinite && spawn.hpScale > 0, "Lebensfaktor \(spawn.hpScale)")
+            check((0..<routes).contains(spawn.route ?? 0), "Weg \(spawn.route ?? 0)")
         }
 
         var ids: [Int] = []
@@ -64,9 +67,11 @@ public struct SuspendedBattle: Codable, Equatable, Sendable {
             check(tower.cooldownTicks >= 0 && tower.spent >= 0 && tower.paid >= 0, "Turm \(tower.id) mit negativen Werten")
             check(tower.builtTick >= 0 && tower.builtTick <= s.tick, "Bauzeit \(tower.builtTick)")
         }
-        let length = sim.map.path.length
         for enemy in s.enemies {
             ids.append(enemy.id)
+            let route = enemy.route ?? 0
+            check((0..<routes).contains(route), "Gegner \(enemy.id) auf Weg \(route)")
+            let length = route >= 0 && route < routes ? sim.map.routes[route].length : 0
             check(config.enemies[enemy.kind] != nil, "Gegnerart \(enemy.kind.rawValue) fehlt in der Mission")
             check(enemy.maxHP.isFinite && enemy.maxHP > 0, "Gegner \(enemy.id) Höchstleben \(enemy.maxHP)")
             check(enemy.hp.isFinite && enemy.hp > 0 && enemy.hp <= enemy.maxHP, "Gegner \(enemy.id) Leben \(enemy.hp)")
@@ -87,7 +92,18 @@ public struct SuspendedBattle: Codable, Equatable, Sendable {
             check(strike.impactTick >= s.tick, "Einschlag in der Vergangenheit")
         }
         if let barrier = s.ability.barrier {
-            check(barrier.distance.isFinite && barrier.distance >= 0 && barrier.distance <= length, "Mauer \(barrier.distance)")
+            let route = barrier.route ?? 0
+            check((0..<routes).contains(route), "Mauer auf Weg \(route)")
+            let length = route >= 0 && route < routes ? sim.map.routes[route].length : 0
+            check(barrier.distance.isFinite && barrier.distance >= 0 && barrier.distance <= length,
+                  "Mauer \(barrier.distance)")
+            if let along = barrier.routeDistances {
+                check(along.count == routes, "Mauer auf \(along.count) Wegen")
+                for (index, value) in along.enumerated() {
+                    guard let value, index < routes else { continue }
+                    check(value.isFinite && value >= 0 && value <= sim.map.routes[index].length, "Mauer auf Weg \(index)")
+                }
+            }
         }
         return found
     }

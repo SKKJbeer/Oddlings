@@ -115,6 +115,21 @@ Retusche: ein Stück desselben Bildes (oder des Renders) mit weicher Kante darü
 Vergleich: `diorama/vorher-nachher-mission04.jpg`, `…-mission05a.jpg`, `…-mission07.jpg`
 (0.54.0 gegen 0.58.0). Die Fassungen darunter galten bis 0.57.0.
 
+## `map_mission06a_ground` ab 0.60.0: zweiter Eingang von Süden (A-9)
+
+02.12.2026, [Konzept](../../docs/konzepte/a-9-mehrere-wege.md). Ablauf wie 0.53.0 (Abschnitt
+weiter unten), neu im Plan: `plan.py` zeichnet jeden Weg aus `map.paths`; der zweite Weg kommt
+von unten durch eine eigene Öffnung im Wald und mündet vor der östlichen Kehre in den
+Hauptweg. Ortsdatei unverändert. Stärke 0,3, Verschiebung 0,5.
+- **Seed 5**, Prompt wie in 0.53.0 → `diorama/mission06a-rohbild.png`. Retusche: zwei runde
+  Pflanzkübel, die FLUX aus Büschen auf der Wiese malte (um 441,338 und 618,214 bei
+  1024 × 576), mit einem Grasstück aus demselben Bild (600,118 bis 672,170) überdeckt; einen
+  Brunnen hinter dem Torplatz durch den Render an derselben Stelle ersetzt (880,180 bis
+  990,280; dort steht die Torburg als eigenes Bild). **Verworfen:** Seed 13 (Türmchen auf der
+  Wiese, gelbes Ding auf `letzte-linie`).
+
+Vergleich: `diorama/vorher-nachher-mission06a.jpg` (0.53.0 gegen 0.60.0).
+
 ## `map_mission06b_ground`, `map_mission07_ground` ab 0.54.0 (Review 2, R2-2, D-210)
 
 30.11.2026. Ablauf und Prüfung wie M4 und M5a (Abschnitt weiter unten). Ortsteile: M6b

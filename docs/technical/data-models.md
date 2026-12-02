@@ -21,6 +21,7 @@ struct BalanceConfig: Codable {
     var map: MapConfig                       // width, height, path [[x,y]], minDistanceFromPath,
                                              // zones: [BuildZone]? (Bauinseln, A-4, D-141)
                                              // fords: [CellRect]? (Furten auf dem Weg, A-6, D-231)
+                                             // paths: [[[x,y]]]? (weitere Wege 1, 2 …, A-9, D-244)
     var towers: [TowerKind: TowerConfig]     // nur Kampftürme (TowerKind.combat)
     var bank: BankConfig?                    // Zwergenbank, nur wo die Mission sie anbietet (P2-5, D-083)
     var upgrades: [TowerKind: UpgradeConfig]? // Stufe 2 je Kampfturm, ab Mission 3 (P2-6, D-084)
@@ -73,7 +74,15 @@ struct WaveConfig: Codable { var hpScale: Double; var groups: [SpawnGroup]
                              var role: WaveRole? }   // intro, probe, breather, peak, finale (A-6, D-233)
 // Rollen: an jeder Welle oder an keiner; erste intro, letzte finale, genau eine peak
 // vor dem Finale (ConfigValidation: rolesIncomplete, roleOutOfPlace, needsOnePeak).
-struct SpawnGroup: Codable { var enemy: EnemyKind; var count: Int; var interval: Double; var delay: Double? }
+struct SpawnGroup: Codable { var enemy: EnemyKind; var count: Int; var interval: Double; var delay: Double?
+                             var path: Int? }        // Weg der Gruppe, nil = Weg 0 (A-9, D-244)
+
+// Mehrere Wege (A-9): map.path ist Weg 0, map.paths die weiteren; map.allPaths alle in
+// fester Reihenfolge. Alle Wege enden im selben Punkt (eine Torburg). ConfigValidation:
+// pathTooShort, pathNotFinite, pathsEndApart, unknownPath (Gruppe nennt einen Weg, den es
+// nicht gibt), pathUnused (weiterer Weg ohne Gruppe); Inseln halten Abstand zu jedem Weg,
+// eine Furt muss nur irgendeinen Weg berühren. Fehlt `paths`, ist alles wie bis 0.59 und
+// keine Prüfsumme ändert sich.
 ```
 
 `[TowerKind: …]` in der **Konfiguration** ist unbedenklich, weil nur nachgeschlagen
@@ -132,7 +141,12 @@ struct Enemy: Codable, Equatable {
     var distance: Double              // zurückgelegte Weglänge in Feldern
     var slow: SlowEffect?             // factor, untilTick
     var healTick: Int?                // nächste Heilung einer Moorhexe (0.42.0), sonst nil und nicht im JSON
+    var route: Int?                   // Weg (A-9), nil = Weg 0; Kinder aus einem Zerfall erben ihn
 }
+// Barrier (Bollwerk) trägt seit A-9 route (Weg, auf dem die Stelle einrastete) und
+// routeDistances: [Double?]? (Stelle auf jedem Weg, nil = Weg führt dort nicht vorbei).
+// Alle drei Felder nur in der Prüfsumme, wenn gesetzt. SuspendedBattle verwirft einen
+// Stand mit Weg außerhalb der Karte.
 ```
 
 **Umgesetzt seit WP-04** mit einer Abweichung: Statt `phase` stehen drei Felder im

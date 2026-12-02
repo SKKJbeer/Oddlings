@@ -57,8 +57,14 @@ final class BattleScene: SKScene {
     private var pendingBuilds: Set<Int> = []
     private(set) var layout: BoardLayout
     /// Der Weg, wie er gezeichnet wird: mit Bögen an den Ecken (A-1). Die
-    /// Simulation rechnet weiter auf `model.sim.map.path`.
+    /// Simulation rechnet weiter auf `model.sim.map.path`. Weg 0.
     let pathView: PathView
+    /// Alle Wege (A-9), Weg 0 zuerst; ein Gegner läuft auf dem seines `route`.
+    let pathViews: [PathView]
+    /// Pfeil je Weg am Eingang (A-9, D-243), nur mit mehr als einem Weg; er
+    /// leuchtet, solange die nächste Welle auf diesem Weg wartet.
+    private(set) var entranceArrows: [SKShapeNode] = []
+    private let entranceLayer = SKNode()
     /// Gezählt für Tests und den Zähler `fx.stats`: Bilder, in denen zwei Gegner
     /// fast deckungsgleich standen (nur Debug-Bau).
     private(set) var stackedFrames = 0
@@ -85,7 +91,8 @@ final class BattleScene: SKScene {
         let layout = BoardLayout.battle(size: size, map: model.sim.map)
         self.layout = layout
         light = BattlefieldLight.color(missionID: model.sim.config.mission.id)
-        pathView = PathView(path: model.sim.map.path, radius: FxStyle.pathCornerRadius)
+        pathViews = model.sim.map.routes.map { PathView(path: $0, radius: FxStyle.pathCornerRadius) }
+        pathView = pathViews[0]
         let world = SKNode(), effects = SKNode()
         self.world = world
         effectLayer = effects
@@ -98,7 +105,7 @@ final class BattleScene: SKScene {
         contactSheet = ContactSheetProbe.fromArguments(mission: model.sim.config.mission.id)
         #endif
         addChild(world)
-        for (layer, z) in [(ground, 0), (zoneLayer, 2), (shadeLayer, 3), (selectionLayer, 5), (towerLayer, 10), (enemyLayer, 20), (effectLayer, 30)] {
+        for (layer, z) in [(ground, 0), (zoneLayer, 2), (shadeLayer, 3), (entranceLayer, 4), (selectionLayer, 5), (towerLayer, 10), (enemyLayer, 20), (effectLayer, 30)] {
             layer.zPosition = CGFloat(z)
             world.addChild(layer)
         }
@@ -142,6 +149,7 @@ final class BattleScene: SKScene {
         controller?.afterFrame(events: events, dt: fxTime)
         showSelection()
         showBuildZones(dt: min(frameTime, BattleStyle.maxCatchUp))
+        showEntranceArrows()
         showGuide()
     }
 
@@ -243,8 +251,11 @@ final class BattleScene: SKScene {
             }
             // Reichweite als Weg im Kreis (D-156): Was leuchtet, erreicht der Turm.
             let line = CGMutablePath()
-            for piece in PathCoverage.pieces(of: model.sim.map.path, around: preview.center, radius: preview.range) {
-                line.addLines(between: piece.map(toScene))
+            // Alle Wege (A-9): Was leuchtet, erreicht der Turm, gleich auf welchem Weg.
+            for route in model.sim.map.routes {
+                for piece in PathCoverage.pieces(of: route, around: preview.center, radius: preview.range) {
+                    line.addLines(between: piece.map(toScene))
+                }
             }
             let cover = SKShapeNode(path: line)
             cover.name = Self.coverageName
@@ -422,8 +433,10 @@ final class BattleScene: SKScene {
         zoneLayer.alpha = zonesShown ? 1 : 0
         if painted == nil {
             let line = CGMutablePath()
-            for (index, point) in map.path.points.enumerated() {
-                if index == 0 { line.move(to: toScene(point)) } else { line.addLine(to: toScene(point)) }
+            for route in map.routes {
+                for (index, point) in route.points.enumerated() {
+                    if index == 0 { line.move(to: toScene(point)) } else { line.addLine(to: toScene(point)) }
+                }
             }
             let pathNode = SKShapeNode(path: line)
             pathNode.strokeColor = BattleStyle.path
@@ -432,6 +445,8 @@ final class BattleScene: SKScene {
             pathNode.lineJoin = .round
             ground.addChild(pathNode)
         }
+
+        layoutEntranceArrows(map: map)
 
         // Die Torburg steht am Wegende, das Tor zum Weg (Grafik 11, D-191). Der
         // Knoten sitzt im Tor, dorthin laufen Durchbrüche; das Bild steht auf seinem Fuß.
@@ -485,11 +500,79 @@ final class BattleScene: SKScene {
         sync(dt: 0)
         // Die Mauer kommt sonst nur mit `barrierRaised`. Nach neuer Größe und in
         // einer fortgesetzten Mission (P2-2) steht sie schon im Zustand.
-        if let barrier = model.state.ability.barrier { raiseWall(at: barrier.distance) }
+        if let barrier = model.state.ability.barrier { raiseWall(at: barrier.distance, route: barrier.route) }
         showSelection()
     }
 
     // MARK: Zustand
+
+    /// Ein Pfeil je Weg kurz hinter dem Kartenrand, in Laufrichtung gedreht.
+    /// Mit nur einem Weg gibt es keinen: Dort ist der Eingang nie eine Frage.
+    private func layoutEntranceArrows(map: MissionMap) {
+        entranceLayer.removeAllChildren()
+        entranceArrows = []
+        guard map.routes.count > 1 else { return }
+        let length = BattleStyle.entranceArrowLength * field
+        for route in map.routes {
+            let along = Self.entryDistance(route, width: Double(map.width), height: Double(map.height))
+                + BattleStyle.entranceArrowInset
+            let at = route.position(at: min(along, route.length))
+            let ahead = route.position(at: min(along + 0.1, route.length))
+            let from = toScene(at), to = toScene(ahead)
+            let arrow = SKShapeNode(path: Self.arrowPath(length: length))
+            arrow.fillColor = BattleStyle.entranceArrowFill
+            arrow.strokeColor = BattleStyle.entranceArrowLine
+            arrow.lineWidth = max(1.5, field * 0.07)
+            arrow.lineJoin = .round
+            arrow.position = from
+            arrow.zRotation = atan2(to.y - from.y, to.x - from.x)
+            arrow.isHidden = true
+            entranceLayer.addChild(arrow)
+            entranceArrows.append(arrow)
+        }
+        showEntranceArrows()
+    }
+
+    /// Wie weit ein Weg außerhalb der Karte beginnt: Strecke bis zum ersten
+    /// Punkt im Feld, in Zehntelfeldern abgeschritten.
+    static func entryDistance(_ route: PathGeometry, width: Double, height: Double) -> Double {
+        var along = 0.0
+        while along < route.length {
+            let point = route.position(at: along)
+            if point.x >= 0, point.x <= width, point.y >= 0, point.y <= height { return along }
+            along += 0.1
+        }
+        return 0
+    }
+
+    /// Dicker Pfeil nach rechts mit dem Mittelpunkt im Ursprung.
+    private static func arrowPath(length: CGFloat) -> CGPath {
+        let half = length / 2, shaft = length * 0.16, head = length * 0.36, neck = length * 0.05
+        let path = CGMutablePath()
+        path.move(to: CGPoint(x: -half, y: -shaft))
+        path.addLine(to: CGPoint(x: neck, y: -shaft))
+        path.addLine(to: CGPoint(x: neck, y: -head))
+        path.addLine(to: CGPoint(x: half, y: 0))
+        path.addLine(to: CGPoint(x: neck, y: head))
+        path.addLine(to: CGPoint(x: neck, y: shaft))
+        path.addLine(to: CGPoint(x: -half, y: shaft))
+        path.closeSubpath()
+        return path
+    }
+
+    /// Pfeile der Wege, auf denen die wartende Welle kommt; sie atmen, ohne
+    /// Bewegung bei „Bewegung reduzieren“ stehen sie ruhig.
+    private func showEntranceArrows() {
+        guard !entranceArrows.isEmpty else { return }
+        let routes = model.state.nextWaveTick == nil ? [] : (controller?.forecast?.routes ?? [])
+        let pulse = fx.reduceMotion ? 1
+            : BattleStyle.entranceArrowDim + (1 - BattleStyle.entranceArrowDim)
+                * CGFloat(0.5 + 0.5 * cos(2 * .pi * fx.time / BattleStyle.entranceArrowPeriod))
+        for (route, arrow) in entranceArrows.enumerated() {
+            arrow.isHidden = !routes.contains(route)
+            arrow.alpha = pulse
+        }
+    }
 
     /// Gleicht Nodes mit dem Zustand ab. Danach gibt es für jeden Turm und
     /// jeden Gegner genau eine Node (Test in BattleSceneTests); sterbende und
@@ -525,7 +608,7 @@ final class BattleScene: SKScene {
             let distance = from + (enemy.distance - from) * t
             // Bogen statt Knick und eigene Spur (A-1): nur das Bild weicht ab,
             // höchstens um den Bogen und die Spurbreite.
-            let here = pathView.sample(at: distance)
+            let here = pathViews[enemy.route ?? 0].sample(at: distance)
             if (here.curvature != 0) != node.inBend {
                 node.inBend.toggle()
                 if node.inBend { fx.noteBend() }
@@ -568,11 +651,10 @@ final class BattleScene: SKScene {
         #if DEBUG
         countStacked(dt: dt)
         frameDeviation = 0
-        let path = model.sim.map.path
         for enemy in state.enemies {
             guard let node = enemyNodes[enemy.id] else { continue }
             let from = before[enemy.id] ?? enemy.distance
-            let rule = toScene(path.position(at: from + (enemy.distance - from) * t))
+            let rule = toScene(model.sim.map.route(enemy.route).position(at: from + (enemy.distance - from) * t))
             frameDeviation = max(frameDeviation, Double(hypot(node.position.x - rule.x, node.position.y - rule.y) / field))
         }
         #endif
@@ -612,7 +694,7 @@ final class BattleScene: SKScene {
         for tower in model.state.towers where towerNodes[tower.id] == nil { _ = makeTowerNode(tower) }
         for enemy in model.state.enemies where enemyNodes[enemy.id] == nil {
             let node = makeEnemyNode(enemy)
-            node.position = toScene(pathView.position(at: enemy.distance, lane: node.lane))
+            node.position = toScene(pathViews[enemy.route ?? 0].position(at: enemy.distance, lane: node.lane))
         }
     }
 
@@ -757,7 +839,8 @@ final class BattleScene: SKScene {
             guard let ability = model.sim.config.ability else { return }
             fx.strikeImpact(at: toScene(center), radius: ability.radius ?? 0, moon: ability.kind == .moonMark)
         case .barrierRaised(let distance, _):
-            raiseWall(at: distance)
+            // Der Weg der Mauer steht im Zustand (A-9); das Ereignis nennt nur die Strecke.
+            raiseWall(at: distance, route: model.state.ability.barrier?.route)
         case .barrierFell:
             fx.lowerWall(named: Self.wallName)
         case .enemySlowed:
@@ -789,7 +872,7 @@ final class BattleScene: SKScene {
         case .enemySplit(_, let into):
             // Der Balg ist schon dem Director übergeben; die Wolke steht dort, wo der erste Sporling erscheint.
             guard let first = model.state.enemies.first(where: { into.contains($0.id) }) else { return }
-            fx.split(at: toScene(model.sim.map.path.position(at: first.distance)))
+            fx.split(at: toScene(model.sim.map.position(of: first)))
         }
     }
 
@@ -853,8 +936,8 @@ final class BattleScene: SKScene {
 
     /// Mauer quer zum Weg. Die Richtung kommt aus zwei Punkten kurz davor und
     /// dahinter, damit sie auch an einer Kurve stimmt. Eine zur Zeit (Regel).
-    private func raiseWall(at distance: Double) {
-        let path = model.sim.map.path
+    private func raiseWall(at distance: Double, route: Int?) {
+        let path = model.sim.map.route(route)
         let before = toScene(path.position(at: distance - BattleStyle.wallProbe))
         let after = toScene(path.position(at: distance + BattleStyle.wallProbe))
         fx.raiseWall(named: Self.wallName, at: toScene(path.position(at: distance)),

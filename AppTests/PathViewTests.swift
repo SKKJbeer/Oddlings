@@ -11,8 +11,11 @@ final class PathViewTests: XCTestCase {
 
     private func paths() throws -> [(String, PathGeometry)] {
         // Nebenmissionen ohne eigene Missionsdatei (P3-5) haben noch keinen Weg.
-        try CampaignConfig.regionOne().nodes.compactMap(\.mission).map { name in
-            (name, try PathGeometry(points: BalanceConfig.bundledMission(named: name).map.path))
+        // Jeder Weg einer Mission zählt (A-9): Auch der zweite Eingang hat Bögen.
+        try CampaignConfig.regionOne().nodes.compactMap(\.mission).flatMap { name in
+            try BalanceConfig.bundledMission(named: name).map.allPaths.enumerated().map { route, points in
+                (route == 0 ? name : "\(name) Weg \(route)", PathGeometry(points: points))
+            }
         }
     }
 

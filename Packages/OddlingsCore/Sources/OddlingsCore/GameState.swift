@@ -31,6 +31,8 @@ public struct PendingSpawn: Codable, Equatable, Sendable {
     public var tick: Int
     public var enemy: EnemyKind
     public var hpScale: Double
+    /// Weg der Gruppe (A-9); nil heißt Weg 0, wie in Ständen von vor 0.60.
+    public var route: Int? = nil
 }
 
 public struct Tower: Codable, Equatable, Sendable {
@@ -120,11 +122,16 @@ public struct Enemy: Codable, Equatable, Sendable {
     public var shieldSpent: Bool? = nil
     /// Heiler (D-175): Tick der nächsten Heilung; nil bei Gegnern, die nicht heilen.
     public var healTick: Int? = nil
+    /// Weg, auf dem der Gegner läuft (A-9, D-245: er wechselt ihn nie); nil heißt Weg 0,
+    /// damit gesicherte Missionen von vor 0.60 weiter laden.
+    public var route: Int? = nil
 
     /// Öffentlich für die Darstellungstests der App; die Simulation legt
     /// Gegner sonst selbst an.
     public init(id: Int, kind: EnemyKind, hp: Double, maxHP: Double, distance: Double,
-                slow: SlowEffect? = nil, stunUntilTick: Int? = nil, vulnerable: VulnerableEffect? = nil) {
+                slow: SlowEffect? = nil, stunUntilTick: Int? = nil, vulnerable: VulnerableEffect? = nil,
+                route: Int? = nil) {
+        self.route = route
         self.id = id
         self.kind = kind
         self.hp = hp
@@ -154,6 +161,19 @@ public struct Barrier: Codable, Equatable, Sendable {
     public var distance: Double
     /// Erster Tick ohne Mauer.
     public var untilTick: Int
+    /// Mehrere Wege (A-9, D-246): Stelle der Mauer auf jedem Weg, nil für einen Weg,
+    /// der nicht an ihr vorbeiführt. Fehlt das Feld, hat die Mission nur einen Weg und
+    /// `distance` gilt für ihn.
+    public var routeDistances: [Double?]? = nil
+    /// Weg, auf dem die Mauer eingerastet ist und auf dem `distance` gilt; nil heißt Weg 0.
+    public var route: Int? = nil
+
+    /// Stelle der Mauer auf einem Weg; nil, wenn sie dort niemanden aufhält.
+    public func distance(onRoute route: Int?) -> Double? {
+        guard let routeDistances else { return (route ?? 0) == 0 ? distance : nil }
+        let index = route ?? 0
+        return index < routeDistances.count ? routeDistances[index] : nil
+    }
 }
 
 /// Stand der Festungsfähigkeit. Bereit ab Tick 0 (03).

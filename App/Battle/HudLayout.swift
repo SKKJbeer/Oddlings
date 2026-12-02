@@ -229,7 +229,7 @@ extension HudLayout.Avoid {
         for y in 0..<map.height {
             for x in 0..<map.width {
                 let cell = Cell(x: x, y: y)
-                guard map.path.distance(from: cell.center) < BattleStyle.panelPathReach else { continue }
+                guard map.distanceToPaths(from: cell.center) < BattleStyle.panelPathReach else { continue }
                 let origin = board.viewPoint(Point(x: Double(x), y: Double(y)))
                 path.append(CGRect(origin: origin, size: CGSize(width: board.field, height: board.field)))
             }

@@ -73,6 +73,28 @@ final class HUDE2ETests: XCTestCase {
         waitForExpectations(timeout: 10)
     }
 
+    /// Zwei Eingänge (A-9, D-243): In M6a nennt der Zettel, woher jede Gruppe
+    /// kommt; Welle 1 kommt nur von Westen, Welle 4 auch von Süden.
+    @MainActor
+    func testForecastNamesTheEntranceInMissionSixA() throws {
+        let e2e = try E2EApp(["--play", "--e2e-knoten", "m6a", "--e2e-ohne-hinweise"], mission: "mission-06a")
+        e2e.waitForBoard()
+        let tag = e2e.app.descendants(matching: .any)["hud.forecast"]
+        XCTAssertTrue(tag.waitForExistence(timeout: 5), "Zettel unter dem Wellenknopf")
+        XCTAssertTrue(tag.label.hasPrefix("Welle 1: "), tag.label)
+        XCTAssertTrue(tag.label.contains("von Westen"), tag.label)
+        XCTAssertFalse(tag.label.contains("von Süden"), tag.label)
+        let south = try XCTUnwrap(e2e.config.waves.firstIndex { $0.groups.contains { $0.path == 1 } })
+        for wave in 1...south {
+            e2e.nextWave.tap()
+            let next = NSPredicate(format: "label BEGINSWITH %@", "Welle \(wave + 1): ")
+            expectation(for: next, evaluatedWith: tag)
+            waitForExpectations(timeout: 10)
+        }
+        XCTAssertTrue(tag.label.contains("von Süden"), tag.label)
+        e2e.screenshot("a-9-zwei-eingaenge", in: self)
+    }
+
     /// Kopfleiste als Schilder (A-5 Teil 2, D-180): Die Karte beginnt oben am
     /// Bildschirm, die Schilder liegen auf ihr, und Bauen trifft weiter die Zelle.
     @MainActor

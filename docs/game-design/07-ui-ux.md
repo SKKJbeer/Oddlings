@@ -151,7 +151,7 @@ Aufteilung siehe Abschnitt 2. Weitere Regeln:
 
 ### Wellenvorschau
 Unter dem Knopf „Welle n" hängt ein Zettel (D-159, ab 0.44.0): je Gegnerart Bild und
-Anzahl der nächsten Welle, höchstens drei Arten, eine neue Art mit rotem
+Anzahl der nächsten Welle, höchstens drei Arten (bei zwei Eingängen vier Gruppen, A-9), eine neue Art mit rotem
 Ausrufezeichen. VoiceOver: „Welle 2: 8 Plünderer, 4 Flitzer, neu: 4 Flitzer".
 Ab 0.57.0 (D-236) hat der Zettel vor der Spitze und vor dem Finale einen roten Rand, die
 Größe bleibt; VoiceOver: „Welle 9, Spitze: …“. Auf der Tafel am Turm heißt die Kachel eines

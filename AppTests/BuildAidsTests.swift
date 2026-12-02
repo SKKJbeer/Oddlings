@@ -27,10 +27,13 @@ final class BuildAidsTests: XCTestCase {
         XCTAssertFalse(forecast.hasNew, "in der ersten Welle ist alles neu, also nichts")
     }
 
-    func testForecastKeepsAtMostThreeKinds() throws {
-        let all = wave([(.raider, 1), (.runner, 1), (.brute, 1), (.moorKing, 1)])
+    func testForecastKeepsAtMostMaxEntries() throws {
+        let all = wave([(.raider, 1), (.runner, 1), (.brute, 1), (.moorKing, 1), (.witch, 1)])
         let forecast = try XCTUnwrap(WaveForecast(waves: [all], index: 0))
-        XCTAssertEqual(forecast.entries.count, WaveForecast.maxEntries)
+        XCTAssertEqual(forecast.entries.count, WaveForecast.maxSingleEntries, "ein Weg: drei Arten wie bis 0.59")
+        let map = try BalanceConfig.bundledMission(named: "mission-06a").map
+        let split = try XCTUnwrap(WaveForecast(waves: [all], index: 0, map: map))
+        XCTAssertEqual(split.entries.count, WaveForecast.maxEntries, "zwei Eingänge: vier Gruppen")
     }
 
     func testForecastIsNilWithoutWave() {
@@ -44,11 +47,61 @@ final class BuildAidsTests: XCTestCase {
                      "mission-06a", "mission-06b", "mission-07"]
         for config in [try BalanceConfig.missionOne()] + (try names.map { try BalanceConfig.bundledMission(named: $0) }) {
             for index in config.waves.indices {
-                let forecast = try XCTUnwrap(WaveForecast(waves: config.waves, index: index), "\(config.mission.id) \(index)")
+                let forecast = try XCTUnwrap(WaveForecast(waves: config.waves, index: index, map: config.map),
+                                             "\(config.mission.id) \(index)")
                 XCTAssertLessThanOrEqual(forecast.entries.count, WaveForecast.maxEntries)
                 XCTAssertFalse(BattleTexts.forecast(forecast).isEmpty)
             }
         }
+    }
+
+    // MARK: Eingänge (A-9, D-243)
+
+    /// M6a hat zwei Eingänge: Der Zettel nennt je Gruppe ihren, VoiceOver sagt
+    /// „von Süden“, und die Welle kennt ihre Wege für den Pfeil.
+    func testForecastNamesTheEntranceOfEachGroup() throws {
+        let config = try BalanceConfig.bundledMission(named: "mission-06a")
+        XCTAssertEqual(config.map.allPaths.count, 2)
+        let forecast = try XCTUnwrap(WaveForecast(waves: config.waves, index: 5, map: config.map))
+        XCTAssertEqual(forecast.entries.map(\.kind), [.raider, .runner, .brute, .witch])
+        XCTAssertEqual(forecast.entries.map(\.entrance), [.west, .south, .west, .south])
+        XCTAssertEqual(forecast.routes, [0, 1])
+        XCTAssertTrue(BattleTexts.forecast(forecast).contains("20 Flitzer von Süden"), BattleTexts.forecast(forecast))
+        let early = try XCTUnwrap(WaveForecast(waves: config.waves, index: 0, map: config.map))
+        XCTAssertEqual(early.routes, [0], "die ersten Wellen kommen nur von Westen")
+        XCTAssertEqual(early.entries.map(\.entrance), [.west, .west])
+    }
+
+    /// Dieselbe Art an zwei Eingängen ist zweimal auf dem Zettel, nicht zusammengezählt.
+    func testSameKindAtTwoEntrancesStaysApart() throws {
+        let points = [Point(x: -1, y: 2), Point(x: 8, y: 2)]
+        let south = [Point(x: 4, y: 7), Point(x: 4, y: 2), Point(x: 8, y: 2)]
+        let map = MapConfig(width: 8, height: 6, minDistanceFromPath: 0.5, path: points, paths: [south])
+        let groups = [SpawnGroup(enemy: .runner, count: 3, interval: 1),
+                      SpawnGroup(enemy: .runner, count: 2, interval: 1, path: 1)]
+        let forecast = try XCTUnwrap(WaveForecast(waves: [WaveConfig(hpScale: 1, groups: groups)], index: 0, map: map))
+        XCTAssertEqual(forecast.entries.map(\.count), [3, 2])
+        XCTAssertEqual(forecast.entries.map(\.entrance), [.west, .south])
+    }
+
+    /// Mit einem Weg bleibt alles wie bis 0.59: kein Eingang, kein Pfeil.
+    func testSinglePathShowsNoEntrance() throws {
+        let config = try BalanceConfig.missionOne()
+        for index in config.waves.indices {
+            let forecast = try XCTUnwrap(WaveForecast(waves: config.waves, index: index, map: config.map))
+            XCTAssertEqual(forecast, WaveForecast(waves: config.waves, index: index))
+            XCTAssertTrue(forecast.routes.isEmpty)
+            XCTAssertFalse(BattleTexts.forecast(forecast).contains(" von "))
+        }
+    }
+
+    func testEntranceIsTheNearestEdge() {
+        XCTAssertEqual(Entrance(path: [Point(x: -1, y: 3), Point(x: 2, y: 3)], width: 10, height: 6), .west)
+        XCTAssertEqual(Entrance(path: [Point(x: 11, y: 3), Point(x: 8, y: 3)], width: 10, height: 6), .east)
+        XCTAssertEqual(Entrance(path: [Point(x: 4, y: -1), Point(x: 4, y: 2)], width: 10, height: 6), .north)
+        XCTAssertEqual(Entrance(path: [Point(x: 4, y: 7), Point(x: 4, y: 2)], width: 10, height: 6), .south)
+        // In der Ecke entscheidet die Laufrichtung.
+        XCTAssertEqual(Entrance(path: [Point(x: 0, y: 6), Point(x: 0, y: 3)], width: 10, height: 6), .south)
     }
 
     /// Spitze und Finale (D-236): Der Zettel hebt sie hervor, VoiceOver nennt sie;
