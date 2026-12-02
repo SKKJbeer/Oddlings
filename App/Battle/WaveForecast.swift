@@ -27,6 +27,9 @@ struct WaveForecast: Equatable {
     /// Mehr Einträge passen nicht auf den Zettel; in Region 1 hat keine Welle
     /// mehr Gruppen (M6a: zwei Arten an jedem Eingang).
     static let maxEntries = 4
+    /// Bei einem Weg bleibt es bei drei Arten wie bis 0.59: Der breitere Zettel
+    /// drängte die Turmtafel in M6b auf die Festung (HudLayoutTests).
+    static let maxSingleEntries = 3
 
     /// Welle, ab 0 gezählt, wie `GameState.waveIndex`.
     let wave: Int
@@ -61,7 +64,7 @@ struct WaveForecast: Equatable {
         guard !keys.isEmpty else { return nil }
         wave = index
         role = waves[index].role
-        entries = zip(keys, counts).prefix(Self.maxEntries).map { key, count in
+        entries = zip(keys, counts).prefix(several ? Self.maxEntries : Self.maxSingleEntries).map { key, count in
             let entrance = several && paths.indices.contains(key.route)
                 ? Entrance(path: paths[key.route], width: map?.width ?? 0, height: map?.height ?? 0) : nil
             return Entry(kind: key.kind, count: count, isNew: index > 0 && !seen.contains(key.kind),

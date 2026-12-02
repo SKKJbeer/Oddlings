@@ -150,7 +150,7 @@ M5a, M5b und M6b. `MissionSixTests` verlangt für M6a: Ruinen- und freie Formen 
 so gut wie Sumpf, die bessere Wahl 0,05 vor Stufe 2.
 
 **Darstellung (D-243).** Der Zettel der Wellenvorschau hat je Art und Eingang einen Eintrag
-mit einem kleinen Pfeil in Laufrichtung unten am Bild (höchstens vier Einträge statt drei);
+mit einem kleinen Pfeil in Laufrichtung unten am Bild (höchstens vier Einträge bei zwei Eingängen, sonst drei wie bisher);
 VoiceOver liest „20 Flitzer von Süden“. Der Eingang ist der Kartenrand, an dem der Weg
 beginnt. Solange eine Welle wartet, leuchtet an jedem Eingang, an dem sie kommt, ein
 goldener Pfeil auf dem Weg, kurz hinter dem Waldrand; bei „Bewegung reduzieren“ ohne Atmen.

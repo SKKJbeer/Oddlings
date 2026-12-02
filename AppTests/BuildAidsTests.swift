@@ -30,7 +30,10 @@ final class BuildAidsTests: XCTestCase {
     func testForecastKeepsAtMostMaxEntries() throws {
         let all = wave([(.raider, 1), (.runner, 1), (.brute, 1), (.moorKing, 1), (.witch, 1)])
         let forecast = try XCTUnwrap(WaveForecast(waves: [all], index: 0))
-        XCTAssertEqual(forecast.entries.count, WaveForecast.maxEntries)
+        XCTAssertEqual(forecast.entries.count, WaveForecast.maxSingleEntries, "ein Weg: drei Arten wie bis 0.59")
+        let map = try BalanceConfig.bundledMission(named: "mission-06a").map
+        let split = try XCTUnwrap(WaveForecast(waves: [all], index: 0, map: map))
+        XCTAssertEqual(split.entries.count, WaveForecast.maxEntries, "zwei Eingänge: vier Gruppen")
     }
 
     func testForecastIsNilWithoutWave() {

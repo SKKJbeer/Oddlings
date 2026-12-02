@@ -31,7 +31,7 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - M6a: Leben ×0,85, Wellen 1 bis 6 darauf ×1,03; Reserve der besten Bauweise 1,29 → 1,19
   (Kurve 1,20), Menschenbot 50 % → 58 %. Mit zwei Eingängen liegen die Ruinenformen vor den
   Sumpfformen; M6a lehrt Teilen (Karte S42, D-247).
-- Der Zettel der Wellenvorschau zeigt bis zu vier Einträge statt drei.
+- Der Zettel der Wellenvorschau zeigt in Missionen mit zwei Eingängen bis zu vier Einträge; mit einem Weg bleibt es bei drei, damit die Turmtafel nicht auf die Festung rutscht.
 - Missionen ohne zweiten Weg laufen bitgleich zu 0.59.1 (gleiche Prüfsummen).
 
 ## 0.59.1 – 01.12.2026 (A-8: M6a und M7 an der Kurve, Karte S40) · Bau 81 VALID
