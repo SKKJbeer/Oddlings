@@ -74,6 +74,22 @@ struct MissionSevenTests {
         #expect(sim.config.map == expected)
     }
 
+    /// D-249 (Karte S43): Der zweite Eingang im Norden bleibt bis Welle 7 still,
+    /// dann kommen Vorboten, im Finale der Moorkönig selbst von dort.
+    @Test("Vorboten ab Welle 7, der Moorkönig kommt im Finale von Norden (D-249)")
+    func heraldsBeforeKing() throws {
+        #expect(sim.map.routes.count == 2)
+        let north = sim.config.waves.map { $0.groups.filter { ($0.path ?? 0) == 1 }.map(\.enemy) }
+        let quiet = north.prefix(6).allSatisfy { $0.isEmpty }
+        let heralds = north[6]
+        let kingEarly = north.dropLast().contains { $0.contains(.moorKing) }
+        #expect(quiet, "bis Welle 6 nur der Hauptweg")
+        #expect(!heralds.isEmpty, "Vorboten ab Welle 7")
+        #expect(!kingEarly, "der König kommt erst im Finale")
+        let finale = try #require(sim.config.waves.last)
+        #expect(finale.groups.filter { $0.enemy == .moorKing }.allSatisfy { $0.path == 1 })
+    }
+
     /// D-177: M7 setzt nur eine der Gabeln M6a/M6b voraus. Darum zeigt eine
     /// frühe Welle beide neuen Gegner einzeln, bevor sie gemischt kommen.
     @Test("Moorhexe und Pilzbalg erscheinen früh einzeln und später gemischt (D-177)")
