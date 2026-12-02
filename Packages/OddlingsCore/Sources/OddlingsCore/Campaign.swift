@@ -104,8 +104,12 @@ public struct CampaignProgress: Codable, Equatable, Sendable {
         records.first { $0.mission == mission }?.veteranStars ?? 0
     }
 
-    /// Veteran-Sterne zählen für sich (D-261): Sie öffnen nichts und heben den Rang nicht.
+    /// Veteran-Sterne heben den Rang nicht (D-261).
     public var totalVeteranStars: Int { records.reduce(0) { $0 + ($1.veteranStars ?? 0) } }
+
+    /// Die Summe, an der Nebenmissionen hängen: Normal und Veteran zusammen
+    /// (Karte S45, D-283). Wer wiederholt, kommt schneller an N1 und N2.
+    public var unlockStars: Int { totalStars + totalVeteranStars }
 
     /// Sterne einer Stufe: Normal zählt für Kampagne und Rang, Veteran für sich.
     public func stars(for mission: String, stage: MissionStage) -> Int {
@@ -171,7 +175,7 @@ extension CampaignConfig {
         let reachable = node.requires.isEmpty
             || (node.requiresAny == true ? missing.count < node.requires.count : missing.isEmpty)
         if !reachable { return .locked(.after(missing)) }
-        if let needed = node.stars, progress.totalStars < needed { return .locked(.stars(needed)) }
+        if let needed = node.stars, progress.unlockStars < needed { return .locked(.stars(needed)) }
         return node.mission == nil ? .inPreparation : .open
     }
 

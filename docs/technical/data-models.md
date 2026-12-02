@@ -288,7 +288,7 @@ Nebenmissionen) und `novelty` (was die Mission neu einführt). Beim Laden geprü
 Lage außerhalb der Karte.
 
 `CampaignProgress { records: [MissionRecord { mission, bestStars, veteranStars? }] }` hält nur die
-besten Sterne je Mission (Veteran-Sterne seit A-10 getrennt, `totalVeteranStars`; sie öffnen nichts, D-261), sortiert, ohne Wörterbuch. Daraus rechnet der Kern
+besten Sterne je Mission (Veteran-Sterne seit A-10 getrennt, `totalVeteranStars`; sie heben den Rang nicht, D-261, zählen aber in `unlockStars` für die Nebenmissionen, D-283), sortiert, ohne Wörterbuch. Daraus rechnet der Kern
 `state(of:)` (`completed`/`open`/`inPreparation`/`locked(Grund)`), `totalStars` und
 den Avatarrang. `StarRating` vergibt 1 bis 3 Sterne aus übrigen Leben.
 

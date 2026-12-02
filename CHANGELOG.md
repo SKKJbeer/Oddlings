@@ -11,6 +11,17 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - Ein Eintrag, der nichts an der App ändert (nur Dokumente), hebt die Version
   nicht und löst keinen Bau aus. Dort steht „Dokumente, kein Bau“ (D-023).
 
+## 0.64.1 – 02.12.2026 (Nachtrag A-10: Karte S45)
+
+### Geändert
+- Veteran-Sterne zählen in die Summe, die die Nebenmissionen N1 und N2 öffnet (D-283, Karte
+  S45). Die Tafel nennt bei „Ab N Sternen, du hast …“ diese Summe. Für den Rang zählen
+  weiter nur die normalen Sterne, neue Veteran-Sterne geben kein Erz.
+
+### Tests
+- `VeteranTests.veteranStarsOpenSideMissions` (rot gesehen mit der alten Sperre),
+  `AppFlowTests.testVeteranStageOpensAfterWinAndKeepsItsOwnStars` erweitert.
+
 ## 0.64.0 – 02.12.2026 (A-3 Rest: Figuren im Zielmaßstab)
 
 ### Geändert

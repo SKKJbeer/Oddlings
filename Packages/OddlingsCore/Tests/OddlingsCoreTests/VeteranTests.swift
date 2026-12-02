@@ -92,13 +92,28 @@ struct VeteranTests {
         let won = fresh.recording(stars: 2, for: "m1")
         let vet = won.recording(veteranStars: 1, for: "m1")
         #expect(vet.veteranStars(for: "m1") == 1)
-        #expect(vet.stars(for: "m1") == 2 && vet.totalStars == 2, "Veteran zählt nicht in die Kampagne")
+        #expect(vet.stars(for: "m1") == 2 && vet.totalStars == 2, "Veteran zählt nicht in die Normal-Sterne")
         #expect(vet.totalVeteranStars == 1)
         #expect(vet.recording(veteranStars: 0, for: "m1") == vet, "Niederlage nimmt nichts")
         let better = vet.recording(stars: 3, for: "m1")
         #expect(better.veteranStars(for: "m1") == 1, "neuer Normal-Rekord behält die Veteran-Sterne")
         #expect(better.stars(for: "m1", stage: .veteran) == 1 && better.stars(for: "m1", stage: .normal) == 3)
         #expect(won.recording(stars: 3, for: "m1", stage: .veteran).veteranStars(for: "m1") == 3)
+    }
+
+    @Test("Veteran-Sterne zählen für die Nebenmissionen mit, nicht für den Rang (S45)")
+    func veteranStarsOpenSideMissions() throws {
+        let campaign = try CampaignConfig.regionOne()
+        let n1 = try #require(campaign.nodes.first { $0.id == "n1" })
+        let needed = try #require(n1.stars)
+        // Ein Stern fehlt; erst ein Veteran-Stern bringt die Summe.
+        try #require((4...6).contains(needed))
+        let progress = CampaignProgress().recording(stars: 3, for: "m1").recording(stars: needed - 4, for: "m2")
+        #expect(progress.unlockStars == needed - 1)
+        #expect(campaign.state(of: n1, progress: progress) == .locked(.stars(needed)))
+        let opened = progress.recording(veteranStars: 1, for: "m1")
+        #expect(opened.unlockStars == needed && opened.totalStars == needed - 1)
+        #expect(campaign.state(of: n1, progress: opened) != .locked(.stars(needed)))
     }
 
     @Test("Spielstand: Veteran-Sterne bleiben, falsche fallen weg, alte Stände laden unverändert")
