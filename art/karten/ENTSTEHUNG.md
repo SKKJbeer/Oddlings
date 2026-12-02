@@ -130,6 +130,18 @@ Hauptweg. Ortsdatei unverändert. Stärke 0,3, Verschiebung 0,5.
 
 Vergleich: `diorama/vorher-nachher-mission06a.jpg` (0.53.0 gegen 0.60.0).
 
+## `map_mission07_ground` ab 0.62.0: zweiter Eingang im Norden (A-9)
+
+02.12.2026. Ablauf wie M6a und M6b: Plan aus `mission-07.json` mit beiden Wegen, Insel
+`mitte` neu, Ortsdatei unverändert (Anhöhe und Furt wie in 0.58.0), Stärke 0,3.
+- **Seed 5**, Prompt wie in 0.54.0 → `diorama/mission07-rohbild.png`. Die kleinen dunklen
+  Büsche auf der Wiese sind das Schilf der Ortsteile. **Retusche:** FLUX las die Anhöhe nur
+  als flachen Steinring; der Sockel mit Steinwand aus dem Bild von 0.58.0 ist übernommen
+  (Ausschnitt 452,318–578,418 bei 1024 px, weiche Kante 7 px), damit die Regel sichtbar bleibt.
+  **Verworfen:** Seed 23 (Menschen auf der Wiese, Fels auf dem Weg).
+
+Vergleich: `diorama/vorher-nachher-mission07.jpg` (0.58.0 gegen 0.62.0).
+
 ## `map_mission06b_ground` ab 0.61.0: Kreuzung mit Weg von Norden (A-9)
 
 02.12.2026. Ablauf wie M6a in 0.60.0: Plan aus `mission-06b.json` mit beiden Wegen
