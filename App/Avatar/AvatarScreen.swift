@@ -53,7 +53,7 @@ struct AvatarScreen: View {
             .buttonStyle(.plain)
             .accessibilityLabel(AvatarTexts.back)
             .accessibilityIdentifier("avatar.back")
-            PortraitView(portrait: AvatarPortraits.resolve(avatar.portrait, race: avatar.race), size: 112)
+            PortraitView(portrait: AvatarPortraits.resolve(avatar.portrait, race: avatar.race), size: 112, appearance: avatar.appearance)
                 .overlay(alignment: .bottomTrailing) { RankMark(rank: flow.rank, size: 44) }
                 .frame(maxWidth: .infinity)
             Text(avatar.name)
