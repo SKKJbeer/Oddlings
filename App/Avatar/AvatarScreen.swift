@@ -165,7 +165,7 @@ private struct AppearancePanel: View {
                         .buttonStyle(.plain)
                         .accessibilityLabel(AvatarTexts.portraitName(portrait.id))
                         .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
-                        .accessibilityIdentifier("appearance.portrait.\\(portrait.id)")
+                        .accessibilityIdentifier("appearance.portrait.\(portrait.id)")
                     }
                 }
             }
