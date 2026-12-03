@@ -137,9 +137,19 @@ struct VeteranTests {
     func migratesSchemaThree() throws {
         let data = Data(#"{"schemaVersion":3,"progress":{"records":[{"mission":"m1","bestStars":2}]}}"#.utf8)
         let decoded = try SaveGameCodec.decode(data, campaign: try CampaignConfig.regionOne())
-        #expect(decoded.save.schemaVersion == 4)
+        #expect(decoded.save.schemaVersion == 5)
         #expect(decoded.save.progress.stars(for: "m1") == 2)
         #expect(decoded.save.progress.veteranStars(for: "m1") == 0)
+        #expect(decoded.dropped.isEmpty)
+    }
+    @Test("Schema 4 wird mit unverändertem Avatar auf 5 migriert")
+    func migratesSchemaFour() throws {
+        let data = Data(#"{"schemaVersion":4,"progress":{"records":[{"mission":"m1","bestStars":2}]},"avatar":{"race":"elves","name":"Lyra","portrait":"elf-1","talents":[]}}"#.utf8)
+        let decoded = try SaveGameCodec.decode(data, campaign: try CampaignConfig.regionOne())
+        #expect(decoded.save.schemaVersion == 5)
+        #expect(decoded.save.avatar?.name == "Lyra")
+        #expect(decoded.save.avatar?.appearance == AvatarAppearance())
+        #expect(decoded.save.progress.stars(for: "m1") == 2)
         #expect(decoded.dropped.isEmpty)
     }
 }
