@@ -283,6 +283,14 @@ final class AvatarE2ETests: XCTestCase {
         second.tap()
         XCTAssertTrue(second.isSelected)
         XCTAssertFalse(first.isSelected)
+
+        let starterHair = e2e.app.buttons["appearance.cosmetic.silver-fall"]
+        let lockedCirclet = e2e.app.buttons["appearance.cosmetic.leaf-circlet"]
+        XCTAssertTrue(starterHair.waitForExistence(timeout: 5))
+        XCTAssertTrue(lockedCirclet.exists)
+        XCTAssertFalse(lockedCirclet.isEnabled, "gesperrte Kosmetik ist nicht anlegbar")
+        starterHair.tap()
+        XCTAssertTrue(starterHair.isSelected, "die gewählte Frisur wird hervorgehoben")
         e2e.screenshot("11-avatar-erscheinung", in: self)
         e2e.app.buttons["avatar.back"].tap()
 
