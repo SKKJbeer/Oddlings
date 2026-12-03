@@ -87,6 +87,29 @@ final class AppFlowTests: XCTestCase {
         XCTAssertEqual(reopened.avatar?.race, .elves)
     }
 
+    /// Kosmetik wird durch Sterne freigeschaltet, lokal gespeichert und bleibt kampfneutral.
+    @MainActor
+    func testCosmeticUnlockEquipAndPersistence() throws {
+        let flow = try makeFlow()
+        XCTAssertTrue(flow.createAvatar(race: .elves, name: "Lyra", portrait: "elf-1"))
+        let hair = try XCTUnwrap(flow.cosmeticItems.first { $0.id == "silver-fall" })
+        let circlet = try XCTUnwrap(flow.cosmeticItems.first { $0.id == "leaf-circlet" })
+        XCTAssertTrue(flow.isCosmeticUnlocked(hair), "Grundausstattung ist sofort verfügbar")
+        XCTAssertFalse(flow.isCosmeticUnlocked(circlet), "weitere Stücke benötigen Kampagnenfortschritt")
+        XCTAssertFalse(flow.equipCosmetic(circlet.id, in: .headwear), "gesperrte Stücke lassen sich nicht anlegen")
+        XCTAssertTrue(flow.equipCosmetic(hair.id, in: .hair))
+        flow.seedStarsForTests(2, on: "m1")
+        XCTAssertTrue(flow.isCosmeticUnlocked(circlet))
+        XCTAssertTrue(flow.equipCosmetic(circlet.id, in: .headwear))
+        let missionBefore = try XCTUnwrap(flow.battleMission(for: "m1"))
+        XCTAssertEqual(flow.avatar?.appearance.hair, "silver-fall")
+        XCTAssertEqual(flow.avatar?.appearance.headwear, "leaf-circlet")
+        XCTAssertEqual(flow.battleMission(for: "m1"), missionBefore, "Kosmetik bleibt rein visuell")
+
+        let reopened = try makeFlow()
+        XCTAssertEqual(reopened.avatar?.appearance, flow.avatar?.appearance, "alle Slots überstehen den Neustart")
+    }
+
     @MainActor
     func testWithoutAvatarTheMissionFileDecides() throws {
         let flow = try makeFlow()
