@@ -78,20 +78,23 @@ Die Architekturübersicht beschreibt den Spielstand in `SaveGame.swift` / `SaveS
 
 **Folge:** Vor einer späteren Änderung am Speicherformat sollte die Versionsangabe zwischen Architektur- und Datenmodell-Dokumentation abgeglichen werden. Diese Abweichung ist kein Beleg für einen Fehler beim Speichern und wurde in diesem Audit bewusst nicht automatisch korrigiert.
 
-## 5. Manuelle Offline-Abnahme auf echtem iPhone – noch offen
+## 5. Manuelle Offline-Abnahme auf echtem iPhone – teilweise bestätigt
 
-Die CI baut und startet die App im Simulator. Das ersetzt nicht die geforderte Prüfung auf einem echten Gerät.
+**Rückmeldung des Nutzers am 03.12.2026:** Im Flugmodus wurde Oddlings gestartet; das Menü erscheint. Beim Schließen der App während einer Mission und erneutem Öffnen wird die Mission angehalten und das Menü angezeigt. Damit ist der grundlegende Offline-Start und das sichere Zurückkehren aus einer laufenden Mission manuell bestätigt.
 
-Bitte auf einem iPhone mit dokumentierter iOS-Version und App-Build im Flugmodus prüfen:
+**Noch nicht dokumentiert:** iPhone-Modell, iOS-Version, exakte App-Buildnummer sowie Audio-/Haptik- und Einstellungsprüfung. Die vollständige Offline-Abnahme ist deshalb noch nicht abgeschlossen.
 
-1. App vollständig beenden und kalt starten.
-2. Hauptmenü und Einstellungen öffnen.
-3. Kampagnenkarte öffnen und bereits freigeschaltete Mission starten.
-4. Türme bauen, Welle spielen, pausieren und fortsetzen.
-5. App während der Mission beenden und neu starten.
-6. Prüfen, ob die Mission angehalten und mit korrektem Zustand wieder erscheint.
-7. Audio, Haptik und lokale Einstellungen prüfen.
-8. Flugmodus beenden und beobachten, ob dadurch ein unerwarteter Pflicht-Sync oder eine Sperre entsteht.
+Bereits bestätigte Schritte:
+- [x] App im Flugmodus starten und Menü anzeigen.
+- [x] App während einer Mission schließen und erneut öffnen; Mission wird angehalten und das Menü erscheint.
+
+Weitere Schritte für die vollständige Abnahme:
+
+1. Kampagnenkarte öffnen und bereits freigeschaltete Mission starten.
+2. Türme bauen, Welle spielen, pausieren und fortsetzen.
+3. Prüfen, ob der Missionszustand nach dem erneuten Öffnen korrekt erhalten bleibt.
+4. Audio, Haptik und lokale Einstellungen prüfen.
+5. Flugmodus beenden und beobachten, ob dadurch ein unerwarteter Pflicht-Sync oder eine Sperre entsteht.
 
 Pro Schritt Ergebnis, Buildnummer, iOS-Version und Auffälligkeiten notieren. Bei einem Fehler mit reproduzierbarem Ablauf ein Folge-Issue eröffnen.
 
@@ -111,4 +114,4 @@ Pro Schritt Ergebnis, Buildnummer, iOS-Version und Auffälligkeiten notieren. Be
 - [ ] Vollständiges SDK-/Framework-Inventar aus finalem App-Bundle.
 - [ ] Required-Reason-API- und Privacy-Manifest-Prüfung anhand aktueller Apple-Vorgaben.
 - [ ] Datenschutzangaben in App Store Connect mit den Datenflüssen abgeglichen.
-- [ ] Offline-Abnahme auf echtem iPhone protokolliert.
+- [ ] Vollständige Offline-Abnahme auf echtem iPhone protokolliert (Start, Mission, Audio/Haptik/Einstellungen, Rückkehr aus Flugmodus).
