@@ -238,6 +238,64 @@ final class AppFlow {
         changed.talents = current.talents
         changed.equipment = current.equipment
         changed.forge = current.forge
+        changed.appearance = current.appearance
+        avatar = changed
+        save.avatar = changed
+        persist()
+        return true
+    }
+
+
+    /// Kosmetik wird ausschließlich über den Kampagnenfortschritt freigeschaltet.
+    var cosmeticItems: [AvatarCosmetic] {
+        guard let avatar else { return [] }
+        return AvatarCosmetics.forRace(avatar.race)
+    }
+
+    func isCosmeticUnlocked(_ item: AvatarCosmetic) -> Bool {
+        progress.totalStars >= item.unlockStars
+    }
+
+    func equippedCosmetic(in slot: AvatarCosmeticSlot) -> String? {
+        guard let appearance = avatar?.appearance else { return nil }
+        switch slot {
+        case .hair: appearance.hair
+        case .headwear: appearance.headwear
+        case .armor: appearance.armor
+        case .emblem: appearance.emblem
+        case .background: appearance.background
+        }
+    }
+
+    /// Legt nur bereits freigeschaltete Kosmetik an. Kein Einfluss auf die Simulation.
+    @discardableResult
+    func equipCosmetic(_ id: String, in slot: AvatarCosmeticSlot) -> Bool {
+        guard var changed = avatar,
+              let item = cosmeticItems.first(where: { $0.id == id && $0.slot == slot }),
+              isCosmeticUnlocked(item) else { return false }
+        switch slot {
+        case .hair: changed.appearance.hair = id
+        case .headwear: changed.appearance.headwear = id
+        case .armor: changed.appearance.armor = id
+        case .emblem: changed.appearance.emblem = id
+        case .background: changed.appearance.background = id
+        }
+        avatar = changed
+        save.avatar = changed
+        persist()
+        return true
+    }
+
+    @discardableResult
+    func clearCosmetic(_ slot: AvatarCosmeticSlot) -> Bool {
+        guard var changed = avatar else { return false }
+        switch slot {
+        case .hair: changed.appearance.hair = nil
+        case .headwear: changed.appearance.headwear = nil
+        case .armor: changed.appearance.armor = nil
+        case .emblem: changed.appearance.emblem = nil
+        case .background: changed.appearance.background = nil
+        }
         avatar = changed
         save.avatar = changed
         persist()
