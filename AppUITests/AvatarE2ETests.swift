@@ -261,6 +261,42 @@ final class AvatarE2ETests: XCTestCase {
         XCTAssertTrue(banner.label.contains("+3"), "die Ausrüstung zeigt den Bonus der Stufe: \(banner.label)")
     }
 
+    /// Die Garderobe wechselt nur das Porträt des gewählten Volks und speichert es.
+    @MainActor
+    func testAppearanceChangesPortraitAndSurvivesRelaunch() throws {
+        let e2e = try E2EApp(storage: "erscheinung", avatar: .dwarves)
+        let badge = e2e.app.buttons["menu.avatar"]
+        XCTAssertTrue(badge.waitForExistence(timeout: 15))
+        badge.tap()
+        XCTAssertTrue(e2e.app.otherElements["avatar.screen"].waitForExistence(timeout: 5))
+        let appearance = e2e.app.buttons["avatar.tab.appearance"]
+        XCTAssertTrue(appearance.waitForExistence(timeout: 5))
+        appearance.tap()
+        let first = e2e.app.buttons["appearance.portrait.dwarf-1"]
+        let second = e2e.app.buttons["appearance.portrait.dwarf-2"]
+        let third = e2e.app.buttons["appearance.portrait.dwarf-3"]
+        XCTAssertTrue(first.waitForExistence(timeout: 5))
+        XCTAssertTrue(first.isSelected)
+        XCTAssertTrue(second.exists)
+        XCTAssertTrue(third.exists)
+        XCTAssertFalse(e2e.app.buttons["appearance.portrait.elf-1"].exists, "nur Porträts des gewählten Volks")
+        second.tap()
+        XCTAssertTrue(second.isSelected)
+        XCTAssertFalse(first.isSelected)
+        e2e.screenshot("11-avatar-erscheinung", in: self)
+        e2e.app.buttons["avatar.back"].tap()
+
+        e2e.app.terminate()
+        let again = try E2EApp(storage: "erscheinung", fresh: false)
+        let againBadge = again.app.buttons["menu.avatar"]
+        XCTAssertTrue(againBadge.waitForExistence(timeout: 15))
+        againBadge.tap()
+        again.app.buttons["avatar.tab.appearance"].tap()
+        XCTAssertTrue(again.app.buttons["appearance.portrait.dwarf-2"].waitForExistence(timeout: 5))
+        XCTAssertTrue(again.app.buttons["appearance.portrait.dwarf-2"].isSelected,
+                      "die Porträtwahl steht im Spielstand")
+    }
+
     /// Ein Text kann je nach Gestaltung als Text oder als Gruppe ankommen.
     private func element(_ id: String, in e2e: E2EApp) -> XCUIElement {
         e2e.app.descendants(matching: .any).matching(identifier: id).firstMatch
