@@ -36,6 +36,7 @@ struct PortraitView: View {
     let portrait: AvatarPortrait
     let size: CGFloat
     var selected = false
+    var appearance: AvatarAppearance? = nil
 
     var body: some View {
         ZStack {
@@ -52,6 +53,24 @@ struct PortraitView: View {
         }
         .frame(width: size, height: size)
         .clipShape(Circle())
+        .overlay(alignment: .bottom) {
+            if let appearance {
+                HStack(spacing: 3) {
+                    ForEach([appearance.hair, appearance.headwear, appearance.armor,
+                             appearance.emblem, appearance.background].compactMap { $0 }, id: \.self) { id in
+                        if let symbol = AvatarCosmetics.symbol(for: id) {
+                            Image(systemName: symbol)
+                                .font(.system(size: max(8, size * 0.095), weight: .black))
+                                .foregroundStyle(UITheme.outline)
+                                .frame(width: max(12, size * 0.17), height: max(12, size * 0.17))
+                                .background(Circle().fill(UITheme.coin))
+                                .overlay(Circle().stroke(UITheme.outline, lineWidth: 1))
+                        }
+                    }
+                }
+                .padding(.bottom, size * 0.05)
+            }
+        }
         .overlay(Circle().stroke(selected ? UITheme.coin : UITheme.outline, lineWidth: selected ? 4 : UITheme.line))
     }
 }
@@ -66,7 +85,7 @@ struct AvatarBadge: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            PortraitView(portrait: AvatarPortraits.resolve(avatar.portrait, race: avatar.race), size: size)
+            PortraitView(portrait: AvatarPortraits.resolve(avatar.portrait, race: avatar.race), size: size, appearance: avatar.appearance)
                 .overlay(alignment: .bottomTrailing) { RankMark(rank: rank, size: size * 0.46) }
             VStack(alignment: .leading, spacing: 0) {
                 Text(avatar.name)
