@@ -34,6 +34,21 @@ struct AvatarCosmetic: Identifiable {
 }
 
 enum AvatarCosmetics {
+    static func symbol(for id: String?) -> String? {
+        guard let id else { return nil }
+        switch id {
+        case "copper-braid", "silver-fall": "scissors"
+        case "rune-beard", "moon-braid": "sparkles"
+        case "iron-circlet", "leaf-circlet": "crown"
+        case "mountain-helm": "shield.fill"
+        case "ranger-hood": "leaf.fill"
+        case "forge-armor", "grove-mantle": "shield.lefthalf.filled"
+        case "clan-rune", "moon-sigil": "seal.fill"
+        case "deep-hall", "moon-grove": "moon.stars.fill"
+        default: nil
+        }
+    }
+
     static func forRace(_ race: Race) -> [AvatarCosmetic] {
         switch race {
         case .dwarves:
