@@ -65,6 +65,28 @@ final class AppFlowTests: XCTestCase {
         XCTAssertEqual(reopened.screen, .battle(node: "m1"))
     }
 
+    /// Die Erscheinung darf nur das Porträt im gewählten Volk ändern.
+    /// Name, Volk und Kampfkonfiguration bleiben gleich; die Wahl übersteht Neustart.
+    @MainActor
+    func testPortraitCanBeChangedWithinTheChosenRaceAndIsPersisted() throws {
+        let flow = try makeFlow()
+        XCTAssertTrue(flow.createAvatar(race: .elves, name: "Lyra", portrait: "elf-1"))
+        let missionBefore = try XCTUnwrap(flow.battleMission(for: "m1"))
+        XCTAssertFalse(flow.choosePortrait("dwarf-1"), "fremdes Volk bleibt ausgeschlossen")
+        XCTAssertFalse(flow.choosePortrait("elf-99"), "unbekannte Kennung bleibt ausgeschlossen")
+        XCTAssertEqual(flow.avatar?.portrait, "elf-1")
+        XCTAssertTrue(flow.choosePortrait("elf-3"))
+        XCTAssertEqual(flow.avatar?.portrait, "elf-3")
+        XCTAssertEqual(flow.avatar?.name, "Lyra")
+        XCTAssertEqual(flow.avatar?.race, .elves)
+        XCTAssertEqual(flow.battleMission(for: "m1"), missionBefore, "Kosmetik ändert keine Kampfwerte")
+
+        let reopened = try makeFlow()
+        XCTAssertEqual(reopened.avatar?.portrait, "elf-3", "die Erscheinung steht im Spielstand")
+        XCTAssertEqual(reopened.avatar?.name, "Lyra")
+        XCTAssertEqual(reopened.avatar?.race, .elves)
+    }
+
     @MainActor
     func testWithoutAvatarTheMissionFileDecides() throws {
         let flow = try makeFlow()
