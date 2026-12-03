@@ -2,9 +2,8 @@ import OddlingsCore
 import SwiftUI
 
 /// Porträtkatalog des Avatars (R-5). Die Kennung steht im Spielstand, das Bild
-/// heißt `portrait_<kennung>` im Asset-Katalog. Solange der Grafik-Thread die
-/// gemalten Brustbilder nicht geliefert hat, zeichnet `PortraitView` das Zeichen
-/// des Volks auf drei Farbstellungen; Kennungen und Spielstand bleiben gleich.
+/// heißt `portrait_<kennung>` im Asset-Katalog. Alle sechs Porträts liegen als
+/// echte Bilder im Katalog; `PortraitView` behält einen robusten Platzhalter-Fallback.
 struct AvatarPortrait: Identifiable, Equatable {
     let id: String
     let race: Race
