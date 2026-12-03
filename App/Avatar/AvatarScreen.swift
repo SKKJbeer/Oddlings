@@ -22,6 +22,7 @@ struct AvatarScreen: View {
                     VStack(alignment: .leading, spacing: 8) {
                         tabs
                         switch section {
+                        case .appearance: AppearancePanel(flow: flow)
                         case .talents: talents
                         case .equipment: EquipmentPanel(flow: flow)
                         case .forge: ForgePanel(flow: flow)
@@ -80,6 +81,7 @@ struct AvatarScreen: View {
 
     private var tabs: some View {
         HStack(spacing: 18) {
+            tab(AvatarTexts.appearance, .appearance, id: "avatar.tab.appearance")
             tab(AvatarTexts.talents, .talents, id: "avatar.tab.talents")
             tab(AvatarTexts.equipment, .equipment, id: "avatar.tab.equipment")
             if flow.hasForge { tab(AvatarTexts.forge, .forge, id: "avatar.tab.forge") }
@@ -127,6 +129,49 @@ struct AvatarScreen: View {
                 .padding(.bottom, 8)
             }
         }
+    }
+}
+
+/// Rein kosmetische Porträtwahl. Das Volk bleibt gesetzt; nur die Identität
+/// innerhalb des Volks wechselt. Besitz-/Unlock-System folgt als separates Paket.
+private struct AppearancePanel: View {
+    let flow: AppFlow
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(AvatarTexts.appearanceHint)
+                .font(UITheme.body(13))
+                .foregroundStyle(UITheme.parchment)
+                .fixedSize(horizontal: false, vertical: true)
+            if let avatar = flow.avatar {
+                HStack(alignment: .top, spacing: 12) {
+                    ForEach(AvatarPortraits.of(avatar.race)) { portrait in
+                        let selected = avatar.portrait == portrait.id
+                        Button {
+                            flow.choosePortrait(portrait.id)
+                        } label: {
+                            VStack(spacing: 8) {
+                                PortraitView(portrait: portrait, size: 88, selected: selected)
+                                Text(AvatarTexts.portraitName(portrait.id))
+                                    .font(UITheme.bodyHeavy(13))
+                                    .foregroundStyle(selected ? UITheme.coin : UITheme.cream)
+                                    .multilineTextAlignment(.center)
+                                    .lineLimit(2)
+                                    .frame(maxWidth: .infinity)
+                            }
+                            .padding(8)
+                            .woodCard(highlight: selected ? UITheme.coin : nil)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(AvatarTexts.portraitName(portrait.id))
+                        .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
+                        .accessibilityIdentifier("appearance.portrait.\\(portrait.id)")
+                    }
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .accessibilityIdentifier("avatar.appearance")
     }
 }
 
