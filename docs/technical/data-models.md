@@ -292,7 +292,7 @@ besten Sterne je Mission (Veteran-Sterne seit A-10 getrennt, `totalVeteranStars`
 `state(of:)` (`completed`/`open`/`inPreparation`/`locked(Grund)`), `totalStars` und
 den Avatarrang. `StarRating` vergibt 1 bis 3 Sterne aus übrigen Leben.
 
-## Speicherstand (umgesetzt R-1, R-5, R-6, P2-2, AV-2)
+## Speicherstand (umgesetzt R-1, R-5, R-6, P2-2)
 
 `SaveGame { schemaVersion = 5, progress: CampaignProgress, avatar: Avatar?, battle: SuspendedBattle? }` als
 JSON in Application Support (`SaveLocation`). `SaveStore` schreibt atomar, behält die
