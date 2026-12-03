@@ -72,6 +72,12 @@ Bei der geprüften Pfadabfrage wurde `App/PrivacyInfo.xcprivacy` nicht gefunden.
 
 Keine Datenkategorie und kein „Tracking“-Status wird in diesem Audit erfunden oder vorweggenommen.
 
+## 4a. Gefundene Dokumentationsabweichung
+
+Die Architekturübersicht beschreibt den Spielstand in `SaveGame.swift` / `SaveStore.swift` als Schema 3, während `docs/technical/data-models.md` Schema 4 nennt. Der geprüfte `SaveStore.swift`-Code delegiert die Schema-Behandlung an `SaveGameCodec`; aus den hier geprüften Ausschnitten wird die tatsächlich aktuelle Schema-Version nicht unabhängig bestimmt.
+
+**Folge:** Vor einer späteren Änderung am Speicherformat sollte die Versionsangabe zwischen Architektur- und Datenmodell-Dokumentation abgeglichen werden. Diese Abweichung ist kein Beleg für einen Fehler beim Speichern und wurde in diesem Audit bewusst nicht automatisch korrigiert.
+
 ## 5. Manuelle Offline-Abnahme auf echtem iPhone – noch offen
 
 Die CI baut und startet die App im Simulator. Das ersetzt nicht die geforderte Prüfung auf einem echten Gerät.
