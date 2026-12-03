@@ -50,7 +50,7 @@ final class AppFlow {
     /// Welcher Abschnitt des Avatar-Menüs beim Öffnen vorn liegt.
     private(set) var avatarSection: AvatarSection = .talents
 
-    enum AvatarSection: Equatable { case talents, equipment, forge }
+    enum AvatarSection: Equatable { case appearance, talents, equipment, forge }
 
     /// Wie die Schlacht beginnt, die beim Start der App aus dem Spielstand kommt
     /// (P2-2, D-074). `state` fehlt, wenn die Mission neu beginnen muss.
@@ -221,6 +221,26 @@ final class AppFlow {
         save.avatar = created
         persist()
         if screen == .setup { screen = .map }
+        return true
+    }
+
+    /// Ändert nur das Porträt innerhalb des bereits gewählten Volks.
+    /// Kosmetik bleibt ohne Einfluss auf Kampfwerte und wird im Spielstand gespeichert.
+    @discardableResult
+    func choosePortrait(_ id: String) -> Bool {
+        guard let current = avatar,
+              Avatar.isValidPortrait(id),
+              AvatarPortraits.of(current.race).contains(where: { $0.id == id }),
+              let portraitChanged = Avatar(race: current.race, name: current.name, portrait: id) else {
+            return false
+        }
+        var changed = portraitChanged
+        changed.talents = current.talents
+        changed.equipment = current.equipment
+        changed.forge = current.forge
+        avatar = changed
+        save.avatar = changed
+        persist()
         return true
     }
 
