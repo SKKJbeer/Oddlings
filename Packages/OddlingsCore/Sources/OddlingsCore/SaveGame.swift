@@ -116,6 +116,7 @@ public enum SaveGameCodec {
                 valid.talents = Avatar.validTalents(rawAvatar.talents)
                 valid.equipment = rawAvatar.equipment ?? EquipmentLoadout()
                 valid.forge = rawAvatar.forge ?? ForgeState()
+                valid.appearance = rawAvatar.appearance ?? AvatarAppearance()
                 avatar = valid
             } else {
                 dropped.append(.invalidAvatar)
@@ -153,6 +154,10 @@ public enum SaveGameCodec {
         case 3:
             // Schema 3 kannte keine Veteran-Stufe; beide Felder fehlen und heißen Normal.
             raw.schemaVersion = 4
+            return try migrate(raw)
+        case 4:
+            // Schema 4 kannte noch keine kosmetischen Slots; der Avatar bleibt unverändert.
+            raw.schemaVersion = 5
             return try migrate(raw)
         case SaveGame.currentSchema: return raw
         default: throw .unknownSchema(raw.schemaVersion)
@@ -199,8 +204,9 @@ public enum SaveGameCodec {
         var talents: [String]?
         var equipment: EquipmentLoadout?
         var forge: ForgeState?
+        var appearance: AvatarAppearance?
 
-        enum CodingKeys: String, CodingKey { case race, name, portrait, talents, equipment, forge }
+        enum CodingKeys: String, CodingKey { case race, name, portrait, talents, equipment, forge, appearance }
 
         init(from decoder: Decoder) throws {
             let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -211,6 +217,7 @@ public enum SaveGameCodec {
             talents = (try? container.decodeIfPresent([String].self, forKey: .talents)) ?? nil
             equipment = (try? container.decodeIfPresent(EquipmentLoadout.self, forKey: .equipment)) ?? nil
             forge = (try? container.decodeIfPresent(ForgeState.self, forKey: .forge)) ?? nil
+            appearance = (try? container.decodeIfPresent(AvatarAppearance.self, forKey: .appearance)) ?? nil
         }
     }
 
