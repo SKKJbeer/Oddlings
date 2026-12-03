@@ -11,9 +11,9 @@ public struct SaveGame: Codable, Equatable, Sendable {
     /// Schema dieser App-Fassung. Jede Änderung am Aufbau hebt sie und bringt
     /// eine Migration in `SaveGameCodec.migrate` mit.
     /// 1: Fortschritt und Volk (0.7.0). 2: Avatar statt Volk (R-5).
-    /// 3: laufende Mission (P2-2). 4: Veteran-Sterne und Stufe der laufenden
-    /// Mission (A-10); eine ältere App liest den Stand so nicht und überschreibt ihn nicht.
-    public static let currentSchema = 4
+    /// 3: laufende Mission (P2-2). 4: Veteran-Sterne und Stufe der laufenden Mission (A-10).
+    /// 5: kosmetische Avatar-Erscheinung (AV-2), ohne Einfluss auf Kampfwerte.
+    public static let currentSchema = 5
 
     public var schemaVersion: Int
     public var progress: CampaignProgress
