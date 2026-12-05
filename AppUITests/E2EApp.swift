@@ -160,8 +160,20 @@ struct E2EApp {
         attachment.lifetime = .keepAlways
         test.add(attachment)
         if let folder = ProcessInfo.processInfo.environment["ODDLINGS_BILDER"], !folder.isEmpty {
-            let url = URL(fileURLWithPath: folder).appendingPathComponent("\(name).png")
-            try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+            let process = ProcessInfo.processInfo
+            // Xcode startet für jeden parallelen Worker einen eigenen Simulator.
+            // Die Prozesskennung ist der Rückfall, falls die Simulator-ID fehlt.
+            let worker = process.environment["SIMULATOR_UDID"] ?? "process-\(process.processIdentifier)"
+            let testName = "\(String(describing: type(of: test)))-\(test.name)"
+            let safeTestName = String(testName.map { character in
+                character.isLetter || character.isNumber || character == "-" || character == "_"
+                    ? character : "-"
+            })
+            let directory = URL(fileURLWithPath: folder, isDirectory: true)
+                .appendingPathComponent(worker, isDirectory: true)
+                .appendingPathComponent(safeTestName, isDirectory: true)
+            let url = directory.appendingPathComponent("\(name).png")
+            try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
             try? shot.pngRepresentation.write(to: url)
         }
     }
