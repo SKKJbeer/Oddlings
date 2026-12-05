@@ -74,6 +74,7 @@ final class SaveGameTests: XCTestCase {
     func testHeroMasterySurvivesTheSaveFile() throws {
         var lyra = try avatar()
         lyra.masteryPoints = 38
+        lyra.unlockedHeroes = [.lyra, .thora, .durin]
         lyra.heroProgress = [
             HeroProgress(heroID: .thora, levels: ["thora-impact": 3, "thora-radius": 2]),
             HeroProgress(heroID: .brokk, levels: ["brokk-wall": 4])
@@ -83,6 +84,7 @@ final class SaveGameTests: XCTestCase {
         XCTAssertEqual(decoded.save.avatar?.heroID, .lyra)
         XCTAssertEqual(decoded.save.avatar?.masteryPoints, 38)
         XCTAssertEqual(decoded.save.avatar?.heroProgress, lyra.heroProgress)
+        XCTAssertEqual(decoded.save.avatar?.unlockedHeroes, lyra.unlockedHeroes)
     }
 
     /// Schema 5: Das alte Portrait wird zur festen Figur. Kampagnensterne
