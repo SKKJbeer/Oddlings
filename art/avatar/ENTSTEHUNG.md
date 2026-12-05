@@ -17,3 +17,16 @@ Kreis Augen und Mund nicht anschneidet.
 | `portrait_elf-1` | 41 | a graceful elf ranger woman with long silver hair, pointed ears, a green hooded cloak and a leaf-shaped silver brooch, mobile strategy game character portrait, stylized 3D cartoon render, hand-painted textures, chunky proportions, bold dark outlines, vibrant saturated colors, warm rim light, light from top left, highly detailed, head and shoulders bust portrait, centered, facing the viewer at a slight three-quarter angle, on a plain flat light grey background, no text, no letters |
 | `portrait_elf-2` | 41 | a young elf archer man with braided golden hair, pointed ears, a forest green tunic and a carved wooden bow over his shoulder, mobile strategy game character portrait, stylized 3D cartoon render, hand-painted textures, chunky proportions, bold dark outlines, vibrant saturated colors, warm rim light, light from top left, highly detailed, head and shoulders bust portrait, centered, facing the viewer at a slight three-quarter angle, on a plain flat light grey background, no text, no letters |
 | `portrait_elf-3` | 41 | a mystical elf moon priestess with dark blue hair, pointed ears, a silver crescent moon circlet and softly glowing eyes, mobile strategy game character portrait, stylized 3D cartoon render, hand-painted textures, chunky proportions, bold dark outlines, vibrant saturated colors, warm rim light, light from top left, highly detailed, head and shoulders bust portrait, centered, facing the viewer at a slight three-quarter angle, on a plain flat light grey background, no text, no letters |
+
+## Laufzeitintegration der sechs festen Helden
+
+Die sechs Asset-Catalog-Imagesets unter App/Assets.xcassets/Avatar/ referenzieren das jeweilige quadratische 512×512-PNG als Laufzeitgrafik. Die stabilen Kennungen bleiben portrait_dwarf-1 bis portrait_dwarf-3 sowie portrait_elf-1 bis portrait_elf-3. Die bisherigen PDF-Prototypen werden aus den Imagesets entfernt. PortraitView lädt zuerst das jeweilige Asset-Catalog-Bild; die eingebetteten Pilot-Porträts bleiben nur als Rückfall erhalten.
+
+| Held | Asset |
+|---|---|
+| Brokk | portrait_dwarf-1.png |
+| Thora | portrait_dwarf-2.png |
+| Durin | portrait_dwarf-3.png |
+| Lyra | portrait_elf-1.png |
+| Faelan | portrait_elf-2.png |
+| Miriel | portrait_elf-3.png |

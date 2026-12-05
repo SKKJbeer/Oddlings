@@ -39,7 +39,7 @@ struct PortraitView: View {
 
     var body: some View {
         ZStack {
-            if let picture = AvatarPortraitArt.image(named: portrait.imageName) ?? UITheme.image(portrait.imageName) {
+            if let picture = UITheme.image(portrait.imageName) ?? AvatarPortraitArt.image(named: portrait.imageName) {
                 Image(uiImage: picture).resizable().scaledToFill()
             } else {
                 LinearGradient(colors: [portrait.tint.opacity(0.95), portrait.tint.opacity(0.55)],
