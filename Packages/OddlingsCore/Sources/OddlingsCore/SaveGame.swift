@@ -14,7 +14,8 @@ public struct SaveGame: Codable, Equatable, Sendable {
     /// 3: laufende Mission (P2-2). 4: Veteran-Sterne und Stufe der laufenden Mission (A-10).
     /// 5: kosmetische Avatar-Erscheinung (AV-2).
     /// 6: feste Heldenidentitäten und getrennte Fähigkeits-Meisterschaft je Held.
-    public static let currentSchema = 6
+    /// 7: bereits besessene Alt-Helden bleiben unabhängig von neuen Sternschwellen frei.
+    public static let currentSchema = 7
 
     public var schemaVersion: Int
     public var progress: CampaignProgress
@@ -145,6 +146,10 @@ public enum SaveGameCodec {
                 valid.masteryPoints = min(table?.maxPoints ?? 9_999,
                                           max(0, rawAvatar.masteryPoints ?? oldOre))
                 valid.heroProgress = table?.normalized(rawAvatar.heroProgress ?? []) ?? []
+                let savedUnlocks = rawAvatar.unlockedHeroes ?? []
+                valid.unlockedHeroes = HeroID.allCases.filter {
+                    $0 == heroID || savedUnlocks.contains($0.rawValue)
+                }
                 avatar = valid
             }
         }
@@ -189,6 +194,10 @@ public enum SaveGameCodec {
             // Bisheriges Porträt wird zur festen Heldenidentität. Skill-Meisterschaft
             // startet mit dem alten Erzbestand; Sterne und Kampagnenfortschritt bleiben.
             raw.schemaVersion = 6
+            return try migrate(raw)
+        case 6:
+            // Die bereits gewählte Figur bleibt auch bei neuen Sternschwellen frei.
+            raw.schemaVersion = 7
             return try migrate(raw)
         case SaveGame.currentSchema: return raw
         default: throw .unknownSchema(raw.schemaVersion)
@@ -235,12 +244,13 @@ public enum SaveGameCodec {
         var heroID: String?
         var masteryPoints: Int?
         var heroProgress: [HeroProgress]?
+        var unlockedHeroes: [String]?
         var talents: [String]?
         var equipment: EquipmentLoadout?
         var forge: ForgeState?
         var appearance: AvatarAppearance?
 
-        enum CodingKeys: String, CodingKey { case race, name, portrait, heroID, masteryPoints, heroProgress, talents, equipment, forge, appearance }
+        enum CodingKeys: String, CodingKey { case race, name, portrait, heroID, masteryPoints, heroProgress, unlockedHeroes, talents, equipment, forge, appearance }
 
         init(from decoder: Decoder) throws {
             let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -250,6 +260,7 @@ public enum SaveGameCodec {
             heroID = (try? container.decodeIfPresent(String.self, forKey: .heroID)) ?? nil
             masteryPoints = (try? container.decodeIfPresent(Int.self, forKey: .masteryPoints)) ?? nil
             heroProgress = (try? container.decodeIfPresent([HeroProgress].self, forKey: .heroProgress)) ?? nil
+            unlockedHeroes = (try? container.decodeIfPresent([String].self, forKey: .unlockedHeroes)) ?? nil
             // Falscher Typ heißt kaputte Wahl, nicht kaputte Datei.
             talents = (try? container.decodeIfPresent([String].self, forKey: .talents)) ?? nil
             equipment = (try? container.decodeIfPresent(EquipmentLoadout.self, forKey: .equipment)) ?? nil
