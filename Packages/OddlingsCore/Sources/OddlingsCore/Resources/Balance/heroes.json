@@ -1,0 +1,104 @@
+{
+  "_status": "Heldensammlung AV-3. Feste Figuren, keine kosmetische Anpassung. Fähigkeit und Fertigkeiten werden pro Held gespeichert und verstärken die Mission.",
+  "_einheiten": "unlockStars = benötigte Regionssterne. Stufe I ist Grundwert; multipliers enthält Faktoren der Stufen II bis V. cooldown wird mit kleinerem Faktor besser, alle anderen Felder mit größerem.",
+  "winPoints": 4,
+  "newStarPoints": 7,
+  "maxPoints": 9999,
+  "upgradeCosts": [12, 20, 32, 48],
+  "heroes": [
+    {
+      "id": "brokk", "name": "Brokk", "title": "Wächter", "race": "dwarves", "portrait": "dwarf-1",
+      "unlockStars": 0, "role": "Bollwerk · Kontrolle",
+      "description": "Hält die Front. Brokk setzt eine Runenmauer auf den Weg und kauft deiner Festung Zeit.",
+      "ability": {
+        "kind": "bulwark", "displayName": "Bollwerk der Ahnen",
+        "displayDescription": "Eine massive Runenmauer hält Gegner auf dem Weg zurück.",
+        "cooldown": 35, "snapDistance": 1.0, "duration": 4.0
+      },
+      "skills": [
+        {"id":"brokk-wall","name":"Eiserne Mauer","description":"Das Bollwerk bleibt länger bestehen.","field":"duration","multipliers":[1.10,1.20,1.30,1.40]},
+        {"id":"brokk-reach","name":"Langer Wurf","description":"Die Mauer kann weiter neben dem Weg gesetzt werden.","field":"snapDistance","multipliers":[1.10,1.20,1.30,1.40]},
+        {"id":"brokk-rhythm","name":"Wächterruf","description":"Das Bollwerk lädt schneller wieder auf.","field":"cooldown","multipliers":[0.95,0.90,0.85,0.80]}
+      ]
+    },
+    {
+      "id": "thora", "name": "Thora", "title": "Schmiedin", "race": "dwarves", "portrait": "dwarf-2",
+      "unlockStars": 3, "role": "Flächenschaden · Betäubung",
+      "description": "Schmiedet den Himmel zur Waffe. Thoras Ambossregen trifft Gruppen und lässt sie taumeln.",
+      "ability": {
+        "kind": "stoneRain", "displayName": "Ambossregen",
+        "displayDescription": "Ein schwerer Einschlag beschädigt Gegner im Zielgebiet und betäubt sie.",
+        "cooldown": 38, "snapDistance": 1.0, "radius": 1.15, "damage": 40,
+        "delay": 0.5, "stunDuration": 1.0
+      },
+      "skills": [
+        {"id":"thora-impact","name":"Meisterschlag","description":"Der Einschlag verursacht mehr Schaden.","field":"damage","multipliers":[1.10,1.20,1.30,1.40]},
+        {"id":"thora-radius","name":"Weite Glut","description":"Der Einschlag erfasst einen größeren Bereich.","field":"radius","multipliers":[1.08,1.16,1.24,1.32]},
+        {"id":"thora-stun","name":"Schmiedebeben","description":"Getroffene Gegner bleiben länger betäubt.","field":"stunDuration","multipliers":[1.10,1.20,1.30,1.40]}
+      ]
+    },
+    {
+      "id": "durin", "name": "Durin", "title": "Runenmeister", "race": "dwarves", "portrait": "dwarf-3",
+      "unlockStars": 6, "role": "Markierung · Verstärkung",
+      "description": "Entfesselt alte Runen. Durins Mal macht markierte Gegner für jeden Turm verwundbarer.",
+      "ability": {
+        "kind": "moonMark", "displayName": "Runenmal",
+        "displayDescription": "Markierte Gegner erleiden für kurze Zeit deutlich mehr Schaden.",
+        "cooldown": 35, "snapDistance": 1.0, "radius": 1.35,
+        "delay": 0.5, "duration": 4.0, "damageFactor": 1.5
+      },
+      "skills": [
+        {"id":"durin-mark","name":"Tiefenrune","description":"Die Markierung hält länger an.","field":"duration","multipliers":[1.10,1.20,1.30,1.40]},
+        {"id":"durin-power","name":"Machtzeichen","description":"Markierte Gegner erleiden noch mehr Schaden.","field":"damageFactor","multipliers":[1.08,1.16,1.24,1.32]},
+        {"id":"durin-radius","name":"Runenkreis","description":"Das Mal trifft Gegner in einem größeren Bereich.","field":"radius","multipliers":[1.08,1.16,1.24,1.32]}
+      ]
+    },
+    {
+      "id": "lyra", "name": "Lyra", "title": "Waldläuferin", "race": "elves", "portrait": "elf-1",
+      "unlockStars": 0, "role": "Präzision · Zielmarkierung",
+      "description": "Findet die Schwachstelle jedes Gegners. Lyras Mondpfeil verstärkt den nächsten Beschuss.",
+      "ability": {
+        "kind": "moonMark", "displayName": "Mondpfeil",
+        "displayDescription": "Ein präzises Mal macht getroffene Gegner für jeden Turm verwundbarer.",
+        "cooldown": 32, "snapDistance": 1.25, "radius": 1.0,
+        "delay": 0.35, "duration": 3.5, "damageFactor": 1.45
+      },
+      "skills": [
+        {"id":"lyra-power","name":"Durchschlagskraft","description":"Das Mondmal verstärkt jeden Treffer stärker.","field":"damageFactor","multipliers":[1.08,1.16,1.24,1.32]},
+        {"id":"lyra-aim","name":"Falkenblick","description":"Das Mal lässt sich präziser und weiter setzen.","field":"snapDistance","multipliers":[1.10,1.20,1.30,1.40]},
+        {"id":"lyra-rhythm","name":"Schneller Pfeil","description":"Der Mondpfeil lädt schneller wieder auf.","field":"cooldown","multipliers":[0.95,0.90,0.85,0.80]}
+      ]
+    },
+    {
+      "id": "faelan", "name": "Faelan", "title": "Arkanist", "race": "elves", "portrait": "elf-2",
+      "unlockStars": 12, "role": "Magieschaden · Kontrolle",
+      "description": "Lenkt rohe Sternenenergie. Faelans Sternenfall zerreißt gegnerische Formationen.",
+      "ability": {
+        "kind": "stoneRain", "displayName": "Sternenfall",
+        "displayDescription": "Ein arkaner Einschlag trifft Gegner im Zielgebiet und unterbricht ihren Vormarsch.",
+        "cooldown": 40, "snapDistance": 1.15, "radius": 1.0, "damage": 46,
+        "delay": 0.65, "stunDuration": 1.2
+      },
+      "skills": [
+        {"id":"faelan-impact","name":"Sternenfeuer","description":"Der Einschlag verursacht mehr Schaden.","field":"damage","multipliers":[1.10,1.20,1.30,1.40]},
+        {"id":"faelan-stun","name":"Zeitbruch","description":"Der Sternenfall hält Gegner länger auf.","field":"stunDuration","multipliers":[1.10,1.20,1.30,1.40]},
+        {"id":"faelan-rhythm","name":"Arkaner Fluss","description":"Sternenfall lädt schneller wieder auf.","field":"cooldown","multipliers":[0.95,0.90,0.85,0.80]}
+      ]
+    },
+    {
+      "id": "miriel", "name": "Miriel", "title": "Mondhüterin", "race": "elves", "portrait": "elf-3",
+      "unlockStars": 18, "role": "Schutz · Verzögerung",
+      "description": "Webt einen schützenden Mondschleier. Miriel verschafft deiner Festung wertvolle Sekunden.",
+      "ability": {
+        "kind": "bulwark", "displayName": "Mondschleier",
+        "displayDescription": "Ein leuchtender Schutzwall hält Gegner kurz auf dem Weg zurück.",
+        "cooldown": 38, "snapDistance": 1.0, "duration": 4.5
+      },
+      "skills": [
+        {"id":"miriel-veil","name":"Silberner Schleier","description":"Der Mondschleier hält länger.","field":"duration","multipliers":[1.10,1.20,1.30,1.40]},
+        {"id":"miriel-reach","name":"Mondweite","description":"Der Schutzwall lässt sich weiter setzen.","field":"snapDistance","multipliers":[1.10,1.20,1.30,1.40]},
+        {"id":"miriel-rhythm","name":"Ewiger Mond","description":"Der Schleier lädt schneller wieder auf.","field":"cooldown","multipliers":[0.95,0.90,0.85,0.80]}
+      ]
+    }
+  ]
+}
