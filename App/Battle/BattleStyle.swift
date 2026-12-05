@@ -99,16 +99,17 @@ enum BattleStyle {
     static let fortressZ: CGFloat = 1
     static func enemyHeight(_ kind: EnemyKind) -> CGFloat {
         switch kind {
-        case .raider, .runner: 0.9
-        case .brute: 1.2
+        case .raider: 0.9
+        case .runner: 0.99
+        case .brute: 1.44
         // Der Boss soll sich wie ein Auftritt anfühlen (P3-4): deutlich größer als die Panzerbestie.
         case .moorKing: 2.3
         // Seit 0.43.0 gleich der Seite im Asset-Vertrag, wie bei den anderen
         // 3D-Figuren: Der Pilzbalg ist breit, nicht hoch, und wirkt mit 0,8 schon schwer.
-        case .witch: 0.85
-        case .puffball: 0.8
+        case .witch: 0.94
+        case .puffball: 1.03
         // Klein, damit man drei aus einem Balg sofort als „wenig, aber viele“ liest.
-        case .sporeling: 0.65
+        case .sporeling: 0.6
         }
     }
 

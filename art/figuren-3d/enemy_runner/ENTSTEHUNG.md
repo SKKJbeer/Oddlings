@@ -30,3 +30,8 @@ Azimut 135°, Höhe 45°. Seitlich 45° gedreht, `walkFront` 20°, `walkBack` 16
 512 Pixeln, `angleichen.py` (Stärke 0,5, Kontur 0) gegen
 `art/spielfeld/enemy_runner-frei.png`, dann `tools/figuren-3d/folge.py` mit dem
 Konturpass. Abnahme: `tools/figuren-3d/bildpaar.py enemy_runner`.
+
+**Zielmaßstab** (02.12.2026, 0.64.0, D-280, [Konzept](../../../docs/konzepte/a-3-figurenmassstab.md)):
+Alle Folgen mit denselben Schritten neu gerendert (`figur.py` 512 Pixel, `angleichen.py`
+wie oben, `folge.py`), Seite 0,99 statt 0,9 Zellen, damit die sichtbare Höhe
+den Wert aus `massstab` trifft. Das Standbild hat dieselbe Seite.

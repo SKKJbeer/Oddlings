@@ -11,6 +11,32 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - Ein Eintrag, der nichts an der App ändert (nur Dokumente), hebt die Version
   nicht und löst keinen Bau aus. Dort steht „Dokumente, kein Bau“ (D-023).
 
+## 0.64.1 – 02.12.2026 (Nachtrag A-10: Karte S45)
+
+### Geändert
+- Veteran-Sterne zählen in die Summe, die die Nebenmissionen N1 und N2 öffnet (D-283, Karte
+  S45). Die Tafel nennt bei „Ab N Sternen, du hast …“ diese Summe. Für den Rang zählen
+  weiter nur die normalen Sterne, neue Veteran-Sterne geben kein Erz.
+
+### Tests
+- `VeteranTests.veteranStarsOpenSideMissions` (rot gesehen mit der alten Sperre),
+  `AppFlowTests.testVeteranStageOpensAfterWinAndKeepsItsOwnStars` erweitert.
+
+## 0.64.0 – 02.12.2026 (A-3 Rest: Figuren im Zielmaßstab)
+
+### Geändert
+- Alle Gegner stehen im Zielmaßstab aus dem Asset-Vertrag (D-166, D-280): Die Panzerbestie
+  ist jetzt 1,15 Felder hoch statt 0,96 und damit deutlich schwerer als ein Plünderer, der
+  Pilzbalg 0,84 statt 0,65, der Flitzer 0,70 statt 0,60, die Moorhexe 0,79 statt 0,72, der
+  Sporling 0,51 statt 0,54. Dieselben Modelle und Bewegungen, nur neu gerendert und in
+  anderer Größe eingesetzt. Plünderer und Moorkönig lagen schon im Maßstab.
+
+### Tests
+- `art-check` misst die sichtbare Höhe jedes Gegners (höchstes Laufbild je Richtung,
+  gemittelt) gegen `massstab`, höchstens 10 % Abweichung (D-281); rot gesehen am alten
+  Atlas mit Panzerbestie, Pilzbalg, Flitzer und Moorhexe. `BattleStyle.enemyHeight` muss der
+  Bildseite im Vertrag entsprechen (D-282, rot gesehen).
+
 ## 0.63.0 – 02.12.2026 (A-10: Veteran-Stufe) · Bau 85 VALID
 
 ### Neu

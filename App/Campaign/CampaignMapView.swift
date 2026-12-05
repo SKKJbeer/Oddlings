@@ -441,7 +441,7 @@ struct MissionPanel: View {
             }
             Spacer(minLength: 2)
             if let avatar = flow.avatar { AvatarSummary(avatar: avatar, flow: flow, detail: race) }
-            Text(CampaignTexts.status(state, totalStars: flow.progress.totalStars))
+            Text(CampaignTexts.status(state, totalStars: flow.progress.unlockStars))
                 .font(UITheme.body(14))
                 .foregroundStyle(state.isPlayable ? CampaignStyle.parchment : Color.white.opacity(0.6))
                 .fixedSize(horizontal: false, vertical: true)

@@ -104,177 +104,177 @@
       "alpha": true
     },
     "enemy_runner": {
-      "seiteZellen": 0.9,
+      "seiteZellen": 0.99,
       "anker": 0.1,
       "alpha": true
     },
     "enemy_runner_walk": {
       "folge": 8,
-      "seiteZellen": 0.9,
+      "seiteZellen": 0.99,
       "anker": 0.1,
       "alpha": true
     },
     "enemy_runner_walkFront": {
       "folge": 8,
-      "seiteZellen": 0.9,
+      "seiteZellen": 0.99,
       "anker": 0.1,
       "alpha": true
     },
     "enemy_runner_walkBack": {
       "folge": 8,
-      "seiteZellen": 0.9,
+      "seiteZellen": 0.99,
       "anker": 0.1,
       "alpha": true
     },
     "enemy_runner_hit": {
       "folge": 3,
-      "seiteZellen": 0.9,
+      "seiteZellen": 0.99,
       "anker": 0.1,
       "alpha": true
     },
     "enemy_runner_die": {
       "folge": 6,
-      "seiteZellen": 0.9,
+      "seiteZellen": 0.99,
       "anker": 0.1,
       "alpha": true
     },
     "enemy_witch": {
-      "seiteZellen": 0.85,
+      "seiteZellen": 0.94,
       "anker": 0.1,
       "alpha": true
     },
     "enemy_witch_walk": {
       "folge": 8,
-      "seiteZellen": 0.85,
+      "seiteZellen": 0.94,
       "anker": 0.1,
       "alpha": true
     },
     "enemy_witch_walkFront": {
       "folge": 8,
-      "seiteZellen": 0.85,
+      "seiteZellen": 0.94,
       "anker": 0.1,
       "alpha": true
     },
     "enemy_witch_walkBack": {
       "folge": 8,
-      "seiteZellen": 0.85,
+      "seiteZellen": 0.94,
       "anker": 0.1,
       "alpha": true
     },
     "enemy_witch_hit": {
       "folge": 3,
-      "seiteZellen": 0.85,
+      "seiteZellen": 0.94,
       "anker": 0.1,
       "alpha": true
     },
     "enemy_witch_die": {
       "folge": 6,
-      "seiteZellen": 0.85,
+      "seiteZellen": 0.94,
       "anker": 0.1,
       "alpha": true
     },
     "enemy_puffball": {
-      "seiteZellen": 0.8,
+      "seiteZellen": 1.03,
       "anker": 0.1,
       "alpha": true
     },
     "enemy_puffball_walk": {
       "folge": 8,
-      "seiteZellen": 0.8,
+      "seiteZellen": 1.03,
       "anker": 0.1,
       "alpha": true
     },
     "enemy_puffball_walkFront": {
       "folge": 8,
-      "seiteZellen": 0.8,
+      "seiteZellen": 1.03,
       "anker": 0.1,
       "alpha": true
     },
     "enemy_puffball_walkBack": {
       "folge": 8,
-      "seiteZellen": 0.8,
+      "seiteZellen": 1.03,
       "anker": 0.1,
       "alpha": true
     },
     "enemy_puffball_hit": {
       "folge": 3,
-      "seiteZellen": 0.8,
+      "seiteZellen": 1.03,
       "anker": 0.1,
       "alpha": true
     },
     "enemy_puffball_die": {
       "folge": 6,
-      "seiteZellen": 0.8,
+      "seiteZellen": 1.03,
       "anker": 0.1,
       "alpha": true
     },
     "enemy_sporeling": {
-      "seiteZellen": 0.65,
+      "seiteZellen": 0.6,
       "anker": 0.1,
       "alpha": true
     },
     "enemy_sporeling_walk": {
       "folge": 8,
-      "seiteZellen": 0.65,
+      "seiteZellen": 0.6,
       "anker": 0.1,
       "alpha": true
     },
     "enemy_sporeling_walkFront": {
       "folge": 8,
-      "seiteZellen": 0.65,
+      "seiteZellen": 0.6,
       "anker": 0.1,
       "alpha": true
     },
     "enemy_sporeling_walkBack": {
       "folge": 8,
-      "seiteZellen": 0.65,
+      "seiteZellen": 0.6,
       "anker": 0.1,
       "alpha": true
     },
     "enemy_sporeling_hit": {
       "folge": 3,
-      "seiteZellen": 0.65,
+      "seiteZellen": 0.6,
       "anker": 0.1,
       "alpha": true
     },
     "enemy_sporeling_die": {
       "folge": 6,
-      "seiteZellen": 0.65,
+      "seiteZellen": 0.6,
       "anker": 0.1,
       "alpha": true
     },
     "enemy_brute": {
-      "seiteZellen": 1.2,
+      "seiteZellen": 1.44,
       "anker": 0.1,
       "alpha": true
     },
     "enemy_brute_walk": {
       "folge": 8,
-      "seiteZellen": 1.2,
+      "seiteZellen": 1.44,
       "anker": 0.1,
       "alpha": true
     },
     "enemy_brute_walkFront": {
       "folge": 8,
-      "seiteZellen": 1.2,
+      "seiteZellen": 1.44,
       "anker": 0.1,
       "alpha": true
     },
     "enemy_brute_walkBack": {
       "folge": 8,
-      "seiteZellen": 1.2,
+      "seiteZellen": 1.44,
       "anker": 0.1,
       "alpha": true
     },
     "enemy_brute_hit": {
       "folge": 3,
-      "seiteZellen": 1.2,
+      "seiteZellen": 1.44,
       "anker": 0.1,
       "alpha": true
     },
     "enemy_brute_die": {
       "folge": 6,
-      "seiteZellen": 1.2,
+      "seiteZellen": 1.44,
       "anker": 0.1,
       "alpha": true
     },

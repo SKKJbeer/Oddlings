@@ -30,3 +30,8 @@ Pixeln, `angleichen.py` (Stärke 1,0, Kontur 0) gegen `vorlage.png`; mit 0,5 bli
 `tools/figuren-3d/folge.py` mit dem Konturpass. Das Standbild `enemy_witch` ist das
 erste Laufbild (gleicher Anker, gleicher Maßstab). Abnahme:
 `tools/figuren-3d/bildpaar.py enemy_witch`.
+
+**Zielmaßstab** (02.12.2026, 0.64.0, D-280, [Konzept](../../../docs/konzepte/a-3-figurenmassstab.md)):
+Alle Folgen mit denselben Schritten neu gerendert (`figur.py` 512 Pixel, `angleichen.py`
+wie oben, `folge.py`), Seite 0,94 statt 0,85 Zellen, damit die sichtbare Höhe
+den Wert aus `massstab` trifft. Das Standbild hat dieselbe Seite.

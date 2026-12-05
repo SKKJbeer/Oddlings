@@ -117,6 +117,24 @@ class AtlasPruefung(unittest.TestCase):
         for i in anzahl:
             self.lege(f"tower_x_walk_{i:02d}", lambda f: self.figur(20 * f))
 
+    def massstab(self, ziel):
+        # Laufbilder 3/4 der Seite hoch (figur), Seite 2 Felder: sichtbar 1,5 Felder.
+        v = dict(VERTRAG, massstab={"enemy_x": ziel},
+                 assets=dict(VERTRAG["assets"], enemy_x_walk={"folge": 2, "seiteZellen": 2, "anker": 0.0, "alpha": True}))
+        json.dump(v, open(os.path.join(self.w, "art/asset-vertrag.json"), "w"))
+        open(os.path.join(self.w, "art/ENTSTEHUNG.md"), "a").write(" `enemy_x_walk`")
+        for i in range(2):
+            self.lege(f"enemy_x_walk_{i:02d}", lambda f: self.figur(20 * f))
+        return [z for z in self.fehler() if "Maßstab" in z]
+
+    def test_massstab_getroffen(self):
+        self.assertEqual(self.massstab(1.5), [])
+        self.assertEqual(self.massstab(1.6), [])
+
+    def test_massstab_verfehlt(self):
+        self.assertEqual(len(self.massstab(1.2)), 1)
+        self.assertEqual(len(self.massstab(1.8)), 1)
+
     def test_bildfolge_vollstaendig(self):
         self.folge([0, 1, 2])
         self.assertEqual(self.fehler(), [])
@@ -756,6 +774,23 @@ class Diorama(unittest.TestCase):
         # Licht von links hinten: Schatten fallen nach rechts unten (art-direction, D-120).
         self.assertTrue(90 < v["sonne"]["azimut"] < 180)
         self.assertTrue(20 <= v["sonne"]["hoehe"] <= 70)
+
+    def test_gegnergroesse_gleich_in_app_und_vertrag(self):
+        # D-282: Die Szene setzt jedes Laufbild in BattleStyle.enemyHeight; weicht
+        # der Wert von der Bildseite im Vertrag ab, stimmt die gemessene Höhe nicht.
+        import re
+        a = self.vertrag()["assets"]
+        stil = open(os.path.join(WURZEL, "App/Battle/BattleStyle.swift"), encoding="utf-8").read()
+        rumpf = stil[stil.index("static func enemyHeight"):]
+        rumpf = rumpf[: rumpf.index("\n    }\n")]
+        app = {}
+        for faelle, wert in re.findall(r"case ([.\w, ]+?): ([\d.]+)", rumpf):
+            for fall in faelle.split(","):
+                app[fall.strip().lstrip(".")] = float(wert)
+        figuren = sorted(n[len("enemy_"):-len("_walk")] for n in a if re.fullmatch(r"enemy_\w+?_walk", n))
+        self.assertTrue(figuren)
+        for figur in figuren:
+            self.assertEqual(app.get(figur), a[f"enemy_{figur}_walk"]["seiteZellen"], figur)
 
     def test_massstab_in_der_reihenfolge_des_reviews(self):
         m = self.vertrag()["massstab"]
