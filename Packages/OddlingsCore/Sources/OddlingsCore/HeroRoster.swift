@@ -3,12 +3,12 @@ import Foundation
 /// Feste Figuren statt eines frei veränderbaren Avatars. Die Identität eines
 /// Helden (Name, Volk, Porträt und Klasse) ist unveränderlich.
 public enum HeroID: String, Codable, CaseIterable, CodingKeyRepresentable, Sendable {
-    case brokk, thora, durin, lyra, faelan, miriel
+    case brokk, thora, durin, lyra, faelan, miriel, kharvok, nyxara, brynja, aelion
 
     public var race: Race {
         switch self {
-        case .brokk, .thora, .durin: .dwarves
-        case .lyra, .faelan, .miriel: .elves
+        case .brokk, .thora, .durin, .kharvok, .brynja: .dwarves
+        case .lyra, .faelan, .miriel, .nyxara, .aelion: .elves
         }
     }
 
@@ -20,6 +20,10 @@ public enum HeroID: String, Codable, CaseIterable, CodingKeyRepresentable, Senda
         case .lyra: "Lyra"
         case .faelan: "Faelan"
         case .miriel: "Miriel"
+        case .kharvok: "Kharvok"
+        case .nyxara: "Nyxara"
+        case .brynja: "Brynja"
+        case .aelion: "Aelion"
         }
     }
 
@@ -31,6 +35,10 @@ public enum HeroID: String, Codable, CaseIterable, CodingKeyRepresentable, Senda
         case .lyra: "Waldläuferin"
         case .faelan: "Arkanist"
         case .miriel: "Mondhüterin"
+        case .kharvok: "Glutbrecher"
+        case .nyxara: "Schattenweberin"
+        case .brynja: "Schildmaid"
+        case .aelion: "Sturmrufer"
         }
     }
 
@@ -42,6 +50,10 @@ public enum HeroID: String, Codable, CaseIterable, CodingKeyRepresentable, Senda
         case .lyra: "elf-1"
         case .faelan: "elf-2"
         case .miriel: "elf-3"
+        case .kharvok: "dwarf-4"
+        case .nyxara: "elf-4"
+        case .brynja: "dwarf-5"
+        case .aelion: "elf-5"
         }
     }
 
@@ -216,7 +228,7 @@ public struct HeroTable: Codable, Equatable, Sendable {
         return result
     }
 
-    /// Alle sechs Portraits müssen eindeutig dem festen Heldenkatalog zugeordnet sein.
+    /// Alle zehn Portraits müssen eindeutig dem festen Heldenkatalog zugeordnet sein.
     public func issues(campaign: CampaignConfig? = nil) -> [ConfigIssue] {
         var found: [ConfigIssue] = []
         if heroes.count != HeroID.allCases.count {
