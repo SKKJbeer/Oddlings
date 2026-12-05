@@ -260,6 +260,10 @@ private struct HeroRosterCard: View {
     let totalStars: Int
     let action: () -> Void
 
+    private var abilityName: String {
+        hero.ability.displayName ?? BattleTexts.ability(hero.ability.kind)
+    }
+
     var body: some View {
         Button(action: action) {
             VStack(spacing: 6) {
@@ -295,7 +299,7 @@ private struct HeroRosterCard: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                 }
-                Text(hero.ability.displayName ?? BattleTexts.ability(hero.ability.kind))
+                Text(abilityName)
                     .font(UITheme.display(12))
                     .foregroundStyle(UITheme.coin)
                     .lineLimit(1)
@@ -316,7 +320,7 @@ private struct HeroRosterCard: View {
         }
         .buttonStyle(.plain)
         .disabled(!unlocked)
-        .accessibilityLabel("\(hero.name), \(hero.title), " + (unlocked ? "freigeschaltet" : "gesperrt ab \(hero.unlockStars) Sternen"))
+        .accessibilityLabel("\(hero.name), \(hero.title), \(abilityName), " + (unlocked ? "freigeschaltet" : "gesperrt ab \(hero.unlockStars) Sternen"))
         .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
         .accessibilityIdentifier("hero.card.\(hero.id.rawValue)")
     }
