@@ -1,103 +1,605 @@
 {
-  "_status": "Heldensammlung AV-3. Feste Figuren, keine kosmetische Anpassung. Fähigkeit und Fertigkeiten werden pro Held gespeichert und verstärken die Mission.",
+  "_status": "Zehn feste Helden; die vier Endgame-Helden werden zwischen 21 und 27 Kampagnensternen freigeschaltet.",
   "_einheiten": "unlockStars = benötigte Regionssterne. Stufe I ist Grundwert; multipliers enthält Faktoren der Stufen II bis V. cooldown wird mit kleinerem Faktor besser, alle anderen Felder mit größerem.",
   "winPoints": 4,
   "newStarPoints": 7,
   "maxPoints": 9999,
-  "upgradeCosts": [12, 20, 32, 48],
+  "upgradeCosts": [
+    12,
+    20,
+    32,
+    48
+  ],
   "heroes": [
     {
-      "id": "brokk", "name": "Brokk", "title": "Wächter", "race": "dwarves", "portrait": "dwarf-1",
-      "unlockStars": 0, "role": "Bollwerk · Kontrolle",
+      "id": "brokk",
+      "name": "Brokk",
+      "title": "Wächter",
+      "race": "dwarves",
+      "portrait": "dwarf-1",
+      "unlockStars": 0,
+      "role": "Bollwerk · Kontrolle",
       "description": "Hält die Front. Brokk setzt eine Runenmauer auf den Weg und kauft deiner Festung Zeit.",
       "ability": {
-        "kind": "bulwark", "displayName": "Bollwerk der Ahnen", "displaySymbol": "shield.lefthalf.filled",
+        "kind": "bulwark",
+        "displayName": "Bollwerk der Ahnen",
+        "displaySymbol": "shield.lefthalf.filled",
         "displayDescription": "Eine massive Runenmauer hält Gegner auf dem Weg zurück.",
-        "cooldown": 35, "snapDistance": 1.0, "duration": 4.0
+        "cooldown": 35,
+        "snapDistance": 1,
+        "duration": 4
       },
       "skills": [
-        {"id":"brokk-wall","name":"Eiserne Mauer","description":"Das Bollwerk bleibt länger bestehen.","field":"duration","multipliers":[1.10,1.20,1.30,1.40]},
-        {"id":"brokk-reach","name":"Langer Wurf","description":"Die Mauer kann weiter neben dem Weg gesetzt werden.","field":"snapDistance","multipliers":[1.10,1.20,1.30,1.40]},
-        {"id":"brokk-rhythm","name":"Wächterruf","description":"Das Bollwerk lädt schneller wieder auf.","field":"cooldown","multipliers":[0.95,0.90,0.85,0.80]}
+        {
+          "id": "brokk-wall",
+          "name": "Eiserne Mauer",
+          "description": "Das Bollwerk bleibt länger bestehen.",
+          "field": "duration",
+          "multipliers": [
+            1.1,
+            1.2,
+            1.3,
+            1.4
+          ]
+        },
+        {
+          "id": "brokk-reach",
+          "name": "Langer Wurf",
+          "description": "Die Mauer kann weiter neben dem Weg gesetzt werden.",
+          "field": "snapDistance",
+          "multipliers": [
+            1.1,
+            1.2,
+            1.3,
+            1.4
+          ]
+        },
+        {
+          "id": "brokk-rhythm",
+          "name": "Wächterruf",
+          "description": "Das Bollwerk lädt schneller wieder auf.",
+          "field": "cooldown",
+          "multipliers": [
+            0.95,
+            0.9,
+            0.85,
+            0.8
+          ]
+        }
       ]
     },
     {
-      "id": "thora", "name": "Thora", "title": "Schmiedin", "race": "dwarves", "portrait": "dwarf-2",
-      "unlockStars": 3, "role": "Flächenschaden · Betäubung",
+      "id": "thora",
+      "name": "Thora",
+      "title": "Schmiedin",
+      "race": "dwarves",
+      "portrait": "dwarf-2",
+      "unlockStars": 3,
+      "role": "Flächenschaden · Betäubung",
       "description": "Schmiedet den Himmel zur Waffe. Thoras Ambossregen trifft Gruppen und lässt sie taumeln.",
       "ability": {
-        "kind": "stoneRain", "displayName": "Ambossregen", "displaySymbol": "anvil.fill",
+        "kind": "stoneRain",
+        "displayName": "Ambossregen",
+        "displaySymbol": "anvil.fill",
         "displayDescription": "Ein schwerer Einschlag beschädigt Gegner im Zielgebiet und betäubt sie.",
-        "cooldown": 38, "snapDistance": 1.0, "radius": 1.15, "damage": 40,
-        "delay": 0.5, "stunDuration": 1.0
+        "cooldown": 38,
+        "snapDistance": 1,
+        "radius": 1.15,
+        "damage": 40,
+        "delay": 0.5,
+        "stunDuration": 1
       },
       "skills": [
-        {"id":"thora-impact","name":"Meisterschlag","description":"Der Einschlag verursacht mehr Schaden.","field":"damage","multipliers":[1.10,1.20,1.30,1.40]},
-        {"id":"thora-radius","name":"Weite Glut","description":"Der Einschlag erfasst einen größeren Bereich.","field":"radius","multipliers":[1.08,1.16,1.24,1.32]},
-        {"id":"thora-stun","name":"Schmiedebeben","description":"Getroffene Gegner bleiben länger betäubt.","field":"stunDuration","multipliers":[1.10,1.20,1.30,1.40]}
+        {
+          "id": "thora-impact",
+          "name": "Meisterschlag",
+          "description": "Der Einschlag verursacht mehr Schaden.",
+          "field": "damage",
+          "multipliers": [
+            1.1,
+            1.2,
+            1.3,
+            1.4
+          ]
+        },
+        {
+          "id": "thora-radius",
+          "name": "Weite Glut",
+          "description": "Der Einschlag erfasst einen größeren Bereich.",
+          "field": "radius",
+          "multipliers": [
+            1.08,
+            1.16,
+            1.24,
+            1.32
+          ]
+        },
+        {
+          "id": "thora-stun",
+          "name": "Schmiedebeben",
+          "description": "Getroffene Gegner bleiben länger betäubt.",
+          "field": "stunDuration",
+          "multipliers": [
+            1.1,
+            1.2,
+            1.3,
+            1.4
+          ]
+        }
       ]
     },
     {
-      "id": "durin", "name": "Durin", "title": "Runenmeister", "race": "dwarves", "portrait": "dwarf-3",
-      "unlockStars": 6, "role": "Markierung · Verstärkung",
+      "id": "durin",
+      "name": "Durin",
+      "title": "Runenmeister",
+      "race": "dwarves",
+      "portrait": "dwarf-3",
+      "unlockStars": 6,
+      "role": "Markierung · Verstärkung",
       "description": "Entfesselt alte Runen. Durins Mal macht markierte Gegner für jeden Turm verwundbarer.",
       "ability": {
-        "kind": "moonMark", "displayName": "Runenmal", "displaySymbol": "scribble.variable",
+        "kind": "moonMark",
+        "displayName": "Runenmal",
+        "displaySymbol": "scribble.variable",
         "displayDescription": "Markierte Gegner erleiden für kurze Zeit deutlich mehr Schaden.",
-        "cooldown": 35, "snapDistance": 1.0, "radius": 1.35,
-        "delay": 0.5, "duration": 4.0, "damageFactor": 1.5
+        "cooldown": 35,
+        "snapDistance": 1,
+        "radius": 1.35,
+        "delay": 0.5,
+        "duration": 4,
+        "damageFactor": 1.5
       },
       "skills": [
-        {"id":"durin-mark","name":"Tiefenrune","description":"Die Markierung hält länger an.","field":"duration","multipliers":[1.10,1.20,1.30,1.40]},
-        {"id":"durin-power","name":"Machtzeichen","description":"Markierte Gegner erleiden noch mehr Schaden.","field":"damageFactor","multipliers":[1.08,1.16,1.24,1.32]},
-        {"id":"durin-radius","name":"Runenkreis","description":"Das Mal trifft Gegner in einem größeren Bereich.","field":"radius","multipliers":[1.08,1.16,1.24,1.32]}
+        {
+          "id": "durin-mark",
+          "name": "Tiefenrune",
+          "description": "Die Markierung hält länger an.",
+          "field": "duration",
+          "multipliers": [
+            1.1,
+            1.2,
+            1.3,
+            1.4
+          ]
+        },
+        {
+          "id": "durin-power",
+          "name": "Machtzeichen",
+          "description": "Markierte Gegner erleiden noch mehr Schaden.",
+          "field": "damageFactor",
+          "multipliers": [
+            1.08,
+            1.16,
+            1.24,
+            1.32
+          ]
+        },
+        {
+          "id": "durin-radius",
+          "name": "Runenkreis",
+          "description": "Das Mal trifft Gegner in einem größeren Bereich.",
+          "field": "radius",
+          "multipliers": [
+            1.08,
+            1.16,
+            1.24,
+            1.32
+          ]
+        }
       ]
     },
     {
-      "id": "lyra", "name": "Lyra", "title": "Waldläuferin", "race": "elves", "portrait": "elf-1",
-      "unlockStars": 0, "role": "Präzision · Zielmarkierung",
+      "id": "lyra",
+      "name": "Lyra",
+      "title": "Waldläuferin",
+      "race": "elves",
+      "portrait": "elf-1",
+      "unlockStars": 0,
+      "role": "Präzision · Zielmarkierung",
       "description": "Findet die Schwachstelle jedes Gegners. Lyras Mondpfeil verstärkt den nächsten Beschuss.",
       "ability": {
-        "kind": "moonMark", "displayName": "Mondpfeil", "displaySymbol": "scope",
+        "kind": "moonMark",
+        "displayName": "Mondpfeil",
+        "displaySymbol": "scope",
         "displayDescription": "Ein präzises Mal macht getroffene Gegner für jeden Turm verwundbarer.",
-        "cooldown": 32, "snapDistance": 1.25, "radius": 1.0,
-        "delay": 0.35, "duration": 3.5, "damageFactor": 1.45
+        "cooldown": 32,
+        "snapDistance": 1.25,
+        "radius": 1,
+        "delay": 0.35,
+        "duration": 3.5,
+        "damageFactor": 1.45
       },
       "skills": [
-        {"id":"lyra-power","name":"Durchschlagskraft","description":"Das Mondmal verstärkt jeden Treffer stärker.","field":"damageFactor","multipliers":[1.08,1.16,1.24,1.32]},
-        {"id":"lyra-aim","name":"Falkenblick","description":"Das Mal lässt sich präziser und weiter setzen.","field":"snapDistance","multipliers":[1.10,1.20,1.30,1.40]},
-        {"id":"lyra-rhythm","name":"Schneller Pfeil","description":"Der Mondpfeil lädt schneller wieder auf.","field":"cooldown","multipliers":[0.95,0.90,0.85,0.80]}
+        {
+          "id": "lyra-power",
+          "name": "Durchschlagskraft",
+          "description": "Das Mondmal verstärkt jeden Treffer stärker.",
+          "field": "damageFactor",
+          "multipliers": [
+            1.08,
+            1.16,
+            1.24,
+            1.32
+          ]
+        },
+        {
+          "id": "lyra-aim",
+          "name": "Falkenblick",
+          "description": "Das Mal lässt sich präziser und weiter setzen.",
+          "field": "snapDistance",
+          "multipliers": [
+            1.1,
+            1.2,
+            1.3,
+            1.4
+          ]
+        },
+        {
+          "id": "lyra-rhythm",
+          "name": "Schneller Pfeil",
+          "description": "Der Mondpfeil lädt schneller wieder auf.",
+          "field": "cooldown",
+          "multipliers": [
+            0.95,
+            0.9,
+            0.85,
+            0.8
+          ]
+        }
       ]
     },
     {
-      "id": "faelan", "name": "Faelan", "title": "Arkanist", "race": "elves", "portrait": "elf-2",
-      "unlockStars": 12, "role": "Magieschaden · Kontrolle",
+      "id": "faelan",
+      "name": "Faelan",
+      "title": "Arkanist",
+      "race": "elves",
+      "portrait": "elf-2",
+      "unlockStars": 12,
+      "role": "Magieschaden · Kontrolle",
       "description": "Lenkt rohe Sternenenergie. Faelans Sternenfall zerreißt gegnerische Formationen.",
       "ability": {
-        "kind": "stoneRain", "displayName": "Sternenfall", "displaySymbol": "sparkles",
+        "kind": "stoneRain",
+        "displayName": "Sternenfall",
+        "displaySymbol": "sparkles",
         "displayDescription": "Ein arkaner Einschlag trifft Gegner im Zielgebiet und unterbricht ihren Vormarsch.",
-        "cooldown": 40, "snapDistance": 1.15, "radius": 1.0, "damage": 46,
-        "delay": 0.65, "stunDuration": 1.2
+        "cooldown": 40,
+        "snapDistance": 1.15,
+        "radius": 1,
+        "damage": 46,
+        "delay": 0.65,
+        "stunDuration": 1.2
       },
       "skills": [
-        {"id":"faelan-impact","name":"Sternenfeuer","description":"Der Einschlag verursacht mehr Schaden.","field":"damage","multipliers":[1.10,1.20,1.30,1.40]},
-        {"id":"faelan-stun","name":"Zeitbruch","description":"Der Sternenfall hält Gegner länger auf.","field":"stunDuration","multipliers":[1.10,1.20,1.30,1.40]},
-        {"id":"faelan-rhythm","name":"Arkaner Fluss","description":"Sternenfall lädt schneller wieder auf.","field":"cooldown","multipliers":[0.95,0.90,0.85,0.80]}
+        {
+          "id": "faelan-impact",
+          "name": "Sternenfeuer",
+          "description": "Der Einschlag verursacht mehr Schaden.",
+          "field": "damage",
+          "multipliers": [
+            1.1,
+            1.2,
+            1.3,
+            1.4
+          ]
+        },
+        {
+          "id": "faelan-stun",
+          "name": "Zeitbruch",
+          "description": "Der Sternenfall hält Gegner länger auf.",
+          "field": "stunDuration",
+          "multipliers": [
+            1.1,
+            1.2,
+            1.3,
+            1.4
+          ]
+        },
+        {
+          "id": "faelan-rhythm",
+          "name": "Arkaner Fluss",
+          "description": "Sternenfall lädt schneller wieder auf.",
+          "field": "cooldown",
+          "multipliers": [
+            0.95,
+            0.9,
+            0.85,
+            0.8
+          ]
+        }
       ]
     },
     {
-      "id": "miriel", "name": "Miriel", "title": "Mondhüterin", "race": "elves", "portrait": "elf-3",
-      "unlockStars": 18, "role": "Schutz · Verzögerung",
+      "id": "miriel",
+      "name": "Miriel",
+      "title": "Mondhüterin",
+      "race": "elves",
+      "portrait": "elf-3",
+      "unlockStars": 18,
+      "role": "Schutz · Verzögerung",
       "description": "Webt einen schützenden Mondschleier. Miriel verschafft deiner Festung wertvolle Sekunden.",
       "ability": {
-        "kind": "bulwark", "displayName": "Mondschleier", "displaySymbol": "moon.stars.fill",
+        "kind": "bulwark",
+        "displayName": "Mondschleier",
+        "displaySymbol": "moon.stars.fill",
         "displayDescription": "Ein leuchtender Schutzwall hält Gegner kurz auf dem Weg zurück.",
-        "cooldown": 38, "snapDistance": 1.0, "duration": 4.5
+        "cooldown": 38,
+        "snapDistance": 1,
+        "duration": 4.5
       },
       "skills": [
-        {"id":"miriel-veil","name":"Silberner Schleier","description":"Der Mondschleier hält länger.","field":"duration","multipliers":[1.10,1.20,1.30,1.40]},
-        {"id":"miriel-reach","name":"Mondweite","description":"Der Schutzwall lässt sich weiter setzen.","field":"snapDistance","multipliers":[1.10,1.20,1.30,1.40]},
-        {"id":"miriel-rhythm","name":"Ewiger Mond","description":"Der Schleier lädt schneller wieder auf.","field":"cooldown","multipliers":[0.95,0.90,0.85,0.80]}
+        {
+          "id": "miriel-veil",
+          "name": "Silberner Schleier",
+          "description": "Der Mondschleier hält länger.",
+          "field": "duration",
+          "multipliers": [
+            1.1,
+            1.2,
+            1.3,
+            1.4
+          ]
+        },
+        {
+          "id": "miriel-reach",
+          "name": "Mondweite",
+          "description": "Der Schutzwall lässt sich weiter setzen.",
+          "field": "snapDistance",
+          "multipliers": [
+            1.1,
+            1.2,
+            1.3,
+            1.4
+          ]
+        },
+        {
+          "id": "miriel-rhythm",
+          "name": "Ewiger Mond",
+          "description": "Der Schleier lädt schneller wieder auf.",
+          "field": "cooldown",
+          "multipliers": [
+            0.95,
+            0.9,
+            0.85,
+            0.8
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kharvok",
+      "name": "Kharvok",
+      "title": "Glutbrecher",
+      "race": "dwarves",
+      "portrait": "dwarf-4",
+      "unlockStars": 21,
+      "role": "Flächenschaden · Unterbrechung",
+      "description": "Kharvok entfesselt die Hitze der Tiefenschmiede. Sein Glutbruch reißt eine Bresche durch ganze Gegnergruppen.",
+      "ability": {
+        "kind": "stoneRain",
+        "displayName": "Glutbruch",
+        "displaySymbol": "flame.fill",
+        "displayDescription": "Ein glühender Einschlag verwüstet das Zielgebiet und schleudert Gegner zurück.",
+        "cooldown": 42,
+        "snapDistance": 1.05,
+        "radius": 1.2,
+        "damage": 55,
+        "delay": 0.55,
+        "stunDuration": 1.15
+      },
+      "skills": [
+        {
+          "id": "kharvok-impact",
+          "name": "Esse des Zorns",
+          "description": "Der Glutbruch verursacht mehr Schaden.",
+          "field": "damage",
+          "multipliers": [
+            1.1,
+            1.2,
+            1.3,
+            1.4
+          ]
+        },
+        {
+          "id": "kharvok-radius",
+          "name": "Schmelzkrater",
+          "description": "Die Explosion erfasst einen größeren Bereich.",
+          "field": "radius",
+          "multipliers": [
+            1.08,
+            1.16,
+            1.24,
+            1.32
+          ]
+        },
+        {
+          "id": "kharvok-stun",
+          "name": "Bebende Esse",
+          "description": "Getroffene Gegner bleiben länger unterbrochen.",
+          "field": "stunDuration",
+          "multipliers": [
+            1.1,
+            1.2,
+            1.3,
+            1.4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nyxara",
+      "name": "Nyxara",
+      "title": "Schattenweberin",
+      "race": "elves",
+      "portrait": "elf-4",
+      "unlockStars": 23,
+      "role": "Markierung · Verwundbarkeit",
+      "description": "Nyxara zieht einen Schleier aus lebendiger Nacht über das Schlachtfeld. Ihre Gegner werden zur Beute jedes Turms.",
+      "ability": {
+        "kind": "moonMark",
+        "displayName": "Schattensiegel",
+        "displaySymbol": "eye.slash.fill",
+        "displayDescription": "Das Siegel bindet Gegner an den Schatten und macht sie für alle Türme verwundbarer.",
+        "cooldown": 34,
+        "snapDistance": 1.4,
+        "radius": 1.2,
+        "delay": 0.45,
+        "duration": 4.3,
+        "damageFactor": 1.65
+      },
+      "skills": [
+        {
+          "id": "nyxara-veil",
+          "name": "Langer Schatten",
+          "description": "Das Schattensiegel hält länger an.",
+          "field": "duration",
+          "multipliers": [
+            1.1,
+            1.2,
+            1.3,
+            1.4
+          ]
+        },
+        {
+          "id": "nyxara-power",
+          "name": "Nachtzehrer",
+          "description": "Markierte Gegner erleiden noch mehr Schaden.",
+          "field": "damageFactor",
+          "multipliers": [
+            1.08,
+            1.16,
+            1.24,
+            1.32
+          ]
+        },
+        {
+          "id": "nyxara-reach",
+          "name": "Dunkler Kreis",
+          "description": "Das Siegel erfasst einen größeren Bereich.",
+          "field": "radius",
+          "multipliers": [
+            1.08,
+            1.16,
+            1.24,
+            1.32
+          ]
+        }
+      ]
+    },
+    {
+      "id": "brynja",
+      "name": "Brynja",
+      "title": "Schildmaid",
+      "race": "dwarves",
+      "portrait": "dwarf-5",
+      "unlockStars": 25,
+      "role": "Schutz · Zeitgewinn",
+      "description": "Brynja schwört den Eid der letzten Bastion. Ihre Eidwacht hält selbst schwere Gegner lange genug auf.",
+      "ability": {
+        "kind": "bulwark",
+        "displayName": "Eidwacht",
+        "displaySymbol": "shield.lefthalf.filled",
+        "displayDescription": "Ein runenverstärkter Schildwall hält Gegner zuverlässig auf dem Weg zurück.",
+        "cooldown": 42,
+        "snapDistance": 1.25,
+        "duration": 5.2
+      },
+      "skills": [
+        {
+          "id": "brynja-wall",
+          "name": "Standhafte Wacht",
+          "description": "Der Schildwall bleibt länger bestehen.",
+          "field": "duration",
+          "multipliers": [
+            1.1,
+            1.2,
+            1.3,
+            1.4
+          ]
+        },
+        {
+          "id": "brynja-reach",
+          "name": "Bastionswurf",
+          "description": "Die Eidwacht kann weiter neben dem Weg errichtet werden.",
+          "field": "snapDistance",
+          "multipliers": [
+            1.1,
+            1.2,
+            1.3,
+            1.4
+          ]
+        },
+        {
+          "id": "brynja-rhythm",
+          "name": "Ungebrochener Eid",
+          "description": "Die Eidwacht lädt schneller wieder auf.",
+          "field": "cooldown",
+          "multipliers": [
+            0.95,
+            0.9,
+            0.85,
+            0.8
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aelion",
+      "name": "Aelion",
+      "title": "Sturmrufer",
+      "race": "elves",
+      "portrait": "elf-5",
+      "unlockStars": 27,
+      "role": "Sturm · Präzisionsschlag",
+      "description": "Aelion ruft den Sturm aus den Gipfeln. Seine Himmelslanze trifft präzise und stoppt selbst gefährliche Vorstöße.",
+      "ability": {
+        "kind": "stoneRain",
+        "displayName": "Himmelslanze",
+        "displaySymbol": "bolt.circle.fill",
+        "displayDescription": "Ein fokussierter Blitzschlag trifft das Zielgebiet mit hoher Wucht und betäubt Gegner.",
+        "cooldown": 46,
+        "snapDistance": 1.35,
+        "radius": 0.9,
+        "damage": 65,
+        "delay": 0.35,
+        "stunDuration": 1.4
+      },
+      "skills": [
+        {
+          "id": "aelion-impact",
+          "name": "Sturmkern",
+          "description": "Die Himmelslanze verursacht mehr Schaden.",
+          "field": "damage",
+          "multipliers": [
+            1.1,
+            1.2,
+            1.3,
+            1.4
+          ]
+        },
+        {
+          "id": "aelion-focus",
+          "name": "Blitzfokus",
+          "description": "Der Einschlag erfolgt schneller.",
+          "field": "delay",
+          "multipliers": [
+            0.95,
+            0.9,
+            0.85,
+            0.8
+          ]
+        },
+        {
+          "id": "aelion-rhythm",
+          "name": "Donnerpuls",
+          "description": "Die Himmelslanze lädt schneller wieder auf.",
+          "field": "cooldown",
+          "multipliers": [
+            0.95,
+            0.9,
+            0.85,
+            0.8
+          ]
+        }
       ]
     }
   ]
