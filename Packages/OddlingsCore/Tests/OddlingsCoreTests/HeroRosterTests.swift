@@ -5,14 +5,14 @@ import Testing
 struct HeroRosterTests {
     private var campaign: CampaignConfig { try! CampaignConfig.regionOne() }
 
-    @Test("Der Katalog enthält sechs feste, eindeutige Helden mit vollständigem Fähigkeitenbaum")
+    @Test("Der Katalog enthält zehn feste, eindeutige Helden mit vollständigem Fähigkeitenbaum")
     func bundledRosterIsComplete() throws {
         let campaign = campaign
         let table = try HeroTable.bundled(campaign: campaign)
         #expect(table.issues(campaign: campaign).isEmpty)
-        #expect(table.heroes.count == 6)
-        #expect(Set(table.heroes.map(\.id)).count == 6)
-        #expect(Set(table.heroes.map(\.portrait)).count == 6)
+        #expect(table.heroes.count == 10)
+        #expect(Set(table.heroes.map(\.id)).count == 10)
+        #expect(Set(table.heroes.map(\.portrait)).count == 10)
         for hero in table.heroes {
             #expect(hero.name == hero.id.name)
             #expect(hero.race == hero.id.race)
@@ -33,6 +33,16 @@ struct HeroRosterTests {
         #expect(table.isUnlocked(.durin, stars: 6))
         #expect(table.isUnlocked(.faelan, stars: 12))
         #expect(table.isUnlocked(.miriel, stars: 18))
+        #expect(table.unlocked(stars: 18).count == 6, "Bei 18 Sternen bleiben alle vier Endgame-Helden gesperrt")
+        #expect(!table.isUnlocked(.kharvok, stars: 20))
+        #expect(table.isUnlocked(.kharvok, stars: 21))
+        #expect(!table.isUnlocked(.nyxara, stars: 22))
+        #expect(table.isUnlocked(.nyxara, stars: 23))
+        #expect(!table.isUnlocked(.brynja, stars: 24))
+        #expect(table.isUnlocked(.brynja, stars: 25))
+        #expect(!table.isUnlocked(.aelion, stars: 26))
+        #expect(table.isUnlocked(.aelion, stars: 27))
+        #expect(table.unlocked(stars: 27).count == 10)
     }
 
     @Test("Jeder Held besitzt eine fest definierte Signaturfähigkeit")
@@ -51,6 +61,10 @@ struct HeroRosterTests {
         #expect(table.hero(.lyra)?.ability.displayName == "Mondpfeil")
         #expect(table.hero(.faelan)?.ability.displayName == "Sternenfall")
         #expect(table.hero(.miriel)?.ability.displayName == "Mondschleier")
+        #expect(table.hero(.kharvok)?.ability.displayName == "Glutbruch")
+        #expect(table.hero(.nyxara)?.ability.displayName == "Schattensiegel")
+        #expect(table.hero(.brynja)?.ability.displayName == "Eidwacht")
+        #expect(table.hero(.aelion)?.ability.displayName == "Himmelslanze")
     }
 
     @Test("Eine Fertigkeitsstufe kostet Funken und verstärkt exakt das zugehörige Feld")
