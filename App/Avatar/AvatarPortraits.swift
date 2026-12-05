@@ -74,7 +74,7 @@ struct AvatarBadge: View {
                     .foregroundStyle(UITheme.cream)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
-                Text(news ?? CampaignTexts.race(avatar.race))
+                Text(news ?? avatar.heroID.title)
                     .font(UITheme.bodyHeavy(13))
                     .foregroundStyle(news != nil ? UITheme.outline : UITheme.coin)
                     .padding(.horizontal, news != nil ? 6 : 0)
