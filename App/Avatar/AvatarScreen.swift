@@ -213,7 +213,7 @@ struct AvatarScreen: View {
                         .lineLimit(2)
                 }
                 Spacer()
-                Image(systemName: BattleStyle.abilitySymbol(hero.ability.kind))
+                Image(systemName: hero.ability.displaySymbol ?? BattleStyle.abilitySymbol(hero.ability.kind))
                     .font(.system(size: 28, weight: .black))
                     .foregroundStyle(UITheme.coin)
                     .frame(width: 48, height: 48)
