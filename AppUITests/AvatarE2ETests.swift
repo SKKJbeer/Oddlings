@@ -66,6 +66,7 @@ final class AvatarE2ETests: XCTestCase {
         XCTAssertEqual(badge.label, "Lyra, Elfen, Rang I")
         badge.tap()
         XCTAssertTrue(again.app.otherElements["avatar.screen"].waitForExistence(timeout: 5))
+        again.app.buttons["avatar.tab.heroes"].tap()
         XCTAssertTrue(again.app.buttons["hero.card.lyra"].isSelected)
         XCTAssertFalse(again.app.buttons["avatar.tab.appearance"].exists)
         XCTAssertFalse(again.app.buttons["avatar.tab.equipment"].exists)
