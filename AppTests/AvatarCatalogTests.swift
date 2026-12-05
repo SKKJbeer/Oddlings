@@ -4,10 +4,10 @@ import XCTest
 
 /// Porträts und Namensvorschläge des Avatar-Aufbaus (R-5).
 final class AvatarCatalogTests: XCTestCase {
-    func testEveryRaceHasThreePortraitsWithValidIDs() {
+    func testEveryRaceHasFivePortraitsWithValidIDs() {
         for race in Race.allCases {
             let portraits = AvatarPortraits.of(race)
-            XCTAssertEqual(portraits.count, 3, "\(race)")
+            XCTAssertEqual(portraits.count, 5, "\(race)")
             for portrait in portraits {
                 XCTAssertTrue(Avatar.isValidPortrait(portrait.id), portrait.id)
                 XCTAssertEqual(portrait.race, race)
@@ -20,9 +20,10 @@ final class AvatarCatalogTests: XCTestCase {
     /// Jedes Porträt ist gemalt und quadratisch: `PortraitView` füllt einen Kreis
     /// mit `scaledToFill`, ein Hochformat würde Stirn oder Kinn abschneiden.
     /// 192 px reichen für 64 pt bei dreifacher Auflösung.
+    @MainActor
     func testEveryPortraitIsPaintedAndSquare() throws {
         for portrait in AvatarPortraits.all {
-            let picture = try XCTUnwrap(UITheme.image(portrait.imageName), portrait.imageName)
+            let picture = try XCTUnwrap(UITheme.image(portrait.imageName) ?? AvatarPortraitArt.image(named: portrait.imageName), portrait.imageName)
             let pixels = CGSize(width: picture.size.width * picture.scale, height: picture.size.height * picture.scale)
             XCTAssertEqual(pixels.width, pixels.height, portrait.imageName)
             XCTAssertGreaterThanOrEqual(pixels.width, 192, portrait.imageName)
