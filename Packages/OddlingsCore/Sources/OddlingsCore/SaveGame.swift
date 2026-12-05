@@ -131,7 +131,7 @@ public enum SaveGameCodec {
                 valid.equipment = rawAvatar.equipment ?? EquipmentLoadout()
                 valid.forge = rawAvatar.forge ?? ForgeState()
                 valid.appearance = rawAvatar.appearance ?? AvatarAppearance()
-                let table = try? HeroTable.bundled(campaign: campaign)
+                let table = try? HeroTable.bundled()
                 let oldOre = rawAvatar.forge?.ore ?? 0
                 valid.masteryPoints = min(table?.maxPoints ?? 9_999,
                                           max(0, rawAvatar.masteryPoints ?? oldOre))
