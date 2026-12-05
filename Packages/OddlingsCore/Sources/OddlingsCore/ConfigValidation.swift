@@ -8,6 +8,11 @@ public struct ConfigIssue: Hashable, Sendable, CustomStringConvertible {
 
     public enum Rule: Hashable, Sendable {
         case mustBePositive
+        case wrongCount
+        case missingHero
+        case heroIdentityMismatch
+        case wrongSkillCount
+        case wrongLevelCount
         case mustNotBeNegative
         case mustBeFraction            // in (0, 1]
         case mustBeRate                // in [0, 1]
