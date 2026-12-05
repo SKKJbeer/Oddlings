@@ -49,6 +49,8 @@ final class AppFlowTests: XCTestCase {
         let reopened = try makeFlow()
         XCTAssertTrue(reopened.isHeroUnlocked(.thora))
         XCTAssertEqual(reopened.heroSkillLevel("thora-impact", for: .thora), 2)
+        reopened.finish("m1", outcome: .won, livesLeft: try fullLives())
+        XCTAssertFalse(reopened.newHeroWaiting, "Thora war bereits besessen und wird nicht erneut als neu gemeldet")
     }
 
     /// Der erste Held wird als feste Figur angelegt. Seine Identität und
