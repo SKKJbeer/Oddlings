@@ -36,11 +36,18 @@ final class AvatarCatalogTests: XCTestCase {
                        "kein Elfenbild für einen Zwerg")
     }
 
-    func testSuggestedNamesPassTheCheck() {
-        for race in Race.allCases {
-            let names = AvatarTexts.suggestions(race)
-            XCTAssertGreaterThan(names.count, 1, "\(race): Würfeln braucht eine Auswahl")
-            for name in names { XCTAssertEqual(Avatar.validName(name), name, name) }
-        }
-    }
-}
+    /// Alte Speicherdaten mit frei eingegebenen Namen werden auf feste
+    /// Heldenidentitäten normalisiert; Name und Porträt lassen sich nicht mehr
+    /// unabhängig voneinander kombinieren.
+    func testLegacyAvatarDataResolvesToFixedHeroIdentity() throws {
+        let thora = try XCTUnwrap(Avatar(race: .dwarves, name: "Eigener Name", portrait: "dwarf-2"))
+        XCTAssertEqual(thora.heroID, .thora)
+        XCTAssertEqual(thora.name, "Thora")
+        XCTAssertEqual(thora.portrait, "dwarf-2")
+
+        let faelan = try XCTUnwrap(Avatar(race: .elves, name: "Irgendwer", portrait: "elf-2"))
+        XCTAssertEqual(faelan.heroID, .faelan)
+        XCTAssertEqual(faelan.name, "Faelan")
+        XCTAssertEqual(faelan.race, .elves)
+        XCTAssertEqual(HeroID.legacy(race: .dwarves, portrait: nil), .brokk)
+    }}
