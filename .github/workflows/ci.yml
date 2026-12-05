@@ -163,8 +163,20 @@ jobs:
             -project Oddlings.xcodeproj -scheme Oddlings \
             -destination "id=$UDID" \
             -derivedDataPath build/DerivedData \
+            -only-testing:OddlingsTests \
+            CODE_SIGNING_ALLOWED=NO > build/app-unit-test.log 2>&1 || status=$?
+          # Nur der UI-Test-Target wird parallel ausgeführt. Die Option gilt
+          # damit nicht für die seriellen App-Unit-Tests im vorherigen Aufruf.
+          ui_status=0
+          xcodebuild test \
+            -project Oddlings.xcodeproj -scheme Oddlings \
+            -destination "id=$UDID" \
+            -derivedDataPath build/DerivedData \
+            -only-testing:OddlingsUITests \
+            -parallel-testing-enabled YES \
             -parallel-testing-worker-count 2 \
-            CODE_SIGNING_ALLOWED=NO > build/app-test.log 2>&1 || status=$?
+            CODE_SIGNING_ALLOWED=NO > build/app-ui-test.log 2>&1 || ui_status=$?
+          cat build/app-unit-test.log build/app-ui-test.log > build/app-test.log
           grep -E "Test Case .*(passed|failed)|: error:|Executed [0-9]+ test" build/app-test.log || true
           tail -n 30 build/app-test.log
           # Das ganze Protokoll mit den Zeitstempeln jedes Tippens kommt ins
@@ -186,7 +198,7 @@ jobs:
               [ -d "$dir" ] && cp -R "$dir" build/probe/speicher/ || true
             done
           fi
-          exit $status
+          if [ "$status" -ne 0 ] || [ "$ui_status" -ne 0 ]; then exit 1; fi
 
       # Übersetzen beweist nicht, dass die App läuft. Starten, laufen lassen,
       # nachsehen, ob der Prozess noch lebt, und ein Bild sichern.
