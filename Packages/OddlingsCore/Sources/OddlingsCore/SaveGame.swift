@@ -12,8 +12,9 @@ public struct SaveGame: Codable, Equatable, Sendable {
     /// eine Migration in `SaveGameCodec.migrate` mit.
     /// 1: Fortschritt und Volk (0.7.0). 2: Avatar statt Volk (R-5).
     /// 3: laufende Mission (P2-2). 4: Veteran-Sterne und Stufe der laufenden Mission (A-10).
-    /// 5: kosmetische Avatar-Erscheinung (AV-2), ohne Einfluss auf Kampfwerte.
-    public static let currentSchema = 5
+    /// 5: kosmetische Avatar-Erscheinung (AV-2).
+    /// 6: feste Heldenidentitäten und getrennte Fähigkeits-Meisterschaft je Held.
+    public static let currentSchema = 6
 
     public var schemaVersion: Int
     public var progress: CampaignProgress
@@ -109,17 +110,33 @@ public enum SaveGameCodec {
         }
         var avatar: Avatar?
         if let rawAvatar = migrated.avatar {
-            if let raceName = rawAvatar.race, Race(rawValue: raceName) == nil {
+            let heroID: HeroID?
+            if let rawID = rawAvatar.heroID {
+                heroID = HeroID(rawValue: rawID)
+                if heroID == nil { dropped.append(.invalidAvatar) }
+            } else if let raceName = rawAvatar.race, let race = Race(rawValue: raceName) {
+                heroID = HeroID.legacy(race: race, portrait: rawAvatar.portrait)
+            } else if let raceName = rawAvatar.race {
                 dropped.append(.unknownRace(raceName))
-            } else if let race = rawAvatar.race.flatMap(Race.init(rawValue:)), let name = rawAvatar.name,
-                      let portrait = rawAvatar.portrait, var valid = Avatar(race: race, name: name, portrait: portrait) {
+                heroID = nil
+            } else {
+                dropped.append(.invalidAvatar)
+                heroID = nil
+            }
+            if let heroID {
+                var valid = Avatar(heroID: heroID)
                 valid.talents = Avatar.validTalents(rawAvatar.talents)
+                // Alte Ausrüstung und Kosmetik bleiben als Daten lesbar, sind
+                // im neuen Heldenmodell aber nicht mehr kampfwirksam.
                 valid.equipment = rawAvatar.equipment ?? EquipmentLoadout()
                 valid.forge = rawAvatar.forge ?? ForgeState()
                 valid.appearance = rawAvatar.appearance ?? AvatarAppearance()
+                let table = try? HeroTable.bundled(campaign: campaign)
+                let oldOre = rawAvatar.forge?.ore ?? 0
+                valid.masteryPoints = min(table?.maxPoints ?? 9_999,
+                                          max(0, rawAvatar.masteryPoints ?? oldOre))
+                valid.heroProgress = table?.normalized(rawAvatar.heroProgress ?? []) ?? []
                 avatar = valid
-            } else {
-                dropped.append(.invalidAvatar)
             }
         }
         var battle: SuspendedBattle?
@@ -158,6 +175,11 @@ public enum SaveGameCodec {
         case 4:
             // Schema 4 kannte noch keine kosmetischen Slots; der Avatar bleibt unverändert.
             raw.schemaVersion = 5
+            return try migrate(raw)
+        case 5:
+            // Bisheriges Porträt wird zur festen Heldenidentität. Skill-Meisterschaft
+            // startet mit dem alten Erzbestand; Sterne und Kampagnenfortschritt bleiben.
+            raw.schemaVersion = 6
             return try migrate(raw)
         case SaveGame.currentSchema: return raw
         default: throw .unknownSchema(raw.schemaVersion)
@@ -201,18 +223,24 @@ public enum SaveGameCodec {
         var race: String?
         var name: String?
         var portrait: String?
+        var heroID: String?
+        var masteryPoints: Int?
+        var heroProgress: [HeroProgress]?
         var talents: [String]?
         var equipment: EquipmentLoadout?
         var forge: ForgeState?
         var appearance: AvatarAppearance?
 
-        enum CodingKeys: String, CodingKey { case race, name, portrait, talents, equipment, forge, appearance }
+        enum CodingKeys: String, CodingKey { case race, name, portrait, heroID, masteryPoints, heroProgress, talents, equipment, forge, appearance }
 
         init(from decoder: Decoder) throws {
             let container = try decoder.container(keyedBy: CodingKeys.self)
             race = try container.decodeIfPresent(String.self, forKey: .race)
             name = try container.decodeIfPresent(String.self, forKey: .name)
             portrait = try container.decodeIfPresent(String.self, forKey: .portrait)
+            heroID = (try? container.decodeIfPresent(String.self, forKey: .heroID)) ?? nil
+            masteryPoints = (try? container.decodeIfPresent(Int.self, forKey: .masteryPoints)) ?? nil
+            heroProgress = (try? container.decodeIfPresent([HeroProgress].self, forKey: .heroProgress)) ?? nil
             // Falscher Typ heißt kaputte Wahl, nicht kaputte Datei.
             talents = (try? container.decodeIfPresent([String].self, forKey: .talents)) ?? nil
             equipment = (try? container.decodeIfPresent(EquipmentLoadout.self, forKey: .equipment)) ?? nil
