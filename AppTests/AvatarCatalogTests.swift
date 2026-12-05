@@ -17,17 +17,24 @@ final class AvatarCatalogTests: XCTestCase {
         XCTAssertEqual(Set(ids).count, ids.count, "Kennungen sind eindeutig")
     }
 
-    /// Jedes Porträt ist gemalt und quadratisch: `PortraitView` füllt einen Kreis
-    /// mit `scaledToFill`, ein Hochformat würde Stirn oder Kinn abschneiden.
-    /// 192 px reichen für 64 pt bei dreifacher Auflösung.
+    /// Asset-Catalog-Porträts werden direkt geladen; der eingebettete Pilot-Fallback
+    /// darf die Qualität der eigentlichen Heldenbilder nicht verdecken.
     @MainActor
     func testEveryPortraitIsPaintedAndSquare() throws {
         for portrait in AvatarPortraits.all {
-            let picture = try XCTUnwrap(UITheme.image(portrait.imageName) ?? AvatarPortraitArt.image(named: portrait.imageName), portrait.imageName)
+            let picture = try XCTUnwrap(UITheme.image(portrait.imageName), "Asset-Catalog-Bild fehlt: " + portrait.imageName)
             let pixels = CGSize(width: picture.size.width * picture.scale, height: picture.size.height * picture.scale)
             XCTAssertEqual(pixels.width, pixels.height, portrait.imageName)
             XCTAssertGreaterThanOrEqual(pixels.width, 192, portrait.imageName)
         }
+    }
+
+    func testEveryFixedHeroMapsToExactlyOneCatalogPortrait() {
+        let heroPortraitIDs = HeroID.allCases.map { $0.portrait }
+        let catalogPortraitIDs = AvatarPortraits.all.map { $0.id }
+        XCTAssertEqual(heroPortraitIDs.count, 10)
+        XCTAssertEqual(Set(heroPortraitIDs), Set(catalogPortraitIDs))
+        XCTAssertEqual(Set(catalogPortraitIDs).count, catalogPortraitIDs.count)
     }
 
     func testUnknownOrForeignPortraitFallsBackToTheFirstOfTheRace() {
