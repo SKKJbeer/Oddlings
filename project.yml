@@ -102,10 +102,8 @@ schemes:
         OddlingsUITests: [test]
     test:
       targets:
-        - name: OddlingsTests
-          parallelizable: false
-        - name: OddlingsUITests
-          parallelizable: true
+        - OddlingsTests
+        - OddlingsUITests
     run:
       config: Debug
     archive:
