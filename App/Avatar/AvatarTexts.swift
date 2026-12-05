@@ -23,7 +23,7 @@ enum AvatarTexts {
     static let confirm = "Los geht's"
 
     static func badge(_ avatar: Avatar, rank: Int) -> String {
-        "\(avatar.name), \(CampaignTexts.race(avatar.race)), \(self.rank(rank))"
+        "\(avatar.name), \(avatar.heroID.title), \(self.rank(rank))"
     }
 
     // MARK: Rang und Talente (R-6)
