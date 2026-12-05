@@ -80,6 +80,20 @@ extension AbilityConfig {
         return config
     }
 
+    /// Multipliziert ein geprüftes Feld der aktiven Heldenfähigkeit.
+    public mutating func scale(_ field: AbilityField, by factor: Double) {
+        switch field {
+        case .cooldown: cooldown *= factor
+        case .snapDistance: snapDistance *= factor
+        case .radius: radius = radius.map { $0 * factor }
+        case .duration: duration = duration.map { $0 * factor }
+        case .damageFactor: damageFactor = damageFactor.map { $0 * factor }
+        case .damage: damage = damage.map { $0 * factor }
+        case .delay: delay = delay.map { $0 * factor }
+        case .stunDuration: stunDuration = stunDuration.map { $0 * factor }
+        }
+    }
+
     func has(_ field: AbilityField) -> Bool {
         switch field {
         case .cooldown, .snapDistance: true
