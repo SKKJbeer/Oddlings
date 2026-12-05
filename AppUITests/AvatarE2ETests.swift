@@ -117,8 +117,9 @@ final class AvatarE2ETests: XCTestCase {
         XCTAssertFalse(durin.isEnabled, "Durin braucht sechs Sterne")
         XCTAssertFalse(faelan.isEnabled, "Faelan braucht zwölf Sterne")
         thora.tap()
-        waitSelected(thora)
         XCTAssertEqual(e2e.app.staticTexts["hero.ability.name"].label, "Ambossregen")
+        e2e.app.buttons["avatar.tab.heroes"].tap()
+        waitSelected(thora)
 
         e2e.app.terminate()
         let again = try E2EApp(storage: "helden-freischalten", fresh: false)
