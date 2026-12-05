@@ -112,10 +112,19 @@ public enum SaveGameCodec {
         if let rawAvatar = migrated.avatar {
             let heroID: HeroID?
             if let rawID = rawAvatar.heroID {
+                // In Schema 6 ist die feste Kennung maßgeblich.
                 heroID = HeroID(rawValue: rawID)
                 if heroID == nil { dropped.append(.invalidAvatar) }
             } else if let raceName = rawAvatar.race, let race = Race(rawValue: raceName) {
-                heroID = HeroID.legacy(race: race, portrait: rawAvatar.portrait)
+                if let legacyName = rawAvatar.name,
+                   Avatar.validName(legacyName) != nil,
+                   let legacyPortrait = rawAvatar.portrait,
+                   Avatar.isValidPortrait(legacyPortrait) {
+                    heroID = HeroID.legacy(race: race, portrait: legacyPortrait)
+                } else {
+                    dropped.append(.invalidAvatar)
+                    heroID = nil
+                }
             } else if let raceName = rawAvatar.race {
                 dropped.append(.unknownRace(raceName))
                 heroID = nil
@@ -126,8 +135,8 @@ public enum SaveGameCodec {
             if let heroID {
                 var valid = Avatar(heroID: heroID)
                 valid.talents = Avatar.validTalents(rawAvatar.talents)
-                // Alte Ausrüstung und Kosmetik bleiben als Daten lesbar, sind
-                // im neuen Heldenmodell aber nicht mehr kampfwirksam.
+                // Alte Ausrüstung und Kosmetik bleiben nur für die Migration
+                // lesbar, sind im neuen Heldenmodell aber nicht kampfwirksam.
                 valid.equipment = rawAvatar.equipment ?? EquipmentLoadout()
                 valid.forge = rawAvatar.forge ?? ForgeState()
                 valid.appearance = rawAvatar.appearance ?? AvatarAppearance()
