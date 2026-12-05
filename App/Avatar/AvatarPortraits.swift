@@ -86,7 +86,7 @@ struct AvatarBadge: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            PortraitView(portrait: AvatarPortraits.resolve(avatar.portrait, race: avatar.race), size: size, appearance: avatar.appearance)
+            PortraitView(portrait: AvatarPortraits.resolve(avatar.portrait, race: avatar.race), size: size)
                 .overlay(alignment: .bottomTrailing) { RankMark(rank: rank, size: size * 0.46) }
             VStack(alignment: .leading, spacing: 0) {
                 Text(avatar.name)
