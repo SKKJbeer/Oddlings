@@ -32,6 +32,25 @@ final class AppFlowTests: XCTestCase {
         XCTAssertEqual(reopened.progress.stars(for: "m1"), 3, "der Sieg steht in der Datei")
     }
 
+    /// Ein alter Spielstand darf seinen bisherigen Charakter behalten, auch
+    /// wenn dessen neue Freischaltungsschwelle noch nicht erreicht ist.
+    @MainActor
+    func testPreviouslyOwnedLegacyHeroStaysUnlockedAndUpgradeable() throws {
+        let thora = Avatar(heroID: .thora)
+        try SaveStore(directory: directory).save(SaveGame(avatar: thora), allowed: true)
+        let flow = try makeFlow()
+        XCTAssertEqual(flow.progress.totalStars, 0)
+        XCTAssertTrue(flow.isHeroUnlocked(.thora), "der bisherige Charakter wird nicht nachträglich gesperrt")
+        XCTAssertTrue(flow.chooseHero(.thora))
+        flow.seedOreForTests(12)
+        XCTAssertTrue(flow.upgradeHeroSkill("thora-impact", for: .thora))
+        XCTAssertEqual(flow.heroSkillLevel("thora-impact", for: .thora), 2)
+        XCTAssertEqual(flow.masteryPoints, 0)
+        let reopened = try makeFlow()
+        XCTAssertTrue(reopened.isHeroUnlocked(.thora))
+        XCTAssertEqual(reopened.heroSkillLevel("thora-impact", for: .thora), 2)
+    }
+
     /// Der erste Held wird als feste Figur angelegt. Seine Identität und
     /// Signaturfähigkeit kommen aus dem Heldenkatalog und bleiben unveränderlich.
     @MainActor
