@@ -258,7 +258,7 @@ final class AppFlow {
 
     func equippedCosmetic(in slot: AvatarCosmeticSlot) -> String? {
         guard let appearance = avatar?.appearance else { return nil }
-        switch slot {
+        return switch slot {
         case .hair: appearance.hair
         case .headwear: appearance.headwear
         case .armor: appearance.armor
