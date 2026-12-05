@@ -121,7 +121,6 @@ struct AvatarSetupView: View {
         .woodPanel(padding: 10)
     }
 }
-}
 
 private struct HeroSetupCard: View {
     let hero: HeroDefinition
