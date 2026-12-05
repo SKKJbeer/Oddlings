@@ -59,7 +59,7 @@ final class AvatarE2ETests: XCTestCase {
         XCTAssertTrue(e2e.setupConfirm.isEnabled)
         e2e.setupConfirm.tap()
         XCTAssertTrue(e2e.mapStart.waitForExistence(timeout: 5))
-        XCTAssertEqual(e2e.mapAvatar.label, "Lyra, Elfen, Rang I")
+        XCTAssertEqual(e2e.mapAvatar.label, "Lyra, Waldläuferin, Rang I")
         e2e.mapStart.tap()
         e2e.waitForBoard()
         XCTAssertEqual(e2e.ability.label, "Mondpfeil")
@@ -68,7 +68,7 @@ final class AvatarE2ETests: XCTestCase {
         let again = try E2EApp(storage: "helden-start", fresh: false)
         let badge = again.app.buttons["menu.avatar"]
         XCTAssertTrue(badge.waitForExistence(timeout: 15))
-        XCTAssertEqual(badge.label, "Lyra, Elfen, Rang I")
+        XCTAssertEqual(badge.label, "Lyra, Waldläuferin, Rang I")
         badge.tap()
         XCTAssertTrue(again.app.otherElements["avatar.screen"].waitForExistence(timeout: 5))
         again.app.buttons["avatar.tab.heroes"].tap()
@@ -132,7 +132,7 @@ final class AvatarE2ETests: XCTestCase {
         let again = try E2EApp(storage: "helden-freischalten", fresh: false)
         let againBadge = again.app.buttons["menu.avatar"]
         XCTAssertTrue(againBadge.waitForExistence(timeout: 15))
-        XCTAssertEqual(againBadge.label, "Thora, Zwerge, Rang I")
+        XCTAssertEqual(againBadge.label, "Thora, Schmiedin, Rang I")
         againBadge.tap()
         again.app.buttons["avatar.tab.heroes"].tap()
         XCTAssertTrue(again.app.buttons["hero.card.thora"].waitForExistence(timeout: 5))
