@@ -255,8 +255,8 @@ final class AppFlowTests: XCTestCase {
         let table = try HeroTable.bundled(campaign: try CampaignConfig.regionOne())
         XCTAssertTrue(table.issues(campaign: try CampaignConfig.regionOne()).isEmpty)
         XCTAssertEqual(table.heroes.count, 6)
-        XCTAssertEqual(Set(table.heroes.map(\\.id)).count, 6)
-        XCTAssertEqual(Set(table.heroes.map(\\.portrait)).count, 6)
+        XCTAssertEqual(Set(table.heroes.map(\.id)).count, 6)
+        XCTAssertEqual(Set(table.heroes.map(\.portrait)).count, 6)
         for hero in table.heroes {
             XCTAssertEqual(hero.name, hero.id.name)
             XCTAssertEqual(hero.title, hero.id.title)
