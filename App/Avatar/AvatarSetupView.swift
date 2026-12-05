@@ -147,9 +147,9 @@ private struct HeroSetupCard: View {
                         .minimumScaleFactor(0.8)
                 }
                 Text(unlocked ? (hero.unlockStars == 0 ? "Startheld" : "Freigeschaltet")
-                              : "Ab \(hero.unlockStars) ★")
+                              : "Noch \(max(0, hero.unlockStars - totalStars)) ★")
                     .font(UITheme.bodyHeavy(10))
-                    .foregroundStyle(unlocked ? UITheme.fresh : UITheme.parchment)
+                    .foregroundStyle(unlocked ? UITheme.fresh : UITheme.coin)
                     .lineLimit(1)
             }
             .frame(width: 122, height: 152)
