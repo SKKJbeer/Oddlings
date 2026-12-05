@@ -1,173 +1,179 @@
 import OddlingsCore
 import SwiftUI
 
-/// Avatar-Aufbau beim ersten „Spielen“ (R-5, r-5-avatar.md): links die Völker,
-/// rechts Porträt, Name und „Los geht's“. Danach ist das Volk gesetzt; einen
-/// Weg zurück gibt es hier mit Absicht nicht.
+/// Erstwahl der Helden-Sammlung. Die Figur ist fest definiert – keine
+/// Namens-, Rassen- oder Porträtbearbeitung. Später freigeschaltete Helden
+/// erscheinen bereits hier als Vorschau auf die Sammlung.
 struct AvatarSetupView: View {
     let flow: AppFlow
 
-    @State private var race: Race?
-    @State private var portrait: String?
-    /// Was der Spieler tippt. Leer heißt: der Vorschlag gilt.
-    @State private var name = ""
-    /// Steht als Platzhalter im Feld. So ersetzt Tippen ihn ganz, statt dass
-    /// erst gelöscht werden muss.
-    @State private var suggestion = ""
+    @State private var selected: HeroID = .brokk
 
-    private var chosenName: String { name.isEmpty ? suggestion : name }
-    private var ready: Bool { race != nil && Avatar.validName(chosenName) != nil }
+    private var selectedHero: HeroDefinition? {
+        flow.heroes?.hero(selected)
+    }
 
     var body: some View {
-        HStack(alignment: .top, spacing: 20) {
-            VStack(alignment: .leading, spacing: 10) {
-                Text(AvatarTexts.title)
-                    .font(UITheme.display(32))
-                    .foregroundStyle(UITheme.coin)
-                    .shadow(color: UITheme.outline, radius: 0, x: 0, y: 3)
-                Text(AvatarTexts.intro)
-                    .font(UITheme.body(15))
-                    .foregroundStyle(UITheme.parchment)
-                    .fixedSize(horizontal: false, vertical: true)
-                HStack(spacing: 12) {
-                    ForEach(Race.allCases, id: \.self) { candidate in
-                        RaceCard(race: candidate, chosen: race == candidate) { choose(candidate) }
+        GeometryReader { geometry in
+            HStack(alignment: .top, spacing: 18) {
+                VStack(alignment: .leading, spacing: 12) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Wähle deinen Helden")
+                            .font(UITheme.display(30))
+                            .foregroundStyle(UITheme.coin)
+                            .shadow(color: UITheme.outline, radius: 0, x: 0, y: 3)
+                        Text("Jeder Held kämpft anders. Schalte neue Legenden frei und meistere ihre Kräfte.")
+                            .font(UITheme.body(14))
+                            .foregroundStyle(UITheme.parchment)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(alignment: .top, spacing: 10) {
+                            ForEach(flow.allHeroes) { hero in
+                                HeroSetupCard(hero: hero, selected: selected == hero.id,
+                                              unlocked: flow.isHeroUnlocked(hero.id),
+                                              totalStars: flow.progress.totalStars) {
+                                    selected = hero.id
+                                }
+                            }
+                        }
+                        .padding(.vertical, 4)
+                        .padding(.horizontal, 2)
+                    }
+                    .accessibilityIdentifier("setup.hero.collection")
                 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+
+                preview
+                    .frame(width: min(geometry.size.width * 0.31, 270))
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            details
-                .frame(width: 270)
+            .padding(.horizontal, 22)
+            .padding(.vertical, 16)
+            .frame(width: geometry.size.width, height: geometry.size.height, alignment: .topLeading)
         }
-        .padding(.horizontal, 24)
-        .padding(.vertical, 18)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .background(
-            LinearGradient(colors: [CampaignStyle.forestDeep, UITheme.wood], startPoint: .top, endPoint: .bottom)
-                .ignoresSafeArea()
-        )
+        .background(PaintedBackdrop())
         .statusBarHidden()
         .persistentSystemOverlays(.hidden)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("setup")
     }
 
-    private var details: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            label(AvatarTexts.portrait)
-            HStack(spacing: 10) {
-                ForEach(AvatarPortraits.of(race ?? .dwarves)) { candidate in
-                    Button { portrait = candidate.id } label: {
-                        PortraitView(portrait: candidate, size: 56, selected: race != nil && portrait == candidate.id)
+    private var preview: some View {
+        VStack(spacing: 8) {
+            if let hero = selectedHero {
+                ScrollView(.vertical, showsIndicators: false) {
+                    VStack(spacing: 8) {
+                        PortraitView(portrait: AvatarPortraits.resolve(hero.portrait, race: hero.race), size: 96, selected: true)
+                            .shadow(color: UITheme.outline.opacity(0.7), radius: 10, x: 0, y: 4)
+                            .padding(.top, 2)
+                        VStack(spacing: 1) {
+                            Text(hero.name)
+                                .font(UITheme.display(25))
+                                .foregroundStyle(UITheme.cream)
+                                .shadow(color: UITheme.outline, radius: 0, x: 0, y: 2)
+                            Text(hero.title.uppercased())
+                                .font(UITheme.bodyHeavy(11))
+                                .tracking(1.6)
+                                .foregroundStyle(UITheme.coin)
+                            Text(hero.role)
+                                .font(UITheme.body(11))
+                                .foregroundStyle(UITheme.parchment)
+                        }
+                        Text(hero.description)
+                            .font(UITheme.body(12))
+                            .foregroundStyle(UITheme.cream)
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .lineLimit(3)
+                        VStack(alignment: .leading, spacing: 3) {
+                            Label(hero.ability.displayName ?? BattleTexts.ability(hero.ability.kind),
+                                  systemImage: hero.ability.displaySymbol ?? BattleStyle.abilitySymbol(hero.ability.kind))
+                                .font(UITheme.display(15))
+                                .foregroundStyle(UITheme.coin)
+                                .accessibilityIdentifier("setup.hero.ability.name")
+                            Text(hero.ability.displayDescription ?? hero.description)
+                                .font(UITheme.body(10))
+                                .foregroundStyle(UITheme.parchment)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .lineLimit(3)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(8)
+                        .woodCard(highlight: UITheme.coin)
                     }
-                    .buttonStyle(.plain)
-                    .disabled(race == nil)
-                    .opacity(race == nil ? 0.4 : 1)
-                    .accessibilityLabel("\(AvatarTexts.portrait) \(candidate.id)")
-                    .accessibilityAddTraits(race != nil && portrait == candidate.id ? .isSelected : [])
-                    .accessibilityIdentifier("setup.portrait.\(candidate.id)")
+                    .padding(.vertical, 2)
                 }
-            }
-            label(AvatarTexts.name)
-            HStack(spacing: 8) {
-                TextField(suggestion.isEmpty ? AvatarTexts.name : suggestion, text: $name)
-                    .font(UITheme.bodyHeavy(18))
-                    .foregroundStyle(UITheme.outline)
-                    .textInputAutocapitalization(.words)
-                    .autocorrectionDisabled()
-                    .submitLabel(.done)
-                    .padding(.horizontal, 12)
-                    .frame(height: 44)
-                    .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(UITheme.parchment))
-                    .accessibilityIdentifier("setup.name")
-                    .onChange(of: name) { _, value in
-                        // Länger als erlaubt wird nicht getippt, statt still abgewiesen.
-                        if value.count > Avatar.maxNameLength { name = String(value.prefix(Avatar.maxNameLength)) }
-                    }
-                Button(action: suggestName) {
-                    Image(systemName: "dice.fill").font(.system(size: 20, weight: .bold))
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .accessibilityIdentifier("setup.hero.preview")
+
+                Button {
+                    _ = flow.createAvatar(heroID: hero.id)
+                } label: {
+                    Label(flow.isHeroUnlocked(hero.id)
+                          ? "Mit \\(hero.name) beginnen"
+                          : "Noch \\(max(0, hero.unlockStars - flow.progress.totalStars)) Sterne",
+                          systemImage: flow.isHeroUnlocked(hero.id) ? "swords" : "lock.fill")
+                        .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(ChunkyButtonStyle(kind: .wood, height: 44, fontSize: 18))
-                .disabled(race == nil)
-                .accessibilityLabel(AvatarTexts.suggest)
-                .accessibilityIdentifier("setup.name.suggest")
+                .buttonStyle(ChunkyButtonStyle(kind: .gold, height: 50, fontSize: 17))
+                .disabled(!flow.isHeroUnlocked(hero.id))
+                .accessibilityIdentifier("setup.confirm")
             }
-            Spacer(minLength: 4)
-            Button(action: confirm) {
-                Label(AvatarTexts.confirm, systemImage: "checkmark.seal.fill").frame(maxWidth: .infinity)
-            }
-            .buttonStyle(ChunkyButtonStyle(kind: .gold, height: 58, fontSize: 24))
-            .disabled(!ready)
-            .accessibilityIdentifier("setup.confirm")
         }
-        .frame(maxHeight: .infinity, alignment: .top)
-    }
-
-    private func label(_ text: String) -> some View {
-        Text(text.uppercased())
-            .font(UITheme.bodyHeavy(12))
-            .tracking(1.5)
-            .foregroundStyle(CampaignStyle.gold)
-    }
-
-    private func choose(_ candidate: Race) {
-        guard candidate != race else { return }
-        race = candidate
-        portrait = AvatarPortraits.of(candidate)[0].id
-        suggestion = ""
-        suggestNameKeepingTyped()
-    }
-
-    /// Würfel: neuer Vorschlag, ein getippter Name weicht ihm.
-    private func suggestName() {
-        name = ""
-        suggestNameKeepingTyped()
-    }
-
-    /// Vorschlag aus der Liste des Volks. Zufall ist hier erlaubt: Er berührt
-    /// keine Spielregel, nur ein Textfeld.
-    private func suggestNameKeepingTyped() {
-        guard let race else { return }
-        let options = AvatarTexts.suggestions(race).filter { $0 != suggestion }
-        suggestion = options.randomElement() ?? suggestion
-    }
-
-    private func confirm() {
-        guard let race else { return }
-        flow.createAvatar(race: race, name: chosenName, portrait: portrait ?? AvatarPortraits.of(race)[0].id)
+        .padding(10)
+        .frame(maxHeight: .infinity)
+        .woodPanel(padding: 10)
     }
 }
 
-/// Große Karte je Volk: Zeichen, Name und was das Volk in der Mission tut.
-private struct RaceCard: View {
-    let race: Race
-    let chosen: Bool
+private struct HeroSetupCard: View {
+    let hero: HeroDefinition
+    let selected: Bool
+    let unlocked: Bool
+    let totalStars: Int
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            VStack(spacing: 8) {
-                PortraitView(portrait: AvatarPortraits.of(race)[0], size: 64, selected: chosen)
-                Text(CampaignTexts.race(race))
-                    .font(UITheme.display(24))
-                    .foregroundStyle(UITheme.cream)
-                    .shadow(color: UITheme.outline, radius: 0, x: 0, y: 2)
-                Text(CampaignTexts.raceDetail(race))
-                    .font(UITheme.body(13))
-                    .foregroundStyle(UITheme.parchment)
-                    .multilineTextAlignment(.center)
-                    .lineLimit(4)
-                    .minimumScaleFactor(0.8)
-                    .fixedSize(horizontal: false, vertical: true)
+            VStack(spacing: 7) {
+                ZStack(alignment: .topTrailing) {
+                    PortraitView(portrait: AvatarPortraits.resolve(hero.portrait, race: hero.race),
+                                 size: 82, selected: selected)
+                    if !unlocked {
+                        Image(systemName: "lock.fill")
+                            .font(.system(size: 13, weight: .black))
+                            .foregroundStyle(UITheme.cream)
+                            .frame(width: 28, height: 28)
+                            .background(Circle().fill(UITheme.outline))
+                            .overlay(Circle().stroke(UITheme.coin, lineWidth: 1.5))
+                            .offset(x: 4, y: -4)
+                    }
+                }
+                VStack(spacing: 1) {
+                    Text(hero.name)
+                        .font(UITheme.display(18))
+                        .foregroundStyle(selected ? UITheme.coin : UITheme.cream)
+                    Text(hero.title)
+                        .font(UITheme.bodyHeavy(11))
+                        .foregroundStyle(UITheme.parchment)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                }
+                Text(unlocked ? (hero.unlockStars == 0 ? "Startheld" : "Freigeschaltet")
+                              : "Noch \(max(0, hero.unlockStars - totalStars)) ★")
+                    .font(UITheme.bodyHeavy(10))
+                    .foregroundStyle(unlocked ? UITheme.fresh : UITheme.coin)
+                    .lineLimit(1)
             }
-            .padding(12)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-            .woodCard(highlight: chosen ? UITheme.coin : nil)
+            .frame(width: 122, height: 152)
+            .padding(8)
+            .woodCard(highlight: selected ? UITheme.coin : nil)
         }
         .buttonStyle(.plain)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(CampaignTexts.race(race)). \(CampaignTexts.raceDetail(race))")
-        .accessibilityAddTraits(chosen ? [.isButton, .isSelected] : .isButton)
-        .accessibilityIdentifier("setup.race.\(race.rawValue)")
+        .accessibilityLabel("\(hero.name), \(hero.title), " + (unlocked
+            ? "freigeschaltet"
+            : "gesperrte Vorschau, noch \(max(0, hero.unlockStars - totalStars)) Sterne"))
+        .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
+        .accessibilityIdentifier("setup.hero.\(hero.id.rawValue)")
     }
 }

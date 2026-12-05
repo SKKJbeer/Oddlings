@@ -39,18 +39,17 @@ final class AppFlow {
     var race: Race? { avatar?.race }
     /// Ein Sieg hat einen neuen Rang gebracht, und das Avatar-Menü war seitdem
     /// nicht offen. Das Schild weist darauf hin. Gilt nur bis zum Neustart.
-    private(set) var newTalentWaiting = false
-    /// Werte der Völker. Die Kerntests laden dieselbe Datei und fangen einen
-    /// Fehler vor der Auslieferung; fehlt sie trotzdem, spielt die Mission ohne Volk.
+    /// Heldenkatalog mit festen Identitäten, Freischaltung und Fähigkeitspfaden.
+    let heroes: HeroTable?
+    /// Legacy-Balance: passive Volksboni bleiben auch bei festen Helden erhalten.
     let races: RaceTable?
-    /// Ausrüstung (R-7a). Fehlt die Datei, spielt jede Mission ohne Ausrüstung.
-    let equipment: EquipmentTable?
-    /// Ein Sieg hat ein Stück gebracht, und das Avatar-Menü war seitdem nicht offen.
-    private(set) var newEquipmentWaiting = false
-    /// Welcher Abschnitt des Avatar-Menüs beim Öffnen vorn liegt.
-    private(set) var avatarSection: AvatarSection = .talents
+    /// Ein Sieg hat seit dem letzten Öffnen einen neuen Helden freigeschaltet.
+    private(set) var newHeroWaiting = false
+    /// Nur zur Abwärtskompatibilität mit alten Speicherdaten; im Spiel nicht mehr sichtbar.
+    /// Welcher Abschnitt des Heldenmenüs beim Öffnen vorn liegt.
+    private(set) var avatarSection: AvatarSection = .heroes
 
-    enum AvatarSection: Equatable { case appearance, talents, equipment, forge }
+    enum AvatarSection: Equatable { case heroes, skills }
 
     /// Wie die Schlacht beginnt, die beim Start der App aus dem Spielstand kommt
     /// (P2-2, D-074). `state` fehlt, wenn die Mission neu beginnen muss.
@@ -87,16 +86,16 @@ final class AppFlow {
         progress = loadedSave.progress
         avatar = loadedSave.avatar
         do {
+            heroes = try HeroTable.bundled(campaign: campaign)
+        } catch {
+            heroes = nil
+            Self.log.error("Helden nicht geladen: \(String(describing: error), privacy: .public)")
+        }
+        do {
             races = try RaceTable.bundled()
         } catch {
             races = nil
-            Self.log.error("Völker nicht geladen: \(String(describing: error), privacy: .public)")
-        }
-        do {
-            equipment = try EquipmentTable.bundled(campaign: campaign)
-        } catch {
-            equipment = nil
-            Self.log.error("Ausrüstung nicht geladen: \(String(describing: error), privacy: .public)")
+            Self.log.error("Völkerboni nicht geladen: \(String(describing: error), privacy: .public)")
         }
         selectedNode = campaign.continueNode(progress: loadedSave.progress)?.id ?? campaign.nodes.first?.id ?? ""
         self.screen = screen
@@ -204,19 +203,27 @@ final class AppFlow {
     /// falls eins gewählt ist. Die Simulation bekommt eine fertige Konfiguration
     /// und kennt weder Völker noch Stufen.
     func battleMission(for nodeID: String) -> BalanceConfig? {
-        guard let base = mission(for: nodeID), let mission = base.stage(stage) else { return nil }
-        guard let race, let config = races?[race] else { return mission }
-        return mission.applying(config, talents: talents, equipment: equippedPieces)
+        guard let base = mission(for: nodeID), var mission = base.stage(stage) else { return nil }
+        if let race, let raceConfig = races?[race] {
+            // Der volksweite passive Bonus bleibt (z. B. Zwergen-Wachturm).
+            mission = mission.applying(raceConfig)
+        }
+        guard let hero = selectedHero else { return mission }
+        // Die individuelle aktive Fähigkeit kommt vom festen Helden und seiner
+        // gespeicherten Meisterschaft – nie aus frei wählbaren kosmetischen Slots.
+        return mission.applying(hero: hero, progress: avatar?.heroProgress ?? [])
     }
 
     // MARK: Avatar
 
-    /// Legt den Avatar an, genau einmal: Danach ist das Volk gesetzt (D-063).
-    /// Ein Wechsel kommt erst mit einer Spielwährung, über die Steffen noch
-    /// entscheidet. Vom Aufbau aus geht es zur Karte.
+    /// Der erste Held wird fest gewählt: Brokk oder Lyra. Namen, Porträt und
+    /// Klasse kommen immer aus der unveränderlichen Heldendefinition.
     @discardableResult
-    func createAvatar(race: Race, name: String, portrait: String) -> Bool {
-        guard avatar == nil, let created = Avatar(race: race, name: name, portrait: portrait) else { return false }
+    func createAvatar(heroID: HeroID) -> Bool {
+        guard avatar == nil,
+              let heroes,
+              heroes.isUnlocked(heroID, stars: progress.totalStars) else { return false }
+        let created = Avatar(heroID: heroID)
         avatar = created
         save.avatar = created
         persist()
@@ -224,192 +231,76 @@ final class AppFlow {
         return true
     }
 
-    /// Ändert nur das Porträt innerhalb des bereits gewählten Volks.
-    /// Kosmetik bleibt ohne Einfluss auf Kampfwerte und wird im Spielstand gespeichert.
+    /// Kompatibilität für Debug-Starts und alte UI-Testhelfer; die Eingaben
+    /// Name und Portrait können keine eigene Figur mehr erzeugen.
     @discardableResult
-    func choosePortrait(_ id: String) -> Bool {
-        guard let current = avatar,
-              Avatar.isValidPortrait(id),
-              AvatarPortraits.of(current.race).contains(where: { $0.id == id }),
-              let portraitChanged = Avatar(race: current.race, name: current.name, portrait: id) else {
-            return false
+    func createAvatar(race: Race, name: String, portrait: String) -> Bool {
+        createAvatar(heroID: HeroID.legacy(race: race, portrait: portrait))
+    }
+
+    var selectedHero: HeroDefinition? { avatar.flatMap { heroes?.hero($0.heroID) } }
+
+    var allHeroes: [HeroDefinition] { heroes?.heroes ?? [] }
+
+    func isHeroUnlocked(_ id: HeroID) -> Bool {
+        if avatar?.unlockedHeroes.contains(id) == true { return true }
+        return heroes?.isUnlocked(id, stars: progress.totalStars) ?? (id == .brokk || id == .lyra)
+    }
+
+    /// Auswahl eines bereits freigeschalteten Helden. Der Fortschritt aller
+    /// Figuren bleibt erhalten; ein Heldenwechsel setzt keine Skill-Stufe zurück.
+    @discardableResult
+    func chooseHero(_ id: HeroID) -> Bool {
+        guard var current = avatar, isHeroUnlocked(id), let definition = heroes?.hero(id) else { return false }
+        if current.heroID == id { return true }
+        var changed = Avatar(heroID: definition.id)
+        changed.masteryPoints = current.masteryPoints
+        changed.heroProgress = current.heroProgress
+        changed.unlockedHeroes = HeroID.allCases.filter {
+            current.unlockedHeroes.contains($0) || $0 == id
         }
-        var changed = portraitChanged
+        // Legacy-Felder bleiben nur lesbar, sie haben keine Wirkung mehr.
         changed.talents = current.talents
         changed.equipment = current.equipment
         changed.forge = current.forge
         changed.appearance = current.appearance
-        avatar = changed
-        save.avatar = changed
+        current = changed
+        avatar = current
+        save.avatar = current
         persist()
         return true
     }
 
+    var masteryPoints: Int { avatar?.masteryPoints ?? 0 }
 
-    /// Kosmetik wird ausschließlich über den Kampagnenfortschritt freigeschaltet.
-    var cosmeticItems: [AvatarCosmetic] {
-        guard let avatar else { return [] }
-        return AvatarCosmetics.forRace(avatar.race)
+    func heroSkillLevel(_ skillID: String, for heroID: HeroID) -> Int {
+        guard let heroes, let avatar else { return 1 }
+        return heroes.level(of: skillID, for: heroID, in: avatar.heroProgress)
     }
 
-    func isCosmeticUnlocked(_ item: AvatarCosmetic) -> Bool {
-        progress.totalStars >= item.unlockStars
-    }
-
-    func equippedCosmetic(in slot: AvatarCosmeticSlot) -> String? {
-        guard let appearance = avatar?.appearance else { return nil }
-        return switch slot {
-        case .hair: appearance.hair
-        case .headwear: appearance.headwear
-        case .armor: appearance.armor
-        case .emblem: appearance.emblem
-        case .background: appearance.background
-        }
-    }
-
-    /// Legt nur bereits freigeschaltete Kosmetik an. Kein Einfluss auf die Simulation.
-    @discardableResult
-    func equipCosmetic(_ id: String, in slot: AvatarCosmeticSlot) -> Bool {
-        guard var changed = avatar,
-              let item = cosmeticItems.first(where: { $0.id == id && $0.slot == slot }),
-              isCosmeticUnlocked(item) else { return false }
-        switch slot {
-        case .hair: changed.appearance.hair = id
-        case .headwear: changed.appearance.headwear = id
-        case .armor: changed.appearance.armor = id
-        case .emblem: changed.appearance.emblem = id
-        case .background: changed.appearance.background = id
-        }
-        avatar = changed
-        save.avatar = changed
-        persist()
-        return true
+    func heroSkillCost(_ skillID: String, for heroID: HeroID) -> Int? {
+        guard let heroes, let avatar else { return nil }
+        return heroes.costToUpgrade(skillID: skillID, for: heroID, in: avatar.heroProgress)
     }
 
     @discardableResult
-    func clearCosmetic(_ slot: AvatarCosmeticSlot) -> Bool {
-        guard var changed = avatar else { return false }
-        switch slot {
-        case .hair: changed.appearance.hair = nil
-        case .headwear: changed.appearance.headwear = nil
-        case .armor: changed.appearance.armor = nil
-        case .emblem: changed.appearance.emblem = nil
-        case .background: changed.appearance.background = nil
-        }
+    func upgradeHeroSkill(_ skillID: String, for heroID: HeroID) -> Bool {
+        guard var changed = avatar, let heroes else { return false }
+        let unlockStars = changed.unlockedHeroes.contains(heroID)
+            ? max(progress.totalStars, heroes.hero(heroID)?.unlockStars ?? 0)
+            : progress.totalStars
+        guard heroes.upgrade(skillID: skillID, for: heroID, stars: unlockStars,
+                             points: &changed.masteryPoints, progress: &changed.heroProgress) else { return false }
         avatar = changed
         save.avatar = changed
         persist()
         return true
     }
 
-    // MARK: Rang und Talente (R-6, D-064)
-
-    /// Aus den besten Sternen je Mission: sinkt nie und lässt sich nicht doppelt verdienen.
+    /// Rang bleibt ein Kampagnenwert und wird nicht pro Held verändert.
     var rank: Int { races?.rank(stars: progress.totalStars) ?? 1 }
 
-    /// Sterne, ab denen der jetzige Rang gilt; für den Fortschrittsbalken.
-    var rankFloorStars: Int { races?.rankStars?.last { $0 <= progress.totalStars } ?? 0 }
-
-    /// Sterne für den nächsten Rang, `nil` auf dem höchsten.
-    var nextRankStars: Int? { races?.rankStars?.first { $0 > progress.totalStars } }
-
-    var talentRows: [TalentRow] { race.flatMap { races?[$0]?.talents } ?? [] }
-
-    var unlockedTalentRows: Int { min(AvatarRank.unlockedRows(rank: rank), talentRows.count) }
-
-    /// Die Wahl, die in der Mission gilt.
-    var talents: [TalentSide] {
-        AvatarRank.effective(avatar?.talents ?? [], unlockedRows: unlockedTalentRows, rows: talentRows.count)
-    }
-
-    /// Umstellen kostet nichts (D-064) und gilt ab der nächsten Mission.
-    /// Eine gesperrte Reihe lässt sich nicht wählen.
-    @discardableResult
-    func chooseTalent(row: Int, side: TalentSide) -> Bool {
-        guard var changed = avatar, row >= 0, row < unlockedTalentRows else { return false }
-        var sides = talents
-        sides[row] = side
-        changed.talents = sides
-        avatar = changed
-        save.avatar = changed
-        persist()
-        return true
-    }
-
-    // MARK: Ausrüstung (R-7a, D-066, D-070)
-
-    /// Was in der Mission gilt: nur Stücke, die es gibt und die erhalten sind.
-    var equippedPieces: [EquipmentPiece] {
-        guard let avatar, let equipment else { return [] }
-        return equipment.effective(avatar.equipment, progress: progress, forge: avatar.forge)
-    }
-
-    /// Hinweis am Avatarschild; das neue Talent geht vor.
-    var avatarNews: String? {
-        newTalentWaiting ? AvatarTexts.newTalent : newEquipmentWaiting ? AvatarTexts.newEquipment : nil
-    }
-
-    func owns(_ id: String) -> Bool { equipment?.owns(id, progress: progress) ?? false }
-
-    func isEquipped(_ id: String) -> Bool { equippedPieces.contains { $0.id == id } }
-
-    private var ownedIDs: [String] { equipment?.pieces.map(\.id).filter(owns) ?? [] }
-
-    /// Anlegen kostet nichts und gilt ab der nächsten Mission. `nil` legt ab.
-    /// Ein Stück, das noch nicht erhalten ist, lässt sich nicht anlegen.
-    @discardableResult
-    func equip(_ id: String?, in slot: EquipmentSlot) -> Bool {
-        guard var changed = avatar else { return false }
-        if let id {
-            guard let piece = equipment?.piece(id), piece.slot == slot, owns(id) else { return false }
-        }
-        changed.equipment[slot] = id
-        avatar = changed
-        save.avatar = changed
-        persist()
-        return true
-    }
-
-    /// Neu erhaltene Stücke wandern auf einen freien Platz, damit eine
-    /// Belohnung sofort wirkt; ein belegter Platz bleibt, wie er ist.
-    private func receive(_ ids: [String]) {
-        guard !ids.isEmpty, var changed = avatar, let equipment else { return }
-        newEquipmentWaiting = true
-        for id in ids {
-            guard let piece = equipment.piece(id), changed.equipment[piece.slot] == nil else { continue }
-            changed.equipment[piece.slot] = id
-        }
-        avatar = changed
-        save.avatar = changed
-    }
-
-    // MARK: Schmiede (R-7b, D-070)
-
-    var ore: Int { avatar?.forge.ore ?? 0 }
-
-    /// Ohne Schmiedewerte gibt es den Reiter nicht.
-    var hasForge: Bool { equipment?.forge != nil }
-
-    func level(of id: String) -> Int {
-        guard let avatar, let equipment else { return 1 }
-        return equipment.level(of: id, in: avatar.forge)
-    }
-
-    func upgradeCost(of id: String) -> Int? {
-        guard let avatar, let equipment else { return nil }
-        return equipment.upgradeCost(of: id, in: avatar.forge)
-    }
-
-    /// Eine Stufe schmieden; gilt ab der nächsten Mission wie das Anlegen.
-    @discardableResult
-    func forge(_ id: String) -> Bool {
-        guard var changed = avatar, let equipment,
-              equipment.upgrade(id, in: &changed.forge, progress: progress) else { return false }
-        avatar = changed
-        save.avatar = changed
-        persist()
-        return true
-    }
+    var avatarNews: String? { newHeroWaiting ? AvatarTexts.newHero : nil }
 
     /// Wohin „Zurück“ im Avatar-Menü führt: dorthin, wo es geöffnet wurde.
     private(set) var avatarReturn: Screen = .menu
@@ -418,9 +309,8 @@ final class AppFlow {
     func openAvatar() {
         guard avatar != nil, screen == .menu || screen == .map else { return }
         avatarReturn = screen
-        avatarSection = newEquipmentWaiting && !newTalentWaiting ? .equipment : .talents
-        newTalentWaiting = false
-        newEquipmentWaiting = false
+        avatarSection = newHeroWaiting ? .heroes : .skills
+        newHeroWaiting = false
         screen = .avatar
     }
 
@@ -431,11 +321,10 @@ final class AppFlow {
 
     // MARK: Ergebnis
 
-    /// Erz aus dem letzten Ergebnis, für die Ergebnistafel.
-    private(set) var lastOre = 0
+    /// Meisterschaftsfunken aus dem letzten Ergebnis, für die Ergebnistafel.
+    private(set) var lastMasteryPoints = 0
 
-    /// Zeile der Ergebnistafel, `nil` ohne Erz.
-    var lastReward: String? { lastOre > 0 ? AvatarTexts.oreGain(lastOre) : nil }
+    var lastReward: String? { lastMasteryPoints > 0 ? AvatarTexts.masteryGain(lastMasteryPoints) : nil }
 
     /// Gespeichert wird hier, beim Ergebnis, nicht beim Verlassen der App: Beendet
     /// das System die App danach, ist der Sieg trotzdem da.
@@ -450,24 +339,34 @@ final class AppFlow {
         let hadBattle = save.battle != nil
         save.battle = nil
         resume = nil
-        // Erz gibt auch der wiederholte Sieg, deshalb vor dem Vergleich der Sterne.
-        lastOre = 0
-        if var changed = avatar, let equipment {
-            lastOre = equipment.credit(won: outcome == .won, starsBefore: progress.stars(for: nodeID),
-                                       starsAfter: normalAfter, to: &changed.forge)
-            if lastOre > 0 {
+        // Meisterschaftsfunken kommen für jeden Sieg; neue Sterne geben extra.
+        lastMasteryPoints = 0
+        if var changed = avatar, let heroes {
+            let beforePoints = changed.masteryPoints
+            heroes.credit(won: outcome == .won, starsBefore: progress.stars(for: nodeID),
+                          starsAfter: normalAfter, points: &changed.masteryPoints)
+            lastMasteryPoints = changed.masteryPoints - beforePoints
+            if lastMasteryPoints > 0 {
                 avatar = changed
                 save.avatar = changed
             }
         }
         guard next != progress else {
-            if lastOre > 0 || hadBattle { persist() }
+            if lastMasteryPoints > 0 || hadBattle { persist() }
             return stars
         }
-        let before = rank, ownedBefore = ownedIDs
+        let alreadyOwned = Set(avatar?.unlockedHeroes ?? [])
+        let unlockedBefore = Set(heroes?.unlocked(stars: progress.totalStars).map(\.id) ?? []).union(alreadyOwned)
         progress = next
-        if rank > before, unlockedTalentRows > 0 { newTalentWaiting = true }
-        receive(ownedIDs.filter { !ownedBefore.contains($0) })
+        let unlockedAfter = Set(heroes?.unlocked(stars: progress.totalStars).map(\.id) ?? []).union(alreadyOwned)
+        if !unlockedAfter.subtracting(unlockedBefore).isEmpty { newHeroWaiting = true }
+        // Freigeschaltete Helden werden als Besitz gespeichert. Eine spätere
+        // Änderung der Sternkosten nimmt dem Spieler keine bereits verdiente Figur.
+        if var changed = avatar {
+            changed.unlockedHeroes = HeroID.allCases.filter { unlockedAfter.contains($0) }
+            avatar = changed
+            save.avatar = changed
+        }
         justImproved = nodeID
         save.progress = next
         persist()
@@ -494,14 +393,15 @@ final class AppFlow {
         persist()
     }
 
-    /// `--e2e-erz N`: Erz für den Schmiede-Test, ohne erst Missionen zu spielen.
+    /// --e2e-erz N: Meisterschaftsfunken für Heldentests.
     func seedOreForTests(_ amount: Int) {
-        guard var changed = avatar, let equipment, let forge = equipment.forge else { return }
-        changed.forge = ForgeState(ore: min(amount, forge.maxOre), levels: changed.forge.levels)
+        guard var changed = avatar else { return }
+        changed.masteryPoints = min(heroes?.maxPoints ?? 9_999, max(0, amount))
         avatar = changed
         save.avatar = changed
         persist()
     }
+
     #endif
 
     private func persist() {

@@ -72,7 +72,7 @@ final class SaveStoreTests: XCTestCase {
     func testNewerSchemaIsNeitherReadNorOverwritten() throws {
         let store = SaveStore(directory: directory)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        let newer = Data(#"{"schemaVersion":7,"progress":{"records":[]}}"#.utf8)
+        let newer = Data(#"{"schemaVersion":8,"progress":{"records":[]}}"#.utf8)
         try newer.write(to: store.primaryURL)
         let loaded = store.load(campaign: campaign)
         XCTAssertEqual(loaded.source, .fresh)

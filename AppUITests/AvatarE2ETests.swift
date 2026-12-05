@@ -1,9 +1,8 @@
 import OddlingsCore
 import XCTest
 
-/// Avatar-Aufbau (R-5, r-5-avatar.md): beim ersten „Spielen“ Volk, Porträt und
-/// Name wählen, danach ist das Volk gesetzt, prägt jede Mission und übersteht
-/// den Neustart der App.
+/// Helden-Sammlung AV-3: feste Figuren, Stern-Freischaltungen und individuelle
+/// Meisterschaft. Keine veränderbaren Namen, Völker, Porträts oder Ausrüstung.
 final class AvatarE2ETests: XCTestCase {
     override func setUp() { continueAfterFailure = false }
 
@@ -15,70 +14,78 @@ final class AvatarE2ETests: XCTestCase {
     }
 
     @MainActor
-    func testAvatarIsBuiltOnceAndSurvivesRelaunch() throws {
-        let e2e = try E2EApp(["--e2e-erste-welle", E2EApp.wavesOnHold], storage: "avatar")
-        XCTAssertFalse(e2e.app.buttons["menu.avatar"].exists, "vor dem Aufbau kein Avatarschild")
-        tapPlay(e2e)
-        XCTAssertTrue(e2e.setup.waitForExistence(timeout: 5), "ohne Avatar erst der Aufbau")
-        XCTAssertFalse(e2e.mapStart.exists)
-        XCTAssertFalse(e2e.setupConfirm.isEnabled, "erst ein Volk wählen")
-
-        e2e.setupRace(.elves).tap()
-        XCTAssertTrue(e2e.setupRace(.elves).isSelected)
-        XCTAssertFalse(e2e.setupRace(.dwarves).isSelected)
-        let suggested = e2e.setupName.placeholderValue ?? ""
-        XCTAssertNotNil(Avatar.validName(suggested), "ein Vorschlag steht schon im Feld: \(suggested)")
-        XCTAssertTrue(e2e.setupPortrait("elf-1").isSelected, "das erste Porträt des Volks ist vorgewählt")
-        XCTAssertFalse(e2e.setupPortrait("dwarf-1").exists, "nur Porträts des gewählten Volks")
-        XCTAssertTrue(e2e.setupConfirm.isEnabled)
-        e2e.setupPortrait("elf-2").tap()
-        XCTAssertTrue(e2e.setupPortrait("elf-2").isSelected)
-        XCTAssertFalse(e2e.setupPortrait("elf-1").isSelected)
-
-        // Nur Leerzeichen sind kein Name; Tippen ersetzt den Vorschlag ganz.
-        e2e.setupName.tap()
-        e2e.setupName.typeText("   ")
-        XCTAssertFalse(e2e.setupConfirm.isEnabled, "nur Leerzeichen sind kein Name")
-        e2e.setupName.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 3) + "Lyra\n")
-        XCTAssertEqual(e2e.setupName.value as? String, "Lyra")
-        e2e.screenshot("6-avatar", in: self)
-        e2e.setupConfirm.tap()
-
-        XCTAssertTrue(e2e.mapStart.waitForExistence(timeout: 5), "nach dem Aufbau die Karte")
-        XCTAssertEqual(e2e.mapAvatar.label, "Lyra, Elfen, Rang I")
-        XCTAssertTrue(e2e.raceDetail.contains("Mondmal"), e2e.raceDetail)
-        XCTAssertFalse(e2e.app.buttons["map.race.dwarves"].exists, "auf der Tafel gibt es keine Volkswahl mehr")
-        e2e.mapBack.tap()
-        XCTAssertTrue(e2e.app.buttons["menu.avatar"].waitForExistence(timeout: 5),
-                      "das Schild steht sofort im Hauptmenü")
-        tapPlay(e2e)
-        XCTAssertTrue(e2e.mapStart.waitForExistence(timeout: 5), "kein zweiter Aufbau")
-        e2e.mapStart.tap()
-        e2e.waitForBoard()
-        XCTAssertTrue(e2e.ability.waitForExistence(timeout: 5))
-        XCTAssertEqual(e2e.ability.label, "Mondmal")
-
-        e2e.app.terminate()
-        let again = try E2EApp(storage: "avatar", fresh: false)
-        let badge = again.app.buttons["menu.avatar"]
-        XCTAssertTrue(again.app.buttons["menu.play"].waitForExistence(timeout: 15))
-        again.screenshot("7-hauptmenue-avatar", in: self)
-        if !badge.waitForExistence(timeout: 5) { print(again.app.debugDescription) }
-        XCTAssertTrue(badge.exists, "Avatarschild im Hauptmenü")
-        XCTAssertEqual(badge.label, "Lyra, Elfen, Rang I")
-        tapPlay(again)
-        XCTAssertTrue(again.mapStart.waitForExistence(timeout: 5), "kein zweiter Aufbau")
-        XCTAssertFalse(again.setup.exists)
-        XCTAssertEqual(again.mapAvatar.label, "Lyra, Elfen, Rang I", "Name und Volk stehen im Spielstand")
+    private func element(_ id: String, in e2e: E2EApp) -> XCUIElement {
+        e2e.app.descendants(matching: .any).matching(identifier: id).firstMatch
     }
 
-    /// D-062: Ein Zwerg zahlt für den Wachturm weniger, sichtbar im Ring und
-    /// an der Kasse, und wirkt das Bollwerk.
     @MainActor
-    func testDwarfAvatarGetsItsPriceAndAbility() throws {
-        let e2e = try E2EApp(["--play", "--e2e-erste-welle", E2EApp.wavesOnHold, "--e2e-abklingzeit", E2EApp.abilityOnHold],
-                             avatar: .dwarves)
+    private func waitSelected(_ element: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
+        let selected = NSPredicate(format: "isSelected == true")
+        expectation(for: selected, evaluatedWith: element)
+        waitForExpectations(timeout: 5)
+        XCTAssertTrue(element.isSelected, element.identifier, file: file, line: line)
+    }
+
+    /// Die Erstwahl bietet nur zwei Starthelden. Name, Volk und Porträt sind
+    /// durch den Katalog vorgegeben und die gewählte Figur bleibt gespeichert.
+    @MainActor
+    func testFixedHeroChosenOnceAndSurvivesRelaunch() throws {
+        let e2e = try E2EApp(["--e2e-erste-welle", E2EApp.wavesOnHold], storage: "helden-start")
+        XCTAssertFalse(e2e.app.buttons["menu.avatar"].exists, "vor der Heldenwahl kein Heldenschild")
+        tapPlay(e2e)
+        XCTAssertTrue(e2e.setup.waitForExistence(timeout: 5))
+        XCTAssertFalse(e2e.mapStart.exists)
+
+        let brokk = e2e.app.buttons["setup.hero.brokk"]
+        let lyra = e2e.app.buttons["setup.hero.lyra"]
+        let thora = e2e.app.buttons["setup.hero.thora"]
+        XCTAssertTrue(brokk.waitForExistence(timeout: 5))
+        XCTAssertTrue(lyra.exists)
+        XCTAssertTrue(thora.exists, "gesperrte Figuren sind als Ziel sichtbar")
+        XCTAssertTrue(brokk.isEnabled)
+        XCTAssertTrue(lyra.isEnabled)
+        XCTAssertTrue(thora.isEnabled, "gesperrte Helden können angesehen werden")
+        thora.tap()
+        let previewAbility = element("setup.hero.ability.name", in: e2e)
+        XCTAssertTrue(previewAbility.waitForExistence(timeout: 5))
+        XCTAssertEqual(previewAbility.label, "Ambossregen")
+        XCTAssertFalse(e2e.setupConfirm.isEnabled, "die Vorschau schaltet Thora nicht frei")
+        XCTAssertFalse(e2e.app.textFields["setup.name"].exists, "keine Namensbearbeitung")
+        XCTAssertFalse(e2e.app.buttons["setup.race.dwarves"].exists, "kein frei wählbares Volk")
+        XCTAssertFalse(e2e.app.buttons["setup.portrait.elf-2"].exists, "kein austauschbares Porträt")
+
+        lyra.tap()
+        waitSelected(lyra)
+        XCTAssertTrue(e2e.setupConfirm.isEnabled)
+        e2e.setupConfirm.tap()
+        XCTAssertTrue(e2e.mapStart.waitForExistence(timeout: 5))
+        XCTAssertEqual(e2e.mapAvatar.label, "Lyra, Waldläuferin, Rang I")
+        e2e.mapStart.tap()
         e2e.waitForBoard()
+        XCTAssertEqual(e2e.ability.label, "Mondpfeil")
+
+        e2e.app.terminate()
+        let again = try E2EApp(storage: "helden-start", fresh: false)
+        let badge = again.app.buttons["menu.avatar"]
+        XCTAssertTrue(badge.waitForExistence(timeout: 15))
+        XCTAssertEqual(badge.label, "Lyra, Waldläuferin, Rang I")
+        badge.tap()
+        XCTAssertTrue(again.app.otherElements["avatar.screen"].waitForExistence(timeout: 5))
+        again.app.buttons["avatar.tab.heroes"].tap()
+        XCTAssertTrue(again.app.buttons["hero.card.lyra"].isSelected)
+        XCTAssertFalse(again.app.buttons["avatar.tab.appearance"].exists)
+        XCTAssertFalse(again.app.buttons["avatar.tab.equipment"].exists)
+    }
+
+    /// Der Zwergenbonus bleibt passiv aktiv, aber die benannte Fähigkeit kommt
+    /// vom gewählten Helden und nicht mehr allgemein vom Volk.
+    @MainActor
+    func testDwarfHeroKeepsRacePassiveAndOwnAbility() throws {
+        let e2e = try E2EApp(["--play", "--e2e-erste-welle", E2EApp.wavesOnHold],
+                             storage: "brokk-kampf", avatar: .dwarves)
+        e2e.waitForBoard()
+        XCTAssertEqual(e2e.ability.label, "Bollwerk der Ahnen")
+
         let dwarves = e2e.config.applying(try XCTUnwrap(try RaceTable.bundled()[.dwarves]))
         let price = try XCTUnwrap(dwarves.towers[.watch]?.cost)
         XCTAssertLessThan(price, e2e.cost(.watch))
@@ -88,243 +95,189 @@ final class AvatarE2ETests: XCTestCase {
         XCTAssertTrue(e2e.build(.watch).waitForExistence(timeout: 5))
         XCTAssertTrue(e2e.build(.watch).label.contains("\(price)"), e2e.build(.watch).label)
         e2e.build(.watch).tap()
-        // Vorschau abwarten wie in `E2EApp.build(_:at:)`, sonst geht das zweite Tippen verloren.
-        XCTAssertTrue(e2e.app.staticTexts["panel.title"].waitForExistence(timeout: 5), "Vorschau erscheint")
+        XCTAssertTrue(e2e.app.staticTexts["panel.title"].waitForExistence(timeout: 5))
         e2e.build(.watch).tap()
-        e2e.waitFor(e2e.gold, toBe: gold - price, "der Zwergenpreis wird abgebucht")
-        XCTAssertTrue(e2e.ability.waitForExistence(timeout: 5))
-        XCTAssertEqual(e2e.ability.label, "Bollwerk")
-        XCTAssertEqual(e2e.abilityState, "bereit")
-        e2e.ability.tap()
-        e2e.tap(e2e.map.path.position(at: e2e.map.path.length / 3))
-        let charging = NSPredicate(format: "value BEGINSWITH %@", "lädt")
-        expectation(for: charging, evaluatedWith: e2e.ability)
-        waitForExpectations(timeout: 5)
+        e2e.waitFor(e2e.gold, toBe: gold - price, "der passive Zwergenbonus gilt weiter")
     }
 
-    /// R-6: Drei Sterne liegen schon (Testschalter), ein Sieg mit drei weiteren
-    /// hebt auf Rang II. Das Schild meldet das neue Talent, das Avatar-Menü zeigt
-    /// die freie und die gesperrten Reihen, die Wahl übersteht den Neustart, und
-    /// nichts im Menü liegt übereinander.
+    /// Sterne schalten Thora und Durin frei. Der Wechsel wird im Spielstand
+    /// gespeichert, die übrigen Charaktere bleiben als langfristige Ziele sichtbar.
     @MainActor
-    func testRankUnlocksATalentThatSurvivesRelaunch() throws {
-        let e2e = try E2EApp(["--e2e-zeitraffer", E2EApp.fastForward, "--e2e-mitspieler", "--e2e-volle-sterne", "m2"],
-                             storage: "rang", avatar: .elves)
-        let resume = e2e.app.buttons["menu.continue"]
-        XCTAssertTrue(resume.waitForExistence(timeout: 15))
-        XCTAssertEqual(e2e.app.buttons["menu.avatar"].label, "Test, Elfen, Rang I")
-        resume.tap()
-        e2e.waitForBoard()
-        XCTAssertTrue(e2e.result.waitForExistence(timeout: 180), "Mission endet")
-        XCTAssertEqual(e2e.result.label, "Sieg")
-        e2e.app.buttons["result.back"].tap()
-        XCTAssertTrue(e2e.mapStart.waitForExistence(timeout: 5))
-        guard e2e.nodeState("m1").hasPrefix("gewonnen, 3") else {
-            // Der Mitspieler gewinnt Mission 1 bisher immer ohne Verlust; ohne
-            // drei Sterne gäbe es hier keinen neuen Rang zu prüfen.
-            return XCTFail("drei Sterne erwartet: \(e2e.nodeState("m1"))")
-        }
-        XCTAssertEqual(e2e.mapAvatar.label, "Test, Elfen, Rang II")
-        XCTAssertEqual(e2e.mapAvatar.value as? String, "Neues Talent")
-
-        e2e.mapAvatar.tap()
-        let screen = e2e.app.otherElements["avatar.screen"]
-        XCTAssertTrue(screen.waitForExistence(timeout: 5))
-        XCTAssertEqual(e2e.app.staticTexts["avatar.rank"].label, "Elfen · Rang II")
-        XCTAssertEqual(e2e.app.staticTexts["avatar.progress"].label, "6 von 12 Sternen bis Rang III")
-        let first = e2e.app.buttons["talent.0.a"], second = e2e.app.buttons["talent.0.b"]
-        XCTAssertTrue(first.isSelected, "eine neue Reihe steht auf A")
-        XCTAssertFalse(second.isSelected)
-        for row in 1...3 {
-            XCTAssertTrue(e2e.app.descendants(matching: .any)["talent.\(row).locked"].exists, "Reihe \(row + 1) ist gesperrt")
-        }
-        XCTAssertFalse(e2e.app.buttons["talent.1.a"].isEnabled)
-        e2e.screenshot("8-avatarmenue", in: self)
-        assertFits([e2e.app.buttons["avatar.back"], e2e.app.staticTexts["avatar.rank"],
-                    e2e.app.staticTexts["avatar.progress"], first, second,
-                    e2e.app.buttons["talent.1.a"], e2e.app.buttons["talent.1.b"]],
-                   in: e2e, hittable: false)
-        second.tap()
-        // Die Auswahl kommt einen Lauf der Oberfläche nach dem Tippen an; sofort
-        // gelesen, stand sie in einem CI-Lauf noch auf A (0.53.0).
-        expectation(for: NSPredicate(format: "isSelected == true"), evaluatedWith: second)
-        waitForExpectations(timeout: 5)
-        XCTAssertFalse(first.isSelected)
-        e2e.app.buttons["avatar.back"].tap()
-        XCTAssertTrue(e2e.mapStart.waitForExistence(timeout: 5), "zurück zur Karte")
-        XCTAssertNotEqual(e2e.mapAvatar.value as? String, "Neues Talent", "einmal angesehen, kein Hinweis mehr")
-
-        e2e.app.terminate()
-        let again = try E2EApp(storage: "rang", fresh: false)
-        let badge = again.app.buttons["menu.avatar"]
-        XCTAssertTrue(badge.waitForExistence(timeout: 15))
-        XCTAssertEqual(badge.label, "Test, Elfen, Rang II")
-        badge.tap()
-        XCTAssertTrue(again.app.otherElements["avatar.screen"].waitForExistence(timeout: 5))
-        XCTAssertTrue(again.app.buttons["talent.0.b"].isSelected, "die Wahl steht im Spielstand")
-        again.app.buttons["avatar.back"].tap()
-        XCTAssertTrue(badge.waitForExistence(timeout: 5), "zurück ins Hauptmenü")
-    }
-
-    /// R-7a: Drei Sterne in Mission 1 (Testschalter) geben drei Stücke. Der
-    /// Reiter „Ausrüstung“ zeigt alle Plätze, gesperrte Stücke mit ihrer Herkunft,
-    /// Anlegen und Ablegen per Tippen, und die Belegung übersteht den Neustart.
-    @MainActor
-    func testEquipmentIsChosenInTheAvatarMenuAndSurvivesRelaunch() throws {
-        let e2e = try E2EApp(["--e2e-volle-sterne", "m1"], storage: "ausruestung", avatar: .dwarves)
+    func testHeroesUnlockByStarsAndSelectionSurvivesRelaunch() throws {
+        let e2e = try E2EApp(["--e2e-volle-sterne", "m1"], storage: "helden-freischalten", avatar: .dwarves)
         let badge = e2e.app.buttons["menu.avatar"]
         XCTAssertTrue(badge.waitForExistence(timeout: 15))
         badge.tap()
-        XCTAssertTrue(e2e.app.otherElements["avatar.screen"].waitForExistence(timeout: 5))
-        let tab = e2e.app.buttons["avatar.tab.equipment"]
-        XCTAssertFalse(tab.isSelected, "die Talente liegen vorn")
-        tab.tap()
-        XCTAssertTrue(tab.isSelected)
-        let watch = e2e.app.buttons["equip.watch-banner"], storm = e2e.app.buttons["equip.storm-banner"]
-        let amulet = e2e.app.buttons["equip.swift-amulet"], seal = e2e.app.buttons["equip.purse-seal"]
-        XCTAssertTrue(watch.waitForExistence(timeout: 5))
-        XCTAssertTrue(watch.isEnabled, "drei Sterne in Mission 1 geben das Wachbanner")
-        XCTAssertFalse(watch.isSelected, "angelegt wird von Hand")
-        XCTAssertTrue(watch.label.contains("Reichweite"), watch.label)
-        XCTAssertFalse(storm.isEnabled, "das Sturmbanner braucht mehr Sterne")
-        XCTAssertTrue(amulet.isEnabled, "drei Sterne geben auch das Amulett")
-        XCTAssertTrue(storm.label.contains("9 ★"), storm.label)
-        watch.tap()
-        XCTAssertTrue(watch.isSelected)
-        seal.tap()
-        XCTAssertTrue(seal.isSelected)
-        seal.tap()
-        XCTAssertFalse(seal.isSelected, "nochmal tippen legt ab")
-        e2e.screenshot("9-ausruestung", in: self)
-        assertFits([e2e.app.buttons["avatar.back"], e2e.app.buttons["avatar.tab.talents"], tab,
-                    e2e.app.staticTexts["equip.slot.banner"], watch, storm],
-                   in: e2e, hittable: false)
-        e2e.app.buttons["avatar.back"].tap()
-
-        e2e.app.terminate()
-        let again = try E2EApp(storage: "ausruestung", fresh: false)
-        let againBadge = again.app.buttons["menu.avatar"]
-        XCTAssertTrue(againBadge.waitForExistence(timeout: 15))
-        againBadge.tap()
-        again.app.buttons["avatar.tab.equipment"].tap()
-        XCTAssertTrue(again.app.buttons["equip.watch-banner"].waitForExistence(timeout: 5))
-        XCTAssertTrue(again.app.buttons["equip.watch-banner"].isSelected, "die Belegung steht im Spielstand")
-        XCTAssertFalse(again.app.buttons["equip.purse-seal"].isSelected)
-    }
-
-    /// R-7b: Mit Erz aus dem Testschalter verbessert der Reiter „Schmiede“ ein
-    /// Stück. Der Knopf nennt den Preis, ist ohne genug Erz gesperrt, und Stufe
-    /// und Bestand überstehen den Neustart.
-    @MainActor
-    func testForgeUpgradesAPieceThatSurvivesRelaunch() throws {
-        let e2e = try E2EApp(["--e2e-volle-sterne", "m1", "--e2e-erz", "30"], storage: "schmiede", avatar: .dwarves)
-        let badge = e2e.app.buttons["menu.avatar"]
-        XCTAssertTrue(badge.waitForExistence(timeout: 15))
-        badge.tap()
-        let tab = e2e.app.buttons["avatar.tab.forge"]
+        let tab = e2e.app.buttons["avatar.tab.heroes"]
         XCTAssertTrue(tab.waitForExistence(timeout: 5))
         tab.tap()
         XCTAssertTrue(tab.isSelected)
-        let ore = element("forge.ore", in: e2e)
-        XCTAssertTrue(ore.waitForExistence(timeout: 5))
-        XCTAssertTrue(ore.label.contains("30 Erz"), ore.label)
-        let watch = e2e.app.buttons["forge.watch-banner"]
-        XCTAssertTrue(watch.waitForExistence(timeout: 5))
-        XCTAssertFalse(e2e.app.buttons["forge.storm-banner"].exists, "nur erhaltene Stücke stehen in der Schmiede")
-        XCTAssertTrue(watch.label.contains("Stufe II"), watch.label)
-        XCTAssertTrue(watch.label.contains("20 Erz"), watch.label)
-        XCTAssertTrue(watch.isEnabled)
-        let level = element("forge.watch-banner.level", in: e2e)
-        XCTAssertEqual(level.label, "Stufe I")
-        watch.tap()
-        XCTAssertTrue(ore.label.contains("10 Erz"), ore.label)
-        XCTAssertEqual(level.label, "Stufe II")
-        XCTAssertTrue(watch.label.contains("Stufe III"), watch.label)
-        XCTAssertFalse(watch.isEnabled, "für Stufe III reicht das Erz nicht")
-        e2e.screenshot("10-schmiede", in: self)
-        assertFits([e2e.app.buttons["avatar.back"], e2e.app.buttons["avatar.tab.talents"], tab, ore, watch],
-                   in: e2e, hittable: false)
+
+        let brokk = e2e.app.buttons["hero.card.brokk"]
+        let thora = e2e.app.buttons["hero.card.thora"]
+        let durin = e2e.app.buttons["hero.card.durin"]
+        let faelan = e2e.app.buttons["hero.card.faelan"]
+        let roster = e2e.app.scrollViews["hero.roster"]
+        XCTAssertTrue(brokk.waitForExistence(timeout: 5))
+        XCTAssertTrue(brokk.isSelected)
+        XCTAssertTrue(thora.isEnabled, "drei Sterne schalten Thora frei")
+        XCTAssertFalse(durin.isEnabled, "Durin braucht sechs Sterne")
+        XCTAssertTrue(durin.label.contains("Runenmal"), "gesperrter Held zeigt seine Signaturfähigkeit")
+
+        // Faelan liegt weiter unten im scrollbaren Raster. Auf kleinen iPhones
+        // wird die Karte erst nach dem Scrollen Teil des Accessibility-Snapshots.
+        XCTAssertTrue(roster.waitForExistence(timeout: 5))
+        roster.swipeUp()
+        XCTAssertTrue(faelan.waitForExistence(timeout: 5), "die Sammlung zeigt auch weiter unten gesperrte Helden")
+        XCTAssertFalse(faelan.isEnabled, "Faelan braucht zwölf Sterne")
+        roster.swipeDown()
+        XCTAssertTrue(thora.waitForExistence(timeout: 5))
+        thora.tap()
+        XCTAssertEqual(e2e.app.staticTexts["hero.ability.name"].label, "Ambossregen")
+        e2e.app.buttons["avatar.tab.heroes"].tap()
+        waitSelected(thora)
 
         e2e.app.terminate()
-        let again = try E2EApp(storage: "schmiede", fresh: false)
+        let again = try E2EApp(storage: "helden-freischalten", fresh: false)
+        let againBadge = again.app.buttons["menu.avatar"]
+        XCTAssertTrue(againBadge.waitForExistence(timeout: 15))
+        XCTAssertEqual(againBadge.label, "Thora, Schmiedin, Rang I")
+        againBadge.tap()
+        again.app.buttons["avatar.tab.heroes"].tap()
+        XCTAssertTrue(again.app.buttons["hero.card.thora"].waitForExistence(timeout: 5))
+        XCTAssertTrue(again.app.buttons["hero.card.thora"].isSelected)
+        XCTAssertTrue(again.app.buttons["hero.card.durin"].exists)
+        XCTAssertFalse(again.app.buttons["hero.card.durin"].isEnabled)
+    }
+
+    /// Ein Upgrade verändert den echten Schadenswert und übersteht das Beenden
+    /// der App. Die Anzeige nennt Stufe, nächsten Effekt und Funkenkosten.
+    @MainActor
+    func testHeroSkillUpgradeChangesAbilityAndSurvivesRelaunch() throws {
+        let e2e = try E2EApp(["--e2e-erz", "50"], storage: "brokk-meisterschaft", avatar: .dwarves)
+        let badge = e2e.app.buttons["menu.avatar"]
+        XCTAssertTrue(badge.waitForExistence(timeout: 15))
+        badge.tap()
+        let skillsTab = e2e.app.buttons["avatar.tab.skills"]
+        XCTAssertTrue(skillsTab.waitForExistence(timeout: 5))
+        skillsTab.tap()
+        XCTAssertTrue(skillsTab.isSelected)
+
+        let level = element("hero.skill.brokk-wall.level", in: e2e)
+        let upgrade = e2e.app.buttons["hero.skill.brokk-wall.upgrade"]
+        XCTAssertTrue(level.waitForExistence(timeout: 5))
+        XCTAssertEqual(level.label, "Stufe I")
+        XCTAssertTrue(upgrade.waitForExistence(timeout: 5))
+        XCTAssertTrue(upgrade.isEnabled)
+        upgrade.tap()
+        let levelTwo = NSPredicate(format: "label == %@", "Stufe II")
+        expectation(for: levelTwo, evaluatedWith: level)
+        waitForExpectations(timeout: 5)
+        XCTAssertEqual(element("hero.mastery.points", in: e2e).label, "38 Meisterschaftsfunken")
+
+        e2e.app.terminate()
+        let again = try E2EApp(storage: "brokk-meisterschaft", fresh: false)
         let againBadge = again.app.buttons["menu.avatar"]
         XCTAssertTrue(againBadge.waitForExistence(timeout: 15))
         againBadge.tap()
-        again.app.buttons["avatar.tab.forge"].tap()
-        let againLevel = element("forge.watch-banner.level", in: again)
-        XCTAssertTrue(againLevel.waitForExistence(timeout: 5))
-        XCTAssertEqual(againLevel.label, "Stufe II", "die Stufe steht im Spielstand")
-        XCTAssertTrue(element("forge.ore", in: again).label.contains("10 Erz"), "der Bestand auch")
-        again.app.buttons["avatar.tab.equipment"].tap()
-        let banner = again.app.buttons["equip.watch-banner"]
-        XCTAssertTrue(banner.waitForExistence(timeout: 5))
-        XCTAssertTrue(banner.label.contains("+3"), "die Ausrüstung zeigt den Bonus der Stufe: \(banner.label)")
+        again.app.buttons["avatar.tab.skills"].tap()
+        let persisted = element("hero.skill.brokk-wall.level", in: again)
+        XCTAssertTrue(persisted.waitForExistence(timeout: 5))
+        XCTAssertEqual(persisted.label, "Stufe II")
+        XCTAssertEqual(element("hero.mastery.points", in: again).label, "38 Meisterschaftsfunken")
     }
 
-    /// Die Garderobe wechselt nur das Porträt des gewählten Volks und speichert es.
+    /// Fortschritt ist pro Figur getrennt: Thoras Meisterschlag steigt, Brokks
+    /// Bollwerk bleibt auf Stufe I. Ein Heldenwechsel setzt keinen Skill zurück.
     @MainActor
-    func testAppearanceChangesPortraitAndSurvivesRelaunch() throws {
-        let e2e = try E2EApp(storage: "erscheinung", avatar: .dwarves)
+    func testSkillProgressIsIndependentForEachHero() throws {
+        let e2e = try E2EApp(["--e2e-volle-sterne", "m1", "--e2e-erz", "50"],
+                             storage: "getrennte-meisterschaft", avatar: .dwarves)
+        let badge = e2e.app.buttons["menu.avatar"]
+        XCTAssertTrue(badge.waitForExistence(timeout: 15))
+        badge.tap()
+        e2e.app.buttons["avatar.tab.heroes"].tap()
+        let thora = e2e.app.buttons["hero.card.thora"]
+        XCTAssertTrue(thora.waitForExistence(timeout: 5))
+        thora.tap()
+        XCTAssertTrue(e2e.app.staticTexts["hero.ability.name"].waitForExistence(timeout: 5))
+        XCTAssertEqual(e2e.app.staticTexts["hero.ability.name"].label, "Ambossregen")
+
+        let thoraLevel = element("hero.skill.thora-impact.level", in: e2e)
+        XCTAssertTrue(thoraLevel.waitForExistence(timeout: 5))
+        XCTAssertEqual(thoraLevel.label, "Stufe I")
+        e2e.app.buttons["hero.skill.thora-impact.upgrade"].tap()
+        expectation(for: NSPredicate(format: "label == %@", "Stufe II"), evaluatedWith: thoraLevel)
+        waitForExpectations(timeout: 5)
+
+        e2e.app.buttons["avatar.tab.heroes"].tap()
+        let brokk = e2e.app.buttons["hero.card.brokk"]
+        brokk.tap()
+        XCTAssertEqual(e2e.app.staticTexts["hero.ability.name"].label, "Bollwerk der Ahnen")
+        XCTAssertEqual(element("hero.skill.brokk-wall.level", in: e2e).label, "Stufe I")
+
+        e2e.app.buttons["avatar.tab.heroes"].tap()
+        thora.tap()
+        XCTAssertEqual(element("hero.skill.thora-impact.level", in: e2e).label, "Stufe II")
+    }
+
+    /// Die Heldenansicht bietet drei individuelle Fertigkeiten und keine
+    /// kosmetischen Slots, Ausrüstung oder Schmiede mehr.
+    @MainActor
+    func testHeroSkillTreeReplacesAvatarCustomization() throws {
+        let e2e = try E2EApp(storage: "heldenansicht", avatar: .dwarves)
         let badge = e2e.app.buttons["menu.avatar"]
         XCTAssertTrue(badge.waitForExistence(timeout: 15))
         badge.tap()
         XCTAssertTrue(e2e.app.otherElements["avatar.screen"].waitForExistence(timeout: 5))
-        let appearance = e2e.app.buttons["avatar.tab.appearance"]
-        XCTAssertTrue(appearance.waitForExistence(timeout: 5))
-        appearance.tap()
-        let first = e2e.app.buttons["appearance.portrait.dwarf-1"]
-        let second = e2e.app.buttons["appearance.portrait.dwarf-2"]
-        let third = e2e.app.buttons["appearance.portrait.dwarf-3"]
-        XCTAssertTrue(first.waitForExistence(timeout: 5))
-        XCTAssertTrue(first.isSelected)
-        XCTAssertTrue(second.exists)
-        XCTAssertTrue(third.exists)
-        XCTAssertFalse(e2e.app.buttons["appearance.portrait.elf-1"].exists, "nur Porträts des gewählten Volks")
-        second.tap()
-        XCTAssertTrue(second.isSelected)
-        XCTAssertFalse(first.isSelected)
-
-        let starterHair = e2e.app.buttons["appearance.cosmetic.copper-braid"]
-        let lockedCirclet = e2e.app.buttons["appearance.cosmetic.iron-circlet"]
-        XCTAssertTrue(starterHair.waitForExistence(timeout: 5))
-        XCTAssertTrue(lockedCirclet.exists)
-        XCTAssertFalse(lockedCirclet.isEnabled, "gesperrte Kosmetik ist nicht anlegbar")
-        starterHair.tap()
-        XCTAssertTrue(starterHair.isSelected, "die gewählte Frisur wird hervorgehoben")
-        e2e.screenshot("11-avatar-erscheinung", in: self)
-        e2e.app.buttons["avatar.back"].tap()
-
-        e2e.app.terminate()
-        let again = try E2EApp(storage: "erscheinung", fresh: false)
-        let againBadge = again.app.buttons["menu.avatar"]
-        XCTAssertTrue(againBadge.waitForExistence(timeout: 15))
-        againBadge.tap()
-        again.app.buttons["avatar.tab.appearance"].tap()
-        XCTAssertTrue(again.app.buttons["appearance.portrait.dwarf-2"].waitForExistence(timeout: 5))
-        XCTAssertTrue(again.app.buttons["appearance.portrait.dwarf-2"].isSelected,
-                      "die Porträtwahl steht im Spielstand")
+        XCTAssertTrue(e2e.app.buttons["avatar.tab.heroes"].exists)
+        XCTAssertTrue(e2e.app.buttons["avatar.tab.skills"].exists)
+        XCTAssertFalse(e2e.app.buttons["avatar.tab.appearance"].exists)
+        XCTAssertFalse(e2e.app.buttons["avatar.tab.talents"].exists)
+        XCTAssertFalse(e2e.app.buttons["avatar.tab.equipment"].exists)
+        XCTAssertFalse(e2e.app.buttons["avatar.tab.forge"].exists)
+        XCTAssertTrue(element("hero.skill.brokk-wall", in: e2e).exists)
+        XCTAssertTrue(element("hero.skill.brokk-reach", in: e2e).exists)
+        XCTAssertTrue(element("hero.skill.brokk-rhythm", in: e2e).exists)
+        XCTAssertFalse(element("appearance.cosmetic.copper-braid", in: e2e).exists)
+        XCTAssertFalse(e2e.app.buttons["equip.watch-banner"].exists)
+        XCTAssertFalse(e2e.app.buttons["forge.watch-banner"].exists)
     }
 
-    /// Ein Text kann je nach Gestaltung als Text oder als Gruppe ankommen.
-    private func element(_ id: String, in e2e: E2EApp) -> XCUIElement {
-        e2e.app.descendants(matching: .any).matching(identifier: id).firstMatch
-    }
-
-    /// Im Querformat ist wenig Platz: Im Aufbau und auf der Tafel mit Avatar darf
-    /// nichts übereinander liegen oder aus dem Bild ragen.
+    /// Im Querformat bleiben Heldenauswahl, Vorschau, Sammlung und Skillkarten
+    /// im sichtbaren Bereich und überlappen sich nicht.
     @MainActor
-    func testSetupAndPanelFitTheScreen() throws {
-        let e2e = try E2EApp(storage: "passt")
+    func testSetupRosterAndSkillsFitTheScreen() throws {
+        let e2e = try E2EApp(storage: "helden-layout")
         tapPlay(e2e)
         XCTAssertTrue(e2e.setup.waitForExistence(timeout: 5))
-        e2e.setupRace(.dwarves).tap()
-        assertFits([e2e.setupRace(.dwarves), e2e.setupRace(.elves), e2e.setupPortrait("dwarf-1"),
-                    e2e.setupPortrait("dwarf-2"), e2e.setupPortrait("dwarf-3"), e2e.setupName,
-                    e2e.app.buttons["setup.name.suggest"], e2e.setupConfirm], in: e2e)
+        let brokk = e2e.app.buttons["setup.hero.brokk"]
+        let lyra = e2e.app.buttons["setup.hero.lyra"]
+        let thora = e2e.app.buttons["setup.hero.thora"]
+        assertFits([brokk, lyra, thora, e2e.setupConfirm], in: e2e, hittable: false)
+        XCTAssertTrue(brokk.isEnabled)
+        XCTAssertTrue(lyra.isEnabled)
+        XCTAssertTrue(thora.isEnabled, "gesperrte Helden lassen sich ansehen")
+        thora.tap()
+        XCTAssertFalse(e2e.setupConfirm.isEnabled)
+        brokk.tap()
         e2e.setupConfirm.tap()
         XCTAssertTrue(e2e.mapStart.waitForExistence(timeout: 5))
-        assertFits([e2e.app.staticTexts["map.panel.kind"], e2e.app.staticTexts["map.panel.title"], e2e.mapAvatar, e2e.app.staticTexts["map.race.detail"],
-                    e2e.app.staticTexts["map.panel.status"], e2e.mapStart], in: e2e)
+        assertFits([e2e.mapAvatar, e2e.mapStart], in: e2e)
+
+        e2e.mapAvatar.tap()
+        XCTAssertTrue(e2e.app.otherElements["avatar.screen"].waitForExistence(timeout: 5))
+        let heroTab = e2e.app.buttons["avatar.tab.heroes"]
+        let skillsTab = e2e.app.buttons["avatar.tab.skills"]
+        assertFits([e2e.app.buttons["avatar.back"], heroTab, skillsTab], in: e2e, hittable: false)
+        skillsTab.tap()
+        let first = element("hero.skill.brokk-wall", in: e2e)
+        let second = element("hero.skill.brokk-reach", in: e2e)
+        let third = element("hero.skill.brokk-rhythm", in: e2e)
+        XCTAssertTrue(first.waitForExistence(timeout: 5))
+        XCTAssertTrue(second.exists)
+        XCTAssertTrue(third.exists)
+        assertFits([e2e.app.buttons["avatar.back"], heroTab, skillsTab], in: e2e, hittable: false)
     }
 
     @MainActor

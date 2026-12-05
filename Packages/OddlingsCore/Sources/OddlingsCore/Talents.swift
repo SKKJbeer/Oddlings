@@ -3,7 +3,7 @@ import Foundation
 /// Felder einer Festungsfähigkeit, die ein Talent verschieben darf (R-6, D-064).
 /// Andere Felder bleiben, wie das Volk sie setzt.
 public enum AbilityField: String, Codable, CaseIterable, CodingKeyRepresentable, Sendable {
-    case cooldown, snapDistance, radius, duration, damageFactor
+    case cooldown, snapDistance, radius, duration, damageFactor, damage, delay, stunDuration
 }
 
 /// Eine der zwei Seiten einer Talentreihe. A ist vorgewählt, sobald die Reihe frei wird.
@@ -71,10 +71,27 @@ extension AbilityConfig {
                 case .radius: config.radius = config.radius.map { $0 * factor }
                 case .duration: config.duration = config.duration.map { $0 * factor }
                 case .damageFactor: config.damageFactor = config.damageFactor.map { $0 * factor }
+                case .damage: config.damage = config.damage.map { $0 * factor }
+                case .delay: config.delay = config.delay.map { $0 * factor }
+                case .stunDuration: config.stunDuration = config.stunDuration.map { $0 * factor }
                 }
             }
         }
         return config
+    }
+
+    /// Multipliziert ein geprüftes Feld der aktiven Heldenfähigkeit.
+    public mutating func scale(_ field: AbilityField, by factor: Double) {
+        switch field {
+        case .cooldown: cooldown *= factor
+        case .snapDistance: snapDistance *= factor
+        case .radius: radius = radius.map { $0 * factor }
+        case .duration: duration = duration.map { $0 * factor }
+        case .damageFactor: damageFactor = damageFactor.map { $0 * factor }
+        case .damage: damage = damage.map { $0 * factor }
+        case .delay: delay = delay.map { $0 * factor }
+        case .stunDuration: stunDuration = stunDuration.map { $0 * factor }
+        }
     }
 
     func has(_ field: AbilityField) -> Bool {
@@ -83,6 +100,9 @@ extension AbilityConfig {
         case .radius: radius != nil
         case .duration: duration != nil
         case .damageFactor: damageFactor != nil
+        case .damage: damage != nil
+        case .delay: delay != nil
+        case .stunDuration: stunDuration != nil
         }
     }
 }
@@ -112,4 +132,11 @@ extension RaceConfig {
         }
         return result
     }
+}
+
+
+extension AbilityField {
+    /// Kürzere Abkling- und Wirkzeit ist besser; alle anderen Fertigkeitsfelder
+    /// werden mit jedem Level größer und damit stärker.
+    public var lowerIsBetter: Bool { self == .cooldown || self == .delay }
 }

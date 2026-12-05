@@ -2,9 +2,8 @@ import OddlingsCore
 import SwiftUI
 import UIKit
 
-/// Porträtkatalog des Avatars (R-5). Die Kennung steht im Spielstand, das Bild
-/// heißt `portrait_<kennung>` im Asset-Katalog. Alle sechs Porträts liegen als
-/// echte Bilder im Katalog; `PortraitView` behält einen robusten Platzhalter-Fallback.
+/// Fester Porträtkatalog der sechs Helden. Die Kennung ist Teil der
+/// unveränderlichen Heldenidentität; alle Porträts haben einen Platzhalter-Fallback.
 struct AvatarPortrait: Identifiable, Equatable {
     let id: String
     let race: Race
@@ -37,11 +36,10 @@ struct PortraitView: View {
     let portrait: AvatarPortrait
     let size: CGFloat
     var selected = false
-    var appearance: AvatarAppearance? = nil
 
     var body: some View {
         ZStack {
-            if let picture = AvatarPortraitArt.image(named: portrait.imageName) ?? UITheme.image(portrait.imageName) {
+            if let picture = UITheme.image(portrait.imageName) ?? AvatarPortraitArt.image(named: portrait.imageName) {
                 Image(uiImage: picture).resizable().scaledToFill()
             } else {
                 LinearGradient(colors: [portrait.tint.opacity(0.95), portrait.tint.opacity(0.55)],
@@ -54,29 +52,11 @@ struct PortraitView: View {
         }
         .frame(width: size, height: size)
         .clipShape(Circle())
-        .overlay(alignment: .bottom) {
-            if let appearance {
-                HStack(spacing: 3) {
-                    ForEach([appearance.hair, appearance.headwear, appearance.armor,
-                             appearance.emblem, appearance.background].compactMap { $0 }, id: \.self) { id in
-                        if let symbol = AvatarCosmetics.symbol(for: id) {
-                            Image(systemName: symbol)
-                                .font(.system(size: max(8, size * 0.095), weight: .black))
-                                .foregroundStyle(UITheme.outline)
-                                .frame(width: max(12, size * 0.17), height: max(12, size * 0.17))
-                                .background(Circle().fill(UITheme.coin))
-                                .overlay(Circle().stroke(UITheme.outline, lineWidth: 1))
-                        }
-                    }
-                }
-                .padding(.bottom, size * 0.05)
-            }
-        }
         .overlay(Circle().stroke(selected ? UITheme.coin : UITheme.outline, lineWidth: selected ? 4 : UITheme.line))
     }
 }
 
-/// Avatarschild: Porträt, Name, Volk. Hauptmenü und Missionstafel.
+/// Heldenschild: festes Porträt, Name und Rolle. Hauptmenü und Missionstafel.
 struct AvatarBadge: View {
     let avatar: Avatar
     var rank = 1
@@ -86,7 +66,7 @@ struct AvatarBadge: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            PortraitView(portrait: AvatarPortraits.resolve(avatar.portrait, race: avatar.race), size: size, appearance: avatar.appearance)
+            PortraitView(portrait: AvatarPortraits.resolve(avatar.portrait, race: avatar.race), size: size)
                 .overlay(alignment: .bottomTrailing) { RankMark(rank: rank, size: size * 0.46) }
             VStack(alignment: .leading, spacing: 0) {
                 Text(avatar.name)
@@ -94,7 +74,7 @@ struct AvatarBadge: View {
                     .foregroundStyle(UITheme.cream)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
-                Text(news ?? CampaignTexts.race(avatar.race))
+                Text(news ?? avatar.heroID.title)
                     .font(UITheme.bodyHeavy(13))
                     .foregroundStyle(news != nil ? UITheme.outline : UITheme.coin)
                     .padding(.horizontal, news != nil ? 6 : 0)

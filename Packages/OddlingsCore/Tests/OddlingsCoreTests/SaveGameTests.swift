@@ -11,7 +11,7 @@ final class SaveGameTests: XCTestCase {
         try SaveGameCodec.decode(Data(json.utf8), campaign: campaign)
     }
 
-    private func avatar(_ race: Race = .elves, name: String = "Lyra", portrait: String = "elf-2") throws -> Avatar {
+    private func avatar(_ race: Race = .elves, name: String = "Lyra", portrait: String = "elf-1") throws -> Avatar {
         try XCTUnwrap(Avatar(race: race, name: name, portrait: portrait))
     }
 
@@ -69,6 +69,47 @@ final class SaveGameTests: XCTestCase {
         XCTAssertEqual(old.save.avatar?.forge, ForgeState(), "Spielstände vor R-7b")
     }
 
+    /// AV-3: Die feste Helden-ID und die Meisterschaft jedes Helden überstehen
+    /// Speichern und Laden unabhängig davon, welcher Held gerade aktiv ist.
+    func testHeroMasterySurvivesTheSaveFile() throws {
+        var lyra = try avatar()
+        lyra.masteryPoints = 38
+        lyra.unlockedHeroes = [.lyra, .thora, .durin]
+        lyra.heroProgress = [
+            HeroProgress(heroID: .thora, levels: ["thora-impact": 3, "thora-radius": 2]),
+            HeroProgress(heroID: .brokk, levels: ["brokk-wall": 4])
+        ]
+        let save = SaveGame(progress: CampaignProgress(), avatar: lyra)
+        let decoded = try SaveGameCodec.decode(try SaveGameCodec.encode(save), campaign: campaign)
+        XCTAssertEqual(decoded.save.avatar?.heroID, .lyra)
+        XCTAssertEqual(decoded.save.avatar?.masteryPoints, 38)
+        XCTAssertEqual(decoded.save.avatar?.heroProgress, lyra.heroProgress)
+        XCTAssertEqual(Set(decoded.save.avatar?.unlockedHeroes ?? []), Set(lyra.unlockedHeroes))
+    }
+
+    /// Schema 5: Das alte Portrait wird zur festen Figur. Kampagnensterne
+    /// bleiben erhalten; bisheriges Schmiede-Erz wird Meisterschaftswährung.
+    func testSchemaFiveMigratesPortraitAndOldOreToHero() throws {
+        let decoded = try decode(#"""
+        {
+          "schemaVersion": 5,
+          "progress": {"records":[{"mission":"a","bestStars":1}]},
+          "avatar": {
+            "race":"dwarves", "name":"Thora", "portrait":"dwarf-2",
+            "forge":{"ore":17,"levels":[]}
+          }
+        }
+        """#)
+        let hero = try XCTUnwrap(decoded.save.avatar)
+        XCTAssertEqual(hero.heroID, .thora)
+        XCTAssertEqual(hero.name, "Thora")
+        XCTAssertEqual(hero.portrait, "dwarf-2")
+        XCTAssertEqual(hero.masteryPoints, 17)
+        XCTAssertTrue(hero.unlockedHeroes.contains(.thora), "das alte Porträt bleibt auch unter drei Sternen frei")
+        XCTAssertEqual(decoded.save.progress.stars(for: "a"), 1)
+        XCTAssertEqual(decoded.save.schemaVersion, SaveGame.currentSchema)
+    }
+
     func testDropsUnknownEntriesOneByOne() throws {
         let decoded = try decode("""
         {"schemaVersion":2,"avatar":{"race":"goblins","name":"Grok","portrait":"elf-1"},"progress":{"records":[
@@ -82,8 +123,8 @@ final class SaveGameTests: XCTestCase {
     }
 
     func testSchemaOutsideThisAppIsRefused() {
-        XCTAssertThrowsError(try decode(#"{"schemaVersion":6}"#)) {
-            XCTAssertEqual($0 as? SaveGameCodec.Failure, .newerSchema(6))
+        XCTAssertThrowsError(try decode(#"{"schemaVersion":8}"#)) {
+            XCTAssertEqual($0 as? SaveGameCodec.Failure, .newerSchema(8))
         }
         XCTAssertThrowsError(try decode(#"{"schemaVersion":0}"#)) {
             XCTAssertEqual($0 as? SaveGameCodec.Failure, .unknownSchema(0))

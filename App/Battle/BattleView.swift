@@ -177,14 +177,14 @@ private struct AbilityButton: View {
     var body: some View {
         Button(action: controller.toggleAim) {
             RingButtonFace(highlighted: controller.aiming, tint: UITheme.parchment, size: BattleStyle.tapTarget) {
-                Image(systemName: BattleStyle.abilitySymbol(controller.abilityKind))
+                Image(systemName: controller.abilitySymbol)
                     .font(.system(size: 20, weight: .black))
                     .foregroundStyle(UITheme.cream)
                     .opacity(controller.abilityReady ? 1 : 0.35 + 0.65 * controller.abilityCharge)
             }
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(BattleTexts.ability(controller.abilityKind))
+        .accessibilityLabel(controller.abilityName)
         .accessibilityValue(BattleTexts.abilityState(ready: controller.abilityReady, aiming: controller.aiming,
                                                      charge: controller.abilityCharge))
         .accessibilityIdentifier("ability")

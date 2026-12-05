@@ -164,17 +164,17 @@ Tests prüfen, dass die App genau so funktioniert wie gedacht. **[ENTSCHIEDEN]**
 
 Umgesetzt ab Version 0.5.1; Aufbau und Grundsätze: [e2e-tests.md](../konzepte/e2e-tests.md).
 
-**Stand 0.24.0: 39 Fälle** in `AppUITests/`:
+**Stand AV-3 / CI-Sharding #145: 54 Fälle** in `AppUITests/`:
 
 | Datei | Fälle | Ablauf |
 |---|---|---|
 | `NavigationE2ETests` | 4 | Menü → Karte → Mission → zurück, Vorführung, Hintergrund pausiert, Einstellung übersteht Neustart |
-| `CampaignE2ETests` | 2 | Sterne nach Sieg überstehen Neustart, Ergebnistafel nennt das Erz (R-7b), Mission 2 danach offen und startbar, gesperrte Missionen nennen den Grund |
+| `CampaignE2ETests` | 2 | Sterne nach Sieg überstehen Neustart, Ergebnistafel nennt Meisterschaftsfunken, Mission 2 danach offen und startbar, gesperrte Missionen nennen den Grund |
 | `ArmorE2ETests` | 1 | Mission 4: zwei Wachtürme, die erste Panzerbestie wirft Funken an der Panzerung, der Hinweis kommt genau einmal (`fx.stats`, P2-10) |
 | `SpecializationE2ETests` | 3 | Mission 5a: Wachturm bauen, aufwerten, spezialisieren (zweimal tippen, „Salve“, Preis abgezogen, Zielwahl bleibt) (P3-1); Mission 5b: Sporenturm zur „Fäulnis“ (P3-2); Mission 6a: zwei Sterne, Falkenhorst vorgemerkt, Salve gewechselt und gekauft (P3-3); nach der Salve meldet `scene.art` das Bild `tower_watch_volley` und die gemalte Auswahl (A-5) |
 | `UpgradeE2ETests` | 1 | Mission 3: Turm bauen, Kampfbilanz und Schaden/s am Turm, erstes Tippen auf Aufwerten zeigt „Wachturm → II“ mit dem Plus aus der Konfiguration und „gleich“ bei der Reichweite (UI-02), aufwerten (zweimal tippen, Preis abgezogen, „Wachturm II“), Zielwahl schaltet Erster → Letzter → Stärkster ohne Gold (P2-6) |
 | `BankE2ETests` | 2 | Mission 2: Bank im Kreismenü mit Warnung und Preis (P2-5), frühes Rufen schreibt Gold gut, Höchstzahl sperrt die dritte Bank |
-| `AvatarE2ETests` | 6 | Avatar einmal aufbauen (R-5), Zwerge mit Preis und Fähigkeit, Rang schaltet Talent frei (R-6), Ausrüstung anlegen und ablegen übersteht den Neustart (R-7a), Schmieden zieht Erz ab und Stufe und Bestand überstehen den Neustart (R-7b), Aufbau und Menü passen auf den Schirm |
+| `AvatarE2ETests` | 7 | Feste Starthelden Brokk/Lyra wählen und nach Neustart behalten; gesperrte Helden in der Erstwahl ansehen ohne sie starten zu können; passive Volksboni und eigene Signaturfähigkeit prüfen; Stern-Freischaltungen; Skill-Upgrade verändert Kampfwert und übersteht Neustart; Skill-Level bleiben pro Held getrennt; keine Kosmetik-/Ausrüstungs-UI und Layout im Querformat |
 | `BuildAndSellE2ETests` | 4 | Kreismenü, Vorschau, bauen, verkaufen, „fehlt N“, Schließen |
 | `HUDE2ETests` | 6 | Startwerte, Welle rufen, Pause hält Countdown, Tempo, Wellenvorschau, Karte reicht unter die Schilder und Bauen trifft die Zelle (D-180) |
 | `TablesE2ETests` | 4 | Pausetafel (weiter, neu starten), Aufgeben, Bildschirmfotos zum Abgleich |
@@ -190,7 +190,7 @@ Umgesetzt ab Version 0.5.1; Aufbau und Grundsätze: [e2e-tests.md](../konzepte/e
 
 **Testschalter** (nur Debug-Bau, ändern keine Regel): `--play` (Mission direkt),
 `--demo`, `--e2e-frisch` (leerer Speicher, Hinweise des Einstiegs zurückgesetzt), `--e2e-ohne-hinweise` (Schalter „Hinweise“ aus), `--e2e-speicher`, `--e2e-avatar <volk>`
-(fertiger Avatar), `--e2e-volle-sterne`, `--e2e-erz N` (Erz für die Schmiede), `--e2e-knoten <id>` (mit `--play` oder `--demo`: diese Mission statt M1), `--e2e-erste-welle` (erste Welle gehalten),
+(fester Startheld als Testfixture), `--e2e-volle-sterne`, `--e2e-erz N` (Meisterschaftsfunken für Helden-Skills), `--e2e-knoten <id>` (mit `--play` oder `--demo`: diese Mission statt M1), `--e2e-erste-welle` (erste Welle gehalten),
 `--e2e-zeitraffer N`, `--e2e-abklingzeit`, `--e2e-bosswelle` (nur die letzte Welle, P3-4), `--e2e-mitspieler`, `--e2e-fx`, `--e2e-elfen` (Elfenschütze auf dem Wachturm ohne Avatar, A-5 Teil 3), `--e2e-ton` (Tonzähler `audio.stats`),
 `--fx-messung`, `--kontaktabzug` (Messung für den Kontaktabzug nach `Documents/kontaktabzug-<mission>.json`, A-1). Ein neuer Schalter kommt hier in die Liste.
 
