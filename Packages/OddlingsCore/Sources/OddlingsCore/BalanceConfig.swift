@@ -293,6 +293,9 @@ public enum AbilityKind: String, Codable, CaseIterable, Sendable {
 /// eigener Typ je Art wäre bei drei Arten mehr Code als Nutzen (wie `TowerConfig`).
 public struct AbilityConfig: Codable, Equatable, Sendable {
     public var kind: AbilityKind
+    /// Heldenname und Erklärung für die Oberfläche; Missionsdateien lassen beides leer.
+    public var displayName: String?
+    public var displayDescription: String?
     /// Sekunden ab dem Wurf bis zur nächsten Bereitschaft
     public var cooldown: Double
     /// So viele Felder darf der Wurf neben dem Weg liegen; er wird auf den Weg gezogen.
@@ -312,8 +315,11 @@ public struct AbilityConfig: Codable, Equatable, Sendable {
 
     public init(kind: AbilityKind, cooldown: Double, snapDistance: Double, radius: Double? = nil,
                 damage: Double? = nil, delay: Double? = nil, stunDuration: Double? = nil,
-                duration: Double? = nil, damageFactor: Double? = nil) {
+                duration: Double? = nil, damageFactor: Double? = nil,
+                displayName: String? = nil, displayDescription: String? = nil) {
         self.kind = kind
+        self.displayName = displayName
+        self.displayDescription = displayDescription
         self.cooldown = cooldown
         self.snapDistance = snapDistance
         self.radius = radius
@@ -332,13 +338,15 @@ public struct AbilityConfig: Codable, Equatable, Sendable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case kind, cooldown, snapDistance, radius, damage, delay, stunDuration, duration, damageFactor
+        case kind, displayName, displayDescription, cooldown, snapDistance, radius, damage, delay, stunDuration, duration, damageFactor
     }
 
     /// Fehlt `kind`, ist es Steinregen: Missionsdateien von 0.8.0 bleiben gültig.
     public init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         kind = try c.decodeIfPresent(AbilityKind.self, forKey: .kind) ?? .stoneRain
+        displayName = try c.decodeIfPresent(String.self, forKey: .displayName)
+        displayDescription = try c.decodeIfPresent(String.self, forKey: .displayDescription)
         cooldown = try c.decode(Double.self, forKey: .cooldown)
         snapDistance = try c.decode(Double.self, forKey: .snapDistance)
         radius = try c.decodeIfPresent(Double.self, forKey: .radius)
