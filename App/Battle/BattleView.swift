@@ -184,7 +184,7 @@ private struct AbilityButton: View {
             }
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(BattleTexts.ability(controller.abilityKind))
+        .accessibilityLabel(controller.abilityName)
         .accessibilityValue(BattleTexts.abilityState(ready: controller.abilityReady, aiming: controller.aiming,
                                                      charge: controller.abilityCharge))
         .accessibilityIdentifier("ability")
