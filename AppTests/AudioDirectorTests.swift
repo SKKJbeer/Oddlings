@@ -1,4 +1,5 @@
 import XCTest
+import AVFoundation
 @testable import Oddlings
 
 /// Schreibt mit, was der Director spielen würde, statt es zu spielen.
@@ -40,6 +41,13 @@ final class AudioDirectorTests: XCTestCase {
         AppSettings.setMusicVolume(music, in: defaults)
         let output = RecordingOutput()
         return (AudioDirector(output: output, defaults: defaults, clock: { [unowned self] in now }), output)
+    }
+
+    func testAudioSessionIgnoresTheHardwareSilentSwitch() {
+        _ = AudioEngine(bundle: Bundle(for: AudioDirectorTests.self))
+        let session = AVAudioSession.sharedInstance()
+        XCTAssertEqual(session.category, .playback)
+        XCTAssertTrue(session.categoryOptions.contains(.mixWithOthers))
     }
 
     func testVolumesComeFromTheSettings() throws {

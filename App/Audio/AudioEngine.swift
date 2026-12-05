@@ -81,7 +81,9 @@ final class AudioEngine: SoundOutput {
         music = nil
     }
 
-    /// Hört jemand eigene Musik, schweigt unsere; die Klänge bleiben (`.ambient`).
+    /// Eigene Musik wird bei konkurrierender, nicht mischbarer Audioausgabe gedämpft.
+    /// Die Session-Kategorie `.playback` ignoriert den iPhone-Stummmodus; die
+    /// Lautstärke bleibt über Hardwaretasten und In-Game-Regler steuerbar.
     private var audibleMusicGain: Float {
         AVAudioSession.sharedInstance().secondaryAudioShouldBeSilencedHint ? 0 : musicTarget
     }
@@ -123,9 +125,18 @@ final class AudioEngine: SoundOutput {
     }
 
     private func configureSession() {
-        // `.ambient`: Der Stummschalter gilt, und fremde Musik läuft weiter.
-        try? AVAudioSession.sharedInstance().setCategory(.ambient, options: [.mixWithOthers])
-        try? AVAudioSession.sharedInstance().setActive(true)
+        // `.playback`: Spielaudio bleibt auch bei aktiviertem iPhone-Stummmodus hörbar.
+        // `.mixWithOthers`: Andere Audio-Apps werden nicht unnötig unterbrochen.
+        let session = AVAudioSession.sharedInstance()
+        do {
+            try session.setCategory(.playback, options: [.mixWithOthers])
+            try session.setActive(true)
+        } catch {
+            // Audio darf das Spiel nicht blockieren; der Fehler bleibt im Debug-Log sichtbar.
+            #if DEBUG
+            NSLog("[Oddlings][Audio] AVAudioSession konnte nicht aktiviert werden: %@", error.localizedDescription)
+            #endif
+        }
     }
 
     private func loadBuffers(from bundle: Bundle) {

@@ -107,7 +107,79 @@ Fertig heißt: Bau VALID in TestFlight, nicht „auf main“.
 3. Grün: Laufnummer = Baunummer. Im `CHANGELOG.md` beim Eintrag nachtragen,
    dazu Spalte „Bau“ in der Roadmap („Ausgeliefert“) und `status.md`, im nächsten PR mit.
 
-## 7. Melden
+## 7. macOS-Build und TestFlight (verbindlicher Ablauf)
+
+Der maßgebliche Ablauf ist **GitHub Actions auf einem macOS-Runner**. Nicht lokal
+auf einem Mac archivieren und keine IPA manuell hochladen.
+
+1. Vor dem Merge müssen die PR-Prüfungen `regeln`, `art`, `core-linux` und
+   `iphone` erfolgreich sein. Der `iphone`-Job baut Debug und Release, führt
+   App-/UI-Tests aus und startet die App im Simulator. Ein grüner Linux-Core-Job
+   ersetzt den macOS-App-Bau nicht.
+2. Nach dem Merge auf `main` startet
+   `.github/workflows/testflight.yml` automatisch bei Änderungen an `App/**`,
+   `Packages/**`, `project.yml` oder den dort aufgeführten Build-Skripten.
+   Für einen gezielten erneuten Upload kann der Workflow in GitHub Actions mit
+   **Run workflow** auf `main` manuell gestartet werden.
+3. Der Job läuft auf `macos-15`. Er installiert XcodeGen und wählt über
+   `scripts/xcode-waehlen.sh` das neueste verfügbare Xcode (mindestens Xcode 26,
+   wegen des erforderlichen iOS-26-SDKs). Danach erzeugt `xcodegen generate`
+   das nicht eingecheckte Xcode-Projekt.
+4. Die Versionsnummer kommt aus `MARKETING_VERSION` in `project.yml`.
+   `CURRENT_PROJECT_VERSION` wird beim Archivieren mit
+   `github.run_number` überschrieben. Jede Ausführung verbraucht eine neue
+   Baunummer – auch ein fehlgeschlagener Lauf. Die Baunummer nicht manuell
+   zurücksetzen oder wiederverwenden.
+5. Erforderliche Repository-Secrets (niemals committen, ausgeben oder in Logs
+   kopieren):
+   - `APPLE_TEAM_ID`
+   - `APP_STORE_CONNECT_KEY_ID`
+   - `APP_STORE_CONNECT_ISSUER_ID`
+   - `APP_STORE_CONNECT_KEY_P8`
+
+   Der App-Store-Connect-API-Schlüssel benötigt die in
+   `scripts/apple.py` dokumentierte Admin-Rolle. Der Workflow prüft die Secrets
+   am Anfang und bricht mit einer klaren Meldung ab, wenn etwas fehlt.
+6. `scripts/apple.py vorbereiten` prüft Bundle-ID und App-Eintrag
+   `de.skkjbeer.oddlings`. Falls Apple den App-Eintrag noch nicht kennt, muss
+   er einmalig manuell in App Store Connect mit genau dieser Bundle-ID angelegt
+   werden; danach den Workflow erneut starten.
+7. `scripts/apple.py signatur-anlegen` erzeugt für diesen Lauf ein
+   Distribution-Zertifikat und App-Store-Profil über die Apple-API. Der private
+   Schlüssel entsteht auf dem Runner und verlässt ihn nicht. Zertifikat und
+   Profil werden nach dem Upload wieder gelöscht; der Keychain wird ebenfalls
+   entfernt.
+8. Der Runner archiviert **Release** für `generic/platform=iOS`, exportiert
+   und lädt direkt zu App Store Connect hoch. Anschließend wartet
+   `scripts/apple.py testflight` auf Apples Status **VALID**. Erst dann gilt
+   der Build als ausgeliefert; der Workflow ordnet ihn der internen TestFlight-
+   Gruppe **„Team“** zu.
+9. Nach dem Lauf immer den tatsächlichen Workflow-Status und den Apple-Status
+   prüfen. Bei Rot Job-Logs lesen, Ursache beheben und einen neuen Lauf starten.
+   „Upload abgeschlossen“ oder ein grüner Archive-Schritt reicht nicht: Nur
+   **VALID** bedeutet, dass der Build in TestFlight installierbar ist.
+10. Nach VALID Version und Baunummer im selben bzw. nächsten Doku-PR in
+    `CHANGELOG.md`, Roadmap und `docs/production/status.md` nachtragen.
+
+### Häufige Blocker
+
+- **Secret fehlt:** Repository → Settings → Secrets and variables → Actions;
+  Secret-Namen exakt wie oben prüfen. Keine Secret-Werte in Chat, Issue oder
+  Commit posten.
+- **App-Eintrag fehlt:** App Store Connect → Apps → + → Neue App, Plattform iOS,
+  Bundle-ID `de.skkjbeer.oddlings`; danach Workflow erneut starten.
+- **Xcode/SDK zu alt:** `scripts/xcode-waehlen.sh` muss Xcode 26 oder neuer
+  finden. Nicht den SDK-Check umgehen; stattdessen ein passendes macOS-Runner-
+  Image verwenden.
+- **Apple meldet FAILED/INVALID:** den konkreten Fehler aus App Store Connect
+  bzw. dem Workflow-Log beheben. Nicht bloß den Lauf wiederholen.
+
+## 8. Melden
+
+Kurz an Steffen: was ausgeliefert ist, Version und Bau, Link zum Actions-Lauf,
+Bestätigung **VALID** und Gruppe „Team“, sowie was noch offen ist. Nie einen
+Build als TestFlight-verfügbar bezeichnen, bevor Apple VALID gemeldet hat.
+
 
 Kurz an Steffen: was ausgeliefert ist, Version und Bau, was offen ist. Keine
 Zwischenmeldungen ohne Ergebnis.
