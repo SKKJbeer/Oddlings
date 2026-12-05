@@ -59,58 +59,68 @@ struct AvatarSetupView: View {
     }
 
     private var preview: some View {
-        VStack(spacing: 10) {
+        VStack(spacing: 8) {
             if let hero = selectedHero {
-                PortraitView(portrait: AvatarPortraits.resolve(hero.portrait, race: hero.race), size: 126, selected: true)
-                    .shadow(color: UITheme.outline.opacity(0.7), radius: 12, x: 0, y: 6)
-                    .padding(.top, 4)
-                VStack(spacing: 1) {
-                    Text(hero.name)
-                        .font(UITheme.display(27))
-                        .foregroundStyle(UITheme.cream)
-                        .shadow(color: UITheme.outline, radius: 0, x: 0, y: 2)
-                    Text(hero.title.uppercased())
-                        .font(UITheme.bodyHeavy(12))
-                        .tracking(1.7)
-                        .foregroundStyle(UITheme.coin)
-                    Text(hero.role)
-                        .font(UITheme.body(12))
-                        .foregroundStyle(UITheme.parchment)
+                ScrollView(.vertical, showsIndicators: false) {
+                    VStack(spacing: 8) {
+                        PortraitView(portrait: AvatarPortraits.resolve(hero.portrait, race: hero.race), size: 96, selected: true)
+                            .shadow(color: UITheme.outline.opacity(0.7), radius: 10, x: 0, y: 4)
+                            .padding(.top, 2)
+                        VStack(spacing: 1) {
+                            Text(hero.name)
+                                .font(UITheme.display(25))
+                                .foregroundStyle(UITheme.cream)
+                                .shadow(color: UITheme.outline, radius: 0, x: 0, y: 2)
+                            Text(hero.title.uppercased())
+                                .font(UITheme.bodyHeavy(11))
+                                .tracking(1.6)
+                                .foregroundStyle(UITheme.coin)
+                            Text(hero.role)
+                                .font(UITheme.body(11))
+                                .foregroundStyle(UITheme.parchment)
+                        }
+                        Text(hero.description)
+                            .font(UITheme.body(12))
+                            .foregroundStyle(UITheme.cream)
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .lineLimit(3)
+                        VStack(alignment: .leading, spacing: 3) {
+                            Label(hero.ability.displayName ?? BattleTexts.ability(hero.ability.kind),
+                                  systemImage: BattleStyle.abilitySymbol(hero.ability.kind))
+                                .font(UITheme.display(15))
+                                .foregroundStyle(UITheme.coin)
+                            Text(hero.ability.displayDescription ?? hero.description)
+                                .font(UITheme.body(10))
+                                .foregroundStyle(UITheme.parchment)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .lineLimit(3)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(8)
+                        .woodCard(highlight: UITheme.coin)
+                    }
+                    .padding(.vertical, 2)
                 }
-                Text(hero.description)
-                    .font(UITheme.body(13))
-                    .foregroundStyle(UITheme.cream)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .lineLimit(4)
-                VStack(alignment: .leading, spacing: 4) {
-                    Label(hero.ability.displayName ?? BattleTexts.ability(hero.ability.kind), systemImage: BattleStyle.abilitySymbol(hero.ability.kind))
-                        .font(UITheme.display(17))
-                        .foregroundStyle(UITheme.coin)
-                    Text(hero.ability.displayDescription ?? hero.description)
-                        .font(UITheme.body(11))
-                        .foregroundStyle(UITheme.parchment)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(10)
-                .woodCard(highlight: UITheme.coin)
-                Spacer(minLength: 0)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .accessibilityIdentifier("setup.hero.preview")
+
                 Button {
                     _ = flow.createAvatar(heroID: hero.id)
                 } label: {
-                    Label("Mit \(hero.name) beginnen", systemImage: "swords")
+                    Label("Mit \\(hero.name) beginnen", systemImage: "swords")
                         .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(ChunkyButtonStyle(kind: .gold, height: 54, fontSize: 18))
+                .buttonStyle(ChunkyButtonStyle(kind: .gold, height: 50, fontSize: 17))
                 .disabled(!flow.isHeroUnlocked(hero.id))
                 .accessibilityIdentifier("setup.confirm")
             }
         }
-        .padding(12)
+        .padding(10)
         .frame(maxHeight: .infinity)
-        .woodPanel(padding: 12)
+        .woodPanel(padding: 10)
     }
+}
 }
 
 private struct HeroSetupCard: View {
