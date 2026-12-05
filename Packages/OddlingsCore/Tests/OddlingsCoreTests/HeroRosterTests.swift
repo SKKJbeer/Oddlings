@@ -42,6 +42,7 @@ struct HeroRosterTests {
             let hero = try #require(table.hero(id))
             #expect(hero.ability.displayName?.isEmpty == false)
             #expect(hero.ability.displayDescription?.isEmpty == false)
+            #expect(hero.ability.displaySymbol?.isEmpty == false)
             #expect(hero.skills.allSatisfy { $0.id.hasPrefix(id.rawValue + "-") })
         }
         #expect(table.hero(.brokk)?.ability.displayName == "Bollwerk der Ahnen")
