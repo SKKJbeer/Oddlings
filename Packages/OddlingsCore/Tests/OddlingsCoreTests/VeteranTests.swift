@@ -161,7 +161,7 @@ struct VeteranTests {
     func migratesSchemaFour() throws {
         let data = Data(#"{"schemaVersion":4,"progress":{"records":[{"mission":"m1","bestStars":2}]},"avatar":{"race":"elves","name":"Lyra","portrait":"elf-1","talents":[]}}"#.utf8)
         let decoded = try SaveGameCodec.decode(data, campaign: try CampaignConfig.regionOne())
-        #expect(decoded.save.schemaVersion == 5)
+        #expect(decoded.save.schemaVersion == 6)
         #expect(decoded.save.avatar?.name == "Lyra")
         #expect(decoded.save.avatar?.appearance == AvatarAppearance())
         #expect(decoded.save.progress.stars(for: "m1") == 2)
