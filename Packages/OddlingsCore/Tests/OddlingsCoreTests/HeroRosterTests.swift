@@ -100,8 +100,10 @@ struct HeroRosterTests {
         #expect(points == 25)
         #expect(table.credit(won: true, starsBefore: 3, starsAfter: 3, points: &points) == 4)
         #expect(points == 29)
-        #expect(table.credit(won: true, starsBefore: 0, starsAfter: 3, points: &points) == 0,
+        points = table.maxPoints - 2
+        #expect(table.credit(won: true, starsBefore: 3, starsAfter: 3, points: &points) == 2,
                 "Der Höchstbestand wird nie überschritten")
+        #expect(points == table.maxPoints)
     }
 
     @Test("Der gespeicherte Fortschritt wird je Held normalisiert")
