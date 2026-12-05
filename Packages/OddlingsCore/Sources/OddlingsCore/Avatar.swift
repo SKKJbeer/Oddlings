@@ -43,6 +43,9 @@ public struct Avatar: Codable, Equatable, Sendable {
     public var masteryPoints: Int = 0
     /// Skill-Stufen bleiben je Held erhalten, auch wenn ein anderer Held aktiv ist.
     public var heroProgress: [HeroProgress] = []
+    /// Bereits besessene Figuren bleiben nach einem Update freigeschaltet,
+    /// auch wenn ihr neuer Kampagnen-Sternschwellenwert noch nicht erreicht ist.
+    public var unlockedHeroes: [HeroID] = []
     /// Gewählte Seite je Talentreihe (R-6). Was gilt, entscheidet erst der Rang
     /// (`AvatarRank.effective`); fehlende Reihen stehen auf A.
     public var talents: [TalentSide] = []
@@ -61,6 +64,7 @@ public struct Avatar: Codable, Equatable, Sendable {
         race = heroID.race
         name = heroID.name
         portrait = heroID.portrait
+        unlockedHeroes = [heroID]
     }
 
     /// Kompatibilitätsinitialisierer für alte Spielstände und bestehende Tests.
@@ -73,6 +77,7 @@ public struct Avatar: Codable, Equatable, Sendable {
         self.race = fixed.race
         self.name = fixed.name
         self.portrait = fixed.portrait
+        unlockedHeroes = [fixed]
     }
 
     /// Getrimmt, 1 bis `maxNameLength` Zeichen, keine Steuerzeichen. Der Name
@@ -118,6 +123,10 @@ public struct Avatar: Codable, Equatable, Sendable {
         result.appearance = (try? container.decodeIfPresent(AvatarAppearance.self, forKey: .appearance)) ?? nil ?? AvatarAppearance()
         result.masteryPoints = max(0, (try? container.decodeIfPresent(Int.self, forKey: .masteryPoints)) ?? nil ?? 0)
         result.heroProgress = (try? container.decodeIfPresent([HeroProgress].self, forKey: .heroProgress)) ?? nil ?? []
+        let savedUnlocks = (try? container.decodeIfPresent([String].self, forKey: .unlockedHeroes)) ?? nil ?? []
+        result.unlockedHeroes = HeroID.allCases.filter {
+            $0 == result.heroID || savedUnlocks.contains($0.rawValue)
+        }
         self = result
     }
 
