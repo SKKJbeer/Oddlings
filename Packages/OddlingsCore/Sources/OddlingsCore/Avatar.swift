@@ -70,9 +70,9 @@ public struct Avatar: Codable, Equatable, Sendable {
         guard let name = Self.validName(name), Self.isValidPortrait(portrait) else { return nil }
         let fixed = HeroID.legacy(race: race, portrait: portrait)
         heroID = fixed
-        self.race = race
-        self.name = name
-        self.portrait = portrait
+        self.race = fixed.race
+        self.name = fixed.name
+        self.portrait = fixed.portrait
     }
 
     /// Getrimmt, 1 bis `maxNameLength` Zeichen, keine Steuerzeichen. Der Name
