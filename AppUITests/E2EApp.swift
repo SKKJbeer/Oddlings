@@ -33,8 +33,8 @@ struct E2EApp {
     /// Jeder Test spielt mit eigenem Spielstand im temporären Ordner, damit ein
     /// Sieg aus einem Test den nächsten nicht verändert. `fresh: false` startet
     /// auf dem Stand, den ein früherer Start mit derselben `storage` schrieb.
-    /// `avatar` legt beim Start einen fertigen Avatar dieses Volks an, falls der
-    /// Stand noch keinen hat: für Tests, die zur Karte wollen, ohne den Aufbau zu prüfen.
+    /// `avatar` legt beim Start einen festen Starthelden des Volks an, falls der
+    /// Stand noch keinen hat: für Tests, die zur Karte wollen, ohne die Erstwahl zu prüfen.
     /// `mission` nennt die Missionsdatei, aus der Karte und Preise kommen; die
     /// App startet sie mit `--e2e-knoten` (P2-5).
     init(_ arguments: [String] = [], storage: String = "standard", fresh: Bool = true, avatar: Race? = nil,
@@ -78,7 +78,6 @@ struct E2EApp {
     var setup: XCUIElement { app.otherElements["setup"] }
     func setupRace(_ race: Race) -> XCUIElement { app.buttons["setup.race.\(race.rawValue)"] }
     func setupPortrait(_ id: String) -> XCUIElement { app.buttons["setup.portrait.\(id)"] }
-    var setupName: XCUIElement { app.textFields["setup.name"] }
     var setupConfirm: XCUIElement { app.buttons["setup.confirm"] }
     /// Was ein Knoten zeigt, in Worten (CampaignTexts.accessibilityValue).
     func nodeState(_ id: String) -> String { node(id).value as? String ?? "" }
