@@ -57,6 +57,10 @@ enum AvatarTexts {
         "\(points) Meisterschaftsfunken"
     }
 
+    static func masteryGain(_ points: Int) -> String {
+        "+\(points) Meisterschaftsfunken"
+    }
+
     static func skillField(_ field: AbilityField) -> String {
         switch field {
         case .cooldown: "Abklingzeit"
