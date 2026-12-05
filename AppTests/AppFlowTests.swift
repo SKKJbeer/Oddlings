@@ -228,6 +228,8 @@ final class AppFlowTests: XCTestCase {
         XCTAssertTrue(flow.isHeroUnlocked(.thora))
         XCTAssertTrue(flow.isHeroUnlocked(.durin))
         XCTAssertFalse(flow.isHeroUnlocked(.faelan))
+        XCTAssertEqual(Set(flow.avatar?.unlockedHeroes ?? []), Set([.brokk, .lyra, .thora, .durin]),
+                       "alle bis zu diesem Sternestand verdienten Helden stehen dauerhaft im Besitz")
 
         flow.openAvatar()
         XCTAssertEqual(flow.avatarSection, .heroes, "ein neuer Held führt direkt zur Sammlung")
