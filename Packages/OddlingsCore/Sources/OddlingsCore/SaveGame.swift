@@ -113,7 +113,7 @@ public enum SaveGameCodec {
         if let rawAvatar = migrated.avatar {
             let heroID: HeroID?
             if let rawID = rawAvatar.heroID {
-                // In Schema 6 ist die feste Kennung maßgeblich.
+                // In den Helden-Schemata ist die feste Kennung maßgeblich.
                 heroID = HeroID(rawValue: rawID)
                 if heroID == nil { dropped.append(.invalidAvatar) }
             } else if let raceName = rawAvatar.race, let race = Race(rawValue: raceName) {
