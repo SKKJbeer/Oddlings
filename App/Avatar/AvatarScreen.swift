@@ -173,7 +173,8 @@ struct AvatarScreen: View {
                     ForEach(flow.allHeroes) { hero in
                         HeroRosterCard(hero: hero,
                                        selected: flow.avatar?.heroID == hero.id,
-                                       unlocked: flow.isHeroUnlocked(hero.id)) {
+                                       unlocked: flow.isHeroUnlocked(hero.id),
+                                       totalStars: flow.progress.totalStars) {
                             _ = flow.chooseHero(hero.id)
                             section = .skills
                         }
@@ -244,6 +245,7 @@ private struct HeroRosterCard: View {
     let hero: HeroDefinition
     let selected: Bool
     let unlocked: Bool
+    let totalStars: Int
     let action: () -> Void
 
     var body: some View {
@@ -281,9 +283,9 @@ private struct HeroRosterCard: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                 }
-                Text(unlocked ? hero.role : AvatarTexts.heroUnlock(hero.unlockStars))
+                Text(unlocked ? hero.role : "Noch \\(max(0, hero.unlockStars - totalStars)) ★ bis frei")
                     .font(UITheme.body(10))
-                    .foregroundStyle(unlocked ? UITheme.fresh : UITheme.parchment)
+                    .foregroundStyle(unlocked ? UITheme.fresh : UITheme.coin)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                 Text(unlocked ? (selected ? "Ausgewählt" : "Held wählen") : "Gesperrt")
@@ -293,7 +295,6 @@ private struct HeroRosterCard: View {
             .frame(maxWidth: .infinity, minHeight: 150)
             .padding(9)
             .woodCard(highlight: selected ? UITheme.coin : nil)
-            .opacity(unlocked ? 1 : 0.58)
         }
         .buttonStyle(.plain)
         .disabled(!unlocked)
