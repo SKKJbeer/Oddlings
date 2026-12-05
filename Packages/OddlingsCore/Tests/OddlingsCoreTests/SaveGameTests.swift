@@ -91,7 +91,7 @@ final class SaveGameTests: XCTestCase {
         let decoded = try decode(#"""
         {
           "schemaVersion": 5,
-          "progress": {"records":[{"mission":"a","bestStars":3}]},
+          "progress": {"records":[{"mission":"a","bestStars":1}]},
           "avatar": {
             "race":"dwarves", "name":"Thora", "portrait":"dwarf-2",
             "forge":{"ore":17,"levels":[]}
@@ -103,7 +103,8 @@ final class SaveGameTests: XCTestCase {
         XCTAssertEqual(hero.name, "Thora")
         XCTAssertEqual(hero.portrait, "dwarf-2")
         XCTAssertEqual(hero.masteryPoints, 17)
-        XCTAssertEqual(decoded.save.progress.stars(for: "a"), 3)
+        XCTAssertTrue(hero.unlockedHeroes.contains(.thora), "das alte Porträt bleibt auch unter drei Sternen frei")
+        XCTAssertEqual(decoded.save.progress.stars(for: "a"), 1)
         XCTAssertEqual(decoded.save.schemaVersion, SaveGame.currentSchema)
     }
 
@@ -120,8 +121,8 @@ final class SaveGameTests: XCTestCase {
     }
 
     func testSchemaOutsideThisAppIsRefused() {
-        XCTAssertThrowsError(try decode(#"{"schemaVersion":7}"#)) {
-            XCTAssertEqual($0 as? SaveGameCodec.Failure, .newerSchema(7))
+        XCTAssertThrowsError(try decode(#"{"schemaVersion":8}"#)) {
+            XCTAssertEqual($0 as? SaveGameCodec.Failure, .newerSchema(8))
         }
         XCTAssertThrowsError(try decode(#"{"schemaVersion":0}"#)) {
             XCTAssertEqual($0 as? SaveGameCodec.Failure, .unknownSchema(0))
