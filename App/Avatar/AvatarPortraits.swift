@@ -2,7 +2,7 @@ import OddlingsCore
 import SwiftUI
 import UIKit
 
-/// Fester Porträtkatalog der sechs Helden. Die Kennung ist Teil der
+/// Fester Porträtkatalog der zehn Helden. Die Kennung ist Teil der
 /// unveränderlichen Heldenidentität; alle Porträts haben einen Platzhalter-Fallback.
 struct AvatarPortrait: Identifiable, Equatable {
     let id: String
@@ -20,6 +20,10 @@ enum AvatarPortraits {
         AvatarPortrait(id: "elf-1", race: .elves, tint: Color(red: 0.20, green: 0.48, blue: 0.32)),
         AvatarPortrait(id: "elf-2", race: .elves, tint: Color(red: 0.26, green: 0.36, blue: 0.62)),
         AvatarPortrait(id: "elf-3", race: .elves, tint: Color(red: 0.52, green: 0.30, blue: 0.56)),
+        AvatarPortrait(id: "dwarf-4", race: .dwarves, tint: Color(red: 0.72, green: 0.22, blue: 0.10)),
+        AvatarPortrait(id: "dwarf-5", race: .dwarves, tint: Color(red: 0.20, green: 0.46, blue: 0.50)),
+        AvatarPortrait(id: "elf-4", race: .elves, tint: Color(red: 0.40, green: 0.25, blue: 0.58)),
+        AvatarPortrait(id: "elf-5", race: .elves, tint: Color(red: 0.12, green: 0.48, blue: 0.66)),
     ]
 
     static func of(_ race: Race) -> [AvatarPortrait] { all.filter { $0.race == race } }
@@ -113,7 +117,7 @@ struct RankMark: View {
 
 /// Eingebettete, optimierte Pilot-Porträts. So bleiben die Bilddaten Bestandteil
 /// des App-Builds, auch wenn GitHub keine Binär-Uploads aus dem Arbeitsverzeichnis anbietet.
-private enum AvatarPortraitArt {
+enum AvatarPortraitArt {
     private static let encoded: [String: String] = [
         "portrait_dwarf-1":
             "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" +

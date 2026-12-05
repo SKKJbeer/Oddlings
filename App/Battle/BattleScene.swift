@@ -155,6 +155,14 @@ final class BattleScene: SKScene {
 
     func restart() {
         model.restart()
+        #if DEBUG
+        // Der Retry-Test liest den frisch zurückgesetzten HUD-Zustand aus.
+        // Bei Zeitraffer würde die erste Welle schon während des Accessibility-
+        // Snapshots starten. Nur dieser Debug-Test hält deshalb die Simu-Uhr an.
+        if ProcessInfo.processInfo.arguments.contains("--e2e-neustart-anhalten") {
+            model.timeScale = 0
+        }
+        #endif
         audio?.startBattle()
         fx.reset()
         clearPieces()
