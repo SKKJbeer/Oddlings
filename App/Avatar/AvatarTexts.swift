@@ -156,7 +156,9 @@ enum AvatarTexts {
         case .snapDistance: "Wurfweite"
         case .radius: "Radius"
         case .duration: "Dauer"
-        case .damageFactor: "Schaden"
+        case .damageFactor, .damage: "Schaden"
+        case .delay: "Wirktempo"
+        case .stunDuration: "Betäubungsdauer"
         }
     }
 
