@@ -117,12 +117,21 @@ final class AvatarE2ETests: XCTestCase {
         let thora = e2e.app.buttons["hero.card.thora"]
         let durin = e2e.app.buttons["hero.card.durin"]
         let faelan = e2e.app.buttons["hero.card.faelan"]
+        let roster = e2e.app.scrollViews["hero.roster"]
         XCTAssertTrue(brokk.waitForExistence(timeout: 5))
         XCTAssertTrue(brokk.isSelected)
         XCTAssertTrue(thora.isEnabled, "drei Sterne schalten Thora frei")
         XCTAssertFalse(durin.isEnabled, "Durin braucht sechs Sterne")
         XCTAssertTrue(durin.label.contains("Runenmal"), "gesperrter Held zeigt seine Signaturfähigkeit")
+
+        // Faelan liegt weiter unten im scrollbaren Raster. Auf kleinen iPhones
+        // wird die Karte erst nach dem Scrollen Teil des Accessibility-Snapshots.
+        XCTAssertTrue(roster.waitForExistence(timeout: 5))
+        roster.swipeUp()
+        XCTAssertTrue(faelan.waitForExistence(timeout: 5), "die Sammlung zeigt auch weiter unten gesperrte Helden")
         XCTAssertFalse(faelan.isEnabled, "Faelan braucht zwölf Sterne")
+        roster.swipeDown()
+        XCTAssertTrue(thora.waitForExistence(timeout: 5))
         thora.tap()
         XCTAssertEqual(e2e.app.staticTexts["hero.ability.name"].label, "Ambossregen")
         e2e.app.buttons["avatar.tab.heroes"].tap()
