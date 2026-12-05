@@ -82,8 +82,8 @@ final class SaveGameTests: XCTestCase {
     }
 
     func testSchemaOutsideThisAppIsRefused() {
-        XCTAssertThrowsError(try decode(#"{"schemaVersion":5}"#)) {
-            XCTAssertEqual($0 as? SaveGameCodec.Failure, .newerSchema(5))
+        XCTAssertThrowsError(try decode(#"{"schemaVersion":6}"#)) {
+            XCTAssertEqual($0 as? SaveGameCodec.Failure, .newerSchema(6))
         }
         XCTAssertThrowsError(try decode(#"{"schemaVersion":0}"#)) {
             XCTAssertEqual($0 as? SaveGameCodec.Failure, .unknownSchema(0))

@@ -5,6 +5,19 @@ enum AvatarTexts {
     static let title = "Dein Avatar"
     static let intro = "Wähle dein Volk. Es begleitet dich durch die ganze Kampagne."
     static let portrait = "Porträt"
+    static let appearance = "Erscheinung"
+    static let appearanceHint = "Wähle ein anderes Porträt deines Volks. Dein Name, Rang und deine Ausrüstung bleiben erhalten."
+    static func portraitName(_ id: String) -> String {
+        switch id {
+        case "dwarf-1": "Brokk · Wächter"
+        case "dwarf-2": "Thora · Schmiedin"
+        case "dwarf-3": "Durin · Runenmeister"
+        case "elf-1": "Lyra · Waldläuferin"
+        case "elf-2": "Faelan · Arkanist"
+        case "elf-3": "Miriel · Mondhüterin"
+        default: id
+        }
+    }
     static let name = "Name"
     static let suggest = "Anderer Name"
     static let confirm = "Los geht's"

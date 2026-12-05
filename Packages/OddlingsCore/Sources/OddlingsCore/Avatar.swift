@@ -1,5 +1,31 @@
 import Foundation
 
+/// Rein kosmetische Slots. Die Auswahl verändert niemals Werte der Simulation.
+public struct AvatarAppearance: Codable, Equatable, Sendable {
+    public var hair: String?
+    public var headwear: String?
+    public var armor: String?
+    public var emblem: String?
+    public var background: String?
+
+    public init(hair: String? = nil, headwear: String? = nil, armor: String? = nil,
+                emblem: String? = nil, background: String? = nil) {
+        self.hair = Self.valid(hair)
+        self.headwear = Self.valid(headwear)
+        self.armor = Self.valid(armor)
+        self.emblem = Self.valid(emblem)
+        self.background = Self.valid(background)
+    }
+
+    private static func valid(_ value: String?) -> String? {
+        guard let value, !value.isEmpty, value.count <= 40,
+              value.unicodeScalars.allSatisfy({
+                  ("a"..."z").contains($0) || ("0"..."9").contains($0) || $0 == "-"
+              }) else { return nil }
+        return value
+    }
+}
+
 /// Der Avatar des Spielers (R-5, D-063): einmal am Anfang aufgebaut, danach
 /// gesetzt. Das Volk bestimmt die Mission über `RaceTable`; Name und Porträt
 /// sind nur Identität und erreichen die Simulation nie.
@@ -49,6 +75,9 @@ public struct Avatar: Codable, Equatable, Sendable {
             && id.unicodeScalars.allSatisfy { ("a"..."z").contains($0) || ("0"..."9").contains($0) || $0 == "-" }
     }
 
+    /// Rein kosmetische Erscheinung. Kennungen sind bewusst nur Daten und erreichen die Simulation nie.
+    public var appearance: AvatarAppearance = AvatarAppearance()
+
     /// Decodieren geht durch dieselbe Prüfung wie das Anlegen.
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -62,6 +91,7 @@ public struct Avatar: Codable, Equatable, Sendable {
         valid.equipment = (try? container.decodeIfPresent(EquipmentLoadout.self, forKey: .equipment)) ?? nil
             ?? EquipmentLoadout()
         valid.forge = (try? container.decodeIfPresent(ForgeState.self, forKey: .forge)) ?? nil ?? ForgeState()
+        valid.appearance = (try? container.decodeIfPresent(AvatarAppearance.self, forKey: .appearance)) ?? nil ?? AvatarAppearance()
         self = valid
     }
 

@@ -294,10 +294,10 @@ den Avatarrang. `StarRating` vergibt 1 bis 3 Sterne aus übrigen Leben.
 
 ## Speicherstand (umgesetzt R-1, R-5, R-6, P2-2)
 
-`SaveGame { schemaVersion = 4, progress: CampaignProgress, avatar: Avatar?, battle: SuspendedBattle? }` als
+`SaveGame { schemaVersion = 5, progress: CampaignProgress, avatar: Avatar?, battle: SuspendedBattle? }` als
 JSON in Application Support (`SaveLocation`). `SaveStore` schreibt atomar, behält die
 vorige Fassung und prüft beim Laden: Ein kaputter Teil kostet nur diesen Teil
-(Avatar, Talentwahl), nie den Fortschritt. Einstellungen (Lautstärke Klänge und Musik 0…1, beim Laden begrenzt; Vibration) liegen
+(Avatar, Talentwahl), nie den Fortschritt. Avatar enthält zusätzlich `appearance: AvatarAppearance` mit rein kosmetischen Slots (Frisur, Kopfschmuck, Rüstung, Emblem, Hintergrund); Schema 4 wird ohne Verlust auf 5 migriert. Kosmetik erreicht die Simulation nicht. Einstellungen (Lautstärke Klänge und Musik 0…1, beim Laden begrenzt; Vibration) liegen
 getrennt in `AppSettings`, weil sie dem Gerät gehören.
 
 **Laufende Mission (P2-2, Schema 3, D-074):** `SuspendedBattle { node, rules, seed,

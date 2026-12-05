@@ -22,6 +22,7 @@ struct AvatarScreen: View {
                     VStack(alignment: .leading, spacing: 8) {
                         tabs
                         switch section {
+                        case .appearance: AppearancePanel(flow: flow)
                         case .talents: talents
                         case .equipment: EquipmentPanel(flow: flow)
                         case .forge: ForgePanel(flow: flow)
@@ -52,7 +53,7 @@ struct AvatarScreen: View {
             .buttonStyle(.plain)
             .accessibilityLabel(AvatarTexts.back)
             .accessibilityIdentifier("avatar.back")
-            PortraitView(portrait: AvatarPortraits.resolve(avatar.portrait, race: avatar.race), size: 112)
+            PortraitView(portrait: AvatarPortraits.resolve(avatar.portrait, race: avatar.race), size: 112, appearance: avatar.appearance)
                 .overlay(alignment: .bottomTrailing) { RankMark(rank: flow.rank, size: 44) }
                 .frame(maxWidth: .infinity)
             Text(avatar.name)
@@ -80,6 +81,7 @@ struct AvatarScreen: View {
 
     private var tabs: some View {
         HStack(spacing: 18) {
+            tab(AvatarTexts.appearance, .appearance, id: "avatar.tab.appearance")
             tab(AvatarTexts.talents, .talents, id: "avatar.tab.talents")
             tab(AvatarTexts.equipment, .equipment, id: "avatar.tab.equipment")
             if flow.hasForge { tab(AvatarTexts.forge, .forge, id: "avatar.tab.forge") }
@@ -125,6 +127,127 @@ struct AvatarScreen: View {
                     }
                 }
                 .padding(.bottom, 8)
+            }
+        }
+    }
+}
+
+/// Rein kosmetische Porträtwahl. Das Volk bleibt gesetzt; nur die Identität
+/// innerhalb des Volks wechselt. Besitz-/Unlock-System folgt als separates Paket.
+private struct AppearancePanel: View {
+    let flow: AppFlow
+
+    var body: some View {
+        ScrollView(.vertical, showsIndicators: false) {
+            VStack(alignment: .leading, spacing: 14) {
+                Text(AvatarTexts.appearanceHint)
+                    .font(UITheme.body(13))
+                    .foregroundStyle(UITheme.parchment)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let avatar = flow.avatar {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Held auswählen")
+                            .font(UITheme.display(20))
+                            .foregroundStyle(UITheme.coin)
+                        HStack(alignment: .top, spacing: 12) {
+                            ForEach(AvatarPortraits.of(avatar.race)) { portrait in
+                                let selected = avatar.portrait == portrait.id
+                                Button {
+                                    flow.choosePortrait(portrait.id)
+                                } label: {
+                                    VStack(spacing: 8) {
+                                        PortraitView(portrait: portrait, size: 72, selected: selected)
+                                        Text(AvatarTexts.portraitName(portrait.id))
+                                            .font(UITheme.bodyHeavy(12))
+                                            .foregroundStyle(selected ? UITheme.coin : UITheme.cream)
+                                            .multilineTextAlignment(.center)
+                                            .lineLimit(2)
+                                            .frame(maxWidth: .infinity)
+                                    }
+                                    .padding(7)
+                                    .woodCard(highlight: selected ? UITheme.coin : nil)
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityLabel(AvatarTexts.portraitName(portrait.id))
+                                .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
+                                .accessibilityIdentifier("appearance.portrait.\(portrait.id)")
+                            }
+                        }
+                    }
+                    Divider().overlay(UITheme.woodRim)
+                    HStack(alignment: .firstTextBaseline) {
+                        Text("Garderobe")
+                            .font(UITheme.display(22))
+                            .foregroundStyle(UITheme.coin)
+                        Spacer()
+                        Text("\(flow.progress.totalStars) ★")
+                            .font(UITheme.bodyHeavy(13))
+                            .foregroundStyle(UITheme.parchment)
+                    }
+                    Text("Verdiene neue Looks durch Missionserfolge. Kosmetik verändert keine Kampfwerte.")
+                        .font(UITheme.body(12))
+                        .foregroundStyle(UITheme.parchment)
+                    ForEach(AvatarCosmeticSlot.allCases) { slot in
+                        cosmeticRow(slot)
+                    }
+                }
+            }
+            .padding(.bottom, 10)
+        }
+        .accessibilityIdentifier("avatar.appearance")
+    }
+
+    private func cosmeticRow(_ slot: AvatarCosmeticSlot) -> some View {
+        let items = flow.cosmeticItems.filter { $0.slot == slot }
+        let equipped = flow.equippedCosmetic(in: slot)
+        return VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 7) {
+                Image(systemName: slot.symbol)
+                    .foregroundStyle(UITheme.coin)
+                Text(slot.title)
+                    .font(UITheme.bodyHeavy(14))
+                    .foregroundStyle(UITheme.cream)
+                Spacer()
+                Button("Zurücksetzen") { flow.clearCosmetic(slot) }
+                    .font(UITheme.body(11))
+                    .foregroundStyle(UITheme.parchment)
+                    .disabled(equipped == nil)
+                    .accessibilityIdentifier("appearance.reset.\(slot.rawValue)")
+            }
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(items) { item in
+                        let unlocked = flow.isCosmeticUnlocked(item)
+                        let selected = equipped == item.id
+                        Button {
+                            if unlocked { flow.equipCosmetic(item.id, in: slot) }
+                        } label: {
+                            VStack(spacing: 4) {
+                                Image(systemName: unlocked ? item.symbol : "lock.fill")
+                                    .font(.system(size: 19, weight: .bold))
+                                    .foregroundStyle(selected ? UITheme.outline : UITheme.coin)
+                                Text(item.title)
+                                    .font(UITheme.bodyHeavy(11))
+                                    .foregroundStyle(selected ? UITheme.outline : UITheme.cream)
+                                    .lineLimit(1)
+                                Text(unlocked ? (selected ? "Angelegt" : "Erhalten") : "Ab \(item.unlockStars) ★")
+                                    .font(UITheme.body(10))
+                                    .foregroundStyle(selected ? UITheme.outline : UITheme.parchment)
+                            }
+                            .frame(width: 104, height: 66)
+                            .padding(5)
+                            .background(RoundedRectangle(cornerRadius: 9)
+                                .fill(selected ? UITheme.coin : UITheme.woodRim.opacity(unlocked ? 0.55 : 0.25)))
+                            .overlay(RoundedRectangle(cornerRadius: 9)
+                                .stroke(selected ? UITheme.outline : UITheme.woodRim, lineWidth: 1))
+                            .opacity(unlocked ? 1 : 0.55)
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(!unlocked)
+                        .accessibilityIdentifier("appearance.cosmetic.\(item.id)")
+                        .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
+                    }
+                }
             }
         }
     }
