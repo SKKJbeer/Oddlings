@@ -305,3 +305,14 @@ extension HeroDefinition {
         return result
     }
 }
+
+
+extension BalanceConfig {
+    /// Volkspassive (Turmwerte) plus die feste aktive Fähigkeit des gewählten
+    /// Helden. Der Kampf sieht weiterhin nur eine fertige BalanceConfig.
+    public func applying(hero: HeroDefinition, progress: [HeroProgress]) -> BalanceConfig {
+        var config = self
+        config.ability = hero.ability(progress: progress)
+        return config
+    }
+}
