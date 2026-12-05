@@ -104,13 +104,25 @@ struct AvatarScreen: View {
             .frame(maxWidth: .infinity)
 
             if let next = flow.allHeroes.filter({ !flow.isHeroUnlocked($0.id) }).min(by: { $0.unlockStars < $1.unlockStars }) {
-                VStack(spacing: 3) {
+                let remaining = max(0, next.unlockStars - flow.progress.totalStars)
+                let ratio = min(1, Double(flow.progress.totalStars) / Double(max(1, next.unlockStars)))
+                VStack(spacing: 4) {
                     Text("Nächster Held")
                         .font(UITheme.body(11))
                         .foregroundStyle(UITheme.parchment)
-                    Text("\(next.name) · \(next.unlockStars) ★")
-                        .font(UITheme.display(17))
+                    Text(next.name)
+                        .font(UITheme.display(18))
                         .foregroundStyle(UITheme.coin)
+                    Text("Noch \(remaining) Sterne")
+                        .font(UITheme.bodyHeavy(11))
+                        .foregroundStyle(UITheme.cream)
+                    GeometryReader { proxy in
+                        ZStack(alignment: .leading) {
+                            Capsule().fill(UITheme.woodShade)
+                            Capsule().fill(UITheme.coin).frame(width: proxy.size.width * ratio)
+                        }
+                    }
+                    .frame(height: 7)
                 }
                 .padding(9)
                 .frame(maxWidth: .infinity)
