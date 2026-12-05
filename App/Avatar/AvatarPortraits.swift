@@ -2,9 +2,8 @@ import OddlingsCore
 import SwiftUI
 import UIKit
 
-/// Porträtkatalog des Avatars (R-5). Die Kennung steht im Spielstand, das Bild
-/// heißt `portrait_<kennung>` im Asset-Katalog. Alle sechs Porträts liegen als
-/// echte Bilder im Katalog; `PortraitView` behält einen robusten Platzhalter-Fallback.
+/// Fester Porträtkatalog der sechs Helden. Die Kennung ist Teil der
+/// unveränderlichen Heldenidentität; alle Porträts haben einen Platzhalter-Fallback.
 struct AvatarPortrait: Identifiable, Equatable {
     let id: String
     let race: Race
@@ -37,7 +36,6 @@ struct PortraitView: View {
     let portrait: AvatarPortrait
     let size: CGFloat
     var selected = false
-    var appearance: AvatarAppearance? = nil
 
     var body: some View {
         ZStack {
@@ -54,29 +52,11 @@ struct PortraitView: View {
         }
         .frame(width: size, height: size)
         .clipShape(Circle())
-        .overlay(alignment: .bottom) {
-            if let appearance {
-                HStack(spacing: 3) {
-                    ForEach([appearance.hair, appearance.headwear, appearance.armor,
-                             appearance.emblem, appearance.background].compactMap { $0 }, id: \.self) { id in
-                        if let symbol = AvatarCosmetics.symbol(for: id) {
-                            Image(systemName: symbol)
-                                .font(.system(size: max(8, size * 0.095), weight: .black))
-                                .foregroundStyle(UITheme.outline)
-                                .frame(width: max(12, size * 0.17), height: max(12, size * 0.17))
-                                .background(Circle().fill(UITheme.coin))
-                                .overlay(Circle().stroke(UITheme.outline, lineWidth: 1))
-                        }
-                    }
-                }
-                .padding(.bottom, size * 0.05)
-            }
-        }
         .overlay(Circle().stroke(selected ? UITheme.coin : UITheme.outline, lineWidth: selected ? 4 : UITheme.line))
     }
 }
 
-/// Avatarschild: Porträt, Name, Volk. Hauptmenü und Missionstafel.
+/// Heldenschild: festes Porträt, Name und Rolle. Hauptmenü und Missionstafel.
 struct AvatarBadge: View {
     let avatar: Avatar
     var rank = 1
