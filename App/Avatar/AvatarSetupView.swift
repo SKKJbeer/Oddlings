@@ -90,6 +90,7 @@ struct AvatarSetupView: View {
                                   systemImage: BattleStyle.abilitySymbol(hero.ability.kind))
                                 .font(UITheme.display(15))
                                 .foregroundStyle(UITheme.coin)
+                                .accessibilityIdentifier("setup.hero.ability.name")
                             Text(hero.ability.displayDescription ?? hero.description)
                                 .font(UITheme.body(10))
                                 .foregroundStyle(UITheme.parchment)
@@ -108,7 +109,10 @@ struct AvatarSetupView: View {
                 Button {
                     _ = flow.createAvatar(heroID: hero.id)
                 } label: {
-                    Label("Mit \\(hero.name) beginnen", systemImage: "swords")
+                    Label(flow.isHeroUnlocked(hero.id)
+                          ? "Mit \\(hero.name) beginnen"
+                          : "Noch \\(max(0, hero.unlockStars - flow.progress.totalStars)) Sterne",
+                          systemImage: flow.isHeroUnlocked(hero.id) ? "swords" : "lock.fill")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(ChunkyButtonStyle(kind: .gold, height: 50, fontSize: 17))
