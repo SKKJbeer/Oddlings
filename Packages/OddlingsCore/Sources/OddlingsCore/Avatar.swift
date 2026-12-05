@@ -34,11 +34,15 @@ public struct Avatar: Codable, Equatable, Sendable {
     public static let maxNameLength = 16
     public static let maxPortraitLength = 32
 
+    public let heroID: HeroID
     public let race: Race
     public let name: String
-    /// Kennung aus dem Porträtkatalog der App. Der Kern prüft nur die Form:
-    /// Welche Bilder es gibt, weiß allein die App.
+    /// Feste Porträtkennung, gehört unveränderlich zum Helden.
     public let portrait: String
+    /// Meisterschaftsfunken werden nur für Helden-Fertigkeiten ausgegeben.
+    public var masteryPoints: Int = 0
+    /// Skill-Stufen bleiben je Held erhalten, auch wenn ein anderer Held aktiv ist.
+    public var heroProgress: [HeroProgress] = []
     /// Gewählte Seite je Talentreihe (R-6). Was gilt, entscheidet erst der Rang
     /// (`AvatarRank.effective`); fehlende Reihen stehen auf A.
     public var talents: [TalentSide] = []
@@ -52,8 +56,20 @@ public struct Avatar: Codable, Equatable, Sendable {
 
     /// Nur gültige Werte: ein Name, den `validName` annimmt, und eine Kennung,
     /// die `isValidPortrait` annimmt. Sonst `nil`.
+    public init(heroID: HeroID) {
+        self.heroID = heroID
+        race = heroID.race
+        name = heroID.name
+        portrait = heroID.portrait
+    }
+
+    /// Kompatibilitätsinitialisierer für alte Spielstände und bestehende Tests.
+    /// Neue Spieler müssen einen festen HeroID wählen und können Namen/Bilder
+    /// nicht selbst kombinieren.
     public init?(race: Race, name: String, portrait: String) {
         guard let name = Self.validName(name), Self.isValidPortrait(portrait) else { return nil }
+        let fixed = HeroID.legacy(race: race, portrait: portrait)
+        heroID = fixed
         self.race = race
         self.name = name
         self.portrait = portrait
@@ -81,18 +97,28 @@ public struct Avatar: Codable, Equatable, Sendable {
     /// Decodieren geht durch dieselbe Prüfung wie das Anlegen.
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        let race = try container.decode(Race.self, forKey: .race)
-        let name = try container.decode(String.self, forKey: .name)
-        let portrait = try container.decode(String.self, forKey: .portrait)
-        guard var valid = Avatar(race: race, name: name, portrait: portrait) else {
-            throw DecodingError.dataCorruptedError(forKey: .name, in: container, debugDescription: "ungültiger Avatar")
+        let fixedID = (try? container.decodeIfPresent(String.self, forKey: .heroID)) ?? nil
+        let valid: Avatar
+        if let fixedID, let heroID = HeroID(rawValue: fixedID) {
+            valid = Avatar(heroID: heroID)
+        } else {
+            let race = try container.decode(Race.self, forKey: .race)
+            let name = try container.decode(String.self, forKey: .name)
+            let portrait = try container.decode(String.self, forKey: .portrait)
+            guard let legacy = Avatar(race: race, name: name, portrait: portrait) else {
+                throw DecodingError.dataCorruptedError(forKey: .name, in: container, debugDescription: "ungültiger Avatar")
+            }
+            valid = legacy
         }
-        valid.talents = Self.validTalents((try? container.decodeIfPresent([String].self, forKey: .talents)) ?? nil)
-        valid.equipment = (try? container.decodeIfPresent(EquipmentLoadout.self, forKey: .equipment)) ?? nil
+        var result = valid
+        result.talents = Self.validTalents((try? container.decodeIfPresent([String].self, forKey: .talents)) ?? nil)
+        result.equipment = (try? container.decodeIfPresent(EquipmentLoadout.self, forKey: .equipment)) ?? nil
             ?? EquipmentLoadout()
-        valid.forge = (try? container.decodeIfPresent(ForgeState.self, forKey: .forge)) ?? nil ?? ForgeState()
-        valid.appearance = (try? container.decodeIfPresent(AvatarAppearance.self, forKey: .appearance)) ?? nil ?? AvatarAppearance()
-        self = valid
+        result.forge = (try? container.decodeIfPresent(ForgeState.self, forKey: .forge)) ?? nil ?? ForgeState()
+        result.appearance = (try? container.decodeIfPresent(AvatarAppearance.self, forKey: .appearance)) ?? nil ?? AvatarAppearance()
+        result.masteryPoints = max(0, (try? container.decodeIfPresent(Int.self, forKey: .masteryPoints)) ?? nil ?? 0)
+        result.heroProgress = (try? container.decodeIfPresent([HeroProgress].self, forKey: .heroProgress)) ?? nil ?? []
+        self = result
     }
 
     /// Eine kaputte Talentwahl kostet nur die Wahl, nie den Avatar: Sie ist
