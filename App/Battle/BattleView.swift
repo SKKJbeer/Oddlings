@@ -177,7 +177,7 @@ private struct AbilityButton: View {
     var body: some View {
         Button(action: controller.toggleAim) {
             RingButtonFace(highlighted: controller.aiming, tint: UITheme.parchment, size: BattleStyle.tapTarget) {
-                Image(systemName: BattleStyle.abilitySymbol(controller.abilityKind))
+                Image(systemName: controller.abilitySymbol)
                     .font(.system(size: 20, weight: .black))
                     .foregroundStyle(UITheme.cream)
                     .opacity(controller.abilityReady ? 1 : 0.35 + 0.65 * controller.abilityCharge)
