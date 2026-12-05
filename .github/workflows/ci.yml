@@ -149,20 +149,21 @@ jobs:
             -derivedDataPath build/DerivedDataRelease \
             CODE_SIGNING_ALLOWED=NO 2>&1 | tail -n 40
 
-      # App-Tests (AppTests) und Oberflächentests (AppUITests). Das Protokoll
-      # wird nicht nur gekürzt gezeigt: Jeder Testfall steht mit Ergebnis im
-      # Lauf, sonst sieht man nicht, ob ein Ziel überhaupt gelaufen ist.
+      # App-Tests (AppTests) bleiben seriell; die isolierten Oberflächentests
+      # (AppUITests) laufen mit zwei Xcode-Simulator-Workern. Alle Testfälle und
+      # Assertions bleiben aktiv. Das Protokoll weist jeden Testfall einzeln aus.
       - name: App testen
         run: |
           set -o pipefail
           status=0
           # Bildschirmfotos der Oberflächentests (TablesE2ETests) landen im
           # Artefakt simulator-probe, zum Vergleich mit dem Entwurf.
-          export TEST_RUNNER_ODDLINGS_BILDER="$PWD/build/probe/oberflaeche"
+          export ODDLINGS_BILDER="$PWD/build/probe/oberflaeche"
           xcodebuild test \
             -project Oddlings.xcodeproj -scheme Oddlings \
             -destination "id=$UDID" \
             -derivedDataPath build/DerivedData \
+            -parallel-testing-worker-count 2 \
             CODE_SIGNING_ALLOWED=NO > build/app-test.log 2>&1 || status=$?
           grep -E "Test Case .*(passed|failed)|: error:|Executed [0-9]+ test" build/app-test.log || true
           tail -n 30 build/app-test.log
