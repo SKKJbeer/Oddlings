@@ -48,6 +48,8 @@ final class AppFlow {
     let equipment: EquipmentTable?
     /// Ein Sieg hat seit dem letzten Öffnen einen neuen Helden freigeschaltet.
     private(set) var newHeroWaiting = false
+    /// Nur zur Abwärtskompatibilität mit alten Speicherdaten; im Spiel nicht mehr sichtbar.
+    private(set) var newEquipmentWaiting = false
     /// Welcher Abschnitt des Heldenmenüs beim Öffnen vorn liegt.
     private(set) var avatarSection: AvatarSection = .heroes
 
@@ -493,7 +495,7 @@ final class AppFlow {
     private(set) var lastOre = 0
 
     /// Zeile der Ergebnistafel, `nil` ohne Erz.
-    var lastReward: String? { lastOre > 0 ? AvatarTexts.oreGain(lastOre) : nil }
+    var lastReward: String? { lastOre > 0 ? AvatarTexts.masteryGain(lastOre) : nil }
 
     /// Gespeichert wird hier, beim Ergebnis, nicht beim Verlassen der App: Beendet
     /// das System die App danach, ist der Sieg trotzdem da.
