@@ -121,6 +121,7 @@ final class AvatarE2ETests: XCTestCase {
         XCTAssertTrue(brokk.isSelected)
         XCTAssertTrue(thora.isEnabled, "drei Sterne schalten Thora frei")
         XCTAssertFalse(durin.isEnabled, "Durin braucht sechs Sterne")
+        XCTAssertTrue(durin.label.contains("Runenmal"), "gesperrter Held zeigt seine Signaturfähigkeit")
         XCTAssertFalse(faelan.isEnabled, "Faelan braucht zwölf Sterne")
         thora.tap()
         XCTAssertEqual(e2e.app.staticTexts["hero.ability.name"].label, "Ambossregen")
