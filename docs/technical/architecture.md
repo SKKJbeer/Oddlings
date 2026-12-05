@@ -144,7 +144,7 @@ ohne Simulator, und auch unter Linux (CI-Job `core-linux`, Cloud-Sitzungen).
 | `Talents.swift`, `Avatar.swift` | Fähigkeitsfelder und Skalierung; `Avatar` speichert feste `HeroID`, getrennte `HeroProgress` je Held und Meisterschaftsfunken. Alte Talent- und Erscheinungsfelder bleiben ausschließlich zum Lesen alter Spielstände erhalten |
 | `Equipment.swift` | Alte Ausrüstungs- und Schmiededaten ausschließlich für die Migration bereits vorhandener Spielstände; keine aktive UI, keine kampfwirksame Anwendung |
 | `Campaign.swift` | Region, Knoten, Sterne (`StarRating`), Fortschritt; Prüfung der Region beim Laden |
-| `SaveGame.swift`, `SaveStore.swift` | Spielstand Schema 6, atomar geschrieben, vorige Fassung bleibt; Migration von Schema 5 auf feste Heldenidentität und Meisterschaftsfortschritt (D-022) |
+| `SaveGame.swift`, `SaveStore.swift` | Spielstand Schema 7, atomar geschrieben, vorige Fassung bleibt; Migration von Schema 5/6 auf feste Heldenidentität, Meisterschaft und dauerhaft besessene Alt-Helden (D-022) |
 | `TowerSheet.swift` | Wertetafel eines Turms (UI-02, D-130): Kennzahlen aus `TowerConfig` (Schaden/s, Schaden, Tempo, Reichweite, Kette, Bremse …) und der Vergleich zweier Stände (`TowerChange`); keine eigene Zahl, nur Rechnung auf `BalanceConfig.stats(of:)` |
 | `SuspendedBattle.swift` | Laufende Mission im Spielstand (P2-2): Zustand, Knoten, Fingerabdruck der Regeln, Prüfung des Zustands gegen die Mission vor dem Fortsetzen |
 
