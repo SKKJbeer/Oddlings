@@ -243,7 +243,8 @@ final class AppFlow {
     var allHeroes: [HeroDefinition] { heroes?.heroes ?? [] }
 
     func isHeroUnlocked(_ id: HeroID) -> Bool {
-        heroes?.isUnlocked(id, stars: progress.totalStars) ?? (id == .brokk || id == .lyra)
+        if avatar?.unlockedHeroes.contains(id) == true { return true }
+        return heroes?.isUnlocked(id, stars: progress.totalStars) ?? (id == .brokk || id == .lyra)
     }
 
     /// Auswahl eines bereits freigeschalteten Helden. Der Fortschritt aller
@@ -255,6 +256,9 @@ final class AppFlow {
         var changed = Avatar(heroID: definition.id)
         changed.masteryPoints = current.masteryPoints
         changed.heroProgress = current.heroProgress
+        changed.unlockedHeroes = HeroID.allCases.filter {
+            current.unlockedHeroes.contains($0) || $0 == id
+        }
         // Legacy-Felder bleiben nur lesbar, sie haben keine Wirkung mehr.
         changed.talents = current.talents
         changed.equipment = current.equipment
@@ -281,8 +285,11 @@ final class AppFlow {
 
     @discardableResult
     func upgradeHeroSkill(_ skillID: String, for heroID: HeroID) -> Bool {
-        guard var changed = avatar, let heroes,
-              heroes.upgrade(skillID: skillID, for: heroID, stars: progress.totalStars,
+        guard var changed = avatar, let heroes else { return false }
+        let unlockStars = changed.unlockedHeroes.contains(heroID)
+            ? max(progress.totalStars, heroes.hero(heroID)?.unlockStars ?? 0)
+            : progress.totalStars
+        guard heroes.upgrade(skillID: skillID, for: heroID, stars: unlockStars,
                              points: &changed.masteryPoints, progress: &changed.heroProgress) else { return false }
         avatar = changed
         save.avatar = changed
