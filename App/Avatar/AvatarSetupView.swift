@@ -31,7 +31,8 @@ struct AvatarSetupView: View {
                         HStack(alignment: .top, spacing: 10) {
                             ForEach(flow.allHeroes) { hero in
                                 HeroSetupCard(hero: hero, selected: selected == hero.id,
-                                              unlocked: flow.isHeroUnlocked(hero.id)) {
+                                              unlocked: flow.isHeroUnlocked(hero.id),
+                                              totalStars: flow.progress.totalStars) {
                                     selected = hero.id
                                 }
                             }
@@ -116,6 +117,7 @@ private struct HeroSetupCard: View {
     let hero: HeroDefinition
     let selected: Bool
     let unlocked: Bool
+    let totalStars: Int
     let action: () -> Void
 
     var body: some View {
@@ -153,7 +155,6 @@ private struct HeroSetupCard: View {
             .frame(width: 122, height: 152)
             .padding(8)
             .woodCard(highlight: selected ? UITheme.coin : nil)
-            .opacity(unlocked ? 1 : 0.58)
         }
         .buttonStyle(.plain)
         .disabled(!unlocked)
