@@ -170,8 +170,9 @@ private struct HeroSetupCard: View {
             .woodCard(highlight: selected ? UITheme.coin : nil)
         }
         .buttonStyle(.plain)
-        .disabled(!unlocked)
-        .accessibilityLabel("\(hero.name), \(hero.title), " + (unlocked ? "freigeschaltet" : "gesperrt ab \(hero.unlockStars) Sternen"))
+        .accessibilityLabel("\(hero.name), \(hero.title), " + (unlocked
+            ? "freigeschaltet"
+            : "gesperrte Vorschau, noch \(max(0, hero.unlockStars - totalStars)) Sterne"))
         .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
         .accessibilityIdentifier("setup.hero.\(hero.id.rawValue)")
     }
