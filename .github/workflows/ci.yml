@@ -116,12 +116,27 @@ jobs:
 
       - name: App bauen
         run: |
-          set -o pipefail
+          mkdir -p build
+          status=0
           xcodebuild build \
             -project Oddlings.xcodeproj -scheme Oddlings \
             -destination "id=$UDID" \
             -derivedDataPath build/DerivedData \
-            CODE_SIGNING_ALLOWED=NO 2>&1 | tail -n 80
+            CODE_SIGNING_ALLOWED=NO > build/iphone-build.log 2>&1 || status=$?
+          echo "Swift-Compilerdiagnostik:"
+          grep -n -B 3 -A 6 -E 'error:|fatal error:|BUILD FAILED|BUILD SUCCEEDED' build/iphone-build.log | tail -n 160 || true
+          echo "Letzte Build-Zeilen:"
+          tail -n 25 build/iphone-build.log
+          exit "$status"
+
+      - name: iPhone-Buildlog sichern
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: iphone-build-log
+          path: build/iphone-build.log
+          if-no-files-found: ignore
+          retention-days: 7
 
       # TestFlight baut Release. Code, der nur im Debug-Bau steht (#if DEBUG),
       # fehlt dort; 0.24.0 hat so erst beim Archivieren nicht übersetzt (Bau 45).
