@@ -11,8 +11,8 @@ struct HeroRosterTests {
         let table = try HeroTable.bundled(campaign: campaign)
         #expect(table.issues(campaign: campaign).isEmpty)
         #expect(table.heroes.count == 6)
-        #expect(Set(table.heroes.map(\\.id)).count == 6)
-        #expect(Set(table.heroes.map(\\.portrait)).count == 6)
+        #expect(Set(table.heroes.map(\.id)).count == 6)
+        #expect(Set(table.heroes.map(\.portrait)).count == 6)
         for hero in table.heroes {
             #expect(hero.name == hero.id.name)
             #expect(hero.race == hero.id.race)
@@ -26,7 +26,7 @@ struct HeroRosterTests {
     @Test("Die ersten beiden Helden starten frei; weitere werden mit Sternen freigeschaltet")
     func unlocksFollowCampaignStars() throws {
         let table = try HeroTable.bundled(campaign: campaign)
-        #expect(table.unlocked(stars: 0).map(\\.id).sorted { $0.rawValue < $1.rawValue } == [.brokk, .lyra])
+        #expect(table.unlocked(stars: 0).map(\.id).sorted { $0.rawValue < $1.rawValue } == [.brokk, .lyra])
         #expect(!table.isUnlocked(.thora, stars: 2))
         #expect(table.isUnlocked(.thora, stars: 3))
         #expect(!table.isUnlocked(.durin, stars: 5))
