@@ -87,7 +87,7 @@ struct AvatarSetupView: View {
                             .lineLimit(3)
                         VStack(alignment: .leading, spacing: 3) {
                             Label(hero.ability.displayName ?? BattleTexts.ability(hero.ability.kind),
-                                  systemImage: BattleStyle.abilitySymbol(hero.ability.kind))
+                                  systemImage: hero.ability.displaySymbol ?? BattleStyle.abilitySymbol(hero.ability.kind))
                                 .font(UITheme.display(15))
                                 .foregroundStyle(UITheme.coin)
                                 .accessibilityIdentifier("setup.hero.ability.name")
