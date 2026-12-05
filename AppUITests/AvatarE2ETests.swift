@@ -267,12 +267,12 @@ final class AvatarE2ETests: XCTestCase {
         let window = e2e.app.windows.firstMatch.frame
         for part in parts {
             XCTAssertTrue(part.waitForExistence(timeout: 5), part.identifier, file: file, line: line)
-            XCTAssertTrue(window.contains(part.frame), "\\(part.identifier) liegt im Bild: \\(part.frame)", file: file, line: line)
+            XCTAssertTrue(window.contains(part.frame), "\(part.identifier) liegt im Bild: \(part.frame)", file: file, line: line)
             if hittable { XCTAssertTrue(part.isHittable, part.identifier, file: file, line: line) }
         }
         for (index, part) in parts.enumerated() {
             for other in parts[(index + 1)...] {
-                XCTAssertFalse(part.frame.intersects(other.frame), "\\(part.identifier) und \\(other.identifier) überlappen",
+                XCTAssertFalse(part.frame.intersects(other.frame), "\(part.identifier) und \(other.identifier) überlappen",
                                file: file, line: line)
             }
         }
