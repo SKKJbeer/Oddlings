@@ -290,11 +290,6 @@ final class AppFlow {
         return true
     }
 
-    /// Rang bleibt ein Kampagnenwert, kein kosmetischer Level des Helden.
-    var rank: Int { races?.rank(stars: progress.totalStars) ?? 1 }
-
-
-
     /// Rang bleibt ein Kampagnenwert und wird nicht pro Held verändert.
     var rank: Int { races?.rank(stars: progress.totalStars) ?? 1 }
 
