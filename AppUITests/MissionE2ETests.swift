@@ -7,7 +7,8 @@ final class MissionE2ETests: XCTestCase {
 
     @MainActor
     func testLossWithoutTowersThenRetryResetsEverything() throws {
-        let e2e = try E2EApp(["--play", "--e2e-zeitraffer", E2EApp.readableFastForward])
+        let e2e = try E2EApp(["--play", "--e2e-zeitraffer", E2EApp.readableFastForward,
+                             "--e2e-neustart-anhalten"])
         e2e.waitForBoard()
         XCTAssertTrue(e2e.result.waitForExistence(timeout: 240), "Mission endet")
         XCTAssertEqual(e2e.result.label, "Niederlage")
