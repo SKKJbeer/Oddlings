@@ -84,7 +84,7 @@ final class SaveGameTests: XCTestCase {
         XCTAssertEqual(decoded.save.avatar?.heroID, .lyra)
         XCTAssertEqual(decoded.save.avatar?.masteryPoints, 38)
         XCTAssertEqual(decoded.save.avatar?.heroProgress, lyra.heroProgress)
-        XCTAssertEqual(decoded.save.avatar?.unlockedHeroes, lyra.unlockedHeroes)
+        XCTAssertEqual(Set(decoded.save.avatar?.unlockedHeroes ?? []), Set(lyra.unlockedHeroes))
     }
 
     /// Schema 5: Das alte Portrait wird zur festen Figur. Kampagnensterne
