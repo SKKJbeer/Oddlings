@@ -174,6 +174,161 @@ jobs:
             --predicate 'subsystem == "de.skkjbeer.oddlings" AND category == "save"' > build/probe/speicher.log 2>&1 || true
           exit "$status"
 
+      - name: App-Test-Artefakte sichern
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: iphone-app-tests
+          path: build/probe/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  # E2E-Tests sind nach den zuletzt gemessenen Laufzeiten in zwei gleich große
+  # Hälften aufgeteilt. Jeder Job hat einen eigenen macOS-Runner und genau
+  # einen Simulator; das vermeidet die CPU-/I/O-Konkurrenz paralleler Klone.
+  iphone-ui:
+    name: iPhone UI shard ${{ matrix.shard }}
+    runs-on: macos-15
+    timeout-minutes: 35
+    concurrency:
+      group: iphone-ui-${{ matrix.shard }}-${{ github.event.pull_request.head.ref || github.ref_name }}
+      cancel-in-progress: true
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # 27 Fälle, ca. 10:23 min kumulierte Testlaufzeit laut CI-Lauf #478.
+          - shard: 1
+            expected_tests: 27
+            classes: "AvatarE2ETests GuideE2ETests NavigationE2ETests CampaignE2ETests AbilityE2ETests SoundE2ETests MissionE2ETests RegionIslandsE2ETests BossE2ETests WalkE2ETests"
+          # 27 Fälle, ca. 10:15 min kumulierte Testlaufzeit laut CI-Lauf #478.
+          - shard: 2
+            expected_tests: 27
+            classes: "HUDE2ETests TablesE2ETests SpecializationE2ETests BuildAndSellE2ETests ResumeE2ETests BankE2ETests TowerAimE2ETests ArmorE2ETests UpgradeE2ETests EffectsE2ETests"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Umgebung
+        run: |
+          scripts/xcode-waehlen.sh
+          swift --version
+
+      - name: XcodeGen
+        run: brew install xcodegen
+
+      - name: Xcode-Projekt erzeugen
+        run: xcodegen generate
+
+      - name: Simulator wählen
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          d = json.load(sys.stdin)["devices"]
+          ios = sorted((k for k in d if "iOS" in k), reverse=True)
+          for k in ios:
+              for dev in d[k]:
+                  if dev["name"].startswith("iPhone"):
+                      print(dev["udid"]); sys.exit()
+          sys.exit("kein iPhone-Simulator gefunden")')
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl list devices | grep "$UDID"
+
+      - name: UI-Tests shard ${{ matrix.shard }} ausführen
+        env:
+          EXPECTED_TESTS: ${{ matrix.expected_tests }}
+          TEST_CLASSES: ${{ matrix.classes }}
+        run: |
+          set -o pipefail
+          mkdir -p build/probe
+          export ODDLINGS_BILDER="$PWD/build/probe/oberflaeche"
+          read -r -a CLASSES <<< "$TEST_CLASSES"
+          TEST_ARGS=()
+          for class in "${CLASSES[@]}"; do
+            TEST_ARGS+=("-only-testing:OddlingsUITests/$class")
+          done
+          status=0
+          xcodebuild test \
+            -project Oddlings.xcodeproj -scheme Oddlings \
+            -destination "id=$UDID" \
+            -derivedDataPath build/DerivedData \
+            "${TEST_ARGS[@]}" \
+            CODE_SIGNING_ALLOWED=NO > build/app-ui-test.log 2>&1 || status=$?
+          grep -E "Test Case .*(passed|failed)|: error:|Executed [0-9]+ test" build/app-ui-test.log || true
+          tail -n 40 build/app-ui-test.log
+          if [ "$status" -eq 0 ] && ! grep -Eq "Executed ${EXPECTED_TESTS} tests, with 0 failures" build/app-ui-test.log; then
+            echo "::error::Shard ${{ matrix.shard }}: erwartet waren $EXPECTED_TESTS erfolgreiche Tests."
+            status=1
+          fi
+          if [ "$status" -ne 0 ]; then
+            grep -n -B 4 -A 8 -E 'error:|failed|TEST FAILED|Timed out|timed out' build/app-ui-test.log | tail -n 160 || true
+          else
+            echo "### UI shard ${{ matrix.shard }}: $EXPECTED_TESTS Tests bestanden" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit "$status"
+
+      - name: UI-Test-Artefakte shard ${{ matrix.shard }} sichern
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: iphone-ui-shard-${{ matrix.shard }}
+          path: |
+            build/app-ui-test.log
+            build/probe/
+            build/DerivedData/Logs/Test/*.xcresult
+          if-no-files-found: ignore
+          retention-days: 14
+
+  # Visuelle Simulator-Prüfungen laufen unabhängig von den App-Unit-Tests.
+  # Eigenständiger Runner: Der Simulator-Probelauf und der vollständige
+  # Kontaktabzug bleiben Pflicht, blockieren aber nicht den Unit-Test-Job.
+  simulator-validation:
+    name: Simulator-Probe und Kontaktabzug
+    runs-on: macos-15
+    timeout-minutes: 35
+    concurrency:
+      group: simulator-validation-${{ github.event.pull_request.head.ref || github.ref_name }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Umgebung
+        run: |
+          scripts/xcode-waehlen.sh
+          swift --version
+
+      - name: XcodeGen
+        run: brew install xcodegen
+
+      - name: Xcode-Projekt erzeugen
+        run: xcodegen generate
+
+      - name: Simulator wählen
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          d = json.load(sys.stdin)["devices"]
+          ios = sorted((k for k in d if "iOS" in k), reverse=True)
+          for k in ios:
+              for dev in d[k]:
+                  if dev["name"].startswith("iPhone"):
+                      print(dev["udid"]); sys.exit()
+          sys.exit("kein iPhone-Simulator gefunden")')
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl list devices | grep "$UDID"
+
+      - name: App bauen
+        run: |
+          mkdir -p build
+          status=0
+          xcodebuild build \
+            -project Oddlings.xcodeproj -scheme Oddlings \
+            -destination "id=$UDID" \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO > build/iphone-build.log 2>&1 || status=$?
+          grep -n -B 3 -A 6 -E 'error:|fatal error:|BUILD FAILED|BUILD SUCCEEDED' build/iphone-build.log | tail -n 160 || true
+          tail -n 25 build/iphone-build.log
+          exit "$status"
+
       # Übersetzen beweist nicht, dass die App läuft. Starten, laufen lassen,
       # nachsehen, ob der Prozess noch lebt, und ein Bild sichern.
       - name: Probelauf im Simulator
