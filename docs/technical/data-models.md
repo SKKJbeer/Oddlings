@@ -235,47 +235,37 @@ keine Stufe 2 für den Turm kennt oder er schon oben ist, sonst mit
 dieselbe Wahl noch einmal meldet nichts. Die Zielwahl rechnet
 `Simulation.target(in:around:range:mode:)`, ohne Iteration über ein Wörterbuch.
 
-**Völker (R-4):** `AbilityConfig.kind` ist `stoneRain`, `bulwark` oder
-`moonMark`. Fehlt `kind`, gilt `stoneRain`. `issues()` verlangt genau die Felder
-der Art. Die Werte der Völker stehen in `Balance/races.json` (`RaceTable`, beim
-Laden geprüft): Fähigkeit, dazu `rangeFactor` und `costFactor` je Turmart
-(Faktor > 0, Preis auf ganzes Gold gerundet). `BalanceConfig.applying(_:)` macht daraus eine zweite
-Konfiguration derselben Mission, deshalb kennt die Simulation keine Völker.
+**Völker (R-4):** `RaceTable` aus `Balance/races.json` liefert die passiven Volksboni
+(z. B. Turmreichweite und -kosten) sowie den Kampagnenrang. Diese Boni werden vor
+der Heldenfähigkeit auf die Missionskonfiguration angewendet; die aktive Fähigkeit
+kommt ausschließlich vom gewählten Helden.
 
-**Avatar (R-5):** `SaveGame.avatar: Avatar?` mit `Avatar { race, name, portrait }`,
-Schema 2. `Avatar` lässt sich nur gültig anlegen und decodieren: Name getrimmt,
-1 bis 16 Zeichen, keine Steuerzeichen; Porträt nur `a-z`, `0-9`, `-`, höchstens
-32 Zeichen. Ein ungültiger Avatar in der Datei kostet nur den Avatar
-(`Dropped.invalidAvatar`). Schema 1 (nur `race`) wird zu Schema 2 ohne Avatar.
-Welche Porträts es gibt, weiß nur die App (`AvatarPortraits`); eine unbekannte
-Kennung zeigt das erste Porträt des Volks.
+**Helden-Sammlung und Meisterschaft (AV-3, Schema 7):** `HeroTable` aus
+`Balance/heroes.json` enthält sechs feste `HeroID`-Einträge mit unveränderlichem
+Namen, Titel, Volk, Porträt und Sternschwelle. Brokk und Lyra starten frei;
+Thora, Durin, Faelan und Miriel werden mit 3, 6, 12 und 18 Kampagnensternen
+freigeschaltet. `HeroDefinition` trägt die individuelle Signaturfähigkeit und
+drei benannte Fertigkeiten. Jede Fertigkeit hat fünf Stufen; die Faktoren für
+Stufe II bis V werden auf ein konkretes Feld der Fähigkeit angewendet
+(Abklingzeit, Reichweite, Radius, Dauer, Schadensverstärkung, Schaden,
+Wirktempo oder Betäubungsdauer). `HeroTable.issues()` prüft die Werte und
+die monotone Verstärkung vor dem Einsatz.
 
-**Talente (R-6):** `Avatar.talents: [TalentSide]`, eine Seite (`a`/`b`) je Reihe in
-Reihenfolge, höchstens `Avatar.maxTalentRows`. Das Feld ist optional, Schema bleibt 2.
-Eine kaputte Liste verwirft nur die Wahl. Was gilt, rechnet `AvatarRank.effective`:
-nur freie Reihen (Rang aus `RaceTable.rankStars` und den besten Sternen), fehlende
-Seite = A. `RaceConfig.talents` hält je Reihe zwei `TalentOption` mit Faktoren auf
-Felder der Fähigkeit; `ConfigValidation` prüft jede Kombination wie ein eigenes Volk.
+`Avatar` speichert `heroID`, `unlockedHeroes`, `masteryPoints` und
+`heroProgress: [HeroProgress]`. Die Stufen werden pro `HeroID` und Skill-ID
+gespeichert; ein Heldenwechsel setzt sie nicht zurück. Siege geben Funken,
+neu erreichte Sterne geben zusätzliche Funken. `HeroTable.upgrade` prüft
+Freischaltung, Kosten und Maximalstufe und verändert nur die Fertigkeit des
+zugehörigen Helden. Der resultierende `AbilityConfig`-Wert wird vor der
+Simulation in die Missionskonfiguration eingesetzt.
 
-**Ausrüstung (R-7a):** `Balance/equipment.json` → `EquipmentTable { pieces }`, je Stück
-`id`, `slot` (`banner`, `amulet`, `seal`), `source` (`mission` + `stars` = beste Sterne
-dort, nur `stars` = Sternsumme der Region), `bonus` (Faktoren auf `towerDamage`,
-`towerRange`, `towerCost`, `startGold`, `fortressLives`, `abilityCooldown`; jedes Feld
-gehört zu einem Platz) und optional `tower`. `Avatar.equipment: EquipmentLoadout {
-banner?, amulet?, seal? }` speichert nur die Belegung, Schema bleibt 2; Besitz wird
-aus dem Fortschritt abgeleitet und nie gespeichert. Eine kaputte Kennung kostet nur
-ihren Platz. `EquipmentTable.effective` lässt unbekannte, fremde oder noch nicht
-erhaltene Stücke weg.
-
-**Schmiede (R-7b):** je Stück optional `levels` (Bonus von Stufe II und III, dieselben
-Felder wie `bonus`, jede Stufe stärker als die davor), dazu `forge: ForgeConfig {
-winOre, newStarOre, maxOre, levelCosts }` in derselben Datei; `levelCosts` hat einen
-Preis je Stufe über I. `Avatar.forge: ForgeState { ore, levels: [EquipmentLevel {
-piece, level }] }` ist optional, Schema bleibt 2. Gespeichert wird nur Stufe 2 und
-mehr, sortiert nach Kennung, keine Doppelten. Beim Laden wird ein negativer oder
-unsinniger Bestand zu 0, eine kaputte Stufe fällt einzeln weg; was über die Datei
-hinausgeht, kappt `EquipmentTable.level`. Erz wird gespeichert, weil auch der
-wiederholte Sieg welches gibt; geschützt wird gegen Unsinn, nicht gegen Absicht.
+**Migration vorhandener Spielstände:** Alte Namen, Völker und Porträtkennungen
+werden auf eine feste `HeroID` normalisiert. Der bisherige Charakter wird in
+`unlockedHeroes` dauerhaft als besessen geführt, auch wenn er nach der neuen
+Sternökonomie erst später freigeschaltet würde. Vorhandenes Schmiede-Erz wird
+als Meisterschaftsfunken übernommen; gespeicherte Fähigkeitsstufen werden
+normalisiert. Alte Talent-, Ausrüstungs- und Kosmetikdaten werden nur noch
+gelesen, haben aber keine aktive UI- oder Kampfwirkung.
 
 ## Kampagne (R-2)
 
@@ -294,15 +284,14 @@ den Avatarrang. `StarRating` vergibt 1 bis 3 Sterne aus übrigen Leben.
 
 ## Speicherstand (umgesetzt R-1, R-5, R-6, P2-2)
 
-`SaveGame { schemaVersion = 5, progress: CampaignProgress, avatar: Avatar?, battle: SuspendedBattle? }` als
+`SaveGame { schemaVersion = 7, progress: CampaignProgress, avatar: Avatar?, battle: SuspendedBattle? }` als
 JSON in Application Support (`SaveLocation`). `SaveStore` schreibt atomar, behält die
-vorige Fassung und prüft beim Laden: Ein kaputter Teil kostet nur diesen Teil
-(Avatar, Talentwahl), nie den Fortschritt. Avatar enthält zusätzlich `appearance: AvatarAppearance` mit rein kosmetischen Slots (Frisur, Kopfschmuck, Rüstung, Emblem, Hintergrund); Schema 4 wird ohne Verlust auf 5 migriert. Kosmetik erreicht die Simulation nicht. Einstellungen (Lautstärke Klänge und Musik 0…1, beim Laden begrenzt; Vibration) liegen
+vorige Fassung und prüft beim Laden: Ein kaputter Teil kostet nur diesen Teil (Avatar oder Heldenfortschritt), nie den Kampagnenfortschritt. Migrationen 5 → 6 → 7 normalisieren die feste Heldenidentität, übernehmen Meisterschaftsfunken und markieren bereits besessene Alt-Helden als weiterhin freigeschaltet. Einstellungen (Lautstärke Klänge und Musik 0…1, beim Laden begrenzt; Vibration) liegen
 getrennt in `AppSettings`, weil sie dem Gerät gehören.
 
 **Laufende Mission (P2-2, Schema 3, D-074):** `SuspendedBattle { node, rules, seed,
 state: GameState }`. `rules` ist `BalanceConfig.fingerprint` der gespielten
-Konfiguration (Mission mit Volk, Talenten, Ausrüstung): FNV-1a über JSON mit sortierten
+Konfiguration (Mission mit passiven Volksboni und aktiver Heldenfähigkeit samt Meisterschaft): FNV-1a über JSON mit sortierten
 Schlüsseln, 16 Hexziffern. Geschrieben, wenn die App in den Hintergrund geht; verworfen,
 wenn die Mission endet oder verlassen wird. Beim Lesen prüft der Codec nur, ob der
 Knoten zur Region gehört (`Dropped.unknownBattleNode`) und ob der Zustand lesbar ist
