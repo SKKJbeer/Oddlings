@@ -30,8 +30,56 @@ enum AvatarTexts {
 
     static let talents = "Talente"
     static let newTalent = "Neues Talent"
+    static let newHero = "Neuer Held"
+    static let heroes = "Helden"
+    static let skills = "Fähigkeiten"
+    static let heroIntro = "Sammle sechs unverwechselbare Helden. Jeder trägt eine eigene Kraft in die Schlacht."
+    static let heroLocked = "Noch nicht freigeschaltet"
+    static let mastery = "Meisterschaftsfunken"
+    static let masteryReward = "Meisterschaftsfunken"
+    static let skillUpgrade = "Fertigkeit verbessern"
+    static let skillMax = "Meisterstufe erreicht"
+    static let skillCurrent = "Aktuelle Kraft"
+    static let skillNext = "Nächste Stufe"
     static let back = "Zurück"
     static let switchHint = "Umstellen kostet nichts und gilt ab der nächsten Mission."
+
+
+    static func heroUnlock(_ stars: Int) -> String {
+        stars == 0 ? "Startheld" : "Frei ab \(stars) ★"
+    }
+
+    static func heroLevel(_ level: Int) -> String {
+        "Stufe \(roman(level))"
+    }
+
+    static func masteryPoints(_ points: Int) -> String {
+        "\(points) Meisterschaftsfunken"
+    }
+
+    static func skillField(_ field: AbilityField) -> String {
+        switch field {
+        case .cooldown: "Abklingzeit"
+        case .snapDistance: "Reichweite"
+        case .radius: "Wirkungsradius"
+        case .duration: "Wirkdauer"
+        case .damageFactor: "Schadensverstärkung"
+        case .damage: "Schaden"
+        case .delay: "Wirktempo"
+        case .stunDuration: "Betäubungsdauer"
+        }
+    }
+
+    static func skillEffect(_ skill: HeroSkill, level: Int) -> String {
+        let factor = skill.factor(at: level)
+        let percent = Int((abs(factor - 1) * 100).rounded())
+        let prefix = skill.field.lowerIsBetter ? "−" : "+"
+        return "\(skillField(skill.field)) \(prefix)\(percent) %"
+    }
+
+    static func skillUpgradeCost(_ cost: Int) -> String {
+        "Verbessern · \(cost) Funken"
+    }
 
     static func roman(_ number: Int) -> String {
         let numerals = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"]
