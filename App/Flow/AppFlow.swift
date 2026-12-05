@@ -360,6 +360,13 @@ final class AppFlow {
         progress = next
         let unlockedAfter = Set(heroes?.unlocked(stars: progress.totalStars).map(\.id) ?? []).union(alreadyOwned)
         if !unlockedAfter.subtracting(unlockedBefore).isEmpty { newHeroWaiting = true }
+        // Freigeschaltete Helden werden als Besitz gespeichert. Eine spätere
+        // Änderung der Sternkosten nimmt dem Spieler keine bereits verdiente Figur.
+        if var changed = avatar {
+            changed.unlockedHeroes = HeroID.allCases.filter { unlockedAfter.contains($0) }
+            avatar = changed
+            save.avatar = changed
+        }
         justImproved = nodeID
         save.progress = next
         persist()
