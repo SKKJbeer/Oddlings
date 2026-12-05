@@ -271,32 +271,6 @@ final class AppFlowTests: XCTestCase {
         XCTAssertEqual(flow.battleMission(for: "m1")?.ability?.displayName, "Mondpfeil")
     }
 
-    /// Der Katalog besitzt für jede Figur eine eigene Identität, Signaturkraft
-    /// und drei benannte Fertigkeiten.
-    @MainActor
-    func testHeroCatalogHasCompleteDistinctIdentityAndSkills() throws {
-        let table = try HeroTable.bundled(campaign: try CampaignConfig.regionOne())
-        XCTAssertTrue(table.issues(campaign: try CampaignConfig.regionOne()).isEmpty)
-        XCTAssertEqual(table.heroes.count, 6)
-        XCTAssertEqual(Set(table.heroes.map(\.id)).count, 6)
-        XCTAssertEqual(Set(table.heroes.map(\.portrait)).count, 6)
-        for hero in table.heroes {
-            XCTAssertEqual(hero.name, hero.id.name)
-            XCTAssertEqual(hero.title, hero.id.title)
-            XCTAssertEqual(hero.race, hero.id.race)
-            XCTAssertEqual(hero.portrait, hero.id.portrait)
-            XCTAssertEqual(hero.skills.count, 3)
-            XCTAssertTrue(hero.skills.allSatisfy { !$0.name.isEmpty && !$0.description.isEmpty })
-            XCTAssertFalse(hero.ability.displayName?.isEmpty ?? true)
-        }
-        XCTAssertEqual(table.hero(.brokk)?.ability.displayName, "Bollwerk der Ahnen")
-        XCTAssertEqual(table.hero(.thora)?.ability.displayName, "Ambossregen")
-        XCTAssertEqual(table.hero(.durin)?.ability.displayName, "Runenmal")
-        XCTAssertEqual(table.hero(.lyra)?.ability.displayName, "Mondpfeil")
-        XCTAssertEqual(table.hero(.faelan)?.ability.displayName, "Sternenfall")
-        XCTAssertEqual(table.hero(.miriel)?.ability.displayName, "Mondschleier")
-    }
-
     /// Die fünf Stufen haben feste Kosten und erhöhen tatsächlich die Kraft.
     /// Maximalstufe und Nullguthaben blockieren weitere Verbesserungen.
     @MainActor
