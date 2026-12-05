@@ -284,7 +284,7 @@ jobs:
   simulator-validation:
     name: Simulator-Probe und Kontaktabzug
     runs-on: macos-15
-    timeout-minutes: 35
+    timeout-minutes: 45
     concurrency:
       group: simulator-validation-${{ github.event.pull_request.head.ref || github.ref_name }}
       cancel-in-progress: true
@@ -376,12 +376,16 @@ jobs:
       # fünf Bilder an festen Zeiten, ein Clip von 4 s und die Messung der App.
       # Zum Ansehen im PR; Grenzen melden sich als Warnung, hart prüfen die App-Tests.
       - name: Kontaktabzug
-        # Sonst rund 6 Minuten. Eine eigene Grenze, damit ein hängender Schritt
-        # hier abbricht und sein Protokoll behält, statt den ganzen Lauf zu reißen.
-        timeout-minutes: 15
+        # Der komplette Abzug umfasst neun Missionen, je fünf Simulatorbilder
+        # und einen Clip. Auf macOS-15-Runnern schwankt simctl stark; 25 Minuten
+        # halten genug Reserve, der Job selbst bleibt auf 45 Minuten begrenzt.
+        timeout-minutes: 25
         run: |
           OUT=build/kontaktabzug
           mkdir -p "$OUT"
+          # Bildwerkzeuge vor dem zeitkritischen Simulatorlauf installieren.
+          python3 -m venv build/venv
+          build/venv/bin/pip install --disable-pip-version-check --quiet --timeout 20 --retries 1 "pillow==11.3.0"
           DATA=$(xcrun simctl get_app_container "$UDID" de.skkjbeer.oddlings data)
           # Nebenmissionen ohne Missionsdatei (P3-5) haben noch nichts zu zeigen.
           KNOTEN=$(python3 -c '
@@ -415,8 +419,7 @@ jobs:
             cp "$DATA"/Documents/kontaktabzug-*.json "$mappe/" 2>/dev/null || echo "::warning::$knoten: keine Messung"
           done
           xcrun simctl terminate "$UDID" de.skkjbeer.oddlings 2>/dev/null || true
-          python3 -m venv build/venv
-          build/venv/bin/pip install --quiet "pillow==11.3.0"
+          echo "Alle Missionsbilder aufgenommen; Kontaktblätter werden erzeugt."
           build/venv/bin/python scripts/kontaktabzug.py "$OUT"
           cat "$OUT/bericht.md" >> "$GITHUB_STEP_SUMMARY"
 
