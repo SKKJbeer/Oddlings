@@ -36,7 +36,7 @@ struct AvatarCosmetic: Identifiable {
 enum AvatarCosmetics {
     static func symbol(for id: String?) -> String? {
         guard let id else { return nil }
-        switch id {
+        return switch id {
         case "copper-braid", "silver-fall": "scissors"
         case "rune-beard", "moon-braid": "sparkles"
         case "iron-circlet", "leaf-circlet": "crown"
