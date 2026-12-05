@@ -143,12 +143,12 @@ public struct ConfigIssue: Hashable, Sendable, CustomStringConvertible {
         case .levelNotStronger: "\(field) muss stärker sein als die Stufe davor"
         case .levelFieldsDiffer: "\(field) muss dieselben Felder verschieben wie Stufe I"
         case .levelWithoutCost: "\(field) hat mehr Stufen, als die Schmiede Preise kennt"
+        case .wrongCount: "\(field) hat eine falsche Anzahl Einträge"
+        case .missingHero: "\(field) fehlt oder ist doppelt"
+        case .heroIdentityMismatch: "\(field) widerspricht der festen Heldenidentität"
+        case .wrongSkillCount: "\(field) braucht genau drei Fertigkeiten"
+        case .wrongLevelCount: "\(field) braucht genau vier Verbesserungsstufen"
         }
-        case .wrongCount: "\\(field) hat eine falsche Anzahl Einträge"
-        case .missingHero: "\\(field) fehlt oder ist doppelt"
-        case .heroIdentityMismatch: "\\(field) widerspricht der festen Heldenidentität"
-        case .wrongSkillCount: "\\(field) braucht genau drei Fertigkeiten"
-        case .wrongLevelCount: "\\(field) braucht genau vier Verbesserungsstufen"
     }
 }
 
