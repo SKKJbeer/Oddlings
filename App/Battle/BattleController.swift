@@ -292,6 +292,7 @@ final class BattleController {
     /// Welche Fähigkeit der Knopf trägt; das Volk bestimmt sie (R-4).
     var abilityKind: AbilityKind { model.sim.config.ability?.kind ?? .stoneRain }
     var abilityName: String { model.sim.config.ability?.displayName ?? BattleTexts.ability(abilityKind) }
+    var abilitySymbol: String { model.sim.config.ability?.displaySymbol ?? BattleStyle.abilitySymbol(abilityKind) }
 
     /// Wohin ein Wurf auf `point` fiele, oder nil, wenn er zu weit neben dem
     /// Weg läge. Dieselbe Rechnung wie die Simulation, damit die Vorschau nie
