@@ -355,9 +355,10 @@ final class AppFlow {
             if lastMasteryPoints > 0 || hadBattle { persist() }
             return stars
         }
-        let unlockedBefore = Set(heroes?.unlocked(stars: progress.totalStars).map(\.id) ?? [])
+        let alreadyOwned = Set(avatar?.unlockedHeroes ?? [])
+        let unlockedBefore = Set(heroes?.unlocked(stars: progress.totalStars).map(\.id) ?? []).union(alreadyOwned)
         progress = next
-        let unlockedAfter = Set(heroes?.unlocked(stars: progress.totalStars).map(\.id) ?? [])
+        let unlockedAfter = Set(heroes?.unlocked(stars: progress.totalStars).map(\.id) ?? []).union(alreadyOwned)
         if !unlockedAfter.subtracting(unlockedBefore).isEmpty { newHeroWaiting = true }
         justImproved = nodeID
         save.progress = next
