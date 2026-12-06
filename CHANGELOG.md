@@ -21,7 +21,7 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - PNG-Master, Kontaktbogen und Byte-/SHA-256-Manifest liegen unter `art/avatar/hero-portrait-refresh/`.
 - iPhone-Simulator, Unit-Tests und Simulator-Probelauf sind erfolgreich. TestFlight-Bau 92 ist bei Apple VALID und der internen Gruppe „Team“ zugewiesen.
 
-## 0.64.1 – 02.12.2026 (Nachtrag A-10: Karte S45)
+## 0.64.1 – 02.12.2026 (Nachtrag A-10: Karte S45) · Bau 87 VALID (mit 0.64.0)
 
 ### Geändert
 - Veteran-Sterne zählen in die Summe, die die Nebenmissionen N1 und N2 öffnet (D-283, Karte
@@ -32,7 +32,7 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - `VeteranTests.veteranStarsOpenSideMissions` (rot gesehen mit der alten Sperre),
   `AppFlowTests.testVeteranStageOpensAfterWinAndKeepsItsOwnStars` erweitert.
 
-## 0.64.0 – 02.12.2026 (A-3 Rest: Figuren im Zielmaßstab)
+## 0.64.0 – 02.12.2026 (A-3 Rest: Figuren im Zielmaßstab) · Bau 87 VALID
 
 ### Geändert
 - Alle Gegner stehen im Zielmaßstab aus dem Asset-Vertrag (D-166, D-280): Die Panzerbestie
