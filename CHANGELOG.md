@@ -11,6 +11,35 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - Ein Eintrag, der nichts an der App ändert (nur Dokumente), hebt die Version
   nicht und löst keinen Bau aus. Dort steht „Dokumente, kein Bau“ (D-023).
 
+## 0.66.0 – 06.12.2026 (P3-5: Nebenmissionen N1 und N2)
+
+### Neu
+- **N1 „Zwei Türme“** (ab 6 Sternen): der Ort von Mission 1 mit neu gelegtem Weg und
+  eigenem Diorama. Gebaut werden nur Wachturm und Sporenturm (D-320, Karte S21/S22).
+- **N2 „Leere Kasse“** (ab 15 Sternen): der Pilzhain von Mission 3 mit neuem Weg. Gegner
+  bringen kein Gold, es gibt nur das Startgold und die Zwergenbank (D-321).
+- Der erste Sieg einer Nebenmission bringt ein **Banner**: kleiner Wimpel neben dem
+  Helden auf der Kampagnenkarte, Zeile in der Missionstafel, Ansage auf der
+  Ergebnistafel. Sterne und Meisterschaftsfunken wie jede Mission (D-323, D-324, Karte S23).
+- Die Missionstafel nennt die Sonderregel jeder Nebenmission in einer Zeile.
+
+### Geändert
+- Sonderregeln stehen als Daten in der Missionsdatei (`specialRule`), die Simulation
+  bekommt keine neue Regel: N1 bietet zwei Türme an, N2 hat Belohnung 0 je Gegner. Die
+  Prüfung beim Laden hält beides zusammen (D-320, D-321).
+- Die Region hat 33 Sterne. Helden öffnen sich weiter bis 27, Nebenmissionen haben
+  keine Veteran-Stufe (D-326). „Weiter“ führt nach dem Boss zur offenen Nebenmission.
+- Das Balance-Labor spielt Nebenmissionen mit dem frühesten Fortschritt, mit dem sie
+  sich öffnen (D-325).
+
+### Tests
+- Kern: `SideMissionTests` (zwei Türme, leere Kasse, gute Mischung gewinnt beim ersten
+  Spielen, „Mix ohne Bank“ verliert N2, Determinismus), neue Prüfregeln in
+  `BalanceConfigTests`, Banner in `CampaignTests`.
+- App: Banner beim ersten Sieg und Sonderregel in `AppFlowTests`, N1/N2 in allen
+  Missionslisten (Boden, Licht, Kopfleiste, Wellenvorschau, Textlängen), Tafel im
+  E2E-Test der Kampagnenkarte.
+
 ## 0.64.2 – 06.12.2026 (Avatarporträts)
 
 ### Geändert

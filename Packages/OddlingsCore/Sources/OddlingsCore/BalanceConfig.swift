@@ -65,7 +65,10 @@ public struct BalanceConfig: Codable, Equatable, Sendable {
     /// Was die Mission zu bauen anbietet, in fester Reihenfolge: die
     /// Kampftürme, dazu die Bank, wenn die Mission sie hat. Die Oberfläche
     /// fragt nur hier, nie die Tabellen direkt.
-    public var buildable: [TowerKind] { TowerKind.combat + (bank == nil ? [] : [.bank]) }
+    /// Fehlt ein Kampfturm (nur mit `twoTowers`, D-320), bietet die Mission ihn nicht an.
+    public var buildable: [TowerKind] {
+        TowerKind.combat.filter { towers[$0] != nil } + (bank == nil ? [] : [.bank])
+    }
 
     /// Baupreis einer Turmart, nil, wenn die Mission sie nicht anbietet.
     public func cost(of kind: TowerKind) -> Int? {
@@ -368,6 +371,17 @@ public struct SimulationConfig: Codable, Equatable, Sendable {
     public init(ticksPerSecond: Int) { self.ticksPerSecond = ticksPerSecond }
 }
 
+/// Sonderregel einer Nebenmission (P3-5, D-320, D-321). Sie ist keine eigene
+/// Regel in der Simulation: Was sie verlangt, steht in den Daten der Mission. Die
+/// Kennung erlaubt der Prüfung beim Laden genau diese Abweichung und sagt der
+/// Oberfläche, welche Zeile sie zeigt.
+public enum SpecialRule: String, Codable, Equatable, Sendable {
+    /// Nur zwei Kampftürme; der dritte fehlt in `towers`.
+    case twoTowers
+    /// Gegner bringen kein Gold; Gold gibt es nur am Start und aus der Bank.
+    case emptyPurse
+}
+
 public struct MissionConfig: Codable, Equatable, Sendable {
     public var id: String
     public var fortressLives: Int
@@ -383,11 +397,13 @@ public struct MissionConfig: Codable, Equatable, Sendable {
     /// Gold je eingesparter Sekunde, wenn die nächste Welle früher gerufen
     /// wird (D-009, E8). Fehlt er, gibt es keinen Bonus.
     public var earlyCallBonus: Double?
+    /// Nur in Nebenmissionen (P3-5).
+    public var specialRule: SpecialRule?
 
     public init(
         id: String, fortressLives: Int, startGold: Int,
         firstWaveDelay: Double, timeBetweenWaves: Double, sellRefundRate: Double,
-        stars: StarThresholds? = nil, earlyCallBonus: Double? = nil
+        stars: StarThresholds? = nil, earlyCallBonus: Double? = nil, specialRule: SpecialRule? = nil
     ) {
         self.id = id
         self.fortressLives = fortressLives
@@ -397,6 +413,7 @@ public struct MissionConfig: Codable, Equatable, Sendable {
         self.sellRefundRate = sellRefundRate
         self.stars = stars
         self.earlyCallBonus = earlyCallBonus
+        self.specialRule = specialRule
     }
 }
 

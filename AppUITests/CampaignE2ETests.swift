@@ -59,6 +59,10 @@ final class CampaignE2ETests: XCTestCase {
         XCTAssertFalse(e2e.mapStart.isEnabled)
         e2e.node("n1").tap()
         XCTAssertEqual(e2e.app.staticTexts["map.panel.status"].label, "Ab 6 Sternen, du hast 0")
+        // P3-5 (D-320, D-324): Die Tafel nennt Sonderregel und Banner schon vor dem Freischalten.
+        XCTAssertEqual(e2e.app.descendants(matching: .any)["map.panel.rule"].label, "Nur Wachturm und Sporenturm")
+        XCTAssertEqual(e2e.app.descendants(matching: .any)["map.panel.banner"].label,
+                       "Erster Sieg: Banner „Zwei Türme“")
         XCTAssertFalse(e2e.mapStart.isEnabled)
         e2e.node("m7").tap()
         XCTAssertEqual(e2e.app.staticTexts["map.panel.title"].label, "Der Moorkönig")
