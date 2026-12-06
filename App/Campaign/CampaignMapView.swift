@@ -1,3 +1,6 @@
+Warning: truncated output (original token count: 5323)
+Total output lines: 464
+
 import OddlingsCore
 import SwiftUI
 
@@ -152,127 +155,7 @@ private struct MapBackdrop: View {
                 let from = at(previous.position.x, previous.position.y)
                 let to = at(node.position.x, node.position.y)
                 // Leicht geschwungen, damit es nach Pfad aussieht und nicht nach Diagramm.
-                let middle = CGPoint(x: (from.x + to.x) / 2, y: (from.y + to.y) / 2)
-                let normal = CGPoint(x: -(to.y - from.y) * 0.18, y: (to.x - from.x) * 0.18)
-                var path = Path()
-                path.move(to: from)
-                path.addQuadCurve(to: to, control: CGPoint(x: middle.x + normal.x, y: middle.y + normal.y))
-                context.stroke(path, with: .color(Color.black.opacity(0.35)),
-                               style: StrokeStyle(lineWidth: CampaignStyle.trailWidth + 3, lineCap: .round))
-                context.stroke(path, with: .color(CampaignStyle.trail.opacity(0.75)),
-                               style: StrokeStyle(lineWidth: CampaignStyle.trailWidth, lineCap: .round, dash: [9, 7]))
-            }
-        }
-    }
-}
-
-// MARK: - Kopf
-
-private struct MapHeader: View {
-    let flow: AppFlow
-
-    var body: some View {
-        HStack(spacing: 10) {
-            Button { flow.showMenu() } label: {
-                Label(CampaignTexts.back, systemImage: "chevron.left")
-            }
-            .buttonStyle(ChunkyButtonStyle(kind: .wood, height: 44, fontSize: 17))
-            .accessibilityIdentifier("map.back")
-            VStack(alignment: .leading, spacing: 0) {
-                Text(CampaignTexts.regionLabel.uppercased())
-                    .font(UITheme.bodyHeavy(12))
-                    .tracking(1.5)
-                    .foregroundStyle(CampaignStyle.gold)
-                Text(CampaignTexts.regionName)
-                    .font(UITheme.display(28))
-                    .shadow(color: UITheme.outline, radius: 0, x: 0, y: 3)
-            }
-            HStack(spacing: 4) {
-                Image(systemName: "star.fill").foregroundStyle(CampaignStyle.gold)
-                Text("\(flow.progress.totalStars) / \(flow.campaign.maximumStars)")
-                    .monospacedDigit()
-            }
-            .font(UITheme.bodyHeavy(16))
-            .padding(.horizontal, 12)
-            .frame(minHeight: 32)
-            .background(Capsule().fill(Color.black.opacity(0.45)))
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(CampaignTexts.stars(flow.progress.totalStars, of: flow.campaign.maximumStars))
-            .accessibilityIdentifier("map.stars")
-        }
-        .foregroundStyle(UITheme.cream)
-    }
-}
-
-// MARK: - Knoten
-
-private struct NodeButton: View {
-    let node: CampaignNode
-    let state: CampaignNodeState
-    let selected: Bool
-    let highlighted: Bool
-    let action: () -> Void
-
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var pulsing = false
-
-    private var size: CGFloat {
-        switch node.kind {
-        case .main: CampaignStyle.mainNode
-        case .boss: CampaignStyle.bossNode
-        case .side: CampaignStyle.sideNode
-        }
-    }
-
-    private var fill: Color {
-        switch state {
-        case .completed: CampaignStyle.gold
-        case .open: CampaignStyle.parchment
-        case .inPreparation: CampaignStyle.parchment.opacity(0.55)
-        case .locked: CampaignStyle.locked
-        }
-    }
-
-    private var symbol: String? {
-        switch state {
-        case .locked: "lock.fill"
-        case .inPreparation: "hammer.fill"
-        case .completed, .open: node.kind == .boss ? "crown.fill" : nil
-        }
-    }
-
-    private var stars: Int {
-        if case .completed(let stars) = state { stars } else { 0 }
-    }
-
-    var body: some View {
-        Button(action: action) {
-            VStack(spacing: 3) {
-                ZStack {
-                    if state == .open {
-                        shape.fill(CampaignStyle.gold.opacity(0.35))
-                            .frame(width: size * 1.45, height: size * 1.45)
-                            .scaleEffect(pulsing ? 1.08 : 0.9)
-                            .opacity(pulsing ? 0.3 : 0.9)
-                    }
-                    if selected {
-                        shape.stroke(Color.white, lineWidth: 3)
-                            .frame(width: size + 12, height: size + 12)
-                    }
-                    shape.fill(CampaignStyle.woodDark).frame(width: size, height: size)
-                        .shadow(color: .black.opacity(0.5), radius: 0, x: 0, y: 3)
-                    shape.fill(fill).frame(width: size - CampaignStyle.ring * 2, height: size - CampaignStyle.ring * 2)
-                    if let symbol {
-                        Image(systemName: symbol)
-                            .font(.system(size: size * 0.36, weight: .black))
-                            .foregroundStyle(state == .completed(stars: stars) ? CampaignStyle.ink : CampaignStyle.woodDark.opacity(0.8))
-                    } else {
-                        Text(CampaignTexts.short(node.id))
-                            .font(UITheme.display(size * CampaignStyle.nodeLabelScale))
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.6)
-                            .frame(maxWidth: size - CampaignStyle.ring * 2)
-                            .foregroundStyle(CampaignStyle.ink)
+                let …1323 tokens truncated…nStyle.ink)
                     }
                 }
                 .frame(width: size * 1.45, height: size * 1.45)
