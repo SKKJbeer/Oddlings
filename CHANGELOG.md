@@ -11,6 +11,37 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - Ein Eintrag, der nichts an der App ändert (nur Dokumente), hebt die Version
   nicht und löst keinen Bau aus. Dort steht „Dokumente, kein Bau“ (D-023).
 
+## 0.68.0 – 06.12.2026 (W-1: Weltkarte)
+
+### Neu
+- **Weltkarte**: „Spielen“ führt auf eine große gemalte Welt mit fünf Regionen (Flüsterwald,
+  Eisengipfel, Sturmklamm, Glutschlund, Mondsee), verbunden durch eine goldene Straße. Die
+  Kopfzeile zeigt die Sterne der ganzen Welt.
+- **Wolkenflug mit Match-Cut** (D-350): Ein Tipp auf den Flüsterwald fliegt in 1,6 s durch die
+  Wolken und landet ohne Schnitt auf der Regionskarte, die Knoten fallen gestaffelt ein. „Welt“ auf
+  der Regionskarte fliegt in 1,1 s hinaus. Ein Tipp während des Flugs überspringt ihn.
+- **Gesperrte Regionen** liegen entsättigt unter Wolken. Ein Tipp rüttelt kurz und öffnet eine Tafel
+  mit Boss und dem Satz, was die Region öffnet. Kein Kaufknopf (D-351).
+- **Aufreißen**: Nach dem Sieg über den Moorkönig führt „zurück“ auf die Welt, die Straße wächst,
+  die Wolken über dem Eisengipfel reißen auf, „Neue Region“ erscheint. Genau einmal, auch nach
+  Neustart (D-356). Bis R2-A steht dort „bald“.
+- Klänge für Einflug, Sperre und Aufreißen aus vorhandenen Klängen, tiefer gestimmt (D-358).
+- „Bewegung reduzieren“: Überblendung statt Flug (D-359). VoiceOver liest jede Region mit Zustand.
+
+### Technik
+- Kern: `WorldConfig` aus `Campaign/world.json` mit Prüfung beim Laden (`WorldIssue`, zwölf Regeln),
+  Zustand je Region aus dem vorhandenen Fortschritt, kein neues Spielstand-Schema (D-355).
+- App: `App/World/` (`WorldMapView`, `WorldFlight`, `WorldMemory`, `WorldTexts`, `WorldStyle`),
+  Schirm `.world` in `AppFlow`.
+- Bild: Weltbild 2732×1708 als Collage mit eingesetzter Regionskarte, drei freigestellte Wolken (D-357,
+  [Entstehung](art/karten/welt/ENTSTEHUNG.md)).
+
+### Tests
+- Kern `WorldTests` (12), App `WorldMapTests` (13) und `SoundMapTests` (+1), E2E `WorldE2ETests` (3),
+  `art-check` Klasse `Weltkarte` (2). Vorhandene E2E-Tests gehen über die Welt in die Region.
+
+Konzept: [W-1](docs/konzepte/w-1-weltkarte.md). Bau folgt.
+
 ## 0.67.0 – 06.12.2026 (L-1: Flüssig spielen)
 
 ### Behoben

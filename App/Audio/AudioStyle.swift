@@ -53,6 +53,9 @@ enum AudioStyle {
     /// Heilen der Moorhexe hell, Platzen des Pilzbalgs tief (D-175, D-176).
     static let healSemitones: Float = 7
     static let splitSemitones: Float = -4
+    /// Weltkarte (W-1): Der Flug klingt nach Weite, das Aufreißen nach Fels.
+    static let flightSemitones: Float = -9
+    static let revealSemitones: Float = -7
 
     /// Tonhöhenstufe je Kettenglied des Blitzes („Knistern, je Sprung höher").
     static let boltStepSemitones: Float = 1

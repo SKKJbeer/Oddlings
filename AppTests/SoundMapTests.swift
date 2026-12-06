@@ -14,6 +14,7 @@ final class SoundMapTests: XCTestCase {
             .wallRaised, .wallFell, .user(.selectCell), .user(.callWave), .user(.cannotAfford),
             .bankPaid, .earlyCallBonus, .upgraded, .armored,
             .bossArrived, .bossShield, .bossSummon, .bossShieldDown, .healed, .split,
+            .regionEntered, .regionLocked, .regionRevealed,
         ]
         for moment in moments { XCTAssertFalse(cues(moment).isEmpty, "\(moment) klingt") }
         // Das Ende trägt die Musik, nicht ein Klang.
@@ -34,6 +35,16 @@ final class SoundMapTests: XCTestCase {
         XCTAssertEqual(SoundMap.requests(for: .split).map(\.semitones), [AudioStyle.splitSemitones])
         XCTAssertGreaterThan(AudioStyle.healSemitones, 0)
         XCTAssertLessThan(AudioStyle.splitSemitones, 0)
+    }
+
+    /// W-1 (D-358): Die Weltkarte leiht sich Klänge, tiefer gestimmt, und ein
+    /// gesperrtes Gebiet klingt wie jede Absage.
+    func testWorldMapSoundsBorrowLowerVoices() {
+        XCTAssertEqual(cues(.regionLocked), [.uiDeny])
+        XCTAssertEqual(SoundMap.requests(for: .regionEntered).last?.semitones, AudioStyle.flightSemitones)
+        XCTAssertEqual(cues(.regionRevealed).first, .wallDown)
+        XCTAssertLessThan(AudioStyle.flightSemitones, 0)
+        XCTAssertLessThan(AudioStyle.revealSemitones, 0)
     }
 
     func testEachTowerHasItsOwnVoice() {

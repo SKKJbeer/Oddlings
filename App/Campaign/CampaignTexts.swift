@@ -8,7 +8,8 @@ enum CampaignTexts {
     static let regionLabel = "Region 1"
     static let start = "Starten"
     static let again = "Nochmal spielen"
-    static let back = "Menü"
+    /// Zurück auf die Weltkarte (W-1); ohne Welt führt derselbe Knopf ins Menü.
+    static let back = "Welt"
 
     /// Stufe auf der Missionstafel (A-10).
     static func stage(_ stage: MissionStage) -> String {

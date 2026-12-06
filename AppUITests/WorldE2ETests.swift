@@ -1,0 +1,91 @@
+import OddlingsCore
+import XCTest
+
+/// Weltkarte W-1 (D-355 bis D-359): Spielen führt auf die Welt, der Flüsterwald
+/// fliegt in die Regionskarte und zurück, Gesperrtes erklärt sich, und nach dem
+/// Moorkönig reißen die Wolken über dem Eisengipfel genau einmal auf.
+final class WorldE2ETests: XCTestCase {
+    override func setUp() { continueAfterFailure = false }
+
+    @MainActor
+    func testFlyIntoForestAndBackOut() throws {
+        let e2e = try E2EApp(avatar: .dwarves)
+        let play = e2e.app.buttons["menu.play"]
+        XCTAssertTrue(play.waitForExistence(timeout: 15))
+        play.tap()
+        XCTAssertTrue(e2e.worldView.waitForExistence(timeout: 5), "Spielen öffnet die Weltkarte")
+        let maximum = try CampaignConfig.regionOne().maximumStars
+        XCTAssertEqual(e2e.regionState("r1"), "offen, 0 von \(maximum) Sternen")
+        XCTAssertEqual(e2e.regionState("r2"), "gesperrt, Nach dem Sieg über den Moorkönig")
+        XCTAssertEqual(e2e.regionState("r4"), "gesperrt, Kommt später als Erweiterung")
+        XCTAssertEqual(e2e.app.otherElements["world.stars"].label, "0 von \(maximum) Sternen")
+        RunLoop.current.run(until: Date().addingTimeInterval(1))
+        e2e.screenshot("welt-1-uebersicht", in: self)
+
+        e2e.region("r1").tap()
+        XCTAssertTrue(e2e.mapStart.waitForExistence(timeout: 8), "die Fahrt endet in der Regionskarte")
+        XCTAssertEqual(e2e.mapBack.label, "Welt")
+        RunLoop.current.run(until: Date().addingTimeInterval(1.2))
+        XCTAssertEqual(e2e.nodeState("m1"), "offen", "die Knoten sind gelandet")
+        e2e.mapBack.tap()
+        XCTAssertTrue(e2e.worldBack.waitForExistence(timeout: 5), "die Fahrt heraus endet auf der Welt")
+        XCTAssertTrue(e2e.region("r1").waitForExistence(timeout: 3))
+        // Die Kopfleiste kommt erst nach der Fahrt; jetzt nimmt die Karte wieder eine Wahl an.
+        RunLoop.current.run(until: Date().addingTimeInterval(0.5))
+
+        // Ein Tippen während der Fahrt springt ans Ziel (Konzept 3.3).
+        e2e.region("r1").tap()
+        let skip = e2e.app.descendants(matching: .any)["world.skip"]
+        if skip.waitForExistence(timeout: 0.5) { skip.tap() }
+        XCTAssertTrue(e2e.mapStart.waitForExistence(timeout: 3), "überspringen öffnet die Regionskarte sofort")
+    }
+
+    @MainActor
+    func testLockedRegionExplainsItselfAndStaysClosed() throws {
+        let e2e = try E2EApp(avatar: .elves)
+        let play = e2e.app.buttons["menu.play"]
+        XCTAssertTrue(play.waitForExistence(timeout: 15))
+        play.tap()
+        XCTAssertTrue(e2e.region("r2").waitForExistence(timeout: 5))
+        e2e.region("r2").tap()
+        let info = e2e.app.otherElements["world.info"]
+        XCTAssertTrue(info.waitForExistence(timeout: 3), "eine Tafel nennt, was dort wartet")
+        XCTAssertEqual(e2e.app.staticTexts["world.info.title"].label, "Eisengipfel")
+        XCTAssertEqual(e2e.app.staticTexts["world.info.status"].label, "Nach dem Sieg über den Moorkönig")
+        XCTAssertFalse(e2e.app.buttons["map.start"].exists, "keine Fahrt in eine gesperrte Region")
+        XCTAssertFalse(e2e.app.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'kaufen'")).firstMatch.exists,
+                       "kein Kaufknopf auf der Karte (E13)")
+        e2e.screenshot("welt-2-gesperrt", in: self)
+        e2e.app.buttons["world.info.close"].tap()
+        XCTAssertTrue(info.waitForNonExistence(timeout: 3))
+        e2e.worldBack.tap()
+        XCTAssertTrue(play.waitForExistence(timeout: 5))
+    }
+
+    @MainActor
+    func testKingDefeatedRevealsEisengipfelOnce() throws {
+        let e2e = try E2EApp(["--e2e-volle-sterne", "m7"], storage: "welt-aufreissen", avatar: .dwarves)
+        let play = e2e.app.buttons["menu.play"]
+        XCTAssertTrue(play.waitForExistence(timeout: 15))
+        play.tap()
+        let title = e2e.app.otherElements["world.reveal"]
+        XCTAssertTrue(title.waitForExistence(timeout: 6), "die Wolken reißen auf, der Titel steigt")
+        XCTAssertEqual(title.label, "Neue Region: Eisengipfel")
+        e2e.screenshot("welt-3-aufreissen", in: self)
+        XCTAssertEqual(e2e.regionState("r2"), "bald")
+        XCTAssertTrue(title.waitForNonExistence(timeout: 6), "der Titel geht wieder")
+        e2e.region("r2").tap()
+        XCTAssertEqual(e2e.app.staticTexts["world.info.status"].label,
+                       "Die Wolken sind fort. Die Missionen kommen mit dem nächsten Update.")
+        XCTAssertEqual(e2e.regionState("r3"), "gesperrt, Nach dem Sieg über den Frostwyrm")
+        e2e.app.terminate()
+
+        let again = try E2EApp(storage: "welt-aufreissen", fresh: false)
+        let playAgain = again.app.buttons["menu.play"]
+        XCTAssertTrue(playAgain.waitForExistence(timeout: 15))
+        playAgain.tap()
+        XCTAssertTrue(again.region("r2").waitForExistence(timeout: 5))
+        XCTAssertFalse(again.app.otherElements["world.reveal"].waitForExistence(timeout: 4), "das Aufreißen läuft nur einmal")
+        XCTAssertEqual(again.regionState("r2"), "bald")
+    }
+}

@@ -75,6 +75,11 @@ struct E2EApp {
     var mapStart: XCUIElement { app.buttons["map.start"] }
     var mapBack: XCUIElement { app.buttons["map.back"] }
     func node(_ id: String) -> XCUIElement { app.buttons["map.node.\(id)"] }
+    var worldView: XCUIElement { app.otherElements["world"] }
+    var worldBack: XCUIElement { app.buttons["world.back"] }
+    func region(_ id: String) -> XCUIElement { app.buttons["world.region.\(id)"] }
+    /// Was eine Region zeigt, in Worten (WorldTexts.accessibilityValue).
+    func regionState(_ id: String) -> String { region(id).value as? String ?? "" }
     var raceDetail: String { app.staticTexts["map.race.detail"].label }
     var mapAvatar: XCUIElement { app.buttons["map.avatar"] }
     var setup: XCUIElement { app.otherElements["setup"] }
@@ -95,6 +100,18 @@ struct E2EApp {
     func cost(_ kind: TowerKind) -> Int { config.cost(of: kind) ?? .max }
 
     // MARK: Handlungen
+
+    /// „Spielen“, dann auf der Weltkarte in den Flüsterwald (W-1). Wartet, bis
+    /// die Knoten nach der Fahrt gelandet sind, damit ein Tippen sie trifft.
+    func openRegionOne(file: StaticString = #filePath, line: UInt = #line) {
+        let play = app.buttons["menu.play"]
+        XCTAssertTrue(play.waitForExistence(timeout: 15), "Startbildschirm", file: file, line: line)
+        play.tap()
+        XCTAssertTrue(region("r1").waitForExistence(timeout: 5), "Spielen öffnet die Weltkarte", file: file, line: line)
+        region("r1").tap()
+        XCTAssertTrue(mapStart.waitForExistence(timeout: 8), "der Flüsterwald öffnet die Regionskarte", file: file, line: line)
+        RunLoop.current.run(until: Date().addingTimeInterval(1.2))
+    }
 
     func waitForBoard(file: StaticString = #filePath, line: UInt = #line) {
         XCTAssertTrue(board.waitForExistence(timeout: 15), "Karte erscheint", file: file, line: line)

@@ -149,10 +149,10 @@ jobs:
             -derivedDataPath build/DerivedDataRelease \
             CODE_SIGNING_ALLOWED=NO 2>&1 | tail -n 40
 
-      # Die 310 App-Unit-Tests bleiben auf diesem Simulator seriell.
-      # Die 54 UI-Tests laufen in zwei eigenen macOS-Jobs auf getrennten
+      # Die 324 App-Unit-Tests bleiben auf diesem Simulator seriell.
+      # Die 58 UI-Tests laufen in zwei eigenen macOS-Jobs auf getrennten
       # Maschinen; zwei Simulator-Klone auf demselben Runner waren langsamer.
-      - name: App testen (310 Unit-Tests)
+      - name: App testen (324 Unit-Tests)
         run: |
           set -o pipefail
           status=0
@@ -164,8 +164,8 @@ jobs:
             CODE_SIGNING_ALLOWED=NO > build/app-test.log 2>&1 || status=$?
           grep -E "Test Case .*(passed|failed)|: error:|Executed [0-9]+ test" build/app-test.log || true
           tail -n 30 build/app-test.log
-          if [ "$status" -eq 0 ] && ! grep -Eq 'Executed 310 tests, with 0 failures' build/app-test.log; then
-            echo "::error::Die vollständige AppTests-Suite (310 Tests) wurde nicht mit null Fehlern bestätigt."
+          if [ "$status" -eq 0 ] && ! grep -Eq 'Executed 324 tests, with 0 failures' build/app-test.log; then
+            echo "::error::Die vollständige AppTests-Suite (324 Tests) wurde nicht mit null Fehlern bestätigt."
             status=1
           fi
           mkdir -p build/probe && cp build/app-test.log build/probe/
@@ -197,10 +197,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # 27 Fälle, ca. 10:23 min kumulierte Testlaufzeit laut CI-Lauf #478.
+          # 30 Fälle (27 plus 3 Weltkarte W-1), ca. 10:23 min kumulierte Testlaufzeit laut CI-Lauf #478.
           - shard: 1
-            expected_tests: 27
-            classes: "AvatarE2ETests GuideE2ETests NavigationE2ETests CampaignE2ETests AbilityE2ETests SoundE2ETests MissionE2ETests RegionIslandsE2ETests BossE2ETests WalkE2ETests"
+            expected_tests: 30
+            classes: "AvatarE2ETests GuideE2ETests NavigationE2ETests CampaignE2ETests AbilityE2ETests SoundE2ETests MissionE2ETests RegionIslandsE2ETests BossE2ETests WalkE2ETests WorldE2ETests"
           # 28 Fälle, ca. 10:25 min kumulierte Testlaufzeit laut CI-Lauf #478.
           - shard: 2
             expected_tests: 28

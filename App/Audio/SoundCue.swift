@@ -23,6 +23,8 @@ enum SoundMoment: Equatable, Sendable {
     case bossArrived, bossShield, bossSummon, bossShieldDown
     /// Moorhexe heilt, Pilzbalg platzt (D-175, D-176).
     case healed, split
+    /// Weltkarte (W-1, D-358): Flug hinein, gesperrte Region, Wolken reißen auf.
+    case regionEntered, regionLocked, regionRevealed
     case user(UserAction)
 }
 
