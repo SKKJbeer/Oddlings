@@ -19,7 +19,7 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 
 ### Herkunft und Prüfung
 - PNG-Master, Kontaktbogen und Byte-/SHA-256-Manifest liegen unter `art/avatar/hero-portrait-refresh/`.
-- Der iPhone-Simulator- und TestFlight-Bau stehen nach PR-Merge noch aus. Eine Baunummer wird erst nach Apples Status VALID eingetragen.
+- iPhone-Simulator, Unit-Tests und Simulator-Probelauf sind erfolgreich. TestFlight-Bau 92 ist bei Apple VALID und der internen Gruppe „Team“ zugewiesen.
 
 ## 0.64.1 – 02.12.2026 (Nachtrag A-10: Karte S45)
 

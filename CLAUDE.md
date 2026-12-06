@@ -6,7 +6,7 @@
 
 ## Stand
 
-**Version 0.64.2 in Vorbereitung:** zehn Avatar-Porträts als 1254×1254-3D-Renderings in PR #149; CI, Merge und TestFlight-Bau stehen noch aus.
+**Version 0.64.2 ausgeliefert:** zehn Avatar-Porträts als 1254×1254-3D-Renderings; Bau 92 VALID in TestFlight-Gruppe „Team“.
 
 **Phase 1 technisch fertig, Spieltest WP-15 offen.** Mission 1 ist spielbar
 (WP-02 bis WP-14, UI-01). Vorgezogener Spielrahmen (D-060) steht bis R-6: Hauptmenü,
