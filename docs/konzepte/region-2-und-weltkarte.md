@@ -1,6 +1,6 @@
 # Konzept: Regionen, Region 2 „Eisengipfel“ und die Weltkarte
 
-Status: **[VORSCHLAG]**, offene Fragen als Karten S46 bis S49 · Stand 06.12.2026, nach Version 0.64.2 ·
+Status: **[ENTSCHIEDEN]** in den Kernfragen (Karten S46 bis S49, Steffen 06.12.2026), Rest [VORSCHLAG] · Stand 06.12.2026, nach Version 0.64.2 ·
 Thread „Region 2 und Weltkarte konzipieren“ · Entscheidungen D-340 bis D-369 · Versionen ab 0.67.0
 Bilder: `/mnt/project-files/region-2/` (Weltkarte gemalt, Stimmungsbild Pass, Klick-Entwurf der Kamerafahrt)
 
@@ -46,8 +46,8 @@ Aus D-027 und dem Gesamtbild, hier als feste Leitplanken für alle weiteren Regi
 | # | Region | Thema | Neue Gegner | Gelände | Wegart | Boss | Stand |
 |---|---|---|---|---|---|---|---|
 | 1 | **Flüsterwald** (gratis) | lernen, was welcher Turm kann | Plünderer, Flitzer, Panzerbestie, Moorhexe, Pilzbalg | Anhöhe, Furt | zwei Eingänge, Kreuzung | Moorkönig | gebaut |
-| 2 | **Eisengipfel** | Höhe und Luft: Was über den Weg fliegt, fragt nach anderen Türmen | **Schattenflieger** (Flieger), **Schildträger** (Beschützer) | Klippe, Schneewehe | Serpentine, Lawine sperrt einen Weg | **Frostriese Hrimvald** | dieses Konzept |
-| 3 | **Sturmklamm** | Wege, die sich ändern | **Gräber** (taucht unter), **Sturmrufer** (treibt an) | Windkante, Gewitter | umlegbares Tor, Ebbe und Flut | **Sturmdrache** | Richtung |
+| 2 | **Eisengipfel** | Höhe und Luft: Was über den Weg fliegt, fragt nach anderen Türmen | **Schattenflieger** (Flieger), **Schildträger** (Beschützer) | Klippe, Schneewehe | Serpentine, Lawine sperrt einen Weg | **Frostwyrm** (fliegt) | dieses Konzept |
+| 3 | **Sturmklamm** | Wege, die sich ändern | **Gräber** (taucht unter), **Sturmrufer** (treibt an) | Windkante, Gewitter | umlegbares Tor, Ebbe und Flut | **Klammkoloss** | Richtung |
 | 4 | Glutschlund (Erweiterung) | Feuer und Opfer: Türme kosten Leben | Glutwurm, Aschegeist | Lava, Schlackefeld | brechender Weg | Schmiedeherr | Idee |
 | 5 | Mondsee (Erweiterung) | Spiegel: was man im Wasser sieht, kommt zweimal | Spiegelgeist | Spiegelwasser | Inselsprünge | Mondhexe | Idee |
 
@@ -83,15 +83,16 @@ kostet keine Regel. **[VORSCHLAG D-344]**
 | Region | Boss | Phasen | Prüft |
 |---|---|---|---|
 | 1 | Moorkönig | Marsch, bei halbem Leben Schild und Ruf | Gruppen- und Einzelschaden |
-| 2 | **Frostriese Hrimvald** | (1) Marsch in Eispanzer, (2) bei zwei Dritteln stampft er: Lawine sperrt kurz den Weg hinter ihm und **vereist den nächsten Turm** für einige Sekunden, (3) bei einem Drittel bricht der Panzer, er wird schneller und Schattenflieger kreisen ab | alles aus Region 2: Einzelschaden, Luftabwehr, Türme verteilt statt gebündelt |
-| 3 | Sturmdrache | fliegt, wechselt in jeder Phase den Eingang | Bauen für zwei Seiten, Luftabwehr |
+| 2 | **Frostwyrm** | (1) **im Flug**: zieht langsam über die Luftlinie, nur Wach- und Blitzturm treffen, Klippen reichen weiter; (2) bei zwei Dritteln **Eisatem**: vereist angekündigt einen Turm für einige Sekunden, Schattenflieger lösen sich aus seinem Schwarm; (3) bei einem Drittel **landet** er auf dem Weg unter sich und läuft als gepanzerter Bodengegner weiter, Sporen wirken halb | Luftabwehr, dann Einzelschaden am Boden, Türme verteilt statt gebündelt |
+| 3 | Klammkoloss | Steinriese aus der Klamm, tritt in jeder Phase durch ein anderes Tor | Bauen für zwei Seiten, Umbauen |
 | 4 | Schmiedeherr | heizt Lava auf, Weg bricht | Umbauen unter Druck |
 | 5 | Mondhexe | spiegelt sich, der Spiegel heilt sie | Fokus |
 
-Hrimvald ist bewusst ein Riese am Boden und kein Flieger-Boss: Ein fliegender Boss gehört zum
-Sturmdrachen in Region 3, zwei Drachen hintereinander wären eine Wiederholung. Was ein Boss in
-Region 2 trotzdem mit der Luft zu tun hat, bringt die dritte Phase. Die Wahl zwischen Riese und
-fliegendem Boss steht als Karte **S46** bereit.
+**[ENTSCHIEDEN D-343]** Steffen, 06.12.2026, Karte S46: Der Boss von Region 2 fliegt. Damit fasst er
+die Hauptneuheit der Region (Luft) zusammen und prüft zum Schluss, ob man auch am Boden bereit ist.
+Weil der Frostwyrm der Drache ist, bekommt Region 3 statt des Sturmdrachen einen Boss am Boden, den
+Klammkoloss (zwei Drachen hintereinander wären eine Wiederholung). Der Wechsel des Eingangs bleibt
+dort die Bossregel.
 
 **„Vereist einen Turm“ ist die erste Regel, die dem Spieler etwas wegnimmt.** Damit sie fair bleibt:
 angekündigt (Eisatem sichtbar 1,5 s vorher, Ring am Ziel), kurz, nie derselbe Turm zweimal hintereinander,
@@ -140,7 +141,7 @@ auf acht Missionen; nie mehr als zwei neue Dinge in einer Mission, und Mission 2
 Hinter dem Flüsterwald steigt das Gebirge an, in dem die Zwerge ihre Tiefenhallen hatten. Seit der
 Moorkönig gefallen ist, strömt alles, was er im Sumpf gehalten hat, über den Pass nach Norden, und
 über den Gipfeln kreisen Schattenflieger. Der Weg führt vom Passfuß über Schlucht und Mine bis zum
-Gletschertor, wo Hrimvald wacht.
+Gletschertor, über dem der Frostwyrm kreist.
 
 Stimmung: kalte blaue Morgenluft, warme Akzente aus Laternen, Schmiedefeuer und Zwergenrunen,
 Schnee, der leise fällt. Musik: gleiche Instrumente wie Region 1, tiefere Tonart, Chor für den Boss.
@@ -148,7 +149,7 @@ Schnee, der leise fällt. Musik: gleiche Instrumente wie Region 1, tiefere Tonar
 ### 2.2 Missionen
 
 ```
- 2-1 ─ 2-2 ─ 2-3 ─ 2-4 ─┬─ 2-5a Gletscherweg ─ 2-6a ─┬─ 2-7 Hrimvald
+ 2-1 ─ 2-2 ─ 2-3 ─ 2-4 ─┬─ 2-5a Gletscherweg ─ 2-6a ─┬─ 2-7 Frostwyrm
                         └─ 2-5b Tiefenhalle ── 2-6b ─┘
             N3 (ab 6 Sternen der Region)      N4 (ab 15)
 ```
@@ -163,7 +164,7 @@ Schnee, der leise fällt. Musik: gleiche Instrumente wie Region 1, tiefere Tonar
 | **2-5b Tiefenhalle** | alte Zwergenmine, Laternenlicht | **Stollen** (Wegart): Gegner verschwinden in einem Stollen und kommen an anderer Stelle heraus; dort ist kein Turm ohne Sicht | Schildträger | 12 |
 | **2-6a Eisbruch** | Gletscherabbruch | Flieger und Schildträger zusammen, zwei Eingänge | Lawine | 12 |
 | **2-6b Schmiedeherz** | Schmiede in der Mine | Moorhexen und Schildträger zusammen (Heiler hinter dem Schild) | Stollen | 12 |
-| **2-7 Gletschertor** | Tor im Eis, Bosslichtung | **Hrimvald** | alles | 13 |
+| **2-7 Gletschertor** | Tor im Eis, Bosslichtung | **Frostwyrm** | alles | 13 |
 | N3 | Sturmgrat | Sonderregel: nur Flieger | | 8 |
 | N4 | Verlorener Schacht | Sonderregel: kein Bauen nach Welle 5, nur Aufwerten | | 10 |
 
@@ -195,8 +196,7 @@ Laternenpunkt, damit man ihn über Schnee und Fels sofort sieht ([figuren.md](..
 - Warum diese Rolle: Sie belohnt die Stelle, an der man baut, und passt zur Bauinsel-Welt (D-141).
   Keine andere Rolle fragt so direkt nach dem Ort.
 
-Rollenalternative für die zweite Neuheit (Karte **S47**): ein **Sprengkobold**, der einen Turm kurz
-lahmlegt, wenn er neben ihm stirbt, oder **keine** zweite Gegnerart, dafür nur Gelände und Wege.
+**[ENTSCHIEDEN D-342]** Steffen, 06.12.2026, Karte S47: Schildträger. Verworfen: Sprengkobold, keine zweite Gegnerart.
 
 ### 2.4 Neues Gelände und neue Wege
 
@@ -337,7 +337,7 @@ nicht der Weg aus Schritt 2. Sie zeigen Farbe, Aufbau und Lage der Regionen, nic
 
 ## 4 Umsetzung
 
-### 4.1 Reihenfolge (Empfehlung, Karte S49)
+### 4.1 Reihenfolge ([ENTSCHIEDEN D-354], Karte S49: Weltkarte zuerst)
 
 | Paket | Version | Inhalt | Hängt an |
 |---|---|---|---|
@@ -346,7 +346,7 @@ nicht der Weg aus Schritt 2. Sie zeigen Farbe, Aufbau und Lage der Regionen, nic
 | R2-B Region 2 Karte und 2-1 bis 2-3 | 0.69.0 | Regionskarte, Serpentine, Klippe, Schneewehe, drei Kampfplätze | R2-A |
 | R2-C Schildträger, 2-4 | 0.70.0 | Richtung des Treffers, Schutz dahinter, Figur | R2-B |
 | R2-D Gabelung 2-5a bis 2-6b | 0.71.0 | Lawine, Stollen, vier Kampfplätze | R2-C |
-| R2-E Hrimvald, 2-7 | 0.72.0 | Boss mit drei Phasen, Vereisen, 3D-Figur, Bossmusik | R2-D |
+| R2-E Frostwyrm, 2-7 | 0.72.0 | Boss mit drei Phasen (Flug, Eisatem, Landung), 3D-Figur mit Flügelschlag, Bossmusik | R2-D |
 | R2-F Nebenmissionen N3, N4, Veteran | 0.73.0 | | R2-E |
 
 Die Weltkarte zuerst, weil sie sofort zeigt, dass Oddlings größer ist als eine Region, weil sie für
@@ -382,8 +382,9 @@ Simulationsänderung braucht, also parallel zu 0.65.x und 0.66.x laufen kann.
 - Schildträger: Trefferwinkel aus Turmposition und Laufrichtung (vorhanden über Blickrichtung, A-1),
   `shield { frontArc, frontScale, coverRange }`.
 - Lawine, Stollen: Wegsegmente mit `blockedFromWave`, `hidden` in `map.paths`.
-- Boss Hrimvald: Phasen als Liste statt eines Schilds (D-090 sah drei Phasen für Region 2 vor),
-  `freezeTower { warn, duration, notSameTwice }`.
+- Boss Frostwyrm: Phasen als Liste statt eines Schilds (D-090 sah drei Phasen für Region 2 vor),
+  je Phase `flying`, `freezeTower { warn, duration, notSameTwice }`, `land` (nächster Wegpunkt unter
+  der Luftposition, weiter auf dem Weg ab dort).
 - Labor: neue Bauweisen mit Luftabwehr, Prüfung „ohne Luftabwehr verliert ab 2-3“, Kurve für Region 2.
 
 ### 4.4 Tests
@@ -403,31 +404,31 @@ freies Zoomen und Schwenken auf der Weltkarte, Online-Funktionen.
 
 ---
 
-## 5 Offene Fragen (Karten)
+## 5 Fragen (Karten, alle beantwortet am 06.12.2026)
 
-| Karte | Frage | Empfehlung |
-|---|---|---|
-| S46 | Wer ist der Boss von Region 2? | Frostriese Hrimvald (Boden, drei Phasen, vereist Türme fair angekündigt) |
-| S47 | Welche zweite Gegnerart bringt Region 2? | Schildträger (Beschützer) |
-| S48 | Wie fährt man in eine Region hinein? | Wolkenflug mit Match-Cut in die gemalte Regionskarte |
-| S49 | Was bauen wir zuerst? | Weltkarte (W-1, 0.67.0), dann Region 2 Paket für Paket |
+| Karte | Frage | Empfehlung | Steffen |
+|---|---|---|---|
+| S46 | Wer ist der Boss von Region 2? | Frostriese am Boden | **Frostwyrm (fliegt)** |
+| S47 | Welche zweite Gegnerart bringt Region 2? | Schildträger (Beschützer) | Schildträger |
+| S48 | Wie fährt man in eine Region hinein? | Wolkenflug mit Match-Cut in die gemalte Regionskarte | Wolkenflug mit Match-Cut |
+| S49 | Was bauen wir zuerst? | Weltkarte (W-1, 0.67.0), dann Region 2 Paket für Paket | Weltkarte zuerst |
 
-## 6 Entscheidungen (Vorschläge, werden mit den Karten entschieden)
+## 6 Entscheidungen
 
 | D | Inhalt |
 |---|---|
 | D-340 | Leitplanken je Region (1.1) |
 | D-341 | Regionen und Themen: Flüsterwald, Eisengipfel, Sturmklamm in der Vollversion; Glutschlund, Mondsee als Erweiterungen (1.2) |
-| D-342 | Neue Gegner Region 2: Schattenflieger als Hauptneuheit, zweite Rolle nach S47 |
-| D-343 | Boss Region 2 nach S46 |
+| D-342 | Neue Gegner Region 2: Schattenflieger als Hauptneuheit, Schildträger als zweite (entschieden) |
+| D-343 | Boss Region 2: Frostwyrm, fliegt (entschieden); Region 3 bekommt den Klammkoloss |
 | D-344 | Region-1-Gegner in Region 2 im Winterkleid, gleiche Werte |
 | D-345 | Missionsplan Region 2 mit Gabelung Gletscher oder Tiefenhalle (2.2) |
 | D-346 | Gelände Klippe, Schneewehe; Wegarten Serpentine, Lawine, Stollen (2.4) |
 | D-347 | Schwierigkeit über Regionen, Labor mit und ohne Fortschritt aus der Vorregion (1.5) |
 | D-348 | Region 2 bringt keinen neuen Helden; Heldenschwellen bleiben |
 | D-349 | Weltkarte mit zwei Ebenen, kein freies Zoomen (3.2) |
-| D-350 | Übergang nach S48 |
+| D-350 | Übergang: Wolkenflug mit Match-Cut (entschieden) |
 | D-351 | Wolken reißen nach dem Bosssieg auf; kein Kaufknopf auf der Karte (3.4) |
 | D-352 | Sperre `purchase` als Datenzustand, bis Phase 5 immer erfüllt |
 | D-353 | Weltkarte entsteht aus den Regionskarten, `art-check` hält den Match-Cut (3.5) |
-| D-354 | Reihenfolge nach S49 |
+| D-354 | Reihenfolge: Weltkarte zuerst (entschieden) |
