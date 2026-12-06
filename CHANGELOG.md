@@ -11,7 +11,7 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - Ein Eintrag, der nichts an der App ändert (nur Dokumente), hebt die Version
   nicht und löst keinen Bau aus. Dort steht „Dokumente, kein Bau“ (D-023).
 
-## 0.66.0 – 06.12.2026 (P3-5: Nebenmissionen N1 und N2)
+## 0.66.0 – 06.12.2026 (P3-5: Nebenmissionen N1 und N2) · Bau 94 VALID
 
 ### Neu
 - **N1 „Zwei Türme“** (ab 6 Sternen): der Ort von Mission 1 mit neu gelegtem Weg und
