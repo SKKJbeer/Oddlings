@@ -44,7 +44,7 @@ final class BuildAidsTests: XCTestCase {
     /// Jede Welle jeder Mission hat eine Vorschau, und sie passt auf den Zettel.
     func testEveryMissionWaveHasAForecast() throws {
         let names = ["mission-02", "mission-03", "mission-04", "mission-05a", "mission-05b",
-                     "mission-06a", "mission-06b", "mission-07"]
+                     "mission-06a", "mission-06b", "mission-07", "mission-n1", "mission-n2"]
         for config in [try BalanceConfig.missionOne()] + (try names.map { try BalanceConfig.bundledMission(named: $0) }) {
             for index in config.waves.indices {
                 let forecast = try XCTUnwrap(WaveForecast(waves: config.waves, index: index, map: config.map),

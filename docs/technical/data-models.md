@@ -273,9 +273,21 @@ gelesen, haben aber keine aktive UI- oder Kampfwirkung.
 Ein Knoten hat `id`, `kind` (`main`/`side`/`boss`), optional `mission` (Datei der
 Mission; fehlt sie, ist der Knoten „in Vorbereitung“), `position`, `requires`
 (oder `requiresAny` an der Gabelung), optional `stars` (Sternschwelle der
-Nebenmissionen) und `novelty` (was die Mission neu einführt). Beim Laden geprüft
-(`CampaignIssue`): doppelte IDs, unbekannte Bedingungen, Kreise, kein Start,
-Lage außerhalb der Karte.
+Nebenmissionen), `novelty` (was die Mission neu einführt) und `banner` (nur an
+Nebenmissionen: Kennung des Banners, das der erste Sieg bringt, D-323). Beim Laden
+geprüft (`CampaignIssue`): doppelte IDs, unbekannte Bedingungen, Kreise, kein Start,
+Lage außerhalb der Karte, Banner an einer Hauptmission, ein Banner doppelt.
+`CampaignConfig.banners(progress:)` leitet die errungenen Banner aus dem Fortschritt ab
+(Knoten mit Banner und mindestens einem Stern); im Spielstand steht dafür nichts.
+
+**Sonderregel (P3-5, D-320, D-321):** `MissionConfig.specialRule` ist `twoTowers` oder
+`emptyPurse` (fehlt = keine). Sie ist eine Kennzeichnung für Prüfung und Tafel, keine
+neue Regel der Simulation: Bei `twoTowers` fehlt in `towers` ein Kampfturm,
+`BalanceConfig.buildable` bietet nur die vorhandenen an; bei `emptyPurse` ist
+`enemies.*.reward` überall 0 und eine Bank Pflicht. `ConfigValidation` weist ab: weniger
+als zwei Kampftürme (`tooFewTowers`), Belohnung 0 ohne `emptyPurse` oder ungleich 0 mit
+ihr (`rewardNeedsRule`), `emptyPurse` ohne Bank (`emptyPurseNeedsBank`), eine Bauweise
+im Labor, die einen fehlenden Turm baut (`missingTower`).
 
 `CampaignProgress { records: [MissionRecord { mission, bestStars, veteranStars? }] }` hält nur die
 besten Sterne je Mission (Veteran-Sterne seit A-10 getrennt, `totalVeteranStars`; sie heben den Rang nicht, D-261, zählen aber in `unlockStars` für die Nebenmissionen, D-283), sortiert, ohne Wörterbuch. Daraus rechnet der Kern

@@ -39,10 +39,14 @@ public struct CampaignNode: Codable, Equatable, Sendable {
     /// Sternsumme der Region, ab der eine Nebenmission offen ist.
     public var stars: Int?
     public var novelty: CampaignNovelty?
+    /// Banner beim ersten Sieg, nur an Nebenmissionen (P3-5, D-323). Kein Feld im
+    /// Spielstand: Wer die Mission gewonnen hat, hat das Banner (D-324).
+    public var banner: String?
 
     public init(
         id: String, kind: CampaignNodeKind, mission: String? = nil, position: Point,
-        requires: [String] = [], requiresAny: Bool? = nil, stars: Int? = nil, novelty: CampaignNovelty? = nil
+        requires: [String] = [], requiresAny: Bool? = nil, stars: Int? = nil, novelty: CampaignNovelty? = nil,
+        banner: String? = nil
     ) {
         self.id = id
         self.kind = kind
@@ -52,6 +56,7 @@ public struct CampaignNode: Codable, Equatable, Sendable {
         self.requiresAny = requiresAny
         self.stars = stars
         self.novelty = novelty
+        self.banner = banner
     }
 }
 
@@ -179,6 +184,15 @@ extension CampaignConfig {
         return node.mission == nil ? .inPreparation : .open
     }
 
+    /// Verdiente Banner in Kartenreihenfolge (D-324). Aus dem Fortschritt
+    /// abgeleitet, damit ein Spielstand kein Banner behaupten kann, das er nicht trägt.
+    public func banners(progress: CampaignProgress) -> [String] {
+        nodes.compactMap { node in
+            guard let banner = node.banner, node.mission != nil, progress.stars(for: node.id) > 0 else { return nil }
+            return banner
+        }
+    }
+
     /// Sterne, die die Region überhaupt hergeben kann: der Nenner neben der Summe.
     public var maximumStars: Int { nodes.count * StarRating.maximum }
 
@@ -204,6 +218,8 @@ public struct CampaignIssue: Equatable, Sendable, CustomStringConvertible {
         case positionOutsideMap
         case starsNotPositive
         case missionInvalid(String)
+        case bannerOutsideSide
+        case duplicateBanner
     }
 
     public init(node: String, rule: Rule) {
@@ -220,6 +236,8 @@ public struct CampaignIssue: Equatable, Sendable, CustomStringConvertible {
         case .positionOutsideMap: "Knoten \(node) liegt außerhalb der Karte (0 bis 1)"
         case .starsNotPositive: "Knoten \(node): stars muss größer als 0 sein"
         case .missionInvalid(let reason): "Mission von Knoten \(node): \(reason)"
+        case .bannerOutsideSide: "Knoten \(node): ein Banner gibt es nur an einer Nebenmission"
+        case .duplicateBanner: "Knoten \(node): dieses Banner vergibt schon ein anderer Knoten"
         }
     }
 }
@@ -258,6 +276,12 @@ extension CampaignConfig {
             }
             if let stars = node.stars, stars <= 0 {
                 found.append(.init(node: node.id, rule: .starsNotPositive))
+            }
+            if let banner = node.banner {
+                if node.kind != .side { found.append(.init(node: node.id, rule: .bannerOutsideSide)) }
+                if nodes.first(where: { $0.banner == banner })?.id != node.id {
+                    found.append(.init(node: node.id, rule: .duplicateBanner))
+                }
             }
             if let mission = node.mission {
                 do { _ = try loadMission(mission) } catch {

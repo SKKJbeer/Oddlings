@@ -1,13 +1,16 @@
 # Konzept: Nebenmissionen N1 und N2 (P3-5)
 
-Stand 08.11.2026 · Kennzeichnung nach [CLAUDE.md](../../CLAUDE.md#kennzeichnung)
+Stand 08.11.2026, entschieden und nachgeführt 06.12.2026 (0.66.0, D-320 bis D-326) · Kennzeichnung nach [CLAUDE.md](../../CLAUDE.md#kennzeichnung)
 Grundlage: [05 Kampagne](../game-design/05-campaign-and-progression.md) (Karte: N1 ab 6,
 N2 ab 15 Sternen; „Sterne öffnen Nebenmissionen, nie Hauptmissionen“; D-027),
 [Marktanalyse](../game-design/market-analysis.md) Abschnitt 7, E9 („Dieselbe Karte, neue
 Frage“), [R-6 Avatarrang](r-6-avatarrang.md) (Region 1 = 27 Sterne),
 [R-Spielrahmen](r-spielrahmen.md) (Platzhalternamen „Nebenmission 1/2“).
 
-**Nur Konzept.** Gebaut wird erst nach Steffens Antworten auf die Karten S21 bis S23.
+**Entschieden (Steffen, 06.12.2026):** N1 und N2 werden nach den Empfehlungen zu S21 bis
+S23 gebaut. Was sich seit dem 08.11. am Spiel geändert hat (Dioramen, Bauinseln,
+Heldensystem), steht unten unter [Umsetzung 0.66.0](#umsetzung-0660-stand-06122026); dort
+gilt es vor den älteren Abschnitten.
 
 ## Ziel
 
@@ -20,7 +23,7 @@ Was sie nicht sind: kein Eisern-Modus. Der Eisern-Modus (E9) ist eine Einschrän
 **je Mission** nach dem ersten Sieg und bleibt ein eigener Kandidat. N1 und N2 sind zwei
 eigene Missionen mit eigener Sonderregel, eigenen Sternen und eigenem Ort auf der Karte.
 
-## Sonderregel [VORSCHLAG, Karte S21]
+## Sonderregel [ENTSCHIEDEN, Karte S21, D-320, D-321]
 
 Empfehlung: **je Nebenmission eine andere Art Einschränkung, beide nur aus Daten**.
 
@@ -46,7 +49,7 @@ Andere Wege, auf der Karte zur Wahl:
   Pause; Festung mit einem Leben). Mehr Auftritt, braucht neue Regeln in der Simulation,
   neue Darstellung und eigene Tests. „Ein Leben“ macht Sterne sinnlos (alle oder keiner).
 
-## Ort und Karte [VORSCHLAG, Karte S22]
+## Ort und Karte [ENTSCHIEDEN, Karte S22, D-322]
 
 Empfehlung: **bekannte Kampfplätze mit neuem Weg**. N1 auf dem Kampfplatz von M1, N2 auf
 dem von M3, je mit einem neuen Wegverlauf aus dem Wegwerkzeug (wie D-081).
@@ -59,7 +62,7 @@ Andere Wege: **genau dieselbe Karte wie M1/M3** (noch weniger Arbeit, aber Wiede
 fühlt sich wie Strafe an) oder **zwei neue Kampfplätze** (am schönsten, bindet den
 Grafik-Thread für zwei Bilder; verschiebt P3-5 um dessen Dauer).
 
-## Belohnung [VORSCHLAG, Karte S23]
+## Belohnung [ENTSCHIEDEN, Karte S23, D-323]
 
 Empfehlung: **drei Sterne und Erz wie jede Mission, dazu ein Banner für den Avatar beim
 ersten Sieg**.
@@ -136,3 +139,65 @@ Jeder neue Test wird einmal rot gesehen.
 
 Nach Empfehlung: etwa wie eine Hauptmission ohne neue Regel (M3/M4), zwei Missionen
 Abstimmung im Labor, kleine App-Arbeit. Mit Banner etwas mehr. Version 0.29.0.
+
+## Umsetzung 0.66.0 (Stand 06.12.2026)
+
+Seit dem Konzept sind alle Kampfplätze 3D-Dioramen mit Bauinseln (D-140, D-141, D-210),
+Wege haben Gelände (A-6, A-7), und der Avatar ist ein Held aus einer festen Liste
+(0.64.x). Daraus folgt:
+
+**Sonderregel als Daten (D-320, D-321).** Ein neues Feld `mission.specialRule` mit
+`twoTowers` (N1) oder `emptyPurse` (N2), sonst nichts Neues in der Simulation.
+- N1 „Zwei Türme“: In `towers` stehen nur `watch` und `spore`. Bisher verlangte die
+  Prüfung beim Laden alle drei Kampftürme; jetzt darf einer fehlen, **nur** mit
+  `twoTowers`, und mindestens zwei bleiben immer Pflicht (Säule 1). `buildable` nennt nur
+  vorhandene Türme; ein `build` mit `lightning` wird wie heute abgewiesen.
+- N2 „Leere Kasse“: Jeder Gegner hat `reward` 0, die Mission hat Zwergenbank und
+  Aufwerten (wie M3), aber keinen Bonus fürs frühe Rufen. `reward` 0 bei allen Gegnern ist
+  nur mit `emptyPurse` erlaubt, `emptyPurse` nur mit Bank (sonst gäbe es nach dem
+  Startgold gar kein Gold mehr).
+
+**Ort (D-322).** „Bekannter Kampfplatz mit neuem Weg“ heißt seit den Dioramen: der Ort
+(`tools/kampfplatz-3d/orte/`) von M1 bzw. M3 mit neuem Weg und neuen Inseln, als eigenes
+Diorama gerendert und übermalt wie jeder Kampfplatz. Der Weg liegt im Bild, ein alter
+Boden mit neuem Weg ginge nicht. Bilder `map_missionn1_ground`, `map_missionn2_ground`.
+
+| | Ort | Weg | Inseln |
+|---|---|---|---|
+| N1 | Wiese von M1 | von West unten, zwei Kehren, endet Ost oben (umgekehrt zu M1) | 7 |
+| N2 | Pilzhain von M3 | lange Schlange von Südwest nach Ost, drei Kehren | 7 |
+
+**Belohnung (D-323, D-324).** Sterne und Erz wie jede Mission. Dazu beim ersten Sieg ein
+Banner. Abweichend vom Konzept kommt **kein neues Feld in den Spielstand**: Das Banner
+gehört dem, der die Nebenmission gewonnen hat, und das steht schon in `CampaignProgress`
+(wie der Besitz der Ausrüstung, R-7a). Der Kartenknoten nennt sein Banner
+(`banner` in `region-01.json`), `CampaignConfig.banners(progress:)` liefert die
+verdienten. Damit kann kein manipulierter Spielstand ein Banner behaupten, das der
+Fortschritt nicht trägt. Anzeige: kleine Wimpel neben dem Helden auf der Kampagnenkarte,
+die Tafel der Nebenmission nennt das Banner als Belohnung, der Siegschirm meldet es beim
+ersten Mal. Am Heldenschirm ändert sich nichts (dort wird parallel gearbeitet).
+
+**Labor (D-325).** Eine Nebenmission spielt das Labor so, wie ein Spieler sie zum
+frühesten Zeitpunkt spielt: mit dem kleinsten Fortschritt aus Hauptmissionen in
+Kartenreihenfolge, der ihre Sternzahl erreicht (N1 nach M1 und M2, N2 nach M1 bis M5a),
+nicht mit der ganzen Region. Ziele in `labor.json` wie bei den Hauptmissionen.
+
+**Sterne der Region (D-326).** Mit N1 und N2 hat Region 1 elf Missionen und 33 Sterne.
+Die Helden öffnen weiter bis 27; alle Helden bleiben also ohne Nebenmission erreichbar,
+Nebenmissionen bringen sie früher (über D-283 auch mit Veteran-Sternen). Nebenmissionen
+haben keine Veteran-Stufe (`veteranOpen` schließt `side` schon aus).
+
+**Namen.** Bleiben Platzhalter („Nebenmission 1/2“), die Tafel nennt dafür die Regel:
+„Nur Wachturm und Sporenturm“ bzw. „Gegner bringen kein Gold“.
+
+### Testplan 0.66.0
+
+| Ebene | Tests |
+|---|---|
+| Kern | `SideMissionTests`: N1 ohne Blitz (`buildable`, `build` abgewiesen), N2 ohne Kopfgeld, Mischung gewinnt, Determinismus, beide Völker |
+| Prüfung | `ConfigValidationTests`: fehlender Turm ohne `twoTowers`, nur ein Kampfturm, `reward` 0 ohne `emptyPurse`, `emptyPurse` ohne Bank |
+| Kampagne | `CampaignTests`: N1/N2 haben Missionen, öffnen bei 6/15 Sternen, Banner nur nach Sieg |
+| Inseln | `RegionZoneTests` nimmt N1 und N2 auf |
+| Labor | `labor.json` mit Zielen für n1 und n2, Erstspiel mit kleinstem Fortschritt |
+| Kunst | `art-check`: neue Böden im Vertrag, Weg und Inseln aus der Missionsdatei |
+| App | Tafel zeigt Regel und Banner, Kreismenü in N1 ohne Blitz, Kontaktabzug für N1/N2 |

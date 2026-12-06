@@ -184,7 +184,7 @@ final class AppFlowTests: XCTestCase {
     }
 
     /// Weiter führt zur nächsten spielbaren Mission und bleibt auf der letzten,
-    /// solange danach nichts gebaut ist.
+    /// solange danach nichts gebaut ist; nach dem Boss zur offenen Nebenmission.
     @MainActor
     func testContinueStopsAtTheLastBuiltMission() throws {
         let flow = try makeFlow()
@@ -206,7 +206,7 @@ final class AppFlowTests: XCTestCase {
         flow.finish("m6b", outcome: .won, livesLeft: 1)
         XCTAssertEqual(flow.continueNode?.id, "m7", "der Moorkönig ist gebaut (P3-4)")
         flow.finish("m7", outcome: .won, livesLeft: 1)
-        XCTAssertEqual(flow.continueNode?.id, "m7", "Region 1 geschafft: Weiter bleibt beim Boss")
+        XCTAssertEqual(flow.continueNode?.id, "n1", "Region 1 geschafft: Weiter führt zur ersten Nebenmission (P3-5)")
     }
 
     /// Siege geben Meisterschaftsfunken. Neue Sterne öffnen weitere Helden;
@@ -448,5 +448,28 @@ final class AppFlowTests: XCTestCase {
         flow.start("m1")
         XCTAssertEqual(flow.stage, .normal, "Starten ohne Wahl ist Normal")
     }
-}
 
+    /// P3-5 (D-323, D-324): Der erste Sieg einer Nebenmission bringt ihr Banner,
+    /// die Ergebnistafel nennt es einmal, und der Wimpel kommt aus dem Fortschritt.
+    @MainActor
+    func testSideMissionWinBringsBannerOnce() throws {
+        let flow = try makeFlow()
+        XCTAssertEqual(flow.banners, [])
+        let lives = try XCTUnwrap(flow.mission(for: "n1")).mission.fortressLives
+        flow.finish("n1", outcome: .won, livesLeft: lives)
+        XCTAssertEqual(flow.banners, ["banner-n1"])
+        XCTAssertEqual(flow.lastReward, "Neues Banner: „Zwei Türme“")
+        flow.finish("n1", outcome: .won, livesLeft: lives)
+        XCTAssertNil(flow.lastReward, "ein zweiter Sieg bringt kein neues Banner")
+        XCTAssertEqual(try makeFlow().banners, ["banner-n1"], "das Banner hängt am gespeicherten Fortschritt")
+    }
+
+    /// Die Tafel nennt die Sonderregel der Missionsdatei, nicht die des Knotens.
+    @MainActor
+    func testSideMissionPanelNamesItsRule() throws {
+        let flow = try makeFlow()
+        XCTAssertEqual(CampaignTexts.rule(flow.mission(for: "n1")?.mission.specialRule), "Nur Wachturm und Sporenturm")
+        XCTAssertEqual(CampaignTexts.rule(flow.mission(for: "n2")?.mission.specialRule), "Gegner bringen kein Gold")
+        XCTAssertNil(CampaignTexts.rule(flow.mission(for: "m1")?.mission.specialRule))
+    }
+}

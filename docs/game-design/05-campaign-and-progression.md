@@ -40,7 +40,7 @@ anderthalb Stunden), aber kurz genug, dass man das Ende sieht und mehr will.
 | M4 | ~~Festungsfähigkeit~~ (seit R-3 in jeder Mission); Panzerbestie mit Rüstung | Aktiv eingreifen, zähe Ziele (spielbar ab 0.20.0, „Ruinenrand“) |
 | M5a/b, M6a/b | Spezialisierungen (je Weg andere zuerst) | Gabelung: Sumpf schickt Flitzer, Ruinen schicken Panzerbestien |
 | M7 | Boss „Moorkönig“: Schild und Ruf bei halbem Leben ([02](02-combat-and-towers.md#der-moorkönig-wie-gebaut-p3-4-0280)) | Alles zusammen (spielbar ab 0.28.0, offen nach M6a oder M6b) |
-| N1, N2 | Nebenmissionen mit Sonderregel | Wiederspielwert |
+| N1, N2 | Nebenmissionen mit Sonderregel: N1 „Zwei Türme“ (nur Wachturm und Sporenturm, Ort von M1 mit neuem Weg), N2 „Leere Kasse“ (Gegner bringen kein Gold, Pilzhain von M3 mit neuem Weg); erster Sieg bringt ein Banner ([Konzept](../konzepte/p3-5-nebenmissionen.md), D-320 bis D-326) | Wiederspielwert (spielbar ab 0.66.0, keine Veteran-Stufe) |
 
 Beide Wege der Gabelung führen zum Boss. Wer will, spielt den anderen danach
 nach. Beide Völker stehen von Anfang an zur Wahl; der Spieler wählt sein Volk
@@ -95,7 +95,8 @@ Was dauerhaft freigeschaltet wird:
 | Ausrüstung mit kleinen Boni | feste Belohnungen aus Missionen und Sternschwellen (D-070, umgesetzt 0.19.0); Schmiede mit Erz hebt sie auf Stufe II und III (R-7b, 0.21.0, D-072) |
 | Nebenmissionen | Sterne |
 | Bestiarium und Turmbuch (E11): Eintrag mit Bild und Charaktertext | erste Begegnung |
-| Abzeichen, Banner, Titel für den Avatar | Eisern-Modi, Bosse, alle Sterne einer Region |
+| Banner (Wimpel neben dem Helden auf der Karte) | erster Sieg einer Nebenmission (D-323, D-324, ab 0.66.0) |
+| Abzeichen, weitere Banner, Titel für den Avatar | Eisern-Modi, Bosse, alle Sterne einer Region |
 
 Was es **nicht** gibt:
 - Keine dauerhaften Werteboni („+5 % Schaden"). Jede Mission rechnet mit

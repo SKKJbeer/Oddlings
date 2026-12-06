@@ -25,7 +25,7 @@ final class TowerGroundingTests: XCTestCase {
     /// Jede Mission der Kampagne hat ihr Licht im Bündel.
     func testEveryCampaignMissionHasLight() throws {
         for id in ["mission-01", "mission-02", "mission-03", "mission-04", "mission-05a", "mission-05b",
-                   "mission-06a", "mission-06b", "mission-07"] {
+                   "mission-06a", "mission-06b", "mission-07", "mission-n1", "mission-n2"] {
             XCTAssertNotNil(BattlefieldLight.color(missionID: id), id)
         }
     }
