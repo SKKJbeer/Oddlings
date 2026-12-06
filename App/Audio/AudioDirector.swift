@@ -14,6 +14,12 @@ protocol SoundOutput: AnyObject {
     /// App im Hintergrund oder Anruf: anhalten bzw. wieder anlaufen.
     func suspend()
     func resume()
+    /// Musikstücke vorab öffnen, damit ein späterer Wechsel nicht im Bildtakt lädt (L-1, D-305).
+    func prepareMusic(files: [String])
+}
+
+extension SoundOutput {
+    func prepareMusic(files: [String]) {}
 }
 
 /// Nimmt Momente aus der Szene und Lagen aus den Schirmen an und macht daraus
@@ -109,6 +115,9 @@ final class AudioDirector {
         limiter.reset()
         setPaused(false)
         setMood(.battle)
+        // Schlusswelle, Sieg und Niederlage kommen mitten im Spiel: jetzt öffnen,
+        // beim Wechsel nur noch abspielen (L-1, D-305).
+        output.prepareMusic(files: MusicMood.duringBattle.map(\.file))
     }
 
     func setPaused(_ on: Bool) {

@@ -5,7 +5,7 @@ ergänzt, D-067). Reihenfolge, Pakete und alles, was auf dich wartet, stehen in 
 [Roadmap](roadmap.md); Einzelheiten im [Backlog](backlog.md), offene Fragen im
 [Register](offene-fragen.md).
 
-**Stand: 06.12.2026** · Ausgeliefert: Version 0.66.0 (Bau folgt): die Nebenmissionen N1 „Zwei Türme“ (ab 6 Sternen, nur Wachturm und Sporenturm) und N2 „Leere Kasse“ (ab 15 Sternen, Gegner bringen kein Gold) auf bekannten Orten mit neuem Weg; der erste Sieg bringt ein Banner neben dem Helden. Gebaut nach deinen Karten S21 bis S23 (Empfehlungen). Davor 0.64.2, Bau 92 VALID: zehn 3D-Heldenporträts.
+**Stand: 06.12.2026** · In Arbeit: Version 0.67.0 (L-1 flüssig spielen): Bilder einer Mission werden vor der ersten Welle geladen, die Musik fürs Ende vorbereitet, Goldzahlen nur einmal gezeichnet, Schatten und Leisten der Gegner gebündelt und das Gras am Turmfuß als fertiges Bild gesetzt. Neu in den Einstellungen: „Bildrate“ zeigt unten links fps, Ruckler und das längste Bild. Zuletzt ausgeliefert: Version 0.66.0 (Bau folgt): die Nebenmissionen N1 „Zwei Türme“ (ab 6 Sternen, nur Wachturm und Sporenturm) und N2 „Leere Kasse“ (ab 15 Sternen, Gegner bringen kein Gold) auf bekannten Orten mit neuem Weg; der erste Sieg bringt ein Banner neben dem Helden. Gebaut nach deinen Karten S21 bis S23 (Empfehlungen). Davor 0.64.2, Bau 92 VALID: zehn 3D-Heldenporträts.
 davor 0.27.0 (Wahl zwischen zwei Spezialisierungen, Mission 6a „Sumpfpfad II“ und 6b „Ruinen II“, Bau 50 VALID), 0.26.1 (gemalte Kampfplätze für Sumpfpfad und Ruinen, Bau 49 VALID), 0.26.0 (Mission 5b „Ruinen“ mit Falkenhorst, Funkensäule, Fäulnis, Bau 48 VALID), 0.25.0 (Spezialisierungen: Salve, Gewitterkrone, Moorherz, dazu Mission 5a „Sumpfpfad“, Bau 47 VALID), 0.24.1 (Sporenfunke sichtbar, Einstieg ohne Erklärtext, Bau 46 VALID), 0.23.0 (Blitz allein verliert Mission 2 und 3, Bau 44), 0.22.0 (Fortsetzen: eine laufende Mission übersteht das Beenden der App, Bau 43 VALID), 0.21.1 (Balance-Labor in der CI, Bau 42 VALID), 0.21.0 (Schmiede mit Erz im Avatar-Menü, Bau 41 VALID), 0.20.0 (Mission 4 mit gepanzerter Panzerbestie, Bau 40), 0.19.0 (Ausrüstung im Avatar-Menü, Bau 39 VALID), 0.18.0 (Mission 3 mit Aufwertungen, Bau 38 VALID), 0.16.1 (gemalte Kampfplätze für Mission 2 bis 4), 0.16.0 (Mission 2 mit Zwergenbank). Der Spielrahmen R-1 bis R-6 steht. Spielbar ist ganz Region 1: Mission 1 bis 4, der Sumpfpfad (5a und 6a), die Ruinen (5b und 6b) und der Moorkönig (7), dazu die Nebenmissionen N1 und N2.
 
 ## Wartet auf dich
@@ -36,7 +36,7 @@ davor 0.27.0 (Wahl zwischen zwei Spezialisierungen, Mission 6a „Sumpfpfad II�
 6. Das Labor hatte gefunden, dass Blitz allein Mission 2 und 3 gewinnt. Behoben ist es
    mit der Empfehlung der Karte (jetzt, 0.23.0, D-075): Flitzer schneller, Mission 2 etwas
    härter. Entscheidest du anders, wird es zurückgenommen.
-7. Ohne Eile: Messung des Spikes auf dem iPhone (WP-01).
+7. Beim nächsten Spielen: Einstellungen → „Bildrate“ ein, eine volle Mission spielen und sagen, was unten links steht (WP-01, ab 0.67.0).
 8. Wo die App nach einem Neustart mitten in einer Mission öffnet: Entscheidungskarte
    im Thread „Fortsetzen nach App-Neustart bauen“. Gebaut ist die Empfehlung, direkt in
    der Mission, angehalten (0.22.0, D-074).

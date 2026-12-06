@@ -13,6 +13,9 @@ struct BattleView: View {
     @State private var scene: BattleScene
     @State private var controller: BattleController
     @State private var safeArea = EdgeInsets()
+    /// Bildrate unten links (Einstellungen, L-1, D-303); beim Öffnen gelesen.
+    @State private var showFrameMeter = AppSettings.frameMeter()
+    private let config: BalanceConfig
     @Environment(\.scenePhase) private var scenePhase
     var onClose: () -> Void
 
@@ -45,10 +48,15 @@ struct BattleView: View {
         if let cooldown = Self.testCooldown { config.ability?.cooldown = cooldown }
         // `--e2e-bosswelle`: nur die letzte Welle, damit ein Test den Boss in
         // Sekunden statt in zehn Wellen erreicht.
+        // `--e2e-veteran`: Lastprobe der CI (L-1) auf der schwereren Stufe.
+        if ProcessInfo.processInfo.arguments.contains("--e2e-veteran"), let veteran = config.veteranStage() {
+            config = veteran
+        }
         if ProcessInfo.processInfo.arguments.contains("--e2e-bosswelle"), let last = config.waves.last {
             config.waves = [last]
         }
         #endif
+        self.config = config
         let model = BattleModel(config: config, seed: resume?.seed ?? 1, autoplay: autoplay, resume: resume?.state)
         #if DEBUG
         model.timeScale = Self.testTimeScale ?? 1
@@ -101,6 +109,13 @@ struct BattleView: View {
                         .padding(.trailing, safeArea.trailing + BattleStyle.hudMargin)
                         .padding(.bottom, safeArea.bottom + BattleStyle.hudMargin)
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+                }
+                if showFrameMeter {
+                    FrameMeterView(meter: scene.meter, mission: config.mission.id, wave: controller.wave)
+                        .padding(.leading, safeArea.leading + BattleStyle.hudMargin)
+                        .padding(.bottom, safeArea.bottom + BattleStyle.hudMargin)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+                        .allowsHitTesting(false)
                 }
                 #if DEBUG
                 FxStatsOverlay(scene: scene)

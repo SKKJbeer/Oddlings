@@ -20,6 +20,35 @@ enum BattleSprites {
         return path
     }
 
+    /// Panzerschild als Bild, einmal je Größe gezeichnet (L-1, D-307).
+    static func armorBadgeTexture(size: CGFloat) -> SKTexture {
+        let key = Int((size * 100).rounded())
+        if let cached = badgeCache[key] { return cached }
+        let line: CGFloat = 1.5
+        let path = shieldPath(size: size)
+        let box = path.boundingBoxOfPath.insetBy(dx: -line, dy: -line)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = GrassBake.scale
+        format.opaque = false
+        let image = UIGraphicsImageRenderer(size: box.size, format: format).image { context in
+            let cg = context.cgContext
+            // Der Pfad zählt y nach oben wie SpriteKit.
+            cg.translateBy(x: -box.minX, y: box.maxY)
+            cg.scaleBy(x: 1, y: -1)
+            cg.addPath(path)
+            cg.setFillColor(BattleStyle.armorBadgeFill.cgColor)
+            cg.setStrokeColor(BattleStyle.armorBadgeStroke.cgColor)
+            cg.setLineWidth(line)
+            cg.setLineJoin(.round)
+            cg.drawPath(using: .fillStroke)
+        }
+        let texture = SKTexture(image: image)
+        badgeCache[key] = texture
+        return texture
+    }
+
+    private static var badgeCache: [Int: SKTexture] = [:]
+
     static func towerName(_ kind: TowerKind) -> String { "tower_\(kind.rawValue)" }
     /// Stufe 2 hat ein eigenes Bild (`tower_watch_2`); Stufe 1 den Grundnamen.
     static func towerName(_ kind: TowerKind, level: Int) -> String {
@@ -81,9 +110,84 @@ enum BattleSprites {
         "map_\(missionID.replacingOccurrences(of: "-", with: ""))_ground"
     }
 
+    /// Jedes Bild einmal nachschlagen und dieselbe Textur behalten (L-1, D-304).
+    /// Vorher schlug jeder Aufruf im Katalog nach und legte eine neue Textur an,
+    /// auch der Schütze bei jeder Drehung.
     static func texture(named name: String) -> SKTexture? {
-        UIImage(named: name) == nil ? nil : SKTexture(imageNamed: name)
+        if let cached = textureCache[name] { return cached }
+        if missingTextures.contains(name) { return nil }
+        guard UIImage(named: name) != nil else {
+            missingTextures.insert(name)
+            return nil
+        }
+        let texture = SKTexture(imageNamed: name)
+        textureCache[name] = texture
+        return texture
     }
+
+    private static var textureCache: [String: SKTexture] = [:]
+    private static var missingTextures: Set<String> = []
+
+    /// Gegnerarten, die eine Mission zeigt: aus den Wellen, dazu was ein Boss
+    /// ruft und worin ein Gegner zerfällt.
+    static func enemyKinds(in config: BalanceConfig) -> Set<EnemyKind> {
+        var kinds = Set(config.waves.flatMap { $0.groups.map(\.enemy) })
+        var open = Array(kinds)
+        while let kind = open.popLast() {
+            let stats = config.enemies[kind]
+            for next in [stats?.boss?.summon, stats?.split?.into].compactMap({ $0 }) where kinds.insert(next).inserted {
+                open.append(next)
+            }
+        }
+        return kinds
+    }
+
+    /// Alle Bilder, die eine Mission brauchen kann (L-1, D-304): Bildfolgen jeder
+    /// Gegnerart, jede Gestalt der baubaren Türme samt Schatten, die Schützen
+    /// des Volks und die Torburg.
+    static func textures(for config: BalanceConfig, guardFigure: GuardFigure) -> [SKTexture] {
+        var names: [String] = [fortressName, fortressShadowName]
+        var textures: [SKTexture] = []
+        for kind in enemyKinds(in: config).sorted(by: { $0.rawValue < $1.rawValue }) {
+            names.append(enemyName(kind))
+            for motion in EnemyMotion.allCases { textures += frames(kind, motion) }
+        }
+        for kind in config.buildable {
+            for level in 1...config.maxLevel(of: kind) {
+                names.append(towerName(kind, level: level))
+                names.append(shadowName(kind, level: level))
+            }
+            for specialization in config.specializations(for: kind) {
+                names.append(towerName(kind, level: 3, specialization: specialization))
+                names.append(shadowName(kind, level: 3, specialization: specialization))
+            }
+        }
+        if config.buildable.contains(.watch) {
+            for figure in Set([guardFigure, .dwarf]) {
+                for sector in 0..<GuardFacing.sectors {
+                    var frame = 0
+                    while frame < 20, let texture = texture(named: ShooterNode.frameName(figure, sector: sector, frame: frame)) {
+                        textures.append(texture)
+                        frame += 1
+                    }
+                }
+            }
+        }
+        textures += names.compactMap { texture(named: $0) }
+        return textures
+    }
+
+    /// Lädt die Bilder einer Mission auf die Grafikkarte, bevor die erste Welle
+    /// kommt. Sonst lud SpriteKit eine Atlasseite erst, wenn die erste Figur
+    /// sie brauchte: mitten in der Welle, beim Moorkönig 90 Bilder auf einmal.
+    static func preload(for config: BalanceConfig, guardFigure: GuardFigure) {
+        let all = textures(for: config, guardFigure: guardFigure) + FxTextures.Name.allCases.map { FxTextures.texture($0) }
+        preloaded = Set(all.map(ObjectIdentifier.init))
+        SKTexture.preload(all) {}
+    }
+
+    /// Für Tests: welche Texturen zuletzt vorgeladen wurden.
+    private(set) static var preloaded: Set<ObjectIdentifier> = []
 
     /// Turm, Fußpunkt auf dem Ursprung (anchorPoint 0.5, 0.2 laut Vertrag).
     static func tower(_ kind: TowerKind, field: CGFloat) -> SKNode {
@@ -253,7 +357,9 @@ final class EnemyNode: SKNode {
     private let shieldDome = SKSpriteNode()
     private var shieldTime: Double = 0
     /// Schild neben der Lebensleiste, nur bei Gegnern mit Rüstung (E3, P2-10).
-    private(set) var armorBadge: SKShapeNode?
+    /// Ein Bild statt einer Vektorform (L-1, D-307): Formen zeichnet SpriteKit
+    /// jede einzeln.
+    private(set) var armorBadge: SKSpriteNode?
     var isArmored: Bool { armorBadge != nil }
     private let shadow = SKSpriteNode()
     /// Sporenschimmer am Boden, solange verlangsamt (P2-8): Der Farbton allein
@@ -303,6 +409,10 @@ final class EnemyNode: SKNode {
         shadow.colorBlendFactor = 1
         shadow.alpha = FxStyle.shadowAlpha
         shadow.size = CGSize(width: height * 0.95, height: height * 0.32)
+        // Tiefen je Teil (L-1, D-307): Alle Schatten liegen unter allen Figuren,
+        // alle Leisten darüber. So folgen in der Zeichenreihe gleiche Bilder
+        // aufeinander, und SpriteKit zeichnet sie in einem Aufruf statt je Gegner.
+        shadow.zPosition = FxStyle.enemyShadowZ
         addChild(shadow)
         slowAura.texture = FxTextures.texture(.glow)
         slowAura.color = FxStyle.sporeColor
@@ -310,6 +420,7 @@ final class EnemyNode: SKNode {
         slowAura.blendMode = .add
         slowAura.size = CGSize(width: height * FxStyle.slowAuraWidth, height: height * FxStyle.slowAuraWidth * 0.36)
         slowAura.isHidden = true
+        slowAura.zPosition = FxStyle.enemyAuraZ
         addChild(slowAura)
         addChild(motion)
         motion.addChild(reaction)
@@ -321,7 +432,11 @@ final class EnemyNode: SKNode {
             viewFade.zPosition = 0.1
             reaction.addChild(viewFade)
         }
-        if let flash { reaction.addChild(flash) }
+        if let flash {
+            // Über der Figur, nicht in zufälliger Reihe mit ihr (gleiche Tiefe).
+            flash.zPosition = 0.05
+            reaction.addChild(flash)
+        }
         shieldDome.texture = FxTextures.texture(.glow)
         shieldDome.color = FxStyle.shieldColor
         shieldDome.colorBlendFactor = 1
@@ -344,15 +459,14 @@ final class EnemyNode: SKNode {
             health.addChild(bar)
         }
         health.isHidden = true
+        health.zPosition = FxStyle.enemyBarZ
         addChild(health)
 
         // Das Schild steht immer, nicht nur bei Schaden wie die Leiste: Umriss
         // und Symbol sagen „gepanzert“, bevor der erste Schuss fällt (E3).
         if armored {
-            let badge = SKShapeNode(path: BattleSprites.shieldPath(size: field * BattleStyle.armorBadgeSize))
-            badge.fillColor = BattleStyle.armorBadgeFill
-            badge.strokeColor = BattleStyle.armorBadgeStroke
-            badge.lineWidth = 1.5
+            let badge = SKSpriteNode(texture: BattleSprites.armorBadgeTexture(size: field * BattleStyle.armorBadgeSize))
+            badge.zPosition = FxStyle.enemyBarZ
             badge.position = CGPoint(x: -healthWidth / 2 - field * BattleStyle.armorBadgeSize * 0.7, y: height * 1.15)
             badge.name = "armor.badge"
             addChild(badge)
@@ -366,8 +480,10 @@ final class EnemyNode: SKNode {
         moonMark.size = CGSize(width: height * 0.5, height: height * 0.5)
         moonMark.position = CGPoint(x: 0, y: height * 1.4)
         moonMark.isHidden = true
+        moonMark.zPosition = FxStyle.enemyMarkZ
         motion.addChild(moonMark)
 
+        stars.zPosition = FxStyle.enemyStarsZ
         stars.position = CGPoint(x: 0, y: height * FxStyle.stunHeight)
         stars.isHidden = true
         for _ in 0..<FxStyle.stunStars {
@@ -555,10 +671,9 @@ final class TowerNode: SKNode {
     /// Bodens samt Schatten, ausgeschnitten mit einer Halmkante. Er liegt über dem
     /// Turm, also steht der Turm im Gras statt darauf. In `stand`, nicht in `lift`:
     /// Beim Errichten wächst der Turm aus dem Boden, der Boden bleibt liegen.
-    private(set) var grass: SKCropNode?
-    private let grassMask = SKSpriteNode()
-    private let grassGround = SKSpriteNode()
-    private let grassShadow = SKSpriteNode()
+    private(set) var grass: SKNode?
+    let grassGround = SKSpriteNode()
+    let grassShadow = SKSpriteNode()
     private let bankFill = SKSpriteNode()
     private let bankWidth: CGFloat
     private(set) var bankEmpty = false
@@ -623,39 +738,56 @@ final class TowerNode: SKNode {
     /// Legt den Boden aus `ground` vor den Fuß. Erst aufrufen, wenn der Turm an
     /// seinem Platz steht; ohne Grasmaske im Katalog bleibt alles wie vorher.
     func plant(in ground: SKSpriteNode) {
-        guard let groundTexture = ground.texture, let parent, let groundParent = ground.parent,
-              ground.size.width > 0, ground.size.height > 0,
-              let mask = BattleSprites.texture(named: BattleSprites.grassName(ofPicture: pictureName)) else { return }
+        guard let parent, let groundParent = ground.parent, let groundName = ground.name,
+              ground.size.width > 0, ground.size.height > 0 else { return }
         let side = BattleStyle.towerSpriteSide * field_
-        let size = CGSize(width: side, height: side)
         let anchor = CGPoint(x: 0.5, y: 0.2)
         // Ausschnitt des Bodens, der genau unter dem Quadrat des Turmbilds liegt.
         let foot = groundParent.convert(position, from: parent)
         let corner = CGPoint(x: foot.x - anchor.x * side - ground.position.x + ground.anchorPoint.x * ground.size.width,
                              y: foot.y - anchor.y * side - ground.position.y + ground.anchorPoint.y * ground.size.height)
-        let rect = CGRect(x: corner.x / ground.size.width, y: corner.y / ground.size.height,
-                          width: side / ground.size.width, height: side / ground.size.height)
-        grassGround.texture = SKTexture(rect: rect, in: groundTexture)
+        grassGroundRect = CGRect(x: corner.x / ground.size.width, y: corner.y / ground.size.height,
+                                 width: side / ground.size.width, height: side / ground.size.height)
+        grassGroundName = groundName
+        bakeGrass()
+    }
+
+    /// Ausschnitt des Bodens unter dem Turmbild in Texturkoordinaten (für Tests).
+    private(set) var grassGroundRect: CGRect?
+    private var grassGroundName: String?
+    /// Maske, mit der das Gras zuletzt gebacken wurde (für Tests).
+    private(set) var grassMaskName: String?
+
+    /// Boden und Schatten vor dem Fuß als fertige Bilder (L-1, D-308): einmal
+    /// mit Core Graphics ausgeschnitten statt in jedem Bild durch einen
+    /// `SKCropNode`, der je Turm einen eigenen Schablonendurchgang kostete.
+    /// Neu gebacken wird nur, wenn sich Bild und damit Maske oder Schatten ändern.
+    private func bakeGrass() {
+        guard let rect = grassGroundRect, let groundName = grassGroundName else { return }
+        let maskName = BattleSprites.grassName(ofPicture: pictureName)
+        let side = BattleStyle.towerSpriteSide * field_
+        guard let baked = GrassBake.bake(ground: groundName, rect: rect, mask: maskName, side: side,
+                                         shadow: shadow?.name, shadowSide: shadow?.size.width ?? 0) else { return }
+        grassMaskName = maskName
+        let size = CGSize(width: side, height: side)
+        let anchor = CGPoint(x: 0.5, y: 0.2)
+        grassGround.texture = baked.ground
         grassGround.size = size
         grassGround.anchorPoint = anchor
         grassGround.zPosition = 0
-        grassShadow.texture = shadow?.texture
-        grassShadow.size = shadow?.size ?? .zero
-        grassShadow.isHidden = shadow == nil
+        grassShadow.texture = baked.shadow
+        grassShadow.size = size
+        grassShadow.anchorPoint = anchor
+        grassShadow.isHidden = baked.shadow == nil
         grassShadow.zPosition = 1
-        grassMask.texture = mask
-        grassMask.name = BattleSprites.grassName(ofPicture: pictureName)
-        grassMask.size = size
-        grassMask.anchorPoint = anchor
-        let crop = grass ?? SKCropNode()
         if grass == nil {
-            crop.name = "grass"
-            crop.maskNode = grassMask
-            crop.addChild(grassGround)
-            crop.addChild(grassShadow)
-            crop.zPosition = BattleStyle.grassZ
-            stand.addChild(crop)
-            grass = crop
+            let holder = SKNode()
+            holder.name = "grass"
+            holder.addChild(grassGround)
+            holder.addChild(grassShadow)
+            holder.zPosition = BattleStyle.grassZ
+            stand.addChild(holder)
+            grass = holder
         }
     }
 
@@ -772,14 +904,7 @@ final class TowerNode: SKNode {
             shadow.texture = texture
             shadow.name = shadowName
         }
-        if grass != nil {
-            let maskName = BattleSprites.grassName(ofPicture: pictureName)
-            if let mask = BattleSprites.texture(named: maskName) {
-                grassMask.texture = mask
-                grassMask.name = maskName
-            }
-            grassShadow.texture = shadow?.texture
-        }
+        if grass != nil, grassMaskName != BattleSprites.grassName(ofPicture: pictureName) { bakeGrass() }
     }
 
     @available(*, unavailable)
