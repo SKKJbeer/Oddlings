@@ -11,6 +11,16 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - Ein Eintrag, der nichts an der App ändert (nur Dokumente), hebt die Version
   nicht und löst keinen Bau aus. Dort steht „Dokumente, kein Bau“ (D-023).
 
+## 0.64.2 – 06.12.2026 (Avatarporträts)
+
+### Geändert
+- Alle zehn Heldenporträts wurden als konsistente, hochauflösende stilisierte 3D-Renderings erneuert und direkt in die iOS-Asset-Kataloge eingebunden.
+- Die vorhandenen Portrait-IDs, Freischaltungen, Fähigkeiten, Spielstände und Fortschritte bleiben unverändert.
+
+### Herkunft und Prüfung
+- PNG-Master, Kontaktbogen und Byte-/SHA-256-Manifest liegen unter `art/avatar/hero-portrait-refresh/`.
+- Der iPhone-Simulator- und TestFlight-Bau stehen nach PR-Merge noch aus. Eine Baunummer wird erst nach Apples Status VALID eingetragen.
+
 ## 0.64.1 – 02.12.2026 (Nachtrag A-10: Karte S45)
 
 ### Geändert
