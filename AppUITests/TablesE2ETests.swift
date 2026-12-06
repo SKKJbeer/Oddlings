@@ -99,7 +99,8 @@ final class TablesE2ETests: XCTestCase {
         let panelTitle = e2e.app.staticTexts["map.panel.title"]
         let panelStatus = e2e.app.staticTexts["map.panel.status"]
         assertFits([e2e.mapBack, panelTitle, panelStatus, e2e.mapStart], in: e2e)
-        XCTAssertLessThan(panelTitle.frame.minX, e2e.mapStart.frame.minX, "Missionstafel bleibt linksbündig über dem Startknopf")
+        XCTAssertEqual(panelTitle.frame.minX, e2e.mapStart.frame.minX, accuracy: 1,
+                       "Titel und Startknopf sind an der Missionstafel linksbündig ausgerichtet")
         RunLoop.current.run(until: Date().addingTimeInterval(1))
         e2e.screenshot("5-weltkarte", in: self)
         e2e.mapBack.tap()
