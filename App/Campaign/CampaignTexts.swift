@@ -58,7 +58,7 @@ enum CampaignTexts {
         switch id {
         case "n1": "N1"
         case "n2": "N2"
-        default: id.dropFirst().description
+        default: id.dropFirst().uppercased()
         }
     }
 
@@ -80,6 +80,8 @@ enum CampaignTexts {
         case "m5a", "m6a": "Der Sumpf schickt Flitzer."
         case "m5b", "m6b": "Die Ruinen schicken Panzerbestien."
         case "m7": "Alles zusammen gegen den Moorkönig."
+        case "n1": "Der Weg von Mission 1, neu gelegt. Zwei Türme müssen reichen."
+        case "n2": "Der Pilzhain mit neuem Weg. Gold gibt nur die Bank."
         default: "Eine Sonderregel für den zweiten Durchgang."
         }
     }
@@ -96,6 +98,32 @@ enum CampaignTexts {
         case nil: nil
         }
     }
+
+    /// Sonderregel einer Nebenmission in einer Zeile (D-320, D-321). Sie ersetzt
+    /// in der Tafel das allgemeine „Neu: Sonderregel“.
+    static func rule(_ rule: SpecialRule?) -> String? {
+        switch rule {
+        case .twoTowers: "Nur Wachturm und Sporenturm"
+        case .emptyPurse: "Gegner bringen kein Gold"
+        case nil: nil
+        }
+    }
+
+    static func bannerName(_ id: String) -> String {
+        switch id {
+        case "banner-n1": "Zwei Türme"
+        case "banner-n2": "Leere Kasse"
+        default: id
+        }
+    }
+
+    /// Tafel einer Nebenmission: welches Banner der erste Sieg bringt oder brachte.
+    static func bannerLine(_ id: String, owned: Bool) -> String {
+        owned ? "Banner „\(bannerName(id))“ errungen" : "Erster Sieg: Banner „\(bannerName(id))“"
+    }
+
+    /// Ergebnistafel beim ersten Sieg (D-324).
+    static func bannerWon(_ id: String) -> String { "Neues Banner: „\(bannerName(id))“" }
 
     static func status(_ state: CampaignNodeState, totalStars: Int) -> String {
         switch state {

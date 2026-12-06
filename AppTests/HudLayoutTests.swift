@@ -56,7 +56,7 @@ final class HudLayoutTests: XCTestCase {
     private var allMissions: [BalanceConfig] {
         get throws {
             let names = ["mission-02", "mission-03", "mission-04", "mission-05a", "mission-05b",
-                         "mission-06a", "mission-06b", "mission-07"]
+                         "mission-06a", "mission-06b", "mission-07", "mission-n1", "mission-n2"]
             return [try BalanceConfig.missionOne()] + (try names.map { try BalanceConfig.bundledMission(named: $0) })
         }
     }
@@ -132,7 +132,7 @@ final class HudLayoutTests: XCTestCase {
     /// bis zu vier Knöpfen liegt sie frei, hoch oder als Leiste.
     func testStatPanelFitsEveryCellOfEveryMission() throws {
         let names = ["mission-02", "mission-03", "mission-04", "mission-05a", "mission-05b",
-                     "mission-06a", "mission-06b", "mission-07"]
+                     "mission-06a", "mission-06b", "mission-07", "mission-n1", "mission-n2"]
         let maps = [try BalanceConfig.missionOne()] + (try names.map { try BalanceConfig.bundledMission(named: $0) })
         var strips = 0
         for config in maps {

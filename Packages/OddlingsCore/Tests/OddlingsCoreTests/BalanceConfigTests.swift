@@ -124,6 +124,37 @@ struct ValidationTests {
     } }
     @Test func zoneInvalidID() { expectOnly("map.zones[0].id", .invalidID) { $0.map.zones?[0].id = "Kehre West" } }
     @Test func missingTower() { expectOnly("towers.spore", .missingTower) { $0.towers[.spore] = nil } }
+    // P3-5 (D-320, D-321): Abweichungen nur mit Sonderregel, zwei Kampftürme immer.
+    @Test func twoTowersMayMissOne() {
+        var config = valid
+        config.mission.specialRule = .twoTowers
+        config.towers[.lightning] = nil
+        config.simStrategies = nil
+        #expect(config.issues().isEmpty)
+        #expect(config.buildable == [.watch, .spore])
+    }
+    @Test func twoTowersKeepTwo() {
+        expectOnly("towers", .tooFewTowers) {
+            $0.mission.specialRule = .twoTowers
+            $0.towers[.lightning] = nil
+            $0.towers[.spore] = nil
+            $0.simStrategies = nil
+        }
+    }
+    @Test func rewardZeroNeedsEmptyPurse() { expectOnly("enemies.reward", .rewardNeedsRule) { $0.enemies[.raider]?.reward = 0 } }
+    @Test func emptyPurseNeedsBankAndNoReward() {
+        var config = valid
+        config.mission.specialRule = .emptyPurse
+        #expect(config.issues().contains(ConfigIssue(field: "enemies.reward", rule: .rewardNeedsRule)))
+        #expect(config.issues().contains(ConfigIssue(field: "mission.specialRule", rule: .emptyPurseNeedsBank)))
+    }
+    @Test func strategyNeedsOfferedTower() {
+        var config = valid
+        config.mission.specialRule = .twoTowers
+        config.towers[.lightning] = nil
+        config.simStrategies = ["Blitz": [.build(.lightning)]]
+        #expect(config.issues() == [ConfigIssue(field: "simStrategies.Blitz", rule: .missingTower)])
+    }
     @Test func towerCost() { expectOnly("towers.watch.cost", .mustBePositive) { $0.towers[.watch]?.cost = 0 } }
     @Test func towerRange() { expectOnly("towers.watch.range", .mustBePositive) { $0.towers[.watch]?.range = 0 } }
     @Test func towerDamage() { expectOnly("towers.watch.damage", .mustNotBeNegative) { $0.towers[.watch]?.damage = -1 } }

@@ -1,0 +1,284 @@
+{
+  "_status": "HYPOTHESE – Nebenmission 2 „Leere Kasse“ (P3-5, D-321): Gegner bringen kein Gold, nur Startgold und Zwergenbank; Pilzhain von M3 mit neuem Weg. Im Labor abgestimmt, nicht spielgetestet.",
+  "_einheiten": "Strecken in Feldern (1 Feld = 1 Bauraster-Zelle), Zeiten in Sekunden, Geschwindigkeit in Feldern/Sekunde; earlyCallBonus in Gold je eingesparter Sekunde",
+  "simulation": { "ticksPerSecond": 30 },
+  "mission": {
+    "id": "mission-n2",
+    "fortressLives": 20,
+    "startGold": 450,
+    "firstWaveDelay": 25,
+    "timeBetweenWaves": 15,
+    "sellRefundRate": 0.7,
+    "stars": { "two": 15, "three": 20 },
+    "specialRule": "emptyPurse"
+  },
+  "map": {
+    "width": 16,
+    "height": 9,
+    "minDistanceFromPath": 0.9,
+    "path": [
+      [-1, 7.5],
+      [5.5, 7.5],
+      [5.5, 4.5],
+      [2.5, 4.5],
+      [2.5, 1.5],
+      [9.5, 1.5],
+      [9.5, 5.5],
+      [13.5, 5.5],
+      [13.5, 2.5],
+      [17, 2.5]
+    ],
+    "zones": [
+      { "id": "sued", "kind": "longSide", "rects": [[0, 8, 5, 1]] },
+      { "id": "kleine-schleife", "kind": "turn", "rects": [[3, 2, 2, 2]] },
+      { "id": "pilzwiese", "kind": "longSide", "rects": [[6, 2, 3, 3]] },
+      { "id": "kehre-sued", "kind": "turn", "rects": [[6, 6, 3, 3]] },
+      { "id": "kehre-ost", "kind": "turn", "rects": [[10, 2, 3, 3]] },
+      { "id": "suedost", "kind": "longSide", "rects": [[10, 7, 4, 2]] },
+      { "id": "letzte-linie", "kind": "lastLine", "rects": [[14, 3, 2, 2]] }
+    ],
+    "_zones": "N2 (D-322): sieben Inseln an der langen Schlange, drei Kehren, letzte Linie vor dem Tor."
+  },
+  "_ability": "Fähigkeit wie in Mission 1; in der App setzt das Volk des Avatars sie.",
+  "ability": {
+    "radius": 1.2,
+    "damage": 20,
+    "delay": 0.8,
+    "stunDuration": 1.0,
+    "cooldown": 35,
+    "snapDistance": 1.0
+  },
+  "_bank": "Zwergenbank (D-026), Startwerte aus 04. HYPOTHESE.",
+  "bank": { "cost": 100, "delay": 20, "interval": 4, "payout": 5, "cap": 300, "limit": 2 },
+  "_upgrades": "Aufwertung auf Stufe 2 (D-024, D-084): Preis etwa 70 % des Grundturms, Faktoren auf die Werte der Stufe 1. HYPOTHESE.",
+  "upgrades": {
+    "watch": { "cost": 35, "scale": { "damage": 1.5 } },
+    "lightning": { "cost": 56, "scale": { "damage": 1.5 } },
+    "spore": { "cost": 35, "scale": { "range": 1.15, "slowFactor": 0.8 } }
+  },
+  "towers": {
+    "watch": { "cost": 50, "range": 2.5, "damage": 12, "attackInterval": 0.8, "targeting": "first" },
+    "lightning": {
+      "cost": 80,
+      "range": 2.2,
+      "damage": 18,
+      "attackInterval": 1.2,
+      "targeting": "first",
+      "chainJumps": 4,
+      "chainRadius": 1.3,
+      "chainFalloff": 0.8
+    },
+    "spore": {
+      "cost": 50,
+      "range": 2.2,
+      "damage": 1,
+      "attackInterval": 1.0,
+      "targeting": "aura",
+      "slowFactor": 0.5,
+      "slowDuration": 1.5
+    }
+  },
+  "enemies": {
+    "raider": { "hp": 70, "speed": 1.0, "reward": 0, "leakDamage": 1 },
+    "runner": { "hp": 52, "speed": 2.6, "reward": 0, "leakDamage": 1 },
+    "brute": { "hp": 370, "speed": 0.6, "reward": 0, "leakDamage": 3 }
+  },
+  "waves": [
+    {
+      "role": "intro",
+      "hpScale": 0.98,
+      "groups": [{ "enemy": "raider", "count": 12, "interval": 1.5 }]
+    },
+    {
+      "role": "probe",
+      "hpScale": 1.05,
+      "groups": [{ "enemy": "raider", "count": 16, "interval": 1.2 }]
+    },
+    {
+      "role": "breather",
+      "hpScale": 1.12,
+      "groups": [{ "enemy": "runner", "count": 14, "interval": 0.9 }]
+    },
+    {
+      "role": "probe",
+      "hpScale": 1.22,
+      "groups": [
+        { "enemy": "raider", "count": 20, "interval": 0.9 },
+        { "enemy": "runner", "count": 10, "interval": 0.8, "delay": 6 }
+      ]
+    },
+    {
+      "role": "probe",
+      "hpScale": 1.36,
+      "groups": [{ "enemy": "raider", "count": 30, "interval": 0.55 }]
+    },
+    {
+      "role": "probe",
+      "hpScale": 1.47,
+      "groups": [
+        { "enemy": "runner", "count": 24, "interval": 0.55 },
+        { "enemy": "brute", "count": 2, "interval": 4.0, "delay": 6 }
+      ]
+    },
+    {
+      "role": "probe",
+      "hpScale": 1.68,
+      "groups": [
+        { "enemy": "brute", "count": 3, "interval": 3.5 },
+        { "enemy": "raider", "count": 24, "interval": 0.7, "delay": 2 }
+      ]
+    },
+    {
+      "role": "probe",
+      "hpScale": 1.82,
+      "groups": [
+        { "enemy": "raider", "count": 36, "interval": 0.45 },
+        { "enemy": "runner", "count": 18, "interval": 0.5, "delay": 10 }
+      ]
+    },
+    {
+      "role": "peak",
+      "hpScale": 1.99,
+      "groups": [
+        { "enemy": "brute", "count": 6, "interval": 2.8 },
+        { "enemy": "runner", "count": 30, "interval": 0.45, "delay": 4 }
+      ]
+    },
+    {
+      "role": "finale",
+      "hpScale": 2.17,
+      "groups": [
+        { "enemy": "raider", "count": 44, "interval": 0.38 },
+        { "enemy": "runner", "count": 30, "interval": 0.38, "delay": 8 },
+        { "enemy": "brute", "count": 5, "interval": 2.0, "delay": 14 }
+      ]
+    }
+  ],
+  "demoStrategy": "Mix mit Bank und Aufwertung",
+  "simStrategies": {
+    "Mix mit Bank und Aufwertung": [
+      "watch",
+      "bank",
+      "spore",
+      "lightning",
+      "watch",
+      "bank",
+      "watch+",
+      "lightning",
+      "spore",
+      "watch+",
+      "lightning+",
+      "watch",
+      "lightning",
+      "watch+",
+      "spore+",
+      "lightning+",
+      "watch",
+      "lightning",
+      "watch+",
+      "lightning+",
+      "watch",
+      "watch+",
+      "lightning",
+      "lightning+"
+    ],
+    "Mix mit Bank": [
+      "watch",
+      "bank",
+      "spore",
+      "lightning",
+      "bank",
+      "watch",
+      "lightning",
+      "spore",
+      "watch",
+      "lightning",
+      "watch",
+      "lightning",
+      "spore",
+      "watch",
+      "lightning",
+      "watch",
+      "lightning",
+      "watch",
+      "lightning",
+      "watch",
+      "watch",
+      "lightning"
+    ],
+    "Mix ohne Bank": [
+      "watch",
+      "spore",
+      "lightning",
+      "watch",
+      "watch+",
+      "lightning",
+      "spore",
+      "watch+",
+      "lightning+",
+      "watch",
+      "lightning",
+      "watch+",
+      "lightning+",
+      "spore+",
+      "watch",
+      "lightning",
+      "watch+",
+      "lightning+"
+    ],
+    "Nur Wachtürme": [
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch"
+    ],
+    "Nur Wachtürme, aufgewertet": [
+      "watch",
+      "watch",
+      "watch+",
+      "watch+",
+      "watch",
+      "watch+",
+      "watch",
+      "watch+",
+      "watch",
+      "watch+",
+      "watch",
+      "watch+",
+      "watch",
+      "watch+",
+      "watch",
+      "watch+",
+      "watch",
+      "watch+",
+      "watch",
+      "watch+"
+    ]
+  }
+}

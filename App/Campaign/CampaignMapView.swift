@@ -268,10 +268,14 @@ private struct NodeButton: View {
                             .foregroundStyle(state == .completed(stars: stars) ? CampaignStyle.ink : CampaignStyle.woodDark.opacity(0.8))
                     } else {
                         Text(CampaignTexts.short(node.id))
-                            .font(UITheme.display(size * CampaignStyle.nodeLabelScale))
+                            .font(.system(size: size * CampaignStyle.nodeLabelScale,
+                                          weight: .heavy, design: .rounded).monospacedDigit())
+                            .tracking(-0.25)
                             .lineLimit(1)
-                            .minimumScaleFactor(0.6)
-                            .frame(maxWidth: size - CampaignStyle.ring * 2)
+                            .minimumScaleFactor(0.85)
+                            .frame(width: size - CampaignStyle.ring * 2,
+                                   height: size - CampaignStyle.ring * 2,
+                                   alignment: .center)
                             .foregroundStyle(CampaignStyle.ink)
                     }
                 }
@@ -365,11 +369,17 @@ private struct AvatarSummary: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Button { flow.openAvatar() } label: {
-                AvatarBadge(avatar: avatar, rank: flow.rank, size: 36, news: flow.avatarNews)
+            HStack(spacing: 6) {
+                Button { flow.openAvatar() } label: {
+                    AvatarBadge(avatar: avatar, rank: flow.rank, size: 36, news: flow.avatarNews)
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("map.avatar")
+                // Banner der Nebenmissionen als kleine Wimpel neben dem Helden (D-324).
+                ForEach(flow.banners, id: \.self) { banner in
+                    BannerPennant(id: banner)
+                }
             }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("map.avatar")
             if detail {
                 Text(CampaignTexts.raceDetail(avatar.race))
                     .font(UITheme.body(13))
@@ -378,6 +388,22 @@ private struct AvatarSummary: View {
                     .accessibilityIdentifier("map.race.detail")
             }
         }
+    }
+}
+
+/// Wimpel für ein errungenes Banner. Farbe je Banner, damit zwei nebeneinander
+/// unterscheidbar bleiben.
+struct BannerPennant: View {
+    let id: String
+
+    var body: some View {
+        Image(systemName: "flag.fill")
+            .font(.system(size: 18, weight: .heavy))
+            .foregroundStyle(id == "banner-n2" ? CampaignStyle.parchment : CampaignStyle.gold)
+            .shadow(color: UITheme.outline, radius: 0, x: 0, y: 2)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(CampaignTexts.bannerName(id))
+            .accessibilityIdentifier("map.banner.\(id)")
     }
 }
 
@@ -433,11 +459,30 @@ struct MissionPanel: View {
                 .font(UITheme.body(14))
                 .foregroundStyle(CampaignStyle.parchment)
                 .fixedSize(horizontal: false, vertical: true)
-            if showNovelty, let novelty = CampaignTexts.novelty(node.novelty) {
+            if let rule = CampaignTexts.rule(flow.mission(for: node.id)?.mission.specialRule) {
+                // Die Sonderregel fällt nie weg: Ohne sie verliert man N1/N2 ohne zu wissen, warum.
+                Label(rule, systemImage: "exclamationmark.shield.fill")
+                    .font(UITheme.bodyHeavy(14))
+                    .foregroundStyle(CampaignStyle.gold)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(rule)
+                    .accessibilityIdentifier("map.panel.rule")
+            } else if showNovelty, let novelty = CampaignTexts.novelty(node.novelty) {
                 Label(novelty, systemImage: "sparkles")
                     .font(UITheme.bodyHeavy(14))
                     .foregroundStyle(CampaignStyle.gold)
                     .fixedSize(horizontal: false, vertical: true)
+            }
+            if let banner = node.banner {
+                let line = CampaignTexts.bannerLine(banner, owned: flow.banners.contains(banner))
+                Label(line, systemImage: "flag.fill")
+                    .font(UITheme.body(14))
+                    .foregroundStyle(CampaignStyle.parchment)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(line)
+                    .accessibilityIdentifier("map.panel.banner")
             }
             Spacer(minLength: 2)
             if let avatar = flow.avatar { AvatarSummary(avatar: avatar, flow: flow, detail: race) }

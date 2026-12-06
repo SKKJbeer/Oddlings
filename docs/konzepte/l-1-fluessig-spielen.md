@@ -1,4 +1,4 @@
-# L-1: Flüssig spielen – Ruckeln finden und beheben (0.65.0)
+# L-1: Flüssig spielen – Ruckeln finden und beheben (0.67.0)
 
 Stand 06.12.2026 · D-300 bis D-309 · Anlass: Steffen hat Region 1 durchgespielt („soweit
 gut“), in einem Durchgang wurde es ruckelig. Mission, Welle und Gerät sind nicht mehr

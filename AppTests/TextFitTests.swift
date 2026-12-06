@@ -9,12 +9,12 @@ import XCTest
 /// umformuliert, nicht kleiner gesetzt.
 @MainActor
 final class TextFitTests: XCTestCase {
-    private enum Face { case display, body, heavy }
+    private enum Face { case display, body, heavy, nodeLabel }
 
     private var missions: [BalanceConfig] {
         get throws {
             let names = ["mission-02", "mission-03", "mission-04", "mission-05a", "mission-05b",
-                         "mission-06a", "mission-06b", "mission-07"]
+                         "mission-06a", "mission-06b", "mission-07", "mission-n1", "mission-n2"]
             return [try BalanceConfig.missionOne()] + (try names.map { try BalanceConfig.bundledMission(named: $0) })
         }
     }
@@ -29,9 +29,18 @@ final class TextFitTests: XCTestCase {
         case .display: AppFonts.display
         case .body: AppFonts.body
         case .heavy: AppFonts.bodyHeavy
+        case .nodeLabel: AppFonts.bodyHeavy
         }
         let font = try XCTUnwrap(UIFont(name: name, size: size), "\(name) fehlt")
-        return ceil((text as NSString).size(withAttributes: [.font: font]).width)
+        let measuredFont: UIFont
+        if case .nodeLabel = face {
+            let rounded = UIFont.systemFont(ofSize: size, weight: .heavy).fontDescriptor.withDesign(.rounded)
+            measuredFont = UIFont(descriptor: rounded ?? UIFont.systemFont(ofSize: size, weight: .heavy).fontDescriptor,
+                                  size: size)
+        } else {
+            measuredFont = font
+        }
+        return ceil((text as NSString).size(withAttributes: [.font: measuredFont]).width)
     }
 
     private func assertFits(_ texts: [String], _ face: Face, _ size: CGFloat, in room: CGFloat, _ slot: String,
@@ -145,6 +154,9 @@ final class TextFitTests: XCTestCase {
     /// Die Kennung im Knoten der Regionskarte passt in den Kreis (0.58.1): „Sumpfpfad II“
     /// lief über Kreis und Nachbarknoten.
     func testCampaignNodeLabelsFitTheCircle() throws {
+        XCTAssertEqual(CampaignTexts.short("m5a"), "5A")
+        XCTAssertEqual(CampaignTexts.short("m6b"), "6B")
+        XCTAssertEqual(CampaignTexts.short("n1"), "N1")
         let campaign = try CampaignConfig.regionOne()
         for node in campaign.nodes {
             let size: CGFloat = switch node.kind {
@@ -152,7 +164,7 @@ final class TextFitTests: XCTestCase {
             case .boss: CampaignStyle.bossNode
             case .side: CampaignStyle.sideNode
             }
-            try assertFits([CampaignTexts.short(node.id)], .display, size * CampaignStyle.nodeLabelScale,
+            try assertFits([CampaignTexts.short(node.id)], .nodeLabel, size * CampaignStyle.nodeLabelScale,
                            in: size - CampaignStyle.ring * 2, "Knoten \(node.id)")
         }
     }
