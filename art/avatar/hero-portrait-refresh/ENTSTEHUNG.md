@@ -1,6 +1,8 @@
 # Oddlings – Hero portrait refresh
 
-Alle zehn festen Heldenporträts wurden in eine gemeinsame Premium-Fantasy-Art-Direction überführt: dramatische Lichtkanten, ausdrucksstarke Gesichter, klare Silhouetten, metallische Materialverläufe, individuelle Runen und eine eigene Elementar-Farbwelt pro Figur. Die Porträts sind als skalierbare, direkt in den Xcode-Asset-Katalog eingebundene SVG-Illustrationen umgesetzt.
+Alle zehn festen Heldenporträts wurden als hochwertige, stilisierte 3D-Charakterrenderings neu erstellt. Eine gemeinsame Fantasy-Art-Direction verbindet ausdrucksstarke Gesichter, klare Silhouetten, sorgfältig ausgearbeitete Materialien und dramatische Lichtkanten; jede Figur hat eine eigene Farbwelt und erkennbare Merkmale. Die quadratischen 1254×1254-JPEGs sind direkt in die Xcode-Asset-Kataloge eingebunden und für den runden Porträtausschnitt der iOS-App komponiert. JPEG-Qualität 90 hält die Assets kompakt, ohne die sichtbaren Details zu verlieren.
+
+Die Bilddateien wurden mit dem integrierten ImageGen-Werkzeug erstellt. Als Stilreferenz diente `art/stilmuster/A-stylized3d.png`; die Figurenbeschreibungen unten waren die individuellen Prompts. Die Assets liegen im Repository, sodass sie nicht manuell aus der ChatGPT-iOS-App hochgeladen werden müssen.
 
 | Hero | Asset ID | Art direction |
 |---|---|---|

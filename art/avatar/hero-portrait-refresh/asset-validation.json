@@ -4,91 +4,91 @@
       "hero": "Brokk",
       "asset_id": "portrait_dwarf-1",
       "description": "Zwergenwächter mit rotem Runenbart, Eisenkrone und massiver Runenrüstung",
-      "file": "App/Assets.xcassets/Avatar/portrait_dwarf-1.imageset/portrait_dwarf-1.svg",
-      "dimensions": "512x512",
-      "format": "SVG",
-      "scalable": true
+      "file": "App/Assets.xcassets/Avatar/portrait_dwarf-1.imageset/portrait_dwarf-1.jpg",
+      "dimensions": "1254x1254",
+      "format": "JPEG",
+      "scalable": false
     },
     {
       "hero": "Thora",
       "asset_id": "portrait_dwarf-2",
       "description": "Zwergische Schmiedin mit kupferroten Zöpfen, Schmiedebrille und Messingdetails",
-      "file": "App/Assets.xcassets/Avatar/portrait_dwarf-2.imageset/portrait_dwarf-2.svg",
-      "dimensions": "512x512",
-      "format": "SVG",
-      "scalable": true
+      "file": "App/Assets.xcassets/Avatar/portrait_dwarf-2.imageset/portrait_dwarf-2.jpg",
+      "dimensions": "1254x1254",
+      "format": "JPEG",
+      "scalable": false
     },
     {
       "hero": "Durin",
       "asset_id": "portrait_dwarf-3",
       "description": "Runenmeister mit weißem Bart, Saphiranhänger und violettem Runenmantel",
-      "file": "App/Assets.xcassets/Avatar/portrait_dwarf-3.imageset/portrait_dwarf-3.svg",
-      "dimensions": "512x512",
-      "format": "SVG",
-      "scalable": true
+      "file": "App/Assets.xcassets/Avatar/portrait_dwarf-3.imageset/portrait_dwarf-3.jpg",
+      "dimensions": "1254x1254",
+      "format": "JPEG",
+      "scalable": false
     },
     {
       "hero": "Lyra",
       "asset_id": "portrait_elf-1",
       "description": "Waldläuferin mit silberblondem Haar, smaragdgrünem Blätterumhang und Naturzeichen",
-      "file": "App/Assets.xcassets/Avatar/portrait_elf-1.imageset/portrait_elf-1.svg",
-      "dimensions": "512x512",
-      "format": "SVG",
-      "scalable": true
+      "file": "App/Assets.xcassets/Avatar/portrait_elf-1.imageset/portrait_elf-1.jpg",
+      "dimensions": "1254x1254",
+      "format": "JPEG",
+      "scalable": false
     },
     {
       "hero": "Faelan",
       "asset_id": "portrait_elf-2",
       "description": "Elfischer Arkanist mit nachtblauem Haar, leuchtenden Augen und Runenrüstung",
-      "file": "App/Assets.xcassets/Avatar/portrait_elf-2.imageset/portrait_elf-2.svg",
-      "dimensions": "512x512",
-      "format": "SVG",
-      "scalable": true
+      "file": "App/Assets.xcassets/Avatar/portrait_elf-2.imageset/portrait_elf-2.jpg",
+      "dimensions": "1254x1254",
+      "format": "JPEG",
+      "scalable": false
     },
     {
       "hero": "Miriel",
       "asset_id": "portrait_elf-3",
       "description": "Mondhüterin mit indigoblauem Haar, Mondsichel-Diadem und violettem Licht",
-      "file": "App/Assets.xcassets/Avatar/portrait_elf-3.imageset/portrait_elf-3.svg",
-      "dimensions": "512x512",
-      "format": "SVG",
-      "scalable": true
+      "file": "App/Assets.xcassets/Avatar/portrait_elf-3.imageset/portrait_elf-3.jpg",
+      "dimensions": "1254x1254",
+      "format": "JPEG",
+      "scalable": false
     },
     {
       "hero": "Kharvok",
       "asset_id": "portrait_dwarf-4",
       "description": "Endgame-Glutbrecher mit massigem Feuerbart, Magma-Rüstung und glühenden Runen",
-      "file": "App/Assets.xcassets/Avatar/portrait_dwarf-4.imageset/portrait_dwarf-4.svg",
-      "dimensions": "512x512",
-      "format": "SVG",
-      "scalable": true
+      "file": "App/Assets.xcassets/Avatar/portrait_dwarf-4.imageset/portrait_dwarf-4.jpg",
+      "dimensions": "1254x1254",
+      "format": "JPEG",
+      "scalable": false
     },
     {
       "hero": "Nyxara",
       "asset_id": "portrait_elf-4",
       "description": "Endgame-Schattenweberin mit silberdunklem Haar, Schattenkrone und violetter Magie",
-      "file": "App/Assets.xcassets/Avatar/portrait_elf-4.imageset/portrait_elf-4.svg",
-      "dimensions": "512x512",
-      "format": "SVG",
-      "scalable": true
+      "file": "App/Assets.xcassets/Avatar/portrait_elf-4.imageset/portrait_elf-4.jpg",
+      "dimensions": "1254x1254",
+      "format": "JPEG",
+      "scalable": false
     },
     {
       "hero": "Brynja",
       "asset_id": "portrait_dwarf-5",
       "description": "Endgame-Schildmaid mit geflochtenem Kupferhaar, Pelzkragen und frostblauem Schildwappen",
-      "file": "App/Assets.xcassets/Avatar/portrait_dwarf-5.imageset/portrait_dwarf-5.svg",
-      "dimensions": "512x512",
-      "format": "SVG",
-      "scalable": true
+      "file": "App/Assets.xcassets/Avatar/portrait_dwarf-5.imageset/portrait_dwarf-5.jpg",
+      "dimensions": "1254x1254",
+      "format": "JPEG",
+      "scalable": false
     },
     {
       "hero": "Aelion",
       "asset_id": "portrait_elf-5",
       "description": "Endgame-Sturmrufer mit silberweißem Haar, Blitzzeichen und saphirblauer Rüstung",
-      "file": "App/Assets.xcassets/Avatar/portrait_elf-5.imageset/portrait_elf-5.svg",
-      "dimensions": "512x512",
-      "format": "SVG",
-      "scalable": true
+      "file": "App/Assets.xcassets/Avatar/portrait_elf-5.imageset/portrait_elf-5.jpg",
+      "dimensions": "1254x1254",
+      "format": "JPEG",
+      "scalable": false
     }
   ]
 }
