@@ -40,9 +40,11 @@
     "runner":  { "hp": 52,  "speed": 2.2, "reward": 4,  "leakDamage": 1 },
     "brute":   { "hp": 370, "speed": 0.6, "reward": 20, "leakDamage": 3 }
   },
+  "_wave2": "Lernmoment am Vorposten: eine lockere Vorhut und danach das Hauptfeld. Der Abstand ohne Sporen ist größer als der Kettensprung auf der Geraden.",
   "waves": [
     { "role": "intro", "hpScale": 1.0,  "groups": [ { "enemy": "raider", "count": 8,  "interval": 1.6 } ] },
-    { "role": "probe", "hpScale": 1.0,  "groups": [ { "enemy": "raider", "count": 12, "interval": 1.3 } ] },
+    { "role": "probe", "hpScale": 1.0,  "groups": [ { "enemy": "raider", "count": 4, "interval": 1.7 },
+                                                  { "enemy": "raider", "count": 8, "interval": 1.4, "delay": 6.4 } ] },
     { "role": "breather", "hpScale": 1.0,  "groups": [ { "enemy": "runner", "count": 10, "interval": 1.0 } ] },
     { "role": "probe", "hpScale": 1.1,  "groups": [ { "enemy": "raider", "count": 14, "interval": 1.0 },
                                    { "enemy": "runner", "count": 6,  "interval": 0.8, "delay": 6 } ] },

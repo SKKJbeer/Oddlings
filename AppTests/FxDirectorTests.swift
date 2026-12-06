@@ -486,6 +486,7 @@ final class FxDirectorTests: XCTestCase {
         scene.controller = controller
         run(scene, seconds: BattleStyle.guideBuildDelay + 0.5)
         guard case .build(let cell) = controller.guide.shown else { return XCTFail("Hand erwartet") }
+        XCTAssertEqual(scene.model.sim.map.zone(of: cell)?.kind, .outpost)
         XCTAssertTrue(scene.fx.showsGuide)
         let hand = try XCTUnwrap(scene.effectLayer.childNode(withName: FxDirector.guideName))
         let expected = scene.layout.scenePoint(cell.center)

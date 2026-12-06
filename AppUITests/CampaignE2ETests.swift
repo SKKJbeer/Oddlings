@@ -24,15 +24,28 @@ final class CampaignE2ETests: XCTestCase {
         let reward = e2e.app.descendants(matching: .any).matching(identifier: "result.reward").firstMatch
         XCTAssertTrue(reward.waitForExistence(timeout: 5))
         XCTAssertTrue(reward.label.contains("+\(heroes.winPoints + stars * heroes.newStarPoints) Meisterschaftsfunken"), reward.label)
+        let resultStars = e2e.app.descendants(matching: .any).matching(identifier: "result.stars").firstMatch
+        XCTAssertEqual(resultStars.label, "\(stars) von \(StarRating.maximum) Sternen")
+        let unlocked = heroes.unlocked(stars: stars).filter { $0.unlockStars > 0 }
+        let resultHeroes = e2e.app.descendants(matching: .any).matching(identifier: "result.heroes").firstMatch
+        for hero in unlocked { XCTAssertTrue(resultHeroes.label.contains(hero.name)) }
 
-        e2e.app.buttons["result.back"].tap()
-        XCTAssertTrue(e2e.mapStart.waitForExistence(timeout: 5), "nach dem Ergebnis zur Karte")
+        let next = e2e.app.buttons["result.next"]
+        XCTAssertTrue(next.isHittable)
+        XCTAssertEqual(next.label, "Weiter zu Mission 2")
+        XCTAssertTrue(e2e.app.buttons["result.back"].isHittable)
+        XCTAssertTrue(e2e.app.buttons["result.again"].isHittable)
+        e2e.screenshot("sieg-mission-1", in: self)
+        next.tap()
+        XCTAssertTrue(e2e.result.waitForNonExistence(timeout: 5))
+        e2e.waitForBoard()
+        e2e.app.buttons["hud.back"].tap()
+        XCTAssertTrue(e2e.mapStart.waitForExistence(timeout: 5), "die Karte ist aus Mission 2 erreichbar")
+        XCTAssertEqual(e2e.app.staticTexts["map.panel.title"].label, "Mission 2")
         XCTAssertEqual(e2e.nodeState("m1"), earned)
         let total = e2e.app.otherElements["map.stars"].label
         XCTAssertTrue(total.hasPrefix("\(stars) von"), total)
         XCTAssertEqual(e2e.nodeState("m2"), "offen", "nach M1 ist Mission 2 spielbar (P2-5)")
-        e2e.node("m2").tap()
-        XCTAssertEqual(e2e.app.staticTexts["map.panel.title"].label, "Mission 2")
         XCTAssertTrue(e2e.mapStart.isEnabled, "Mission 2 hat eine Karte und startet")
 
         e2e.app.terminate()

@@ -14,12 +14,12 @@ struct BattleView: View {
     @State private var controller: BattleController
     @State private var safeArea = EdgeInsets()
     @Environment(\.scenePhase) private var scenePhase
-    var onClose: () -> Void
+    var onClose: (CampaignNode?) -> Void
+    var onContinue: ((CampaignNode) -> Void)?
 
-    /// Meldet ein Ergebnis an den Aufrufer (Fortschritt, R-1), mit den Leben,
-    /// die übrig sind, und bekommt die Zeile für die Ergebnistafel zurück (Erz, R-7b).
-    /// Beim Zuschauen bleibt es leer: Eine Vorführung ist kein Sieg.
-    var onFinish: ((Outcome, Int) -> String?)?
+    /// Übernimmt die gespeicherten Sterne und Freischaltungen für die Tafel.
+    /// Beim Zuschauen gibt es keinen Kampagnenfortschritt.
+    var onFinish: ((Outcome, Int) -> AppFlow.MissionResult)?
 
     /// Bekommt Startwert und Zustand, wenn die App in den Hintergrund geht, damit
     /// die Mission einen Neustart der App übersteht (P2-2).
@@ -28,9 +28,10 @@ struct BattleView: View {
     /// `intro`: Diese Mission zeigt die stillen Zeichen des Einstiegs (P2-8).
     /// `race`: Volk des Avatars; bestimmt, wer auf dem Wachturm steht (D-185).
     init(mission config: BalanceConfig, mode: Mode, resume: AppFlow.ResumePlan? = nil, intro: Bool = false,
-         race: Race? = nil, onClose: @escaping () -> Void, onSuspend: ((UInt64, GameState) -> Void)? = nil,
-         onFinish: ((Outcome, Int) -> String?)? = nil) {
+         race: Race? = nil, onClose: @escaping (CampaignNode?) -> Void, onSuspend: ((UInt64, GameState) -> Void)? = nil,
+         onContinue: ((CampaignNode) -> Void)? = nil, onFinish: ((Outcome, Int) -> AppFlow.MissionResult)? = nil) {
         self.onClose = onClose
+        self.onContinue = onContinue
         self.onSuspend = onSuspend
         self.onFinish = onFinish
         var autoplay = mode == .watch
@@ -112,10 +113,11 @@ struct BattleView: View {
             .accessibilityIdentifier("battle.board")
             .accessibilityHint(controller.guide.shown.name == "build" ? BattleTexts.guideBuild : "")
             // Tafeln liegen unter der Leiste: Pause und Tempo bleiben bedienbar.
-            BattleOverlay(controller: controller, onRestart: { scene.restart() }, onClose: onClose)
+            BattleOverlay(controller: controller, onRestart: { scene.restart() }, onClose: onClose,
+                          onContinue: onContinue)
                 .padding(.top, BattleStyle.boardTop)
                 .ignoresSafeArea(edges: [.horizontal, .bottom])
-            BattleTopBar(controller: controller, onClose: onClose)
+            BattleTopBar(controller: controller, onClose: { onClose(controller.missionResult?.firstVictory?.nextMission) })
                 .padding([.horizontal, .top], BattleStyle.hudMargin)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         }
@@ -133,7 +135,7 @@ struct BattleView: View {
         .onAppear { AudioDirector.shared.startBattle() }
         .onChange(of: controller.paused) { _, paused in AudioDirector.shared.setPaused(paused) }
         .onChange(of: controller.shownOutcome) { _, outcome in
-            if let outcome { controller.reward = onFinish?(outcome, controller.lives) }
+            if let outcome { controller.missionResult = onFinish?(outcome, controller.lives) }
         }
     }
 

@@ -38,9 +38,8 @@ final class BattleController {
     /// Länge des laufenden Countdowns in Sekunden, für den Ring am Welle-Knopf.
     private(set) var countdownTotal = 1
     private(set) var outcome: Outcome?
-    /// Zeile der Ergebnistafel aus dem Spielstand („+11 Erz“, R-7b). Die
-    /// Schlacht rechnet sie nicht selbst: Erz ist Sache des Fortschritts.
-    var reward: String?
+    /// Gespeicherter Kampagnenfortschritt für die Ergebnistafel.
+    var missionResult: AppFlow.MissionResult?
     private(set) var paused = false
     /// Zeile auf der Pausentafel nach einem Neustart der App (P2-2): fortgesetzt
     /// oder, nach einem Update, neu begonnen. Verschwindet mit dem ersten „Weiter“.
@@ -98,13 +97,15 @@ final class BattleController {
         guide = BattleGuide(memory: memory, intro: intro, interactive: interactive) { [weak self] in self?.guideCell() }
     }
 
-    /// Zelle für die Hand des Einstiegs: die, von der der günstigste Kampfturm
-    /// am meisten Weg abdeckt. Wer dort baut, hat einen guten ersten Turm.
+    /// Die Hand zeigt zuerst auf den Vorposten, wo zwei Türme dieselbe
+    /// Gegnergruppe früh erreichen. Ohne Vorposten zählt die Wegabdeckung.
     private func guideCell() -> Cell? {
         let kinds = buildable.filter { model.sim.config.stats(of: $0, level: 1)?.range ?? 0 > 0 }
         guard let kind = kinds.min(by: { cost(of: $0) < cost(of: $1) }),
               let range = model.sim.config.stats(of: kind, level: 1)?.range else { return nil }
-        return map.bestCell(radius: range, excluding: model.state.towers.map(\.cell))
+        let occupied = model.state.towers.map(\.cell)
+        return map.bestCell(radius: range, excluding: occupied, in: .outpost)
+            ?? map.bestCell(radius: range, excluding: occupied)
     }
 
     var waveCount: Int { model.sim.config.waves.count }
@@ -539,6 +540,7 @@ final class BattleController {
 
     func restart() {
         selection = .none
+        missionResult = nil
         notice = nil
         paused = false
         surrendered = false

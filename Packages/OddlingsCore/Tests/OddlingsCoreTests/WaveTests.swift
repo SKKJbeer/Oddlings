@@ -73,11 +73,13 @@ struct WaveTests {
         #expect(state.fortressLives == 0)
         #expect(log.last?.event == .missionEnded(won: false))
         #expect(log.last?.tick == leaks.last?.tick)
-        // Von Hand nachgerechnet: Welle 1 bringt 8 Durchbrüche. Welle 2 beginnt bei
-        // Tick 1386, Plünderer alle 39 Ticks, je 960 Ticks unterwegs. Welle 3 beginnt
-        // bei 2265, Flitzer alle 30 Ticks, je 437 Ticks unterwegs – sie überholen die
-        // letzten Plünderer. Bis Tick 2731: 8 + 10 Plünderer + 2 Flitzer = 20.
-        let expected = 2265 + 437 - 1 + 30
+        // Welle 1 bringt 8 Durchbrüche. Welle 2 beginnt bei Tick 1386.
+        // Ihre zweite Gruppe startet 192 Ticks später; der letzte Plünderer
+        // erscheint nach weiteren 7 × 42 Ticks. Nach 450 Ticks startet Welle 3.
+        // Beim zweiten Flitzer (je 437 Ticks unterwegs, Abstand 30 Ticks)
+        // sind 8 + 10 Plünderer und 2 Flitzer bis zur Festung gekommen.
+        let thirdWave = 1386 + 192 + 7 * 42 + 450
+        let expected = thirdWave + 437 - 1 + 30
         #expect(abs(log.last!.tick - expected) <= 1)
     }
 

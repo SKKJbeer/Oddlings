@@ -133,12 +133,15 @@ public struct MissionMap: Equatable, Sendable {
 
     /// Freie Bauzelle, von der ein Kreis mit `radius` am meisten Weg abdeckt;
     /// `least` sucht die mit dem wenigsten. Strikt besser ersetzt, also gewinnt
-    /// bei Gleichstand die erste Zelle in Kartenreihenfolge. Eine Stelle für
+    /// bei Gleichstand die erste Zelle in Kartenreihenfolge. Bei Bedarf werden
+    /// nur Zellen einer Art Bauinsel durchsucht. Eine Stelle für
     /// den Mitspieler und die Hand des Einstiegs (P2-8), damit beide dieselbe
     /// Zelle meinen.
-    public func bestCell(radius: Double, excluding occupied: [Cell], least: Bool = false) -> Cell? {
+    public func bestCell(radius: Double, excluding occupied: [Cell], least: Bool = false,
+                         in zoneKind: BuildZone.Kind? = nil) -> Cell? {
         var best: Cell?, bestValue = -Double.infinity
         for cell in buildableCells where !occupied.contains(cell) {
+            if let zoneKind, zone(of: cell)?.kind != zoneKind { continue }
             let cover = coverage(around: cell.center, radius: radius)
             let value = least ? -cover : cover
             if value > bestValue {

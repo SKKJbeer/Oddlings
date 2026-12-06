@@ -341,13 +341,15 @@ private struct GuideArrow: View {
 struct BattleOverlay: View {
     let controller: BattleController
     var onRestart: () -> Void
-    var onClose: () -> Void
+    var onClose: (CampaignNode?) -> Void
+    var onContinue: ((CampaignNode) -> Void)?
 
     var body: some View {
         ZStack {
             if let outcome = controller.shownOutcome {
                 UITheme.dim.ignoresSafeArea()
-                ResultCard(controller: controller, outcome: outcome, onRestart: onRestart, onClose: onClose)
+                ResultCard(controller: controller, outcome: outcome, onRestart: onRestart, onClose: onClose,
+                           onContinue: onContinue)
                     .transition(.scale(scale: 0.94).combined(with: .opacity))
             } else if controller.paused {
                 UITheme.dim.ignoresSafeArea()
@@ -410,10 +412,13 @@ private struct ResultCard: View {
     let controller: BattleController
     let outcome: Outcome
     var onRestart: () -> Void
-    var onClose: () -> Void
+    var onClose: (CampaignNode?) -> Void
+    var onContinue: ((CampaignNode) -> Void)?
 
     var body: some View {
         let won = outcome == .won
+        let result = controller.missionResult
+        let next = result?.firstVictory?.nextMission
         VStack(spacing: 16) {
             HStack(spacing: 10) {
                 if won {
@@ -431,23 +436,54 @@ private struct ResultCard: View {
                              text: { "\($0)" }, id: "result.defeated")
                 }
             }
-            if let reward = controller.reward {
-                Label(reward, systemImage: "hammer.fill")
-                    .font(UITheme.bodyHeavy(17))
-                    .foregroundStyle(UITheme.coin)
-                    // Sonst liest VoiceOver das Hammerbild als „Kompilieren“ vor.
+            if let result, let victory = result.firstVictory {
+                HStack(spacing: 18) {
+                    HStack(spacing: 4) {
+                        ForEach(0..<StarRating.maximum, id: \.self) { index in
+                            Image(systemName: index < result.stars ? "star.fill" : "star")
+                                .font(.system(size: 23, weight: .semibold))
+                                .foregroundStyle(index < result.stars ? UITheme.coin : UITheme.parchment)
+                        }
+                    }
                     .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(reward)
-                    .accessibilityIdentifier("result.reward")
+                    .accessibilityLabel(CampaignTexts.stars(result.stars, of: StarRating.maximum))
+                    .accessibilityIdentifier("result.stars")
+                    VStack(alignment: .leading, spacing: 3) {
+                        if let reward = result.reward { rewardLabel(reward) }
+                        if !victory.newHeroes.isEmpty {
+                            Label(BattleTexts.heroesUnlocked(victory.newHeroes), systemImage: "person.crop.circle.badge.checkmark")
+                                .font(UITheme.bodyHeavy(14))
+                                .foregroundStyle(UITheme.cream)
+                                .accessibilityIdentifier("result.heroes")
+                        }
+                        if let next, let novelty = CampaignTexts.novelty(next.novelty) {
+                            Text(novelty)
+                                .font(UITheme.body(14))
+                                .foregroundStyle(UITheme.parchment)
+                                .accessibilityIdentifier("result.next.detail")
+                        }
+                    }
+                }
+            } else if let reward = result?.reward {
+                rewardLabel(reward)
             }
             HStack(spacing: 12) {
-                Button(BattleTexts.menu, action: onClose)
-                    .buttonStyle(ChunkyButtonStyle(kind: .wood, height: 48, fontSize: 18, minWidth: 120))
+                Button(controller.interactive ? BattleTexts.campaignMap : BattleTexts.menu) { onClose(next) }
+                    .buttonStyle(ChunkyButtonStyle(kind: .wood, height: 48, fontSize: 18, minWidth: 96))
                     .accessibilityIdentifier("result.back")
                 Spacer(minLength: 8)
-                Button(won ? BattleTexts.againWon : BattleTexts.againLost, action: onRestart)
-                    .buttonStyle(ChunkyButtonStyle(kind: .gold, height: 56, fontSize: 22, minWidth: 210))
-                    .accessibilityIdentifier("result.again")
+                if let next, let onContinue {
+                    Button(BattleTexts.again, action: onRestart)
+                        .buttonStyle(ChunkyButtonStyle(kind: .wood, height: 48, fontSize: 18, minWidth: 104))
+                        .accessibilityIdentifier("result.again")
+                    Button(BattleTexts.continueTo(CampaignTexts.name(next.id))) { onContinue(next) }
+                        .buttonStyle(ChunkyButtonStyle(kind: .gold, height: 56, fontSize: 21, minWidth: 212))
+                        .accessibilityIdentifier("result.next")
+                } else {
+                    Button(won ? BattleTexts.againWon : BattleTexts.againLost, action: onRestart)
+                        .buttonStyle(ChunkyButtonStyle(kind: .gold, height: 56, fontSize: 22, minWidth: 210))
+                        .accessibilityIdentifier("result.again")
+                }
             }
         }
         .frame(width: 460)
@@ -469,6 +505,16 @@ private struct ResultCard: View {
         .padding(.top, 28)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("result")
+    }
+
+    private func rewardLabel(_ reward: String) -> some View {
+        Label(reward, systemImage: "hammer.fill")
+            .font(UITheme.bodyHeavy(17))
+            .foregroundStyle(UITheme.coin)
+            // Sonst liest VoiceOver das Hammerbild als „Kompilieren“ vor.
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(reward)
+            .accessibilityIdentifier("result.reward")
     }
 }
 
