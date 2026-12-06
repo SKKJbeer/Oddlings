@@ -48,7 +48,7 @@ einmal beim Aufbau seines Avatars (D-063, [03](03-races-and-avatar.md#wie-ein-vo
 
 #### Regionen der Vollversion
 
-Region 2 „Eisengipfel" und Region 3 „Sturmklamm", je etwa acht Missionen. Jede
+Region 2 „Eisengipfel" und Region 3 „Sturmklamm", je etwa acht Missionen. Konzept für alle Regionen, Region 2 im Detail und die Weltkarte mit Kamerafahrt: [region-2-und-weltkarte.md](../konzepte/region-2-und-weltkarte.md) (D-340 bis D-354, [VORSCHLAG]). Jede
 bringt **eine** neue Gegnerart (Region 2: Schattenflieger, nur von Wach- und
 Blitzturm zu treffen), **einen** neuen Boss und eine neue Kartenoptik. Spätere
 Erweiterungsregionen (D-015) dürfen einen volkseigenen Turm oder ein neues Volk
