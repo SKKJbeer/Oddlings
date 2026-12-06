@@ -1,15 +1,12 @@
 {
   "images": [
     {
-      "filename": "portrait_dwarf-2.svg",
+      "filename": "portrait_dwarf-2.jpg",
       "idiom": "universal"
     }
   ],
   "info": {
     "author": "xcode",
     "version": 1
-  },
-  "properties": {
-    "preserves-vector-representation": true
   }
 }

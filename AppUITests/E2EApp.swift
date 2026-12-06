@@ -22,8 +22,10 @@ struct E2EApp {
     /// und die Leben fallen wieder (im ersten Lauf so gesehen).
     static let readableFastForward = "10"
 
-    /// Für `--e2e-erste-welle`: weit länger, als ein Test dauert.
-    static let wavesOnHold = "600"
+    /// Eine Spielstunde: selbst bei 10× Zeitraffer bleibt die erste Welle
+    /// während langsamer Simulator-Eingaben und Accessibility-Snapshots sicher stehen.
+    /// Tests können sie weiterhin ausdrücklich über `hud.nextWave` starten.
+    static let wavesOnHold = "36000"
 
     /// Für `--e2e-abklingzeit`: Nach dem Wirken bleibt die Fähigkeit länger
     /// „lädt", als ein Test dauert. Dass sie wiederkommt, prüft
