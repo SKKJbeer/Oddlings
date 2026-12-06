@@ -1,18 +1,16 @@
 # Premium hero portrait restoration
 
-The six established hero PNGs are restored from the pre-PR-148 build. The four late-game heroes now have bespoke, richly layered vector portraits with sculpted facial shading, metallic armor gradients, hair and beard strands, engraved ornament, gemstones, and dedicated element lighting.
+The six established hero PNGs are restored unchanged from the pre-PR-148 build. The four late-game heroes now use dedicated high-detail 384×384 JPEG portrait art in the same polished fantasy character style.
 
-| Hero | Portrait |
+| Hero | Portrait direction |
 |---|---|
-| Brokk | Original dwarf portrait restored |
-| Thora | Original dwarf portrait restored |
-| Durin | Original dwarf portrait restored |
-| Lyra | Original elf portrait restored |
-| Faelan | Original elf portrait restored |
-| Miriel | Original elf portrait restored |
-| Kharvok | Magma forge / ember armor |
-| Nyxara | Shadow / amethyst arcana |
-| Brynja | Frost / shield and ice crystal |
-| Aelion | Storm / sapphire lightning |
+| Brokk, Thora, Durin | Original dwarf portraits restored |
+| Lyra, Faelan, Miriel | Original elf portraits restored |
+| Kharvok | Ember-forge dwarf, firelit armor and braided red beard |
+| Nyxara | Shadow-weaver elf, amethyst magic and silver-lilac hair |
+| Brynja | Frost shieldmaiden, warm copper braids and icy blue heraldry |
+| Aelion | Stormcaller elf, silver hair and sapphire lightning |
 
-Portrait IDs, unlock thresholds, hero abilities, progression and saved game data are unchanged.
+The simplified SVG placeholder portraits are removed from the four late-game asset catalogs. Their catalogs now reference the high-detail JPEGs directly.
+
+Portrait IDs, unlock thresholds, hero abilities, progression and saved game data are unchanged. The first six hero PNG assets are unchanged.
