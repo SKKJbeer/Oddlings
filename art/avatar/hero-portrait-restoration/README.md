@@ -1,18 +1,18 @@
 # Premium hero portrait restoration
 
-The six established hero portraits are restored exactly to their pre-PR-148 artwork. The four late-game heroes now use dedicated high-detail raster portrait artwork instead of the simplified SVG illustrations.
+The six established hero PNGs are restored from the pre-PR-148 build. The four late-game heroes now have bespoke, richly layered vector portraits with sculpted facial shading, metallic armor gradients, hair and beard strands, engraved ornament, gemstones, and dedicated element lighting.
 
-| Hero ID | Portrait asset | Artwork |
-|---|---|---|
-| brokk | dwarf-1 | Restored original dwarf portrait |
-| thora | dwarf-2 | Restored original dwarf portrait |
-| durin | dwarf-3 | Restored original dwarf portrait |
-| lyra | elf-1 | Restored original elf portrait |
-| faelan | elf-2 | Restored original elf portrait |
-| miriel | elf-3 | Restored original elf portrait |
-| kharvok | dwarf-4 | High-detail magma/forge dwarf |
-| nyxara | elf-4 | High-detail shadow-weaver elf |
-| brynja | dwarf-5 | High-detail frost shieldmaiden dwarf |
-| aelion | elf-5 | High-detail stormcaller elf |
+| Hero | Portrait |
+|---|---|
+| Brokk | Original dwarf portrait restored |
+| Thora | Original dwarf portrait restored |
+| Durin | Original dwarf portrait restored |
+| Lyra | Original elf portrait restored |
+| Faelan | Original elf portrait restored |
+| Miriel | Original elf portrait restored |
+| Kharvok | Magma forge / ember armor |
+| Nyxara | Shadow / amethyst arcana |
+| Brynja | Frost / shield and ice crystal |
+| Aelion | Storm / sapphire lightning |
 
-Portrait identifiers, hero IDs, roles, skills and star unlock thresholds remain unchanged. The asset catalog is checked directly by AvatarCatalogTests; all portraits must be square and at least 384 px wide.
+Portrait IDs, unlock thresholds, hero abilities, progression and saved game data are unchanged.

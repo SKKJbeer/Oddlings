@@ -1,12 +1,15 @@
 {
   "images": [
     {
-      "filename": "portrait_elf-4.jpg",
+      "filename": "portrait_elf-4.svg",
       "idiom": "universal"
     }
   ],
   "info": {
     "author": "xcode",
     "version": 1
+  },
+  "properties": {
+    "preserves-vector-representation": true
   }
 }
