@@ -58,7 +58,7 @@ enum CampaignTexts {
         switch id {
         case "n1": "N1"
         case "n2": "N2"
-        default: id.dropFirst().description
+        default: id.dropFirst().uppercased()
         }
     }
 
