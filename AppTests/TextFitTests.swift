@@ -14,7 +14,7 @@ final class TextFitTests: XCTestCase {
     private var missions: [BalanceConfig] {
         get throws {
             let names = ["mission-02", "mission-03", "mission-04", "mission-05a", "mission-05b",
-                         "mission-06a", "mission-06b", "mission-07"]
+                         "mission-06a", "mission-06b", "mission-07", "mission-n1", "mission-n2"]
             return [try BalanceConfig.missionOne()] + (try names.map { try BalanceConfig.bundledMission(named: $0) })
         }
     }

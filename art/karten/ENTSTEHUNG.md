@@ -1,5 +1,28 @@
 # Karten — Entstehung
 
+## `map_missionn1_ground`, `map_missionn2_ground` (Nebenmissionen N1 und N2, 0.66.0, D-322)
+
+06.12.2026. [Konzept P3-5](../../docs/konzepte/p3-5-nebenmissionen.md). Bekannter Ort mit
+neuem Weg: N1 steht auf der Lichtung von Mission 1, N2 im Pilzhain von Mission 3. Ablauf
+wie die Dioramen von M1 und M3 (Abschnitte darunter), mit eigenem Plan aus der
+Missionsdatei:
+
+1. **Plan:** `plan.py mission-n1.json orte/mission-n1.json <ordner> 64` (Ort = Kopie von
+   `mission-01.json`), `plan.py mission-n2.json orte/mission-n2.json <ordner> 64` (Kopie von
+   `mission-03.json` mit den Pilzen als 3D-Teile). Licht aus `kampfplatzlicht.json`
+   (N1 wie M1, N2 wie M3).
+2. **Render:** `diorama.py <ordner> render.png 24` → `diorama/missionn1-render.jpg`,
+   `diorama/missionn2-render.jpg`.
+3. **Übermalen:** Render auf 1024 × 576, Verschiebung 0,5.
+   - N1: **Seed 5, Stärke 0,4**, Prompt wie `map_mission01_ground` ab 0.47.0 →
+     `diorama/missionn1-rohbild.png`. Wie bei M1 malt FLUX die Mauerstücke an der Torburg
+     als Felsen; behalten.
+   - N2: **Seed 17, Stärke 0,3**, Prompt wie M3 in 0.51.0 → `diorama/missionn2-rohbild.png`.
+   Beide im ersten Versuch behalten: Weg, sieben Bauinseln mit Trockenmauer und Torburg
+   stehen, wo der Plan sie hat.
+4. **Hochrechnen und Atlas:** `hochskalieren.sh rohbild gross.png 3096x1677`,
+   `atlas.py gross.png map_missionn1_ground 24x13 voll _ App/Assets.xcassets/Maps` (N2 ebenso).
+
 ## `map_mission01_ground` (Mission 1, Lichtung im Flüsterwald)
 
 ### Ab 0.47.0: Grashügel, Torburg, Weg ins Tor (Grafik 11, D-191, D-192, D-194)

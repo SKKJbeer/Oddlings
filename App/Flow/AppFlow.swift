@@ -324,7 +324,17 @@ final class AppFlow {
     /// Meisterschaftsfunken aus dem letzten Ergebnis, für die Ergebnistafel.
     private(set) var lastMasteryPoints = 0
 
-    var lastReward: String? { lastMasteryPoints > 0 ? AvatarTexts.masteryGain(lastMasteryPoints) : nil }
+    /// Banner, das der letzte Sieg zum ersten Mal gebracht hat (D-324).
+    private(set) var lastBanner: String?
+
+    var lastReward: String? {
+        let parts = [lastBanner.map(CampaignTexts.bannerWon),
+                     lastMasteryPoints > 0 ? AvatarTexts.masteryGain(lastMasteryPoints) : nil].compactMap { $0 }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
+
+    /// Banner aus dem Fortschritt (D-323): nichts Eigenes im Spielstand.
+    var banners: [String] { campaign.banners(progress: progress) }
 
     /// Gespeichert wird hier, beim Ergebnis, nicht beim Verlassen der App: Beendet
     /// das System die App danach, ist der Sieg trotzdem da.
@@ -341,6 +351,7 @@ final class AppFlow {
         resume = nil
         // Meisterschaftsfunken kommen für jeden Sieg; neue Sterne geben extra.
         lastMasteryPoints = 0
+        lastBanner = nil
         if var changed = avatar, let heroes {
             let beforePoints = changed.masteryPoints
             heroes.credit(won: outcome == .won, starsBefore: progress.stars(for: nodeID),
@@ -355,6 +366,8 @@ final class AppFlow {
             if lastMasteryPoints > 0 || hadBattle { persist() }
             return stars
         }
+        let bannersBefore = Set(campaign.banners(progress: progress))
+        lastBanner = campaign.banners(progress: next).first { !bannersBefore.contains($0) }
         let alreadyOwned = Set(avatar?.unlockedHeroes ?? [])
         let unlockedBefore = Set(heroes?.unlocked(stars: progress.totalStars).map(\.id) ?? []).union(alreadyOwned)
         progress = next
