@@ -25,7 +25,7 @@ final class AvatarCatalogTests: XCTestCase {
             let picture = try XCTUnwrap(UITheme.image(portrait.imageName), "Asset-Catalog-Bild fehlt: " + portrait.imageName)
             let pixels = CGSize(width: picture.size.width * picture.scale, height: picture.size.height * picture.scale)
             XCTAssertEqual(pixels.width, pixels.height, portrait.imageName)
-            XCTAssertGreaterThanOrEqual(pixels.width, 192, portrait.imageName)
+            XCTAssertGreaterThanOrEqual(pixels.width, 384, portrait.imageName)
         }
     }
 
