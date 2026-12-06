@@ -55,6 +55,13 @@ Status: **gilt**, umgesetzt bis 0.12.0; Ende-zu-Ende-Tests **[ENTSCHIEDEN D-029]
   `core-linux` (Paket unter Linux), `iphone` (Paket im Release-Bau, App-Bau, seit 0.24.1 auch die App im Release-Bau wie für TestFlight,
   `AppTests`, `AppUITests`, Probelauf im Simulator mit Bildschirmfotos und
   Spielstand im Artefakt `simulator-probe`). Zusammengeführt wird nur, wenn alle grün sind.
+- **Leistung (L-1, seit 0.65.0):** `PerformanceTests` prüft Vorladen je Mission (jede
+  Gegnerart samt Gefolge und Zerfall), Textur- und Schriftvorrat, Tiefen der Gegnerteile
+  ohne `SKShapeNode`, das Ersetzen von Bewegungen und die Rechenzeit der Szene in M6a und
+  M7 auf der Veteran-Stufe bei 2× (Mittel unter 8 ms, p99 unter 50 ms, Debug im
+  Simulator). Der Probelauf meldet p95, p99, Stocker und Ruckler; der Schritt
+  „Lastprobe M6a und M7“ (Veteran, 3×, 40 s) schreibt Werte und Ruckler mit Ursache in
+  den Bericht des Laufs, ohne zu sperren. E2E: `HUDE2ETests` mit `--e2e-bildrate`.
 - Seit WP-10 decken die Swift-Tests Determinismus (`DeterminismTests`: Replay
   mit Prüfsumme, 1× = 2×, Speichern/Laden mitten in der Welle, feste Prüfsumme
   einer kleinen Mission, die Linux und macOS gleich liefern müssen) und Balance

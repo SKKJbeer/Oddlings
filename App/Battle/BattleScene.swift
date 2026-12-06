@@ -74,6 +74,11 @@ final class BattleScene: SKScene {
     private var lastTime: TimeInterval?
     /// Ereignisse des letzten Bildes, für Tests.
     private(set) var lastEvents: [Event] = []
+    /// Rechenzeit je Abschnitt (L-1, D-301) und Bildrate für die Anzeige (D-303).
+    let profile = FrameProfile()
+    let meter = FrameMeter()
+    /// Gegnerarten, die schon einmal in der Szene standen (Zuordnung von Rucklern).
+    private var shownKinds: Set<EnemyKind> = []
     #if DEBUG
     private var probe: FxProbe?
     private var contactSheet: ContactSheetProbe?
@@ -101,9 +106,11 @@ final class BattleScene: SKScene {
         scaleMode = .resizeFill
         backgroundColor = BattleStyle.background
         #if DEBUG
-        probe = FxProbe.fromArguments()
+        probe = FxProbe.fromArguments(mission: model.sim.config.mission.id)
         contactSheet = ContactSheetProbe.fromArguments(mission: model.sim.config.mission.id)
         #endif
+        // Alle Bilder der Mission jetzt, nicht beim ersten Auftritt (L-1, D-304).
+        BattleSprites.preload(for: model.sim.config, guardFigure: guardFigure)
         addChild(world)
         for (layer, z) in [(ground, 0), (zoneLayer, 2), (shadeLayer, 3), (entranceLayer, 4), (selectionLayer, 5), (towerLayer, 10), (enemyLayer, 20), (effectLayer, 30)] {
             layer.zPosition = CGFloat(z)
@@ -121,9 +128,14 @@ final class BattleScene: SKScene {
     override func update(_ currentTime: TimeInterval) {
         let frameTime = lastTime.map { currentTime - $0 } ?? 0
         lastTime = currentTime
+        // Ein langes Bild entsteht im Bild davor: Rechnen und Zeichnen nach dem
+        // letzten Aufruf. Deshalb geht das Profil des vorigen Bildes mit.
+        meter.add(frameTime, sceneMS: profile.last.totalMS)
+        #if DEBUG
+        probe?.add(frameTime, previous: profile.last, wave: model.state.waveIndex + 1)
+        #endif
         frame(after: frameTime)
         #if DEBUG
-        probe?.add(frameTime)
         if let contactSheet {
             contactSheet.add(frameTime, enemies: enemyNodes.count, deviation: frameDeviation,
                              stacked: stackedFrames, stats: fx.stats,
@@ -135,26 +147,35 @@ final class BattleScene: SKScene {
     /// Ein Bild: fällige Schritte rechnen, Effekte auslösen, Zustand zeigen.
     /// Eigene Methode, damit Tests ohne Bildschirm Bilder erzeugen können.
     func frame(after frameTime: TimeInterval) {
-        let events = model.advance(by: frameTime)
+        profile.begin()
+        let events = profile.measure(.simulation) { model.advance(by: frameTime) }
         lastEvents = events
         // Angehalten steht auch jeder Effekt; bei 2× laufen Effekte in Echtzeit.
         let fxTime = model.paused ? 0 : min(frameTime, BattleStyle.maxCatchUp)
-        // Was in diesem Takt erscheint, kann im selben Takt schon schießen oder
-        // getroffen werden: Seine Node muss stehen, bevor der Pfeil sie sucht.
-        addNewPieces()
-        // Effekte vor dem Abgleich, solange getötete Gegner noch eine Node haben.
-        for event in events { play(event) }
-        sync(dt: fxTime)
-        fx.advance(by: fxTime)
-        controller?.afterFrame(events: events, dt: fxTime)
-        showSelection()
-        showBuildZones(dt: min(frameTime, BattleStyle.maxCatchUp))
-        showEntranceArrows()
-        showGuide()
+        let moods = audio?.stats.moods
+        profile.measure(.events) {
+            // Was in diesem Takt erscheint, kann im selben Takt schon schießen oder
+            // getroffen werden: Seine Node muss stehen, bevor der Pfeil sie sucht.
+            addNewPieces()
+            // Effekte vor dem Abgleich, solange getötete Gegner noch eine Node haben.
+            for event in events { play(event) }
+        }
+        if let moods, audio?.stats.moods != moods { profile.noteMusicChanged() }
+        profile.measure(.sync) { sync(dt: fxTime) }
+        profile.measure(.effects) { fx.advance(by: fxTime) }
+        profile.measure(.interface) {
+            controller?.afterFrame(events: events, dt: fxTime)
+            showSelection()
+            showBuildZones(dt: min(frameTime, BattleStyle.maxCatchUp))
+            showEntranceArrows()
+            showGuide()
+        }
+        profile.end(events: events.count, enemies: enemyNodes.count)
     }
 
     func restart() {
         model.restart()
+        meter.reset()
         #if DEBUG
         // Der Retry-Test liest den frisch zurückgesetzten HUD-Zustand aus.
         // Bei Zeitraffer würde die erste Welle schon während des Accessibility-
@@ -763,6 +784,7 @@ final class BattleScene: SKScene {
 
     private func makeEnemyNode(_ enemy: Enemy) -> EnemyNode {
         let stats = model.sim.config.enemies[enemy.kind]
+        if shownKinds.insert(enemy.kind).inserted { profile.note(newKind: enemy.kind.rawValue) }
         let node = EnemyNode(enemy: enemy, field: field, armored: (stats?.armor ?? 0) > 0, boss: stats?.boss != nil)
         node.lane = FxMath.lane(forID: enemy.id) * FxStyle.laneWidth(enemy.kind)
         enemyLayer.addChild(node)

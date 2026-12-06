@@ -61,4 +61,7 @@ enum MusicMood: String, CaseIterable, Sendable {
 
     /// Sieg und Niederlage klingen einmal aus, alles andere schleift.
     var loops: Bool { self != .victory && self != .defeat }
+
+    /// Wechsel, die mitten in einer Schlacht passieren und deshalb vorab geöffnet werden.
+    static let duringBattle: [MusicMood] = [.finalWave, .victory, .defeat]
 }

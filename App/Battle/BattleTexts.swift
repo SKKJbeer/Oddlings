@@ -1,3 +1,4 @@
+import Foundation
 import OddlingsCore
 
 /// Alle Texte der Mission an einer Stelle, damit eine spätere Übersetzung
@@ -272,6 +273,16 @@ enum BattleTexts {
     static let play = "Spielen"
     static let watch = "Vorführung ansehen"
     static let spike = "Leistungsprobe"
+    static let frameMeterToggle = "Bildrate"
+    static let frameMeterLabel = "Bildrate"
+
+    /// „M6a · Welle 8 · 58 fps · Ruckler 2, längstes 120 ms · Szene 1,4 ms“ (L-1, D-303).
+    static func frameMeter(mission: String, wave: Int, fps: Double, hitches: Int, worstMS: Double, sceneMS: Double) -> String {
+        let short = mission.replacingOccurrences(of: "mvp-mission-0", with: "M")
+            .replacingOccurrences(of: "mission-0", with: "M")
+        let scene = sceneMS.formatted(.number.precision(.fractionLength(1)).locale(Locale(identifier: "de_DE")))
+        return "\(short) · Welle \(wave) · \(Int(fps.rounded())) fps · Ruckler \(hitches), längstes \(Int(worstMS.rounded())) ms · Szene \(scene) ms"
+    }
     static let mission = "Mission 1"
     static let offline = "Offline · ohne Konto"
 }
