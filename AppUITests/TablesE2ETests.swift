@@ -66,10 +66,12 @@ final class TablesE2ETests: XCTestCase {
     func testScreensForReview() throws {
         let e2e = try E2EApp(["--play"], avatar: .elves)
         e2e.waitForBoard()
+        assertFits([e2e.pause, e2e.speed, e2e.ability], in: e2e)
         let cells = e2e.map.buildableCells
         let cell = try XCTUnwrap(cells.dropFirst(cells.count / 2).first)
         e2e.tap(cell)
         XCTAssertTrue(e2e.build(.lightning).waitForExistence(timeout: 5))
+        assertFits([e2e.build(.lightning)], in: e2e)
         e2e.build(.lightning).tap()
         e2e.screenshot("1-kreismenue", in: self)
         e2e.build(.lightning).tap()
@@ -81,17 +83,59 @@ final class TablesE2ETests: XCTestCase {
         e2e.tap(cell)
         e2e.pause.tap()
         XCTAssertTrue(e2e.pauseCard.waitForExistence(timeout: 5))
+        assertFits([e2e.pauseCard, e2e.resume, e2e.restart, e2e.giveUp], in: e2e)
+        assertDoNotOverlap([e2e.restart, e2e.giveUp, e2e.resume])
         e2e.screenshot("3-pause", in: self)
         e2e.giveUp.tap()
         XCTAssertTrue(e2e.result.waitForExistence(timeout: 5))
+        let resultBack = e2e.app.buttons["result.back"]
+        let resultAgain = e2e.app.buttons["result.again"]
+        assertFits([e2e.app.otherElements["result"], e2e.result, resultBack, resultAgain], in: e2e)
+        assertDoNotOverlap([resultBack, resultAgain])
         RunLoop.current.run(until: Date().addingTimeInterval(1.5))
         e2e.screenshot("4-niederlage", in: self)
         e2e.app.buttons["result.back"].tap()
         XCTAssertTrue(e2e.mapBack.waitForExistence(timeout: 5))
+        let panelTitle = e2e.app.staticTexts["map.panel.title"]
+        let panelStatus = e2e.app.staticTexts["map.panel.status"]
+        assertFits([e2e.mapBack, panelTitle, panelStatus, e2e.mapStart], in: e2e)
+        XCTAssertLessThan(panelTitle.frame.minX, e2e.mapStart.frame.minX, "Missionstafel bleibt linksbündig über dem Startknopf")
         RunLoop.current.run(until: Date().addingTimeInterval(1))
         e2e.screenshot("5-weltkarte", in: self)
         e2e.mapBack.tap()
         XCTAssertTrue(e2e.app.buttons["menu.play"].waitForExistence(timeout: 5))
+        let menuSettings = e2e.app.buttons["menu.settings"]
+        let menuPlay = e2e.app.buttons["menu.play"]
+        let menuWatch = e2e.app.buttons["menu.watch"]
+        assertFits([menuSettings, menuPlay, menuWatch], in: e2e)
+        assertDoNotOverlap([menuPlay, menuWatch])
         e2e.screenshot("0-hauptmenue", in: self)
+    }
+
+    @MainActor
+    private func assertFits(_ parts: [XCUIElement], in e2e: E2EApp,
+                            file: StaticString = #filePath, line: UInt = #line) {
+        let window = e2e.app.windows.firstMatch.frame
+        for part in parts {
+            XCTAssertTrue(part.waitForExistence(timeout: 5), "\(part.identifier) ist vorhanden", file: file, line: line)
+            let frame = part.frame
+            XCTAssertGreaterThan(frame.width, 0, "\(part.identifier) hat Breite", file: file, line: line)
+            XCTAssertGreaterThan(frame.height, 0, "\(part.identifier) hat Höhe", file: file, line: line)
+            XCTAssertTrue(window.insetBy(dx: -1, dy: -1).contains(frame),
+                          "\(part.identifier) bleibt im sichtbaren Fenster: \(frame)", file: file, line: line)
+            XCTAssertTrue(part.isHittable, "\(part.identifier) ist erreichbar", file: file, line: line)
+        }
+    }
+
+    @MainActor
+    private func assertDoNotOverlap(_ parts: [XCUIElement],
+                                   file: StaticString = #filePath, line: UInt = #line) {
+        for index in parts.indices {
+            for otherIndex in parts.indices where otherIndex > index {
+                XCTAssertFalse(parts[index].frame.intersects(parts[otherIndex].frame),
+                               "\(parts[index].identifier) und \(parts[otherIndex].identifier) überlappen",
+                               file: file, line: line)
+            }
+        }
     }
 }
