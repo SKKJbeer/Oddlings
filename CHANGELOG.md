@@ -11,7 +11,7 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - Ein Eintrag, der nichts an der App ändert (nur Dokumente), hebt die Version
   nicht und löst keinen Bau aus. Dort steht „Dokumente, kein Bau“ (D-023).
 
-## 0.67.0 – 06.12.2026 (L-1: Flüssig spielen)
+## 0.67.0 – 06.12.2026 (L-1: Flüssig spielen) · Bau 95 VALID
 
 ### Behoben
 - Ruckler beim ersten Auftritt einer Gegnerart: Alle Bilder einer Mission (Gegner samt
