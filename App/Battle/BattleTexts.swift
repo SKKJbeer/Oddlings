@@ -1,3 +1,4 @@
+import Foundation
 import OddlingsCore
 
 /// Alle Texte der Mission an einer Stelle, damit eine spätere Übersetzung

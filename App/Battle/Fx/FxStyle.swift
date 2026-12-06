@@ -394,8 +394,8 @@ enum FxStyle {
     static let frameBudgetMS: Double = 8
     /// Ein Bild über 25 ms ist ein Stocker (mehr als anderthalb Bilder bei
     /// 60 Hz), über 50 ms ein Ruckler, den jeder sieht (L-1, D-300).
-    static let stutterMS: Double = 25
-    static let hitchMS: Double = 50
+    nonisolated static let stutterMS: Double = 25
+    nonisolated static let hitchMS: Double = 50
     /// So viele Bildzeiten hält eine Messung für die Perzentile (zehn Minuten bei 60 Hz).
-    static let statsCapacity = 36_000
+    nonisolated static let statsCapacity = 36_000
 }
