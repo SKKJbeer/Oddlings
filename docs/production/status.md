@@ -12,7 +12,7 @@ davor 0.27.0 (Wahl zwischen zwei Spezialisierungen, Mission 6a „Sumpfpfad II�
 
 Region 2 „Eisengipfel“ und die Weltkarte sind konzipiert ([Konzept](../konzepte/region-2-und-weltkarte.md)), Karten
 S46 bis S49 am 06.12.2026 entschieden: Boss Frostwyrm (fliegt), Schildträger, Wolkenflug mit Match-Cut,
-Weltkarte zuerst als 0.67.0.
+Weltkarte zuerst als 0.68.0.
 
 ## Wartet auf dich
 

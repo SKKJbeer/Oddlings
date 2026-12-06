@@ -1,8 +1,9 @@
 # Konzept: Regionen, Region 2 „Eisengipfel“ und die Weltkarte
 
 Status: **[ENTSCHIEDEN]** in den Kernfragen (Karten S46 bis S49, Steffen 06.12.2026), Rest [VORSCHLAG] · Stand 06.12.2026, nach Version 0.64.2 ·
-Thread „Region 2 und Weltkarte konzipieren“ · Entscheidungen D-340 bis D-369 · Versionen ab 0.67.0
-Bilder: `/mnt/project-files/region-2/` (Weltkarte gemalt, Stimmungsbild Pass, Klick-Entwurf der Kamerafahrt)
+Thread „Region 2 und Weltkarte konzipieren“ · Entscheidungen D-340 bis D-369 · Versionen ab 0.68.0
+Bilder: [art/konzept/region-2](../../art/konzept/region-2/ENTSTEHUNG.md) (Weltkarte gemalt, Stimmungsbild Pass) ·
+Klick-Entwurf der Kamerafahrt: <https://claude.ai/artifact/2A2cUNLdyqVnXbddFVD3rw>
 
 Grundlage: [Gesamtbild](gamedesign-gesamtbild.md) (Kampagne in drei Regionen, Kurve D-146),
 [05 Kampagne](../game-design/05-campaign-and-progression.md) (D-027: Region 2 „Eisengipfel“ mit
@@ -223,7 +224,7 @@ Alle als Diorama in der gemeinsamen Kamera (40°) mit Bauinseln und Torburg wie 
 - Torburg der Festung: gleiche Burg, verschneit (Schnee auf Zinnen und Dach), keine neue Festung
 - Wetter: leiser Schneefall als Effektschicht über dem Diorama, im Effektbudget (D-181)
 
-Stimmungsbild: `/mnt/project-files/region-2/pass-*.png`.
+Stimmungsbild: `art/konzept/region-2/pass-5.jpg`.
 
 ---
 
@@ -330,7 +331,7 @@ Erprobter Weg (spielgrafik, Grafik 05 bis 11):
    (Kantenvergleich der verkleinerten Regionskarte gegen den Ausschnitt, Abweichung begrenzt).
    Ohne diese Prüfung bricht der Match-Cut beim ersten Nachmalen.
 
-Die beiden Bilder unter `/mnt/project-files/region-2/welt-*.png` sind **Stimmungsbilder**, frei gemalt,
+Die beiden Bilder `art/konzept/region-2/welt-*.jpg` sind **Stimmungsbilder**, frei gemalt,
 nicht der Weg aus Schritt 2. Sie zeigen Farbe, Aufbau und Lage der Regionen, nicht das fertige Bild.
 
 ---
@@ -341,13 +342,13 @@ nicht der Weg aus Schritt 2. Sie zeigen Farbe, Aufbau und Lage der Regionen, nic
 
 | Paket | Version | Inhalt | Hängt an |
 |---|---|---|---|
-| **W-1 Weltkarte** | 0.67.0 | Weltkarte mit Region 1 offen, Region 2 und 3 unter Wolken, Fahrt hinein und heraus, Aufreißen nach dem Moorkönig (öffnet vorerst nur die Wolken, Region 2 zeigt „bald“) | Bild Weltkarte |
-| R2-A Schattenflieger | 0.68.0 | Luftlinie, Treffbarkeit, Figur, Labor | Konzept-Teil 2.3 |
-| R2-B Region 2 Karte und 2-1 bis 2-3 | 0.69.0 | Regionskarte, Serpentine, Klippe, Schneewehe, drei Kampfplätze | R2-A |
-| R2-C Schildträger, 2-4 | 0.70.0 | Richtung des Treffers, Schutz dahinter, Figur | R2-B |
-| R2-D Gabelung 2-5a bis 2-6b | 0.71.0 | Lawine, Stollen, vier Kampfplätze | R2-C |
-| R2-E Frostwyrm, 2-7 | 0.72.0 | Boss mit drei Phasen (Flug, Eisatem, Landung), 3D-Figur mit Flügelschlag, Bossmusik | R2-D |
-| R2-F Nebenmissionen N3, N4, Veteran | 0.73.0 | | R2-E |
+| **W-1 Weltkarte** | 0.68.0 | Weltkarte mit Region 1 offen, Region 2 und 3 unter Wolken, Fahrt hinein und heraus, Aufreißen nach dem Moorkönig (öffnet vorerst nur die Wolken, Region 2 zeigt „bald“) | Bild Weltkarte |
+| R2-A Schattenflieger | 0.69.0 | Luftlinie, Treffbarkeit, Figur, Labor | Konzept-Teil 2.3 |
+| R2-B Region 2 Karte und 2-1 bis 2-3 | 0.70.0 | Regionskarte, Serpentine, Klippe, Schneewehe, drei Kampfplätze | R2-A |
+| R2-C Schildträger, 2-4 | 0.71.0 | Richtung des Treffers, Schutz dahinter, Figur | R2-B |
+| R2-D Gabelung 2-5a bis 2-6b | 0.72.0 | Lawine, Stollen, vier Kampfplätze | R2-C |
+| R2-E Frostwyrm, 2-7 | 0.73.0 | Boss mit drei Phasen (Flug, Eisatem, Landung), 3D-Figur mit Flügelschlag, Bossmusik | R2-D |
+| R2-F Nebenmissionen N3, N4, Veteran | 0.74.0 | | R2-E |
 
 Die Weltkarte zuerst, weil sie sofort zeigt, dass Oddlings größer ist als eine Region, weil sie für
 Region 1 allein schon Wert hat (Ende von Region 1 bekommt seinen Moment) und weil sie keine
@@ -411,7 +412,7 @@ freies Zoomen und Schwenken auf der Weltkarte, Online-Funktionen.
 | S46 | Wer ist der Boss von Region 2? | Frostriese am Boden | **Frostwyrm (fliegt)** |
 | S47 | Welche zweite Gegnerart bringt Region 2? | Schildträger (Beschützer) | Schildträger |
 | S48 | Wie fährt man in eine Region hinein? | Wolkenflug mit Match-Cut in die gemalte Regionskarte | Wolkenflug mit Match-Cut |
-| S49 | Was bauen wir zuerst? | Weltkarte (W-1, 0.67.0), dann Region 2 Paket für Paket | Weltkarte zuerst |
+| S49 | Was bauen wir zuerst? | Weltkarte (W-1, 0.68.0), dann Region 2 Paket für Paket | Weltkarte zuerst |
 
 ## 6 Entscheidungen
 
