@@ -22,6 +22,17 @@ Oddlings wird für diese Arbeit direkt über die GitHub-Repository-Schnittstelle
 - KI-generierte Platzhalter oder technische Vektor-Prototypen nicht als finale AAA-Art freigeben.
 - Zugangsdaten und Signaturmaterial niemals in Commits, Logs oder Chat-Ausgaben schreiben.
 
+## CI/CD tokeneffizient begleiten
+
+GitHub Actions verbrauchen Runnerzeit; Codex-Token fallen vor allem beim wiederholten Einlesen von Status und Logs an. Deshalb:
+
+- Pro Lauf den Workflow- und Jobstatus gesammelt abfragen, nicht jeden Job einzeln.
+- Zwischen Statusabfragen mindestens drei Minuten warten. Bei unverändertem Status keine erneute Zwischenmeldung senden.
+- Erfolgreiche Logs nicht laden. Bei einem Fehler nur den fehlgeschlagenen Job und den relevanten Ausschnitt lesen.
+- Nach Merge CI und TestFlight in derselben Statusabfrage verfolgen. Für TestFlight erst nach Upload prüfen, bis Apple `VALID` meldet.
+- Keine lokalen Tests parallel zu den maßgeblichen CI-Tests starten, außer der CI-Fehler braucht eine lokale Reproduktion.
+- Tests oder Sicherheitsprüfungen nicht allein zur Einsparung von Codex-Token entfernen: Sie verbrauchen keine Codex-Token und schützen die Auslieferung.
+
 ## Avatar-Arbeitsplan
 
 - **AV-1:** finale, stilistisch konsistente Porträts einzeln produzieren und visuell abnehmen.
