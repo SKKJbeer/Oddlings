@@ -107,6 +107,7 @@ final class TowerGroundingTests: XCTestCase {
         let groundTexture = try XCTUnwrap(BattleSprites.texture(named: BattleSprites.groundName(missionID: "mission-01")))
         let world = SKNode()
         let ground = SKSpriteNode(texture: groundTexture)
+        ground.name = BattleSprites.groundName(missionID: "mission-01")
         ground.anchorPoint = .zero
         ground.size = CGSize(width: 800, height: 400)
         ground.position = CGPoint(x: -100, y: -50)
@@ -122,18 +123,23 @@ final class TowerGroundingTests: XCTestCase {
         XCTAssertTrue(grass.parent === node.stand)
         XCTAssertFalse(node.lift.children.contains(grass))
         XCTAssertGreaterThan(grass.zPosition, 1, "über Bild und Schützen")
-        XCTAssertEqual(grass.maskNode?.name, "tower_watch_grass")
+        // L-1, D-308: fertig gebackene Bilder, kein Maskenschnitt in jedem Bild.
+        XCTAssertFalse(grass is SKCropNode)
+        XCTAssertEqual(node.grassMaskName, "tower_watch_grass")
         let piece = try XCTUnwrap(grass.children.first as? SKSpriteNode)
+        XCTAssertNotNil(piece.texture)
         let side = BattleStyle.towerSpriteSide * 40
+        XCTAssertEqual(piece.size, CGSize(width: side, height: side))
         // Ausschnitt genau unter dem Quadrat des Turmbilds: linke untere Ecke
         // (300 - 0,5·side, 150 - 0,2·side) im Boden, der bei (-100, -50) beginnt.
-        let rect = try XCTUnwrap(piece.texture?.textureRect())
+        let rect = try XCTUnwrap(node.grassGroundRect)
         XCTAssertEqual(rect.minX, (300 - 0.5 * side + 100) / 800, accuracy: 0.001)
         XCTAssertEqual(rect.minY, (150 - 0.2 * side + 50) / 400, accuracy: 0.001)
         XCTAssertEqual(rect.width, side / 800, accuracy: 0.001)
         // Der Schatten liegt auch im Ausschnitt, sonst risse das Gras ihn auf.
         let shadowCopy = try XCTUnwrap(grass.children.last as? SKSpriteNode)
-        XCTAssertEqual(shadowCopy.size, node.shadow?.size)
+        XCTAssertNotNil(shadowCopy.texture)
+        XCTAssertFalse(shadowCopy.isHidden)
         XCTAssertGreaterThan(shadowCopy.zPosition, piece.zPosition)
 
         // Beim Errichten erscheint der Schatten im Gras mit dem Turm.
@@ -142,10 +148,12 @@ final class TowerGroundingTests: XCTestCase {
         XCTAssertEqual(shadowCopy.alpha, 0.3, accuracy: 0.001)
 
         // Aufwerten wechselt die Maske mit dem Bild.
+        let before = piece.texture
         node.show(level: 2, specialization: nil)
-        XCTAssertEqual(grass.maskNode?.name, "tower_watch_2_grass")
+        XCTAssertEqual(node.grassMaskName, "tower_watch_2_grass")
+        XCTAssertFalse(piece.texture === before, "neu gebacken")
         node.show(level: 3, specialization: .volley)
-        XCTAssertEqual(grass.maskNode?.name, "tower_watch_volley_grass")
+        XCTAssertEqual(node.grassMaskName, "tower_watch_volley_grass")
     }
 
     /// Jedes Turmbild hat seine Grasmaske im Katalog (turmlicht.py).
@@ -171,6 +179,10 @@ final class TowerGroundingTests: XCTestCase {
         XCTAssertEqual(node.stand.position, .zero)
         XCTAssertEqual(node.light, BattlefieldLight.color(missionID: "mission-01"))
         XCTAssertNotNil(node.grass, "Boden vor dem Fuß (D-202)")
+        // L-1, D-308: kein SKCropNode in der ganzen Turmebene.
+        var crops = 0
+        scene.towerLayer.enumerateChildNodes(withName: "//*") { child, _ in if child is SKCropNode { crops += 1 } }
+        XCTAssertEqual(crops, 0)
         scene.restart()
         XCTAssertNil(node.shade.parent)
     }

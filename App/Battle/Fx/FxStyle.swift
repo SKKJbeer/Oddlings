@@ -379,9 +379,23 @@ enum FxStyle {
     /// Höchstzahl flüchtiger Sprites. Ab `optionalShare` davon entfallen
     /// Zierteilchen, damit Pfeil, Blitz und Münzen immer kommen.
     static let maxSprites = 360
+    /// Tiefen der Teile eines Gegners relativ zu ihm (L-1, D-307). Gegner liegen
+    /// zwischen 0 und 1; mit mehr als 1 Abstand sortieren sich Schatten,
+    /// Schimmer, Leisten und Zeichen je für sich in die Zeichenreihe.
+    static let enemyShadowZ: CGFloat = -3
+    static let enemyAuraZ: CGFloat = -2
+    static let enemyBarZ: CGFloat = 2
+    static let enemyMarkZ: CGFloat = 3
+    static let enemyStarsZ: CGFloat = 4
     static let optionalShare = 0.7
     /// Rechenzeit je Bild, die `FxBudgetTests` im Mittel erlaubt (Simulator,
     /// Debug-Bau). 16,7 ms ist ein ganzes Bild bei 60 Hz; die Hälfte bleibt
     /// fürs Zeichnen.
     static let frameBudgetMS: Double = 8
+    /// Ein Bild über 25 ms ist ein Stocker (mehr als anderthalb Bilder bei
+    /// 60 Hz), über 50 ms ein Ruckler, den jeder sieht (L-1, D-300).
+    static let stutterMS: Double = 25
+    static let hitchMS: Double = 50
+    /// So viele Bildzeiten hält eine Messung für die Perzentile (zehn Minuten bei 60 Hz).
+    static let statsCapacity = 36_000
 }

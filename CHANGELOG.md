@@ -11,6 +11,36 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - Ein Eintrag, der nichts an der App ändert (nur Dokumente), hebt die Version
   nicht und löst keinen Bau aus. Dort steht „Dokumente, kein Bau“ (D-023).
 
+## 0.65.0 – 06.12.2026 (L-1: Flüssig spielen)
+
+### Behoben
+- Ruckler beim ersten Auftritt einer Gegnerart: Alle Bilder einer Mission (Gegner samt
+  Boss-Gefolge und Sporlingen, Türme, Spezialisierungen, Schützen, Torburg, Effekte) liegen
+  vor der ersten Welle auf der Grafikkarte (D-304). Vorher lud SpriteKit sie mitten in der
+  Welle, beim Moorkönig 90 Bilder auf einmal.
+- Ruckler zur letzten Welle und am Ende: Die Musik für Schlusswelle, Sieg und Niederlage
+  wird beim Start der Schlacht vorbereitet (D-305).
+- Goldzahlen werden je Text einmal gezeichnet statt bei jeder Beute (D-306).
+- Weniger Zeichenaufrufe in vollen Wellen: Schatten und Lebensleisten aller Gegner werden
+  gebündelt, das Panzerschild ist ein Bild (D-307); das Gras am Turmfuß ist ein fertiges
+  Bild statt eines Maskenschnitts je Turm (D-308); ersetzte Effektbewegungen kosten kein
+  Durchsuchen mehr (D-309).
+
+### Neu
+- Einstellungen → „Bildrate“: unten links Mission, Welle, Bilder je Sekunde, Ruckler,
+  längstes Bild und Rechenzeit der Szene (D-303). Damit lässt sich ein Ruckeln am Gerät
+  einer Stelle zuordnen.
+- Messung in Phasen als Signposts für Instruments (D-301); die Leistungsprobe schreibt
+  p95/p99, Stocker, Ruckler und je Ruckler die Ursache; Lastprobe M6a und M7 auf der
+  Veteran-Stufe in der CI (D-302). Konzept: `docs/konzepte/l-1-fluessig-spielen.md`.
+
+### Tests
+- `PerformanceTests` (10): Vorladen je Mission, Gefolge und Zerfall, Texturvorrat,
+  Schriftvorrat, Tiefen der Gegnerteile ohne `SKShapeNode`, Ersetzen von Bewegungen,
+  Bildratenanzeige, Phasenmessung, Rechenzeit M6a und M7 Veteran bei 2×.
+- `FxMathTests` (Ruckler und Perzentile), `AudioDirectorTests` (Musik vorbereitet),
+  `TowerGroundingTests` (Gras ohne `SKCropNode`), E2E `HUDE2ETests` (Bildrate ein und aus).
+
 ## 0.64.2 – 06.12.2026 (Avatarporträts)
 
 ### Geändert

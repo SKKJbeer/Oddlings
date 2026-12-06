@@ -9,6 +9,7 @@ import UIKit
 /// durch die halb durchsichtige helle Schrift, und „Welle 3 von 10“ wurde braun.
 /// Ein einziges Bild hat nur eine Deckkraft, und die Kontur umläuft die Glyphen
 /// gleichmäßig mit runden Ecken statt in fünf Richtungen.
+@MainActor
 final class OutlinedText: SKSpriteNode {
     /// Gleiche Farbe wie die Kontur der gemalten Figuren (#22160F).
     static let outlineColor = UIColor(red: 0x22 / 255, green: 0x16 / 255, blue: 0x0F / 255, alpha: 1)
@@ -38,11 +39,36 @@ final class OutlinedText: SKSpriteNode {
     }
 
     private func render() {
+        let drawn = Self.rendered(text, fontSize: fontSize, fill: fill)
+        texture = drawn.texture
+        size = drawn.size
+        anchorPoint = drawn.anchor
+    }
+
+    /// Fertige Bilder je Text, Größe und Farbe (L-1, D-306). Jede Beute zeigt
+    /// „+5“ oder „+12“; gezeichnet wird jede Zahl einmal, nicht bei jedem Treffer.
+    private struct Drawn {
+        let texture: SKTexture
+        let size: CGSize
+        let anchor: CGPoint
+    }
+    private static var cache: [String: Drawn] = [:]
+    /// Mehr verschiedene Texte kommen in einer Mission nicht vor; läuft der Vorrat
+    /// doch über, beginnt er von vorn, statt ohne Grenze zu wachsen.
+    static let cacheLimit = 128
+    static var cachedCount: Int { cache.count }
+
+    private static func rendered(_ text: String, fontSize: CGFloat, fill: UIColor) -> Drawn {
+        var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
+        fill.getRed(&red, green: &green, blue: &blue, alpha: &alpha)
+        let key = "\(text)|\(fontSize)|\(red),\(green),\(blue),\(alpha)"
+        if let drawn = cache[key] { return drawn }
         let font = UIFont(name: BattleStyle.font, size: fontSize) ?? .boldSystemFont(ofSize: fontSize)
-        let drawing = Self.draw(text, font: font, fill: fill)
-        texture = SKTexture(image: drawing.image)
-        size = drawing.image.size
-        anchorPoint = drawing.anchor
+        let drawing = draw(text, font: font, fill: fill)
+        let drawn = Drawn(texture: SKTexture(image: drawing.image), size: drawing.image.size, anchor: drawing.anchor)
+        if cache.count >= cacheLimit { cache.removeAll() }
+        cache[key] = drawn
+        return drawn
     }
 
     /// Breite der Kontur außerhalb der Glyphen und Versatz des Schattens nach

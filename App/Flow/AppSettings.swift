@@ -7,6 +7,19 @@ enum AppSettings {
     static let soundKey = "settings.sound"
     static let musicKey = "settings.music"
     static let guideKey = "settings.guide"
+    static let frameMeterKey = "settings.frameMeter"
+
+    /// Bildrate in der Schlacht anzeigen (L-1, D-303). Werkzeug, ohne Eintrag aus.
+    static func frameMeter(in defaults: UserDefaults = .standard) -> Bool {
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("--e2e-bildrate") { return true }
+        #endif
+        return defaults.object(forKey: frameMeterKey) as? Bool ?? false
+    }
+
+    static func setFrameMeter(_ on: Bool, in defaults: UserDefaults = .standard) {
+        defaults.set(on, forKey: frameMeterKey)
+    }
 
     /// Ohne Eintrag an: Haptik ist Teil der Rückmeldung (07, Abschnitt 5).
     static func vibration(in defaults: UserDefaults = .standard) -> Bool {

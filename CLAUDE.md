@@ -6,7 +6,7 @@
 
 ## Stand
 
-**Version 0.64.2 ausgeliefert:** zehn Avatar-Porträts als 1254×1254-3D-Renderings; Bau 92 VALID in TestFlight-Gruppe „Team“.
+**Version 0.65.0 (L-1, flüssig spielen):** Bilder vorladen, Musik vorbereiten, Konturschrift einmal je Text, Schatten und Leisten gebündelt, Gras als fertiges Bild, Schalter „Bildrate“, Lastprobe in der CI ([Konzept](docs/konzepte/l-1-fluessig-spielen.md), D-300 bis D-309). Davor 0.64.2: zehn Avatar-Porträts als 3D-Renderings, Bau 92 VALID.
 
 **Phase 1 technisch fertig, Spieltest WP-15 offen.** Mission 1 ist spielbar
 (WP-02 bis WP-14, UI-01). Vorgezogener Spielrahmen (D-060) steht bis R-6: Hauptmenü,

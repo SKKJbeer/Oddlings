@@ -227,4 +227,11 @@ enum BattleStyle {
 
     /// Längste Bildzeit, die nachgeholt wird.
     static let maxCatchUp: TimeInterval = 0.25
+
+    // MARK: Leistung (L-1)
+
+    /// Die Bildrate in der Anzeige gilt für diesen Abschnitt (Sekunden).
+    static let frameMeterInterval: Double = 0.5
+    /// Aufbau der Szene und erste Bilder zählen nicht als Ruckler (Sekunden).
+    static let frameMeterWarmup: Double = 1
 }

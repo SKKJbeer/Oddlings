@@ -227,19 +227,36 @@ struct FxRandom: RandomNumberGenerator {
 }
 
 /// Bildzeiten einer Messperiode. Der Mittelwert sagt, ob es flüssig ist, das
-/// längste Bild, ob es ruckelt.
+/// längste Bild und die Zahl der Stocker und Ruckler, ob es ruckelt (L-1, D-300).
 struct FrameStats: Equatable {
     private(set) var frames = 0
     private(set) var total: Double = 0
     private(set) var worst: Double = 0
+    /// Bilder über `FxStyle.stutterMS` bzw. `FxStyle.hitchMS`.
+    private(set) var stutters = 0
+    private(set) var hitches = 0
+    /// Alle Bildzeiten für die Perzentile; eine Messung dauert Sekunden, nicht Stunden.
+    private var times: [Double] = []
 
     mutating func add(_ frameTime: Double) {
         guard frameTime > 0 else { return }
         frames += 1
         total += frameTime
         worst = max(worst, frameTime)
+        if frameTime * 1000 > FxStyle.stutterMS { stutters += 1 }
+        if frameTime * 1000 > FxStyle.hitchMS { hitches += 1 }
+        if times.count < FxStyle.statsCapacity { times.append(frameTime) }
     }
 
     var averageFPS: Double { total > 0 ? Double(frames) / total : 0 }
     var worstMS: Double { worst * 1000 }
+    /// Bildzeit in ms, die `share` (0…1) aller Bilder nicht überschreiten (nächster Rang).
+    func percentileMS(_ share: Double) -> Double {
+        guard !times.isEmpty else { return 0 }
+        let sorted = times.sorted()
+        let rank = Int((share * Double(sorted.count)).rounded(.up)) - 1
+        return sorted[min(max(rank, 0), sorted.count - 1)] * 1000
+    }
+    /// Ruckler je Minute gespielter Zeit.
+    var hitchesPerMinute: Double { total > 0 ? Double(hitches) / total * 60 : 0 }
 }

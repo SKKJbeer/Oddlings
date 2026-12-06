@@ -141,6 +141,24 @@ final class FxMathTests: XCTestCase {
         XCTAssertEqual(stats.averageFPS, 60 / (59.0 / 60 + 0.05), accuracy: 1e-9)
     }
 
+    /// L-1, D-300: Stocker über 25 ms, Ruckler über 50 ms, Perzentile nach Rang.
+    func testFrameStatsCountsStuttersAndHitches() {
+        var stats = FrameStats()
+        for _ in 0..<96 { stats.add(1.0 / 60) }
+        stats.add(0.030)
+        stats.add(0.030)
+        stats.add(0.060)
+        stats.add(0.186)
+        XCTAssertEqual(stats.frames, 100)
+        XCTAssertEqual(stats.stutters, 4, "alles über 25 ms")
+        XCTAssertEqual(stats.hitches, 2, "alles über 50 ms")
+        XCTAssertEqual(stats.percentileMS(0.95), 1000.0 / 60, accuracy: 1e-9)
+        XCTAssertEqual(stats.percentileMS(0.99), 60, accuracy: 1e-9)
+        XCTAssertEqual(stats.percentileMS(1), 186, accuracy: 1e-9)
+        XCTAssertEqual(FrameStats().percentileMS(0.99), 0)
+        XCTAssertEqual(stats.hitchesPerMinute, 2 / stats.total * 60, accuracy: 1e-9)
+    }
+
     // MARK: Bildfolgen (FX 02)
 
     func testWalkFrameFollowsDistanceAndLoopsAfterTwoSteps() {

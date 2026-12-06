@@ -19,6 +19,8 @@ final class AudioEngine: SoundOutput {
     private var busyUntil: [Double] = []
     private var buffers: [String: AVAudioPCMBuffer] = [:]
     private var music: AVAudioPlayer?
+    /// Vorab geöffnete Stücke je Datei (L-1, D-305); ein Wechsel nimmt sie von hier.
+    private var prepared: [String: AVAudioPlayer] = [:]
     /// Ausblendende Stücke, bis ihre Blende vorbei ist.
     private var fading: [(player: AVAudioPlayer, until: Double)] = []
     private var musicTarget: Float = 0
@@ -60,15 +62,30 @@ final class AudioEngine: SoundOutput {
         fadeAway(music, over: fade)
         music = nil
         musicTarget = gain
-        guard let url = Bundle.main.url(forResource: file, withExtension: nil),
-              let player = try? AVAudioPlayer(contentsOf: url) else { return }
+        guard let player = prepared.removeValue(forKey: file) ?? Self.open(file) else { return }
+        // Ein vorbereiteter Spieler, der noch ausblendet, darf danach nicht gestoppt werden.
+        fading.removeAll { $0.player === player }
+        player.currentTime = 0
         player.numberOfLoops = loops ? -1 : 0
         player.volume = 0
-        player.prepareToPlay()
         music = player
         guard !suspended else { return }
         player.play()
         player.setVolume(audibleMusicGain, fadeDuration: fade)
+    }
+
+    func prepareMusic(files: [String]) {
+        for file in files where prepared[file] == nil {
+            if let player = Self.open(file) { prepared[file] = player }
+        }
+    }
+
+    private static func open(_ file: String) -> AVAudioPlayer? {
+        guard let url = Bundle.main.url(forResource: file, withExtension: nil),
+              let player = try? AVAudioPlayer(contentsOf: url) else { return nil }
+        player.volume = 0
+        player.prepareToPlay()
+        return player
     }
 
     func setMusicGain(_ gain: Float, fade: TimeInterval) {
