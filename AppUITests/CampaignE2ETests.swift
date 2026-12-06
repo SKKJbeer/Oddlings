@@ -28,7 +28,14 @@ final class CampaignE2ETests: XCTestCase {
         XCTAssertEqual(resultStars.label, "\(stars) von \(StarRating.maximum) Sternen")
         let unlocked = heroes.unlocked(stars: stars).filter { $0.unlockStars > 0 }
         let resultHeroes = e2e.app.descendants(matching: .any).matching(identifier: "result.heroes").firstMatch
-        for hero in unlocked { XCTAssertTrue(resultHeroes.label.contains(hero.name)) }
+        if unlocked.isEmpty {
+            XCTAssertFalse(resultHeroes.exists)
+        } else {
+            XCTAssertTrue(resultHeroes.waitForExistence(timeout: 5), "die Siegtafel zeigt die neuen Helden")
+            for hero in unlocked {
+                XCTAssertTrue(resultHeroes.label.contains(hero.name), "Freischaltung von \(hero.name): \(resultHeroes.label)")
+            }
+        }
 
         let next = e2e.app.buttons["result.next"]
         XCTAssertTrue(next.isHittable)

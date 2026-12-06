@@ -451,9 +451,12 @@ private struct ResultCard: View {
                     VStack(alignment: .leading, spacing: 3) {
                         if let reward = result.reward { rewardLabel(reward) }
                         if !victory.newHeroes.isEmpty {
-                            Label(BattleTexts.heroesUnlocked(victory.newHeroes), systemImage: "person.crop.circle.badge.checkmark")
+                            let unlock = BattleTexts.heroesUnlocked(victory.newHeroes)
+                            Label(unlock, systemImage: "person.crop.circle.badge.checkmark")
                                 .font(UITheme.bodyHeavy(14))
                                 .foregroundStyle(UITheme.cream)
+                                .accessibilityElement(children: .ignore)
+                                .accessibilityLabel(unlock)
                                 .accessibilityIdentifier("result.heroes")
                         }
                         if let next, let novelty = CampaignTexts.novelty(next.novelty) {

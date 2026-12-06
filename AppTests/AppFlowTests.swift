@@ -230,7 +230,7 @@ final class AppFlowTests: XCTestCase {
         XCTAssertNil(flow.avatarNews)
 
         let result = flow.finish("m1", outcome: .won, livesLeft: try fullLives())
-        XCTAssertEqual(Set(result.firstVictory?.newHeroes ?? []), Set(["Thora", "Durin"]))
+        XCTAssertEqual(result.firstVictory?.newHeroes, ["Durin"], "Thora war vor diesem Sieg bereits freigeschaltet")
         XCTAssertNil(result.firstVictory?.nextMission, "Mission 2 war in diesem Spielstand schon gewonnen")
         XCTAssertEqual(flow.masteryPoints, 25, "vier Funken für den Sieg und 21 für neue Sterne")
         XCTAssertTrue(flow.newHeroWaiting)
