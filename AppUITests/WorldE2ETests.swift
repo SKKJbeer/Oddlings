@@ -9,7 +9,8 @@ final class WorldE2ETests: XCTestCase {
 
     @MainActor
     func testFlyIntoForestAndBackOut() throws {
-        let e2e = try E2EApp(avatar: .dwarves)
+        // Zeitlupe 4: Der Knopf zum Überspringen lebt dann 3,6 statt 0,9 s.
+        let e2e = try E2EApp(["--e2e-zeitlupe", "4"], avatar: .dwarves)
         let play = e2e.app.buttons["menu.play"]
         XCTAssertTrue(play.waitForExistence(timeout: 15))
         play.tap()
@@ -28,7 +29,7 @@ final class WorldE2ETests: XCTestCase {
         RunLoop.current.run(until: Date().addingTimeInterval(1.2))
         XCTAssertEqual(e2e.nodeState("m1"), "offen", "die Knoten sind gelandet")
         e2e.mapBack.tap()
-        XCTAssertTrue(e2e.worldBack.waitForExistence(timeout: 5), "die Fahrt heraus endet auf der Welt")
+        XCTAssertTrue(e2e.worldBack.waitForExistence(timeout: 10), "die Fahrt heraus endet auf der Welt")
         XCTAssertTrue(e2e.region("r1").waitForExistence(timeout: 3))
         // Die Kopfleiste kommt erst nach der Fahrt; jetzt nimmt die Karte wieder eine Wahl an.
         RunLoop.current.run(until: Date().addingTimeInterval(0.5))
@@ -36,8 +37,10 @@ final class WorldE2ETests: XCTestCase {
         // Ein Tippen während der Fahrt springt ans Ziel (Konzept 3.3).
         e2e.region("r1").tap()
         let skip = e2e.app.descendants(matching: .any)["world.skip"]
-        if skip.waitForExistence(timeout: 0.5) { skip.tap() }
-        XCTAssertTrue(e2e.mapStart.waitForExistence(timeout: 3), "überspringen öffnet die Regionskarte sofort")
+        XCTAssertTrue(skip.waitForExistence(timeout: 2), "während der Fahrt nimmt die Karte ein Tippen an")
+        skip.tap()
+        // Ohne Überspringen stünde die Regionskarte erst nach 3,6 s.
+        XCTAssertTrue(e2e.mapStart.waitForExistence(timeout: 1.5), "überspringen öffnet die Regionskarte sofort")
     }
 
     @MainActor

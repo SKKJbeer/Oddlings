@@ -125,7 +125,22 @@ struct WorldMapView: View {
         guard let flight else { return 0 }
         if reduceMotion { return WorldStyle.reducedMotion }
         // Hinein endet am Schnitt; den Rest zeigt die Regionskarte (Weiß klärt sich, Knoten fallen).
-        return flight.inbound ? WorldStyle.whitePeak : WorldStyle.outbound
+        return (flight.inbound ? WorldStyle.whitePeak : WorldStyle.outbound) * Self.slowdown
+    }
+
+    /// `--e2e-zeitlupe N` dehnt die Fahrt in den End-zu-End-Tests. Ohne sie ist das
+    /// Überspringen ein Wettlauf: Der Knopf lebt nur 0,9 s und war auf PR #158
+    /// zwischen Finden und Tippen schon weg. Nur im Debug-Bau, damit kein
+    /// ausgelieferter Bau einen Schalter für das Tempo hat.
+    private static var slowdown: Double {
+        #if DEBUG
+        let arguments = ProcessInfo.processInfo.arguments
+        if let index = arguments.firstIndex(of: "--e2e-zeitlupe"), index + 1 < arguments.count,
+           let value = Double(arguments[index + 1]), value >= 1, value.isFinite {
+            return value
+        }
+        #endif
+        return 1
     }
 
     private func finishFlightLater() async {
@@ -162,7 +177,7 @@ struct WorldMapView: View {
 
     private func flightFrame(at date: Date) -> WorldFlight.Frame {
         guard let flight else { return WorldFlight.Frame(zoom: 0, clouds: 0, white: 0) }
-        let elapsed = date.timeIntervalSince(flight.start)
+        let elapsed = date.timeIntervalSince(flight.start) / Self.slowdown
         if reduceMotion {
             let t = WorldFlight.ease(elapsed / WorldStyle.reducedMotion)
             return WorldFlight.Frame(zoom: 0, clouds: 0, white: flight.inbound ? t : 1 - t)
