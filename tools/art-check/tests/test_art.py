@@ -350,7 +350,7 @@ class Weltkarte(unittest.TestCase):
 
     def test_wolken_sind_freigestellt(self):
         for name in "abc":
-            wolke = Image.open(os.path.join(WURZEL, f"App/Assets.xcassets/Maps/map_cloud_{name}.imageset/map_cloud_{name}@2x.png"))
+            wolke = Image.open(os.path.join(WURZEL, f"App/Assets.xcassets/Maps/map_cloud_{name}.imageset/map_cloud_{name}@3x.png"))
             self.assertEqual(wolke.mode, "RGBA")
             alpha = wolke.getchannel("A")
             B, H = wolke.size

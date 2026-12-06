@@ -9,8 +9,8 @@
   werden auf dieselbe Weise eingesetzt, sobald ihre Region kommt.
 - **Wolken:** drei Wolkenbänke aus dem Grundbild freigestellt (Weiße und geringe Sättigung als
   Deckkraft, Wachstum vom hellsten Punkt, elliptisch ausgeblendet) → `map_cloud_a/b/c`.
-- **Ausgabe:** `App/Assets.xcassets/Maps/map_world.imageset` (@3x 2732×1708, @2x 1821×1138) und
-  die Wolken als @2x-PNG.
+- **Ausgabe:** `map_world`, `map_cloud_a`, `map_cloud_b`, `map_cloud_c` in `App/Assets.xcassets/Maps/map_world.imageset` (@3x 2732×1708, @2x 1821×1139) und
+  die Wolken als PNG in @3x (Ausschnitt in voller Größe) und @2x.
 - **Prüfung:** `art-check`, Klasse `Weltkarte`: Regionskarte liegt im Weltbild (Korrelation über
   0,9 im inneren Ausschnitt, um ein Zehntel verschoben unter 0,6), Wolken haben echte Transparenz.
 

@@ -451,6 +451,42 @@
       "ordner": "App/Assets.xcassets/Maps",
       "format": "jpg"
     },
+    "map_world": {
+      "pixel": [
+        2732,
+        1708
+      ],
+      "alpha": false,
+      "ordner": "App/Assets.xcassets/Maps",
+      "format": "jpg"
+    },
+    "map_cloud_a": {
+      "pixel": [
+        364,
+        324
+      ],
+      "alpha": true,
+      "ordner": "App/Assets.xcassets/Maps",
+      "format": "png"
+    },
+    "map_cloud_b": {
+      "pixel": [
+        274,
+        261
+      ],
+      "alpha": true,
+      "ordner": "App/Assets.xcassets/Maps",
+      "format": "png"
+    },
+    "map_cloud_c": {
+      "pixel": [
+        396,
+        299
+      ],
+      "alpha": true,
+      "ordner": "App/Assets.xcassets/Maps",
+      "format": "png"
+    },
     "map_mission02_ground": {
       "zellen": [
         24,

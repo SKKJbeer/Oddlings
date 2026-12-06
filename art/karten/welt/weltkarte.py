@@ -91,10 +91,16 @@ def main():
             einsetzen(basis, REGIONSKARTEN[region["campaign"]], region["rect"])
     ordner = imageset("map_world", [("1x", None), ("2x", "map_world@2x.jpg"), ("3x", "map_world@3x.jpg")])
     basis.save(os.path.join(ordner, "map_world@3x.jpg"), quality=84, optimize=True)
-    basis.resize((1821, 1138), Image.LANCZOS).save(os.path.join(ordner, "map_world@2x.jpg"), quality=86, optimize=True)
+    basis.resize((1821, 1139), Image.LANCZOS).save(os.path.join(ordner, "map_world@2x.jpg"), quality=86, optimize=True)
     for name, box in WOLKEN.items():
-        ordner = imageset(f"map_cloud_{name}", [("1x", None), ("2x", f"map_cloud_{name}@2x.png"), ("3x", None)])
-        wolke(wolkenquelle, box).save(os.path.join(ordner, f"map_cloud_{name}@2x.png"), optimize=True)
+        # Aus dem Weltbild in voller Größe geschnitten = @3x; @2x verkleinert, damit
+        # der Asset-Vertrag (Pixel für @3x) beide Größen prüfen kann.
+        ordner = imageset(f"map_cloud_{name}", [("1x", None), ("2x", f"map_cloud_{name}@2x.png"), ("3x", f"map_cloud_{name}@3x.png")])
+        gross = wolke(wolkenquelle, box)
+        gross.save(os.path.join(ordner, f"map_cloud_{name}@3x.png"), optimize=True)
+        klein = (round(gross.width * 2 / 3), round(gross.height * 2 / 3))
+        gross.resize(klein, Image.LANCZOS).save(os.path.join(ordner, f"map_cloud_{name}@2x.png"), optimize=True)
+        print(f"map_cloud_{name}", gross.size)
     print("Weltbild und Wolken geschrieben")
 
 
