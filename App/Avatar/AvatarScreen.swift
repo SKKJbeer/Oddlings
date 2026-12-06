@@ -305,7 +305,7 @@ private struct HeroRosterCard: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
                     .accessibilityIdentifier("hero.card.\\(hero.id.rawValue).ability")
-                Text(unlocked ? hero.role : "Noch \\(max(0, hero.unlockStars - totalStars)) ★ bis frei")
+                Text(unlocked ? hero.role : "Noch \(max(0, hero.unlockStars - totalStars)) ★ bis frei")
                     .font(UITheme.body(10))
                     .foregroundStyle(unlocked ? UITheme.fresh : UITheme.coin)
                     .lineLimit(1)
