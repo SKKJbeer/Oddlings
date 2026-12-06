@@ -153,9 +153,9 @@ final class BattleGuideTests: XCTestCase {
         XCTAssertTrue(memory.enabled, "nach dem Zurücksetzen wieder an")
     }
 
-    /// Die Hand zeigt, wo der günstigste Kampfturm am meisten Weg abdeckt, also
-    /// dieselbe Zelle, die der Mitspieler für ihn wählen würde.
-    func testControllerPointsAtBestCellForCheapestTower() throws {
+    /// Die Hand zeigt auf den Platz am Vorposten mit der besten Wegabdeckung
+    /// für den günstigsten Kampfturm.
+    func testControllerPointsAtBestOutpostCellForCheapestTower() throws {
         let config = try BalanceConfig.missionOne()
         let model = BattleModel(config: config, seed: 1, autoplay: false)
         let controller = BattleController(model: model, interactive: true, intro: true, memory: memory())
@@ -164,7 +164,8 @@ final class BattleGuideTests: XCTestCase {
         }
         let cheapest = try XCTUnwrap(config.buildable.min { (config.cost(of: $0) ?? 0) < (config.cost(of: $1) ?? 0) })
         let range = try XCTUnwrap(config.stats(of: cheapest, level: 1)?.range)
-        XCTAssertEqual(controller.guide.shown, .build(try XCTUnwrap(model.sim.map.bestCell(radius: range, excluding: []))))
+        let cell = try XCTUnwrap(model.sim.map.bestCell(radius: range, excluding: [], in: .outpost))
+        XCTAssertEqual(controller.guide.shown, .build(cell))
         controller.tap(nil)
         XCTAssertEqual(controller.guide.shown, .none, "Tippen auf die Karte überspringt")
     }

@@ -8,6 +8,8 @@ ergänzt, D-067). Reihenfolge, Pakete und alles, was auf dich wartet, stehen in 
 **Stand: 06.12.2026** · Ausgeliefert: Version 0.64.2, Bau 92 VALID in TestFlight-Gruppe „Team“. Zehn 1254×1254-3D-Renderings für alle Helden, Portrait-IDs und Spielfortschritt unverändert.
 davor 0.27.0 (Wahl zwischen zwei Spezialisierungen, Mission 6a „Sumpfpfad II“ und 6b „Ruinen II“, Bau 50 VALID), 0.26.1 (gemalte Kampfplätze für Sumpfpfad und Ruinen, Bau 49 VALID), 0.26.0 (Mission 5b „Ruinen“ mit Falkenhorst, Funkensäule, Fäulnis, Bau 48 VALID), 0.25.0 (Spezialisierungen: Salve, Gewitterkrone, Moorherz, dazu Mission 5a „Sumpfpfad“, Bau 47 VALID), 0.24.1 (Sporenfunke sichtbar, Einstieg ohne Erklärtext, Bau 46 VALID), 0.23.0 (Blitz allein verliert Mission 2 und 3, Bau 44), 0.22.0 (Fortsetzen: eine laufende Mission übersteht das Beenden der App, Bau 43 VALID), 0.21.1 (Balance-Labor in der CI, Bau 42 VALID), 0.21.0 (Schmiede mit Erz im Avatar-Menü, Bau 41 VALID), 0.20.0 (Mission 4 mit gepanzerter Panzerbestie, Bau 40), 0.19.0 (Ausrüstung im Avatar-Menü, Bau 39 VALID), 0.18.0 (Mission 3 mit Aufwertungen, Bau 38 VALID), 0.16.1 (gemalte Kampfplätze für Mission 2 bis 4), 0.16.0 (Mission 2 mit Zwergenbank). Der Spielrahmen R-1 bis R-6 steht. Spielbar ist ganz Region 1: Mission 1 bis 4, der Sumpfpfad (5a und 6a), die Ruinen (5b und 6b) und der Moorkönig (7).
 
+**Version 0.64.3 vorbereitet.** Die Heldenwahl startet die erste offene Mission. Der erste Sieg in Mission 1 zeigt Sterne und Freischaltungen und führt zur zweiten Mission. Der TestFlight-Bau steht aus.
+
 ## Wartet auf dich
 
 0. Wo Moorhexe und Pilzbalg auftreten: Entscheidungskarte S33 im Thread „Moorhexe und
@@ -23,9 +25,9 @@ davor 0.27.0 (Wahl zwischen zwei Spezialisierungen, Mission 6a „Sumpfpfad II�
    verliert ihren Vorteil auf gebremste Ziele (0.27.0, D-079).
 1. Volk wechseln, bevor es eine Spielwährung gibt: Entscheidungskarte im Haupt-Thread.
    Blockiert nichts, es gilt „gar nicht“.
-2. **Spieltest mit drei Personen** (WP-15) auf dem neuesten Bau, mit dem
-   [Beobachtungsbogen](playtests/beobachtungsbogen.md). Davon hängen Phase 2 und die
-   Werte von Mission 1 ab.
+2. **Spieltest mit fünf neuen Spielern** (WP-15) mit dem überarbeiteten Einstieg,
+   von der Heldenwahl bis Mission 2. Ziele und Ablauf stehen im
+   [Beobachtungsbogen](playtests/beobachtungsbogen.md).
 3. Was Mission 4 Neues bringt: Entscheidungskarte im Thread „Mission 3 mit
    Aufwertungen bauen“. Gebaut ist die Empfehlung, Panzerbestie mit Rüstung.
 4. Ohne Eile: drei Karten zur Schmiede (R-7b) im Haupt-Thread: woher die Spielwährung

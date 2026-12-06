@@ -11,6 +11,17 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - Ein Eintrag, der nichts an der App ändert (nur Dokumente), hebt die Version
   nicht und löst keinen Bau aus. Dort steht „Dokumente, kein Bau“ (D-023).
 
+## 0.64.3 – 06.12.2026 (Spieleinstieg bis Mission 2)
+
+- Die Heldenwahl startet die erste offene Mission direkt. Startknopf und
+  Heldenkarten zeigen Namen und fehlende Sterne korrekt.
+- Die Bauhilfe zeigt auf den Vorposten. In Welle 2 können Sporen und Blitz dort
+  ihre Kombination gegen die zweite Plünderergruppe zeigen.
+- Der erste Sieg in Mission 1 zeigt Sterne und neue Freischaltungen. Die
+  Siegtafel führt direkt zur zweiten Mission oder mit ihr vorausgewählt zur Karte.
+- Bereits laufende Spielstände von Mission 1 starten wegen der geänderten
+  Missionsregeln beim ersten Fortsetzen neu.
+
 ## 0.64.2 – 06.12.2026 (Avatarporträts)
 
 ### Geändert

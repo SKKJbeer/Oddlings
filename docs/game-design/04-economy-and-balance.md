@@ -166,6 +166,20 @@ beider Schleifen, dort ballen sich die besten Plätze wie zuvor. Alle `BalanceTe
 die Labor-Invarianten laufen grün. Die Wachturm-Monokultur verliert dabei 0,09 und liegt
 weiter hinter der Mischung.
 
+### Der Sporenfunke in Welle 2 [HYPOTHESE]
+
+Die zweite Welle teilt ihre zwölf Plünderer in eine Vorhut und eine engere
+Gruppe. Auf der Geraden reicht ein Blitzsprung ohne Verlangsamung jeweils
+nicht bis zum nächsten Plünderer. Auf dem Vorposten können zwei Nachbarplätze
+denselben Wegabschnitt bestreichen. Im Lauf mit Welle 2 allein stieg die Zahl
+der Blitzangriffe mit mehreren Zielen dort je nach benachbarter Sporenposition
+von vier auf zwölf bis achtzehn.
+
+Im PR-Labor gab es bei 42 Läufen keine neuen Zielverletzungen. Der Menschenbot
+gewann 11 von 12 Läufen (92 %, Ziel 90 %), zuvor 12 von 12. Blitz und Sporen
+verloren weiterhin jeweils allein. Ob neue Spieler die Kombination erkennen,
+prüft [WP-15](../production/playtests/beobachtungsbogen.md).
+
 ### Steinregen (R-3, 25.10.2026) [HYPOTHESE]
 
 Prüfung aus [03](03-races-and-avatar.md#eine-aktive-festungsfähigkeit-phase-2):

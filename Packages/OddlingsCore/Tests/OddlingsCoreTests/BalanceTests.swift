@@ -40,6 +40,43 @@ struct BalanceTests {
         #expect(watchOnly > 1.0)
     }
 
+    @Test("Die zweite Welle macht den Sporenfunken am Vorposten sichtbar")
+    func earlyWaveShowsTheCombo() throws {
+        var config = sim.config
+        let wave = config.waves[1]
+        config.waves = [wave]
+        let lesson = Simulation(config: config)
+        let lightning = try #require(config.towers[.lightning])
+        let spores = try #require(config.towers[.spore])
+        let chainRadius = try #require(lightning.chainRadius)
+        #expect(wave.groups.count == 2)
+        for group in wave.groups {
+            let speed = try #require(config.enemies[group.enemy]?.speed)
+            #expect(group.interval * speed > chainRadius)
+        }
+        let first = try #require(lesson.map.bestCell(radius: lightning.range, excluding: [], in: .outpost))
+        let neighbor = try #require(lesson.map.bestCell(radius: spores.range, excluding: [first], in: .outpost))
+
+        func chainAttacks(withSpores: Bool) throws -> Int {
+            var state = lesson.newGame(seed: 1)
+            var commands: [Command] = [.build(.lightning, first)]
+            if withSpores { commands.append(.build(.spore, neighbor)) }
+            lesson.step(&state, commands: commands + [.callNextWave])
+            let tower = try #require(state.towers.first { $0.kind == .lightning })
+            var chains = 0
+            while !state.isOver && state.tick < lesson.ticks(90) {
+                for event in lesson.step(&state) {
+                    if case let .towerFired(id, targets) = event, id == tower.id, targets.count > 1 { chains += 1 }
+                }
+            }
+            #expect(state.isOver)
+            return chains
+        }
+        let alone = try chainAttacks(withSpores: false)
+        let combined = try chainAttacks(withSpores: true)
+        #expect(combined > alone * 2)
+    }
+
     /// 03: Die Fähigkeit hilft, ersetzt aber keine Türme. Gemessen an der
     /// Mischung, der Bauweise, die ein Spieler am ehesten wählt.
     @Test("Steinregen hebt die Reserve, aber um höchstens 0,1")

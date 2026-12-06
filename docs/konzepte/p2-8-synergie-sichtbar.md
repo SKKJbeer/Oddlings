@@ -28,9 +28,9 @@ andere, und „verlangsamt“ war nur ein grüner Farbton am Gegner.
 | Sporenfunke im Blitz | das Kettenglied **in** ein verlangsamtes Ziel leuchtet grün-türkis statt blau und ist dicker | bei jedem Treffer |
 | Sporenfunke am Ziel | größerer Funkenregen, Ring, Sporenwölkchen platzen nach außen, heller Lichtpunkt | bei jedem Treffer |
 | Wort „Sporenfunke!“ | springt über dem Ziel auf, in der Farbe des Funkens | beim ersten Funken jeder Mission |
-| Zeichen 1: Bauen | Hand tippt auf eine gute Bauzelle, Kreis breitet sich aus | Mission 1, erst wenn 6 s lang kein Turm gebaut wurde, bis der erste Turm steht |
+| Zeichen 1: Bauen | Hand tippt auf eine Bauzelle am Vorposten, Kreis breitet sich aus | Mission 1, erst wenn 6 s lang kein Turm gebaut wurde, bis der erste Turm steht |
 | Zeichen 2: Welle | Pfeil wippt unter „Welle 1“, Knopf glüht | Mission 1, nach dem ersten Turm, erst wenn der Knopf 5 s lang unberührt bleibt, bis die erste Welle läuft |
-| Zeichen 3: Synergie | unter „Sporenfunke!“ eine Zeile: „Gebremst rücken sie zusammen – der Blitz trifft mehr.“ | beim ersten Funken überhaupt |
+| Zeichen 3: Synergie | unter „Sporenfunke!“ steht „Sporen bremsen. Der Blitz trifft mehr Gegner.“ | beim ersten Funken überhaupt |
 | Schalter „Hinweise“ | in den Einstellungen, neben Vibration | jederzeit |
 
 Jedes Zeichen erscheint **einmal** im Leben der App (nicht je Mission) und

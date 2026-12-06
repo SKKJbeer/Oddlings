@@ -32,6 +32,7 @@ final class AvatarE2ETests: XCTestCase {
     func testFixedHeroChosenOnceAndSurvivesRelaunch() throws {
         let e2e = try E2EApp(["--e2e-erste-welle", E2EApp.wavesOnHold], storage: "helden-start")
         XCTAssertFalse(e2e.app.buttons["menu.avatar"].exists, "vor der Heldenwahl kein Heldenschild")
+        XCTAssertFalse(e2e.app.buttons["menu.continue"].exists, "der Einstieg hat nur eine primäre Aktion")
         tapPlay(e2e)
         XCTAssertTrue(e2e.setup.waitForExistence(timeout: 5))
         XCTAssertFalse(e2e.mapStart.exists)
@@ -50,6 +51,7 @@ final class AvatarE2ETests: XCTestCase {
         XCTAssertTrue(previewAbility.waitForExistence(timeout: 5))
         XCTAssertEqual(previewAbility.label, "Ambossregen")
         XCTAssertFalse(e2e.setupConfirm.isEnabled, "die Vorschau schaltet Thora nicht frei")
+        XCTAssertTrue(e2e.setupConfirm.label.contains("Noch 3 Sterne"))
         XCTAssertFalse(e2e.app.textFields["setup.name"].exists, "keine Namensbearbeitung")
         XCTAssertFalse(e2e.app.buttons["setup.race.dwarves"].exists, "kein frei wählbares Volk")
         XCTAssertFalse(e2e.app.buttons["setup.portrait.elf-2"].exists, "kein austauschbares Porträt")
@@ -57,11 +59,10 @@ final class AvatarE2ETests: XCTestCase {
         lyra.tap()
         waitSelected(lyra)
         XCTAssertTrue(e2e.setupConfirm.isEnabled)
+        XCTAssertTrue(e2e.setupConfirm.label.contains("Mit Lyra beginnen"))
         e2e.setupConfirm.tap()
-        XCTAssertTrue(e2e.mapStart.waitForExistence(timeout: 5))
-        XCTAssertEqual(e2e.mapAvatar.label, "Lyra, Waldläuferin, Rang I")
-        e2e.mapStart.tap()
         e2e.waitForBoard()
+        XCTAssertFalse(e2e.mapStart.exists, "die Heldenwahl startet Mission 1 direkt")
         XCTAssertEqual(e2e.ability.label, "Mondpfeil")
 
         e2e.app.terminate()
@@ -262,6 +263,8 @@ final class AvatarE2ETests: XCTestCase {
         XCTAssertFalse(e2e.setupConfirm.isEnabled)
         brokk.tap()
         e2e.setupConfirm.tap()
+        e2e.waitForBoard()
+        e2e.app.buttons["hud.back"].tap()
         XCTAssertTrue(e2e.mapStart.waitForExistence(timeout: 5))
         assertFits([e2e.mapAvatar, e2e.mapStart], in: e2e)
 

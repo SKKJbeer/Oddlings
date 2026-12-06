@@ -6,6 +6,8 @@
 
 ## Stand
 
+**Version 0.64.3 vorbereitet:** direkter Missionsstart nach der Heldenwahl, Sporenfunke am Vorposten und direkter Übergang von der Siegtafel zu Mission 2. Der TestFlight-Bau steht aus.
+
 **Version 0.64.2 ausgeliefert:** zehn Avatar-Porträts als 1254×1254-3D-Renderings; Bau 92 VALID in TestFlight-Gruppe „Team“.
 
 **Phase 1 technisch fertig, Spieltest WP-15 offen.** Mission 1 ist spielbar

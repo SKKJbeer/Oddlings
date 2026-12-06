@@ -25,9 +25,13 @@ final class AppFlowTests: XCTestCase {
     @MainActor
     func testWinIsSavedAndReadBackByANewFlow() throws {
         let flow = try makeFlow()
-        XCTAssertEqual(flow.finish("m1", outcome: .won, livesLeft: try fullLives()), 3)
+        let result = flow.finish("m1", outcome: .won, livesLeft: try fullLives())
+        XCTAssertEqual(result.stars, 3)
+        XCTAssertEqual(result.firstVictory?.nextMission?.id, "m2")
         XCTAssertEqual(flow.progress.stars(for: "m1"), 3)
         XCTAssertEqual(flow.justImproved, "m1")
+        flow.leaveBattle(suggestedMission: result.firstVictory?.nextMission)
+        XCTAssertEqual(flow.selectedNode, "m2", "die Karte zeigt die neu freigeschaltete Mission")
         let reopened = try makeFlow()
         XCTAssertEqual(reopened.progress.stars(for: "m1"), 3, "der Sieg steht in der Datei")
     }
@@ -65,7 +69,7 @@ final class AppFlowTests: XCTestCase {
         XCTAssertEqual(flow.screen, .setup)
 
         XCTAssertTrue(flow.createAvatar(heroID: .lyra))
-        XCTAssertEqual(flow.screen, .map)
+        XCTAssertEqual(flow.screen, .battle(node: "m1"))
         XCTAssertEqual(flow.avatar?.heroID, .lyra)
         XCTAssertEqual(flow.avatar?.name, "Lyra")
         XCTAssertEqual(flow.avatar?.portrait, "elf-1")
@@ -153,8 +157,12 @@ final class AppFlowTests: XCTestCase {
         let flow = try makeFlow()
         flow.finish("m1", outcome: .won, livesLeft: try fullLives())
         flow.showMap()
-        XCTAssertEqual(flow.finish("m1", outcome: .lost, livesLeft: 0), 0)
-        XCTAssertEqual(flow.finish("m1", outcome: .won, livesLeft: 1), 1)
+        let loss = flow.finish("m1", outcome: .lost, livesLeft: 0)
+        XCTAssertEqual(loss.stars, 0)
+        XCTAssertNil(loss.firstVictory)
+        let replay = flow.finish("m1", outcome: .won, livesLeft: 1)
+        XCTAssertEqual(replay.stars, 1)
+        XCTAssertNil(replay.firstVictory)
         XCTAssertEqual(flow.progress.stars(for: "m1"), 3)
         XCTAssertNil(flow.justImproved, "nichts wurde besser")
     }
@@ -221,7 +229,9 @@ final class AppFlowTests: XCTestCase {
         XCTAssertEqual(flow.masteryPoints, 0)
         XCTAssertNil(flow.avatarNews)
 
-        flow.finish("m1", outcome: .won, livesLeft: try fullLives())
+        let result = flow.finish("m1", outcome: .won, livesLeft: try fullLives())
+        XCTAssertEqual(result.firstVictory?.newHeroes, ["Durin"], "Thora war vor diesem Sieg bereits freigeschaltet")
+        XCTAssertNil(result.firstVictory?.nextMission, "Mission 2 war in diesem Spielstand schon gewonnen")
         XCTAssertEqual(flow.masteryPoints, 25, "vier Funken für den Sieg und 21 für neue Sterne")
         XCTAssertTrue(flow.newHeroWaiting)
         XCTAssertEqual(flow.avatarNews, AvatarTexts.newHero)
@@ -231,6 +241,7 @@ final class AppFlowTests: XCTestCase {
         XCTAssertEqual(Set(flow.avatar?.unlockedHeroes ?? []), Set([.brokk, .lyra, .thora, .durin]),
                        "alle bis zu diesem Sternestand verdienten Helden stehen dauerhaft im Besitz")
 
+        flow.leaveBattle()
         flow.openAvatar()
         XCTAssertEqual(flow.avatarSection, .heroes, "ein neuer Held führt direkt zur Sammlung")
         XCTAssertNil(flow.avatarNews, "der Hinweis wird beim Öffnen gelesen")
@@ -432,7 +443,9 @@ final class AppFlowTests: XCTestCase {
         XCTAssertGreaterThan(veteran.waves[0].hpScale, normal.waves[0].hpScale)
 
         let masteryBefore = flow.masteryPoints
-        XCTAssertEqual(flow.finish("m1", outcome: .won, livesLeft: try fullLives()), 3)
+        let result = flow.finish("m1", outcome: .won, livesLeft: try fullLives())
+        XCTAssertEqual(result.stars, 3)
+        XCTAssertNil(result.firstVictory)
         XCTAssertEqual(flow.progress.veteranStars(for: "m1"), 3)
         XCTAssertEqual(flow.progress.stars(for: "m1"), 1, "Normal bleibt, wie es war")
         XCTAssertEqual(flow.progress.totalStars, 1, "Veteran-Sterne heben Heldenfreischaltungen nicht an")

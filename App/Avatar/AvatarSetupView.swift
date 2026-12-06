@@ -110,8 +110,8 @@ struct AvatarSetupView: View {
                     _ = flow.createAvatar(heroID: hero.id)
                 } label: {
                     Label(flow.isHeroUnlocked(hero.id)
-                          ? "Mit \\(hero.name) beginnen"
-                          : "Noch \\(max(0, hero.unlockStars - flow.progress.totalStars)) Sterne",
+                          ? "Mit \(hero.name) beginnen"
+                          : "Noch \(max(0, hero.unlockStars - flow.progress.totalStars)) Sterne",
                           systemImage: flow.isHeroUnlocked(hero.id) ? "swords" : "lock.fill")
                         .frame(maxWidth: .infinity)
                 }

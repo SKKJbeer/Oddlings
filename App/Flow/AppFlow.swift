@@ -11,7 +11,7 @@ import os
 final class AppFlow {
     enum Screen: Equatable {
         case menu
-        /// Avatar-Aufbau (R-5), einmal vor der ersten Karte.
+        /// Avatar-Aufbau einmal vor der ersten Schlacht.
         case setup
         case map
         /// Avatar-Menü (R-6): eigener Schirm, damit es mit weiteren
@@ -147,9 +147,12 @@ final class AppFlow {
     }
 
     /// „Zurück“ aus der Schlacht beendet die Mission; gesichert bleibt nichts.
-    func leaveBattle() {
+    func leaveBattle(suggestedMission: CampaignNode? = nil) {
         resume = nil
         discardSavedBattle()
+        if let suggestedMission, state(of: suggestedMission) == .open {
+            selectedNode = suggestedMission.id
+        }
         showMap()
     }
 
@@ -227,7 +230,12 @@ final class AppFlow {
         avatar = created
         save.avatar = created
         persist()
-        if screen == .setup { screen = .map }
+        guard screen == .setup else { return true }
+        if let node = continueNode {
+            start(node.id)
+        } else {
+            showMap()
+        }
         return true
     }
 
@@ -321,17 +329,25 @@ final class AppFlow {
 
     // MARK: Ergebnis
 
-    /// Meisterschaftsfunken aus dem letzten Ergebnis, für die Ergebnistafel.
-    private(set) var lastMasteryPoints = 0
+    struct MissionResult {
+        let stars: Int
+        var reward: String?
+        var firstVictory: FirstVictory?
+    }
 
-    var lastReward: String? { lastMasteryPoints > 0 ? AvatarTexts.masteryGain(lastMasteryPoints) : nil }
+    struct FirstVictory {
+        let newHeroes: [String]
+        let nextMission: CampaignNode?
+    }
 
     /// Gespeichert wird hier, beim Ergebnis, nicht beim Verlassen der App: Beendet
     /// das System die App danach, ist der Sieg trotzdem da.
     @discardableResult
-    func finish(_ nodeID: String, outcome: Outcome, livesLeft: Int) -> Int {
+    func finish(_ nodeID: String, outcome: Outcome, livesLeft: Int) -> MissionResult {
         let thresholds = mission(for: nodeID)?.mission.stars
         let stars = StarRating.stars(outcome: outcome, livesLeft: livesLeft, thresholds: thresholds)
+        var result = MissionResult(stars: stars)
+        let firstVictory = stars > 0 && stage == .normal && showsIntro(for: nodeID)
         let next = progress.recording(stars: stars, for: nodeID, stage: stage)
         // Veteran-Sterne bringen kein Erz für neue Sterne (D-261): gerechnet wie ein wiederholter Sieg.
         let normalAfter = stage == .veteran ? progress.stars(for: nodeID) : stars
@@ -340,26 +356,31 @@ final class AppFlow {
         save.battle = nil
         resume = nil
         // Meisterschaftsfunken kommen für jeden Sieg; neue Sterne geben extra.
-        lastMasteryPoints = 0
         if var changed = avatar, let heroes {
             let beforePoints = changed.masteryPoints
             heroes.credit(won: outcome == .won, starsBefore: progress.stars(for: nodeID),
                           starsAfter: normalAfter, points: &changed.masteryPoints)
-            lastMasteryPoints = changed.masteryPoints - beforePoints
-            if lastMasteryPoints > 0 {
+            let points = changed.masteryPoints - beforePoints
+            if points > 0 {
+                result.reward = AvatarTexts.masteryGain(points)
                 avatar = changed
                 save.avatar = changed
             }
         }
         guard next != progress else {
-            if lastMasteryPoints > 0 || hadBattle { persist() }
-            return stars
+            if result.reward != nil || hadBattle { persist() }
+            return result
         }
+        let successor = firstVictory ? campaign.nodes.first {
+            $0.kind == .main && $0.requires.contains(nodeID) && !state(of: $0).isPlayable
+                && campaign.state(of: $0, progress: next) == .open
+        } : nil
         let alreadyOwned = Set(avatar?.unlockedHeroes ?? [])
         let unlockedBefore = Set(heroes?.unlocked(stars: progress.totalStars).map(\.id) ?? []).union(alreadyOwned)
         progress = next
         let unlockedAfter = Set(heroes?.unlocked(stars: progress.totalStars).map(\.id) ?? []).union(alreadyOwned)
-        if !unlockedAfter.subtracting(unlockedBefore).isEmpty { newHeroWaiting = true }
+        let newHeroes = unlockedAfter.subtracting(unlockedBefore)
+        if !newHeroes.isEmpty { newHeroWaiting = true }
         // Freigeschaltete Helden werden als Besitz gespeichert. Eine spätere
         // Änderung der Sternkosten nimmt dem Spieler keine bereits verdiente Figur.
         if var changed = avatar {
@@ -370,7 +391,13 @@ final class AppFlow {
         justImproved = nodeID
         save.progress = next
         persist()
-        return stars
+        if firstVictory {
+            result.firstVictory = FirstVictory(
+                newHeroes: allHeroes.filter { newHeroes.contains($0.id) }.map(\.name),
+                nextMission: successor
+            )
+        }
+        return result
     }
 
     /// Zeigt diese Mission die stillen Zeichen des Einstiegs (P2-8)? Nur die erste
