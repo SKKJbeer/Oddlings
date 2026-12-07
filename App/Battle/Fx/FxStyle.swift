@@ -27,6 +27,8 @@ enum FxStyle {
         case .puffball: Gait(stride: 0.38, hop: 0.06, squash: 0.22, sway: 0.16, lean: 0.02)
         // Sporling: klein und flink, hüpft.
         case .sporeling: Gait(stride: 0.30, hop: 0.14, squash: 0.20, sway: 0.06, lean: 0.12)
+        // Schattenflieger (D-366): kein Aufsetzen, langer Flügelschlag als sanftes Heben und Wiegen.
+        case .shadowFlyer: Gait(stride: 0.9, hop: 0.10, squash: 0.06, sway: 0.14, lean: 0.10)
         }
     }
 
@@ -50,6 +52,9 @@ enum FxStyle {
     static let deathFramesLife: TimeInterval = 0.5
 
     static let shadowAlpha: CGFloat = 0.45
+    /// Schatten eines Fliegers (D-366): blasser und schmaler, weil er weit über dem Boden ist.
+    static let flyShadowAlpha: CGFloat = 0.28
+    static let flyShadowWidth: CGFloat = 0.6
     /// Blickrichtung links oder rechts erst ab diesem waagerechten Anteil der
     /// Laufrichtung (Tangente von `PathView`); darunter bleibt die letzte Seite.
     static let facingThreshold: Double = 0.03
@@ -64,7 +69,7 @@ enum FxStyle {
     /// Sand. Die Panzerbestie ist breit, der Boss läuft in der Mitte.
     static func laneWidth(_ kind: EnemyKind) -> Double {
         switch kind {
-        case .raider, .runner, .witch, .sporeling: 0.18
+        case .raider, .runner, .witch, .sporeling, .shadowFlyer: 0.18
         case .brute, .puffball: 0.08
         case .moorKing: 0
         }
@@ -79,6 +84,7 @@ enum FxStyle {
     static func bankLean(_ kind: EnemyKind) -> Double {
         switch kind {
         case .runner, .sporeling: 0.06
+        case .shadowFlyer: 0.08
         case .raider: 0.03
         case .witch: 0.02
         case .brute, .puffball: 0.01
@@ -101,6 +107,8 @@ enum FxStyle {
         case .runner, .sporeling: 1
         case .raider, .moorKing, .witch: 2
         case .brute, .puffball: 3
+        // Flieger setzen nie auf; `dustSize` 0 lässt den Staub ganz weg.
+        case .shadowFlyer: Int.max
         }
     }
     static func dustSize(_ kind: EnemyKind) -> Double {
@@ -111,6 +119,7 @@ enum FxStyle {
         case .puffball: 0.28
         case .brute: 0.32
         case .moorKing: 0.4
+        case .shadowFlyer: 0
         }
     }
     /// Höchstens so viele Staubwölkchen je Figur gleichzeitig.
@@ -170,6 +179,7 @@ enum FxStyle {
         case .witch: SKColor(red: 0.45, green: 0.38, blue: 0.62, alpha: 1)
         case .puffball: SKColor(red: 0.80, green: 0.68, blue: 0.48, alpha: 1)
         case .sporeling: SKColor(red: 0.95, green: 0.85, blue: 0.45, alpha: 1)
+        case .shadowFlyer: SKColor(red: 0.30, green: 0.26, blue: 0.50, alpha: 1)
         }
     }
 

@@ -11,7 +11,7 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - Ein Eintrag, der nichts an der App ändert (nur Dokumente), hebt die Version
   nicht und löst keinen Bau aus. Dort steht „Dokumente, kein Bau“ (D-023).
 
-## 0.68.1 – 07.12.2026 (Spieleinstieg bis Mission 2)
+## 0.69.1 – 07.12.2026 (Spieleinstieg bis Mission 2)
 
 - Die Heldenwahl startet die erste offene Mission direkt. Startknopf und
   Heldenkarten zeigen Namen und fehlende Sterne korrekt.
@@ -21,6 +21,32 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
   Siegtafel führt direkt zur zweiten Mission oder mit ihr vorausgewählt zur Karte.
 - Bereits laufende Spielstände von Mission 1 starten wegen der geänderten
   Missionsregeln beim ersten Fortsetzen neu.
+
+## 0.69.0 – 07.12.2026 (R2-A: Schattenflieger) · Bau 97 VALID
+
+### Neu
+- **Schattenflieger**, der erste Gegner, der nicht auf dem Weg läuft: ein Fledermaus-Kobold mit
+  Laterne, der eine eigene Fluglinie zur Festung nimmt. Er schwebt 0,9 Felder über seinem Schatten
+  und über allen Läufern, ein heller Flügelschlag kündigt ihn an. Eingesetzt wird er ab Mission 2-2
+  (R2-B); Region 1 bleibt unverändert.
+- **Luftabwehr**: Nur Türme mit `hitsAir` treffen Flieger (Wach- und Blitzturm in Region 2), Aufwertung
+  und Spezialisierung erben es. Sporen, Steinregen, Mondmal, Mauer und Furt wirken nicht auf Flieger,
+  der Heiler heilt sie. Der Kettenblitz springt zwischen Boden und Luft (D-360 bis D-366,
+  [Konzept](docs/konzepte/r2-a-schattenflieger.md)).
+
+### Technik
+- Kern: `map.airPaths` (gezählt hinter den Bodenwegen), `EnemyConfig.flying`, `TowerConfig.hitsAir`,
+  `MissionMap.groundRouteCount`, eine Stelle `Simulation.canHit`. Prüfung beim Laden: `flyerOnGround`,
+  `walkerInAir`, `noAirDefense`, `flyerCannotSplitOrLead`. Bot und Labor zählen Fluglinien nur für Türme,
+  die sie treffen (D-365).
+- App: `EnemyNode.lift` und `aimPoint`, Schatten blass am Boden, kein Staub; Klang `flyerArrived` aus
+  dem Sporenpuls, höher gestimmt (D-082).
+
+### Tests
+- Kern `FlyerTests` (13, davon eine Laborprobe: sechs Sporentürme verlieren, sechs Wachtürme gewinnen),
+  alle Prüfregeln einmal rot gesehen; die übrigen 467 Kerntests unverändert grün.
+- App `FlyerAppTests` (4), `SoundMapTests` (+1): 329 App-Unit-Tests. E2E folgt mit der ersten Mission,
+  die Flieger schickt (R2-B).
 
 ## 0.68.0 – 06.12.2026 (W-1: Weltkarte) · Bau 96 VALID
 
@@ -82,6 +108,7 @@ Konzept: [W-1](docs/konzepte/w-1-weltkarte.md). Bau folgt.
   Bildratenanzeige, Phasenmessung, Rechenzeit M6a und M7 Veteran bei 2×.
 - `FxMathTests` (Ruckler und Perzentile), `AudioDirectorTests` (Musik vorbereitet),
   `TowerGroundingTests` (Gras ohne `SKCropNode`), E2E `HUDE2ETests` (Bildrate ein und aus).
+
 ## 0.66.0 – 06.12.2026 (P3-5: Nebenmissionen N1 und N2) · Bau 94 VALID
 
 ### Neu

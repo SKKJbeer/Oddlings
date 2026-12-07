@@ -55,6 +55,9 @@ enum SoundMap {
         case .regionEntered: [Request(cue: .uiConfirm), Request(cue: .wave, semitones: AudioStyle.flightSemitones)]
         case .regionLocked: [Request(cue: .uiDeny)]
         case .regionRevealed: [Request(cue: .wallDown, semitones: AudioStyle.revealSemitones), Request(cue: .wave)]
+        // Schattenflieger (R2-A): ein hoch gestimmter Sporenpuls klingt wie ein Flügelschlag,
+        // ohne neue Datei (D-082).
+        case .flyerArrived: [Request(cue: .sporePuff, semitones: AudioStyle.flyerSemitones)]
         case .user(let action): [Request(cue: cue(for: action))]
         }
     }

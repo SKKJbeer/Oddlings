@@ -643,7 +643,8 @@ final class BattleScene: SKScene {
                 if node.inBend { fx.noteBend() }
             }
             node.position = toScene(here.offset(by: node.lane))
-            node.zPosition = 1 - node.position.y / max(size.height, 1)
+            // Flieger über allen Läufern (D-366): sonst verdeckt ein Läufer weiter vorn die Figur in der Luft.
+            node.zPosition = 1 - node.position.y / max(size.height, 1) + (node.lift > 0 ? 1 : 0)
             // Blickrichtung aus der Tangente. Links oder rechts nur, wenn sie
             // deutlich waagerecht zeigt: An senkrechten Stücken bleibt die
             // letzte Seite, statt zu flackern.
@@ -666,6 +667,7 @@ final class BattleScene: SKScene {
             node.show(enemy, dt: dt, stunned: (enemy.stunUntilTick ?? Int.min) > state.tick)
             if appeared {
                 fx.spawn(node)
+                if node.lift > 0 { audio?.play(.flyerArrived) }
                 // Der Auftritt des Bosses (P3-4): Banner und tiefer Wellenklang.
                 if node.isBoss {
                     fx.banner(BattleTexts.bossArrives, size: size)
@@ -704,7 +706,7 @@ final class BattleScene: SKScene {
             switch tower.kind {
             case .watch:
                 guard !node.shooters.isEmpty else { continue }
-                let goals = model.sim.aim(of: tower, in: state).compactMap { enemyNodes[$0]?.position }
+                let goals = model.sim.aim(of: tower, in: state).compactMap { enemyNodes[$0]?.aimPoint }
                 node.aim(at: goals, dt: dt, still: still)
                 #if DEBUG
                 noteAim(node, dt: dt)
@@ -785,7 +787,8 @@ final class BattleScene: SKScene {
     private func makeEnemyNode(_ enemy: Enemy) -> EnemyNode {
         let stats = model.sim.config.enemies[enemy.kind]
         if shownKinds.insert(enemy.kind).inserted { profile.note(newKind: enemy.kind.rawValue) }
-        let node = EnemyNode(enemy: enemy, field: field, armored: (stats?.armor ?? 0) > 0, boss: stats?.boss != nil)
+        let node = EnemyNode(enemy: enemy, field: field, armored: (stats?.armor ?? 0) > 0, boss: stats?.boss != nil,
+                             flying: stats?.isFlying ?? false)
         node.lane = FxMath.lane(forID: enemy.id) * FxStyle.laneWidth(enemy.kind)
         enemyLayer.addChild(node)
         enemyNodes[enemy.id] = node

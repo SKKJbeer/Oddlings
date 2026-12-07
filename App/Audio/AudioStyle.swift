@@ -56,6 +56,8 @@ enum AudioStyle {
     /// Weltkarte (W-1): Der Flug klingt nach Weite, das Aufreißen nach Fels.
     static let flightSemitones: Float = -9
     static let revealSemitones: Float = -7
+    /// Flügelschlag des Schattenfliegers: hell und kurz, über dem Getümmel am Boden.
+    static let flyerSemitones: Float = 6
 
     /// Tonhöhenstufe je Kettenglied des Blitzes („Knistern, je Sprung höher").
     static let boltStepSemitones: Float = 1

@@ -14,7 +14,7 @@ final class SoundMapTests: XCTestCase {
             .wallRaised, .wallFell, .user(.selectCell), .user(.callWave), .user(.cannotAfford),
             .bankPaid, .earlyCallBonus, .upgraded, .armored,
             .bossArrived, .bossShield, .bossSummon, .bossShieldDown, .healed, .split,
-            .regionEntered, .regionLocked, .regionRevealed,
+            .regionEntered, .regionLocked, .regionRevealed, .flyerArrived,
         ]
         for moment in moments { XCTAssertFalse(cues(moment).isEmpty, "\(moment) klingt") }
         // Das Ende trägt die Musik, nicht ein Klang.
@@ -45,6 +45,12 @@ final class SoundMapTests: XCTestCase {
         XCTAssertEqual(cues(.regionRevealed).first, .wallDown)
         XCTAssertLessThan(AudioStyle.flightSemitones, 0)
         XCTAssertLessThan(AudioStyle.revealSemitones, 0)
+    }
+
+    /// R2-A: Der Flieger leiht sich den Sporenpuls, hoch gestimmt wie ein Flügelschlag.
+    func testFlyerSoundsLikeAWingbeat() {
+        XCTAssertEqual(cues(.flyerArrived), [.sporePuff])
+        XCTAssertGreaterThan(AudioStyle.flyerSemitones, 0)
     }
 
     func testEachTowerHasItsOwnVoice() {

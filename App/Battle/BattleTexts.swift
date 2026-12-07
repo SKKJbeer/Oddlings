@@ -178,6 +178,7 @@ enum BattleTexts {
         case .witch: count == 1 ? "1 Moorhexe" : "\(count) Moorhexen"
         case .puffball: count == 1 ? "1 Pilzbalg" : "\(count) Pilzbälge"
         case .sporeling: count == 1 ? "1 Sporling" : "\(count) Sporlinge"
+        case .shadowFlyer: count == 1 ? "1 Schattenflieger" : "\(count) Schattenflieger"
         }
     }
 

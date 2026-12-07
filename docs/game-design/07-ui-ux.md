@@ -75,7 +75,7 @@ den Ausgang schaut, sieht dort, was ein Durchbruch kostet.
 
 ## 3 Schirme und Abläufe
 
-Umgesetzte Schirmfolge (`AppFlow`, Stand 0.68.1):
+Umgesetzte Schirmfolge (`AppFlow`, Stand 0.69.1):
 
 ```
 Erststart ──Spielen──▶ Heldenwahl ──▶ Mission 1 ──erster Sieg──▶ Mission 2

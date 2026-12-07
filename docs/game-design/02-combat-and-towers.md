@@ -228,6 +228,17 @@ Alle drei sind seit 0.43.0 eigene 3D-Figuren in drei Blickrichtungen; der Sporli
 deutlich kleiner als der Balg (0,65 gegen 0,8 Felder), damit man drei aus einem als
 „wenig, aber viele“ liest.
 
+### Schattenflieger, wie gebaut (R2-A, 0.69.0)
+
+Die Rolle Flieger aus dem [Region-2-Konzept](../konzepte/region-2-und-weltkarte.md), Regeln
+D-360 bis D-366 ([Konzept](../konzepte/r2-a-schattenflieger.md)). Der **Schattenflieger** zieht
+auf einer eigenen Fluglinie zur Festung, die kürzer sein darf als der Weg. Ihn treffen nur Türme
+mit `hitsAir`; in Region 2 sind das Wach- und Blitzturm, der Sporenturm nie. Sporen, Steinregen,
+Mondmal, die Mauer des Bollwerks und die Furt wirken nicht auf ihn, die Moorhexe heilt ihn. Der
+Kettenblitz springt zwischen Boden und Luft, also lohnt ein Blitzturm, wo Weg und Fluglinie sich
+nahe kommen. Unter der Fluglinie darf man bauen. Antworten: Wachtürme an der Fluglinie, Blitz an
+der Kreuzung, im Finale Falkenhorst.
+
 ## Gelände mit Regel (A-6, 0.57.0; in Missionen ab A-7, 0.58.0) [ENTSCHIEDEN: D-230, Karte S39]
 
 Zwei Geländearten, beide nur als Vorteil, nie als Strafe (Säule 2: Kombination statt Zahl):
