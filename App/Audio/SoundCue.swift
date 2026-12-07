@@ -25,6 +25,8 @@ enum SoundMoment: Equatable, Sendable {
     case healed, split
     /// Weltkarte (W-1, D-358): Flug hinein, gesperrte Region, Wolken reißen auf.
     case regionEntered, regionLocked, regionRevealed
+    /// Ein Schattenflieger taucht auf (R2-A, D-366): Flügelschlag, damit man nach oben sieht.
+    case flyerArrived
     case user(UserAction)
 }
 

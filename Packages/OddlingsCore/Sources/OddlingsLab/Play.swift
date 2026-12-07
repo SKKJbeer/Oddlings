@@ -52,9 +52,11 @@ public struct BotRun: Sendable {
     /// Je Weg, ob am Ende ein Turm ihn in Reichweite hat (A-9). Ein Weg, den in keinem
     /// Sieg ein Turm sieht, verlangt keine Verteidigung und ist damit kein Weg.
     public func routeCover(with sim: Simulation) -> [Bool] {
-        sim.map.routes.map { route in
+        sim.map.routes.enumerated().map { index, route in
             state.towers.contains { tower in
                 guard tower.kind != .bank, let stats = sim.stats(of: tower) else { return false }
+                // Eine Fluglinie sieht nur ein Turm, der Flieger trifft (D-362).
+                if sim.map.isAirRoute(index), stats.hitsAir != true { return false }
                 return route.coverage(around: tower.cell.center, radius: stats.range) > 0
             }
         }

@@ -213,6 +213,11 @@
       "anker": 0.1,
       "alpha": true
     },
+    "enemy_shadowFlyer": {
+      "seiteZellen": 1.0,
+      "anker": 0.1,
+      "alpha": true
+    },
     "enemy_sporeling_walk": {
       "folge": 8,
       "seiteZellen": 0.6,

@@ -11,7 +11,33 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - Ein Eintrag, der nichts an der App ändert (nur Dokumente), hebt die Version
   nicht und löst keinen Bau aus. Dort steht „Dokumente, kein Bau“ (D-023).
 
-## 0.68.0 – 06.12.2026 (W-1: Weltkarte)
+## 0.69.0 – 07.12.2026 (R2-A: Schattenflieger)
+
+### Neu
+- **Schattenflieger**, der erste Gegner, der nicht auf dem Weg läuft: ein Fledermaus-Kobold mit
+  Laterne, der eine eigene Fluglinie zur Festung nimmt. Er schwebt 0,9 Felder über seinem Schatten
+  und über allen Läufern, ein heller Flügelschlag kündigt ihn an. Eingesetzt wird er ab Mission 2-2
+  (R2-B); Region 1 bleibt unverändert.
+- **Luftabwehr**: Nur Türme mit `hitsAir` treffen Flieger (Wach- und Blitzturm in Region 2), Aufwertung
+  und Spezialisierung erben es. Sporen, Steinregen, Mondmal, Mauer und Furt wirken nicht auf Flieger,
+  der Heiler heilt sie. Der Kettenblitz springt zwischen Boden und Luft (D-360 bis D-366,
+  [Konzept](docs/konzepte/r2-a-schattenflieger.md)).
+
+### Technik
+- Kern: `map.airPaths` (gezählt hinter den Bodenwegen), `EnemyConfig.flying`, `TowerConfig.hitsAir`,
+  `MissionMap.groundRouteCount`, eine Stelle `Simulation.canHit`. Prüfung beim Laden: `flyerOnGround`,
+  `walkerInAir`, `noAirDefense`, `flyerCannotSplitOrLead`. Bot und Labor zählen Fluglinien nur für Türme,
+  die sie treffen (D-365).
+- App: `EnemyNode.lift` und `aimPoint`, Schatten blass am Boden, kein Staub; Klang `flyerArrived` aus
+  dem Sporenpuls, höher gestimmt (D-082).
+
+### Tests
+- Kern `FlyerTests` (13, davon eine Laborprobe: sechs Sporentürme verlieren, sechs Wachtürme gewinnen),
+  alle Prüfregeln einmal rot gesehen; die übrigen 467 Kerntests unverändert grün.
+- App `FlyerAppTests` (4), `SoundMapTests` (+1): 329 App-Unit-Tests. E2E folgt mit der ersten Mission,
+  die Flieger schickt (R2-B).
+
+## 0.68.0 – 06.12.2026 (W-1: Weltkarte) · Bau 96 VALID
 
 ### Neu
 - **Weltkarte**: „Spielen“ führt auf eine große gemalte Welt mit fünf Regionen (Flüsterwald,

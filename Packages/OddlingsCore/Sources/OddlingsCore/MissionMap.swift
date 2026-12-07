@@ -34,8 +34,11 @@ public struct MissionMap: Equatable, Sendable {
     public let height: Int
     /// Weg 0. Bei Missionen mit einem Weg der einzige (A-9).
     public let path: PathGeometry
-    /// Alle Wege, Weg 0 zuerst (A-9). Alle enden an derselben Festung.
+    /// Alle Wege, Weg 0 zuerst (A-9), danach die Fluglinien (D-360). Alle enden an
+    /// derselben Festung.
     public let routes: [PathGeometry]
+    /// So viele der `routes` sind Bodenwege; dahinter folgen die Fluglinien.
+    public let groundRouteCount: Int
     /// Anteil der Gegner je Weg in der Mission, Summe 1; gewichtet die Abdeckung
     /// beim Wählen einer Bauzelle. Bei einem Weg genau [1].
     public let routeWeights: [Double]
@@ -57,6 +60,7 @@ public struct MissionMap: Equatable, Sendable {
         height = config.height
         let routes = config.allPaths.map { PathGeometry(points: $0) }
         self.routes = routes
+        groundRouteCount = config.groundPaths.count
         path = routes[0]
         let total = routeWeights?.reduce(0, +) ?? 0
         if let routeWeights, routeWeights.count == routes.count, total > 0 {
@@ -80,7 +84,8 @@ public struct MissionMap: Equatable, Sendable {
         for y in 0..<config.height {
             for x in 0..<config.width {
                 let cell = Cell(x: x, y: y)
-                let far = routes.allSatisfy { $0.distance(from: cell.center) >= config.minDistanceFromPath }
+                // Nur Bodenwege sperren (D-360): unter der Fluglinie zu bauen ist die Antwort.
+                let far = routes[..<groundRouteCount].allSatisfy { $0.distance(from: cell.center) >= config.minDistanceFromPath }
                 let ok = far && (config.zones == nil || index[y * config.width + x] >= 0)
                 distance.append(far)
                 flags.append(ok)
@@ -136,10 +141,13 @@ public struct MissionMap: Equatable, Sendable {
     /// bei Gleichstand die erste Zelle in Kartenreihenfolge. Eine Stelle für
     /// den Mitspieler und die Hand des Einstiegs (P2-8), damit beide dieselbe
     /// Zelle meinen.
-    public func bestCell(radius: Double, excluding occupied: [Cell], least: Bool = false) -> Cell? {
+    /// `hitsAir`: zählt die Fluglinien mit (D-365); ein Turm, der Flieger nicht
+    /// trifft, deckt sie nicht ab.
+    public func bestCell(radius: Double, excluding occupied: [Cell], least: Bool = false,
+                         hitsAir: Bool = true) -> Cell? {
         var best: Cell?, bestValue = -Double.infinity
         for cell in buildableCells where !occupied.contains(cell) {
-            let cover = coverage(around: cell.center, radius: radius)
+            let cover = coverage(around: cell.center, radius: radius, includesAir: hitsAir)
             let value = least ? -cover : cover
             if value > bestValue {
                 best = cell
@@ -152,29 +160,33 @@ public struct MissionMap: Equatable, Sendable {
     /// Weg eines Gegners; nil heißt Weg 0. Die Wegnummer prüft das Laden.
     public func route(_ index: Int?) -> PathGeometry { routes[index ?? 0] }
 
+    /// Ist der Weg eine Fluglinie (D-360)?
+    public func isAirRoute(_ index: Int?) -> Bool { (index ?? 0) >= groundRouteCount }
+
     /// Ort eines Gegners auf seinem Weg.
     public func position(of enemy: Enemy) -> Point { route(enemy.route).position(at: enemy.distance) }
 
     /// Abgedeckte Weglänge, über alle Wege nach dem Anteil ihrer Gegner gewichtet.
     /// Bei einem Weg ist das Gewicht genau 1 und das Ergebnis bitgleich zu vorher.
-    public func coverage(around center: Point, radius: Double) -> Double {
+    /// Ohne Fluglinien ist das Ergebnis bitgleich zu vorher (D-365).
+    public func coverage(around center: Point, radius: Double, includesAir: Bool = true) -> Double {
         var total = 0.0
-        for (index, route) in routes.enumerated() {
+        for (index, route) in routes.enumerated() where includesAir || index < groundRouteCount {
             total += routeWeights[index] * route.coverage(around: center, radius: radius)
         }
         return total
     }
 
-    /// Kürzester Abstand eines Punkts zu irgendeinem Weg.
+    /// Kürzester Abstand eines Punkts zu irgendeinem Bodenweg.
     public func distanceToPaths(from point: Point) -> Double {
-        routes.map { $0.distance(from: point) }.min() ?? .infinity
+        routes[..<groundRouteCount].map { $0.distance(from: point) }.min() ?? .infinity
     }
 
-    /// Nächster Wegpunkt auf irgendeinem Weg (D-246); bei gleichem Abstand gewinnt
-    /// der Weg mit der kleineren Nummer.
+    /// Nächster Wegpunkt auf irgendeinem Bodenweg (D-246); bei gleichem Abstand gewinnt
+    /// der Weg mit der kleineren Nummer. Fluglinien nicht: Die Fähigkeit schlägt am Boden ein (D-363).
     public func nearestOnPaths(to point: Point) -> (point: Point, route: Int, distance: Double) {
         var best = routes[0].nearest(to: point), bestRoute = 0
-        for index in routes.indices.dropFirst() {
+        for index in 1..<groundRouteCount {
             let candidate = routes[index].nearest(to: point)
             if candidate.point.distance(to: point) < best.point.distance(to: point) {
                 best = candidate

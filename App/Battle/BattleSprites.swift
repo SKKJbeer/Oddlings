@@ -362,6 +362,11 @@ final class EnemyNode: SKNode {
     private(set) var armorBadge: SKSpriteNode?
     var isArmored: Bool { armorBadge != nil }
     private let shadow = SKSpriteNode()
+    /// Flughöhe über dem eigenen Schatten in Punkten (D-366); 0 bei Läufern.
+    /// Figur, Leiste und Effekte stehen so hoch, der Schatten bleibt am Boden.
+    let lift: CGFloat
+    /// Wohin Schützen und Geschosse zielen: auf die Figur, nicht auf den Schatten.
+    var aimPoint: CGPoint { CGPoint(x: position.x, y: position.y + lift) }
     /// Sporenschimmer am Boden, solange verlangsamt (P2-8): Der Farbton allein
     /// ging im Getümmel unter.
     private let slowAura = SKSpriteNode()
@@ -377,8 +382,9 @@ final class EnemyNode: SKNode {
     private let healthWidth: CGFloat
     private var shownFraction: Double = 1
 
-    init(enemy: Enemy, field: CGFloat, armored: Bool = false, boss: Bool = false) {
+    init(enemy: Enemy, field: CGFloat, armored: Bool = false, boss: Bool = false, flying: Bool = false) {
         enemyID = enemy.id
+        lift = flying ? BattleStyle.flyAltitude * field : 0
         kind = enemy.kind
         isBoss = boss
         body = BattleSprites.enemyBody(enemy.kind, field: field)
@@ -407,8 +413,10 @@ final class EnemyNode: SKNode {
         shadow.texture = FxTextures.texture(.glow)
         shadow.color = .black
         shadow.colorBlendFactor = 1
-        shadow.alpha = FxStyle.shadowAlpha
-        shadow.size = CGSize(width: height * 0.95, height: height * 0.32)
+        // Der Schatten eines Fliegers ist kleiner und blasser: Er zeigt, wo die Figur über dem Boden steht.
+        shadow.alpha = flying ? FxStyle.flyShadowAlpha : FxStyle.shadowAlpha
+        let shadowWidth = flying ? FxStyle.flyShadowWidth : 0.95
+        shadow.size = CGSize(width: height * shadowWidth, height: height * shadowWidth / 3)
         // Tiefen je Teil (L-1, D-307): Alle Schatten liegen unter allen Figuren,
         // alle Leisten darüber. So folgen in der Zeichenreihe gleiche Bilder
         // aufeinander, und SpriteKit zeichnet sie in einem Aufruf statt je Gegner.
@@ -442,7 +450,7 @@ final class EnemyNode: SKNode {
         shieldDome.colorBlendFactor = 1
         shieldDome.blendMode = .add
         shieldDome.size = CGSize(width: height * FxStyle.shieldWidth, height: height * FxStyle.shieldWidth)
-        shieldDome.position = CGPoint(x: 0, y: height * 0.5)
+        shieldDome.position = CGPoint(x: 0, y: lift + height * 0.5)
         shieldDome.isHidden = true
         shieldDome.name = "boss.shield"
         addChild(shieldDome)
@@ -450,7 +458,7 @@ final class EnemyNode: SKNode {
         let barHeight = BattleStyle.healthHeight * field
         health.color = BattleStyle.healthBack
         health.size = CGSize(width: healthWidth + 2, height: barHeight + 2)
-        health.position = CGPoint(x: 0, y: height * 1.15)
+        health.position = CGPoint(x: 0, y: lift + height * 1.15)
         for (bar, color) in [(healthLag, FxStyle.healthLag), (healthFill, BattleStyle.healthFill)] {
             bar.color = color
             bar.anchorPoint = CGPoint(x: 0, y: 0.5)
@@ -467,7 +475,7 @@ final class EnemyNode: SKNode {
         if armored {
             let badge = SKSpriteNode(texture: BattleSprites.armorBadgeTexture(size: field * BattleStyle.armorBadgeSize))
             badge.zPosition = FxStyle.enemyBarZ
-            badge.position = CGPoint(x: -healthWidth / 2 - field * BattleStyle.armorBadgeSize * 0.7, y: height * 1.15)
+            badge.position = CGPoint(x: -healthWidth / 2 - field * BattleStyle.armorBadgeSize * 0.7, y: lift + height * 1.15)
             badge.name = "armor.badge"
             addChild(badge)
             armorBadge = badge
@@ -502,7 +510,7 @@ final class EnemyNode: SKNode {
     /// `bank` ist die Neigung in die Kurve auf dem Bildschirm (A-1); sie hängt
     /// nicht an der Blickrichtung, die Kurve dreht für beide Seiten gleich.
     func apply(_ pose: Pose, field: CGFloat, bank: Double = 0) {
-        motion.position = CGPoint(x: 0, y: CGFloat(pose.lift) * field)
+        motion.position = CGPoint(x: 0, y: CGFloat(pose.lift) * field + lift)
         motion.xScale = CGFloat(pose.scaleX) * facing
         motion.yScale = CGFloat(pose.scaleY)
         motion.zRotation = CGFloat(pose.tilt) * facing + CGFloat(bank)

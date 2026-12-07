@@ -257,6 +257,11 @@ Ergebnis oder „Zurück“ ──▶ AppFlow verwirft die gesicherte Mission
   `summon` und `lowerShield` hängen an `bossShieldRaised`, `bossSummoned` und
   `bossShieldDropped`; `EnemyNode.guardFrame` hält die Schildhaltung, bis der
   Schild fällt.
+- **Flieger (R2-A, D-366):** Die Node eines Fliegers steht wie jede andere auf dem
+  Punkt der Regel (auf der Fluglinie), nur `EnemyNode.lift` hebt Figur, Lebensleiste und
+  Schild um `BattleStyle.flyAltitude`; der Schatten bleibt am Boden. Effekte rechnen mit
+  `position + lift`, Schützen zielen auf `aimPoint`. Flieger liegen eine Tiefe über allen
+  Läufern derselben Ebene.
 
 ### Testschalter
 

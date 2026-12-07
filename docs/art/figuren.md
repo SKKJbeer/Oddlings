@@ -73,6 +73,18 @@ man einfarbig erkennt), Farben, Bewegung in der Szene und was das Bild
   er steht; ruft mit erhobenem Stab. 3D-Figur, 2,3 Felder (D-100, D-101).
 - **Nicht:** Totenköpfe, Blut, Feuer, Blau.
 
+### Schattenflieger `enemy_shadowFlyer` (Flieger, Region 2, R2-A, D-366)
+- **Rolle:** fliegt eine eigene Linie über die Karte; nur Türme mit `hitsAir` treffen ihn.
+- **Persönlichkeit:** neugierig, diebisch, ein Fledermaus-Kobold, der nachts Laternen stiehlt.
+- **Silhouette:** breite ledrige Flügel (die Spannweite ist die Figur, nicht die Höhe), kleiner
+  Rumpf, spitze Ohren, eine kleine Laterne in der Kralle.
+- **Farben:** Violett-Schwarz, warmer gelber Laternenpunkt, damit er über Schnee und Fels sofort
+  liest.
+- **Bewegung:** setzt nie auf; langer Flügelschlag als Heben und Wiegen, Schatten blass und klein
+  am Boden unter ihm (Flughöhe 0,9 Felder).
+- **Darf nicht:** am Boden stehen, Füße zeigen, wie der Frostwyrm aussehen (der ist ein Drache).
+- **Bild:** bis zur 3D-Figur gemaltes Standbild (FLUX, wie der Sporling in 0.42.0).
+
 ## Festung `fortress`
 - Seit 0.11.1 eine Zwergenfeste mit zwei Ecktürmen, Fackeln und Bannern, im Stil
   der Türme ([Grafik 05](../konzepte/grafik-05-kampfplatz.md)); vorher ein Torhaus
