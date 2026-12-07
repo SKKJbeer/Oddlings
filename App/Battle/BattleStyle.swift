@@ -59,6 +59,7 @@ enum BattleStyle {
         case .witch: SKColor(red: 0.40, green: 0.30, blue: 0.60, alpha: 1)
         case .puffball: SKColor(red: 0.75, green: 0.60, blue: 0.40, alpha: 1)
         case .sporeling: SKColor(red: 0.95, green: 0.82, blue: 0.40, alpha: 1)
+        case .shadowFlyer: SKColor(red: 0.24, green: 0.22, blue: 0.42, alpha: 1)
         }
     }
 
@@ -97,6 +98,10 @@ enum BattleStyle {
     /// Festung unter dem Boden.
     static let groundZ: CGFloat = -1
     static let fortressZ: CGFloat = 1
+    /// Flughöhe eines Fliegers über seinem Schatten, in Feldern (D-366): hoch genug,
+    /// dass er über einem Wachturm liest, niedrig genug, dass Schatten und Figur
+    /// als eins erkannt werden.
+    static let flyAltitude: CGFloat = 0.9
     static func enemyHeight(_ kind: EnemyKind) -> CGFloat {
         switch kind {
         case .raider: 0.9
@@ -110,6 +115,8 @@ enum BattleStyle {
         case .puffball: 1.03
         // Klein, damit man drei aus einem Balg sofort als „wenig, aber viele“ liest.
         case .sporeling: 0.6
+        // Spannweite statt Höhe: Der Schattenflieger liest sich über die Flügel (D-366).
+        case .shadowFlyer: 1.0
         }
     }
 

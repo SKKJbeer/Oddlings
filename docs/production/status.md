@@ -5,13 +5,14 @@ ergänzt, D-067). Reihenfolge, Pakete und alles, was auf dich wartet, stehen in 
 [Roadmap](roadmap.md); Einzelheiten im [Backlog](backlog.md), offene Fragen im
 [Register](offene-fragen.md).
 
-**Stand: 06.12.2026** · Ausgeliefert: Version 0.68.0 (Bau folgt): die **Weltkarte**. „Spielen“ führt auf eine große gemalte Welt mit fünf Regionen. Ein Tipp auf den Flüsterwald fliegt durch die Wolken hinein und landet ohne Schnitt auf der Regionskarte; „Welt“ fliegt wieder hinaus. Gesperrte Regionen liegen unter Wolken und sagen in einem Satz, was sie öffnet. Nach dem Sieg über den Moorkönig reißen die Wolken über dem Eisengipfel einmal auf, dort steht bis R2-A „bald“ ([Konzept](../konzepte/w-1-weltkarte.md), D-355 bis D-359).
-Davor 0.67.0: flüssig spielen (Bilder vorladen, Musik vorbereiten, Schalter „Bildrate“), Bau 95 VALID. 0.66.0: Nebenmissionen N1 „Zwei Türme“ und N2 „Leere Kasse“ mit Banner (Bau 94 VALID).
+**Stand: 07.12.2026** · Ausgeliefert: Version 0.69.0 (Bau folgt): der **Schattenflieger**, der erste Gegner, der nicht auf dem Weg läuft. Er nimmt eine eigene Fluglinie zur Festung und schwebt über seinem Schatten. Ihn treffen nur Türme mit Luftabwehr (in Region 2 Wach- und Blitzturm), Sporen, Steinregen, Mauer und Furt nicht. Der Kettenblitz springt zwischen Boden und Luft. Er erscheint ab Mission 2-2; Region 1 bleibt, wie sie ist ([Konzept](../konzepte/r2-a-schattenflieger.md), D-360 bis D-366).
+Davor 0.68.0: die **Weltkarte** mit Wolkenflug in die Regionskarte und Aufreißen des Eisengipfels nach dem Moorkönig, Bau 96 VALID. 0.67.0: flüssig spielen, Bau 95 VALID.
 
 ## Als Nächstes geplant
 
-Region 2 „Eisengipfel“ in Paketen R2-A bis R2-F (0.69.0 bis 0.74.0, [Konzept](../konzepte/region-2-und-weltkarte.md)):
-zuerst R2-A mit Regionskarte und den ersten Missionen, danach Schildträger, Frostwyrm als fliegender Boss.
+R2-B (0.70.0): Regionskarte Eisengipfel, Serpentine, Klippe und Schneewehe, Missionen 2-1 bis 2-3 mit
+Kampfplätzen; dort kommt der Schattenflieger zum ersten Mal. Danach Schildträger (R2-C), Gabelung
+(R2-D) und der Frostwyrm als fliegender Boss (R2-E). [Konzept](../konzepte/region-2-und-weltkarte.md)
 
 ## Wartet auf dich
 

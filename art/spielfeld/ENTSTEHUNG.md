@@ -90,6 +90,24 @@ Standbilder im Atlas; seit 0.43.0 sind sie die Vorlagen der 3D-Figuren
   dem Hut. Gleiche Kappe wie der Pilzbalg, damit man sieht, woher er kommt.
 
 
+## Schattenflieger, gemaltes Standbild (0.69.0, R2-A)
+
+Für die Gegnerrolle Flieger aus Region 2 (D-366, [Konzept](../../docs/konzepte/r2-a-schattenflieger.md),
+Blatt in [figuren.md](../../docs/art/figuren.md)). Wie Pilzbalg und Sporling in 0.42.0 zuerst als
+gemaltes Standbild; die 3D-Figur mit Flügelschlag folgt, sobald TRELLIS frei ist.
+FLUX.1-schnell Q4_0 (Apache 2.0), euler, 4 Schritte, cfg 1,0, 512 × 512, freigestellt mit
+`freistellen.py` (isnet-general-use, Kontur Standard), in den Atlas mit `atlas.py … 1.0 0.1`.
+
+- Schattenflieger `enemy_shadowFlyer` (`enemy_shadowFlyer-rohbild.png`, `enemy_shadowFlyer-frei.png`): Seed 23.
+  Prompt: "a small mischievous bat goblin flying with wide spread leathery wings, dark violet and
+  black fur, big pointed ears, two glowing amber eyes, holding a tiny glowing brass lantern in one
+  claw, legs tucked under the body, stylized 3D cartoon character render, hand-painted textures,
+  chunky proportions, vibrant saturated colors, soft even studio light, highly detailed, no
+  outlines, full body, wings fully spread, three-quarter view, centered, on a plain flat light grey
+  background, no ground, no shadow, no text, no letters". Seed 21 verworfen: Flügelspitzen am
+  Bildrand abgeschnitten. Seed 22 verworfen: zwei Laternen, kurze Flügel, die Silhouette liest
+  sich nicht als Flieger.
+
 ## Grafik 11: Torburg (24.11.2026, 0.47.0; Sockel und Kontakt bis 0.47.0)
 
 Konzept: [Grafik 11](../../docs/konzepte/grafik-11-kampfplatz-in-der-welt.md), D-190, D-191,

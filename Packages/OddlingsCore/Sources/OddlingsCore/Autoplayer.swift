@@ -70,7 +70,9 @@ public struct Autoplayer: Sendable {
             // Eine Bank braucht keinen Weg in Reichweite: Sie kommt dorthin, wo
             // kein Kampfturm hinwill.
             let range = sim.config.towers[kind]?.range ?? 0
-            guard let cell = bestCell(range: range, occupied: occupied, sim: sim, least: kind == .bank) else { break }
+            let hitsAir = sim.config.towers[kind]?.hitsAir ?? false
+            guard let cell = bestCell(range: range, occupied: occupied, sim: sim, least: kind == .bank,
+                                      hitsAir: hitsAir) else { break }
             order.removeFirst()
             gold -= cost
             occupied.append(cell)
@@ -87,7 +89,8 @@ public struct Autoplayer: Sendable {
     }
 
     /// `least` sucht die Zelle, die am wenigsten Weg abdeckt (für die Bank).
-    private func bestCell(range: Double, occupied: [Cell], sim: Simulation, least: Bool = false) -> Cell? {
-        sim.map.bestCell(radius: least ? Self.bankProbe : range, excluding: occupied, least: least)
+    private func bestCell(range: Double, occupied: [Cell], sim: Simulation, least: Bool = false,
+                          hitsAir: Bool = false) -> Cell? {
+        sim.map.bestCell(radius: least ? Self.bankProbe : range, excluding: occupied, least: least, hitsAir: hitsAir)
     }
 }

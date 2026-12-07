@@ -232,3 +232,10 @@ Eine Nummer doppelt bricht den CI-Schritt `regeln` (`scripts/links-pruefen.py`).
 | D-357 | 06.12.2026 | **Weltbild** = gemalter Entwurf welt-7 auf 2732×1708, Regionskarte am Rechteck eingesetzt; `art-check` misst die Lage | gilt | [W-1](../konzepte/w-1-weltkarte.md), [Entstehung](../../art/karten/welt/ENTSTEHUNG.md), D-353 |
 | D-358 | 06.12.2026 | **Klänge der Weltkarte** aus vorhandenen CC0-Klängen, tiefer gestimmt | gilt | [W-1](../konzepte/w-1-weltkarte.md), D-082 |
 | D-359 | 06.12.2026 | **Fahrt mit SwiftUI `TimelineView`** statt SpriteKit-Szene; „Bewegung reduzieren“ als Überblendung von 0,35 s | gilt | [W-1](../konzepte/w-1-weltkarte.md) |
+| D-360 | 07.12.2026 | **Fluglinien** in `map.airPaths`, gezählt hinter den Bodenwegen; sie enden an der Festung, sperren aber keinen Bauplatz | gilt | [R2-A](../konzepte/r2-a-schattenflieger.md), D-245 |
+| D-361 | 07.12.2026 | **Flieger** (`flying`) nur auf Fluglinien, Bodengegner nur auf Wegen; Flieger zerfallen nicht, rufen nicht, sind kein Boss | gilt | [R2-A](../konzepte/r2-a-schattenflieger.md), D-176 |
+| D-362 | 07.12.2026 | **Treffbarkeit**: nur Türme mit `hitsAir` treffen Flieger, Aufwertung und Spezialisierung erben es; eine Mission mit Fliegern braucht einen solchen Turm | gilt | [R2-A](../konzepte/r2-a-schattenflieger.md), Region-2-Konzept 2.3 |
+| D-363 | 07.12.2026 | **Sporen, Steinregen, Mondmal, Mauer und Furt** wirken nicht auf Flieger; der Heiler heilt sie | gilt | [R2-A](../konzepte/r2-a-schattenflieger.md), D-232 |
+| D-364 | 07.12.2026 | **Kettenblitz** springt zwischen Boden und Luft, wenn der Turm Flieger trifft | gilt | [R2-A](../konzepte/r2-a-schattenflieger.md), D-084 |
+| D-365 | 07.12.2026 | **Abdeckung** zählt Fluglinien nur für Türme mit `hitsAir` (Bot, Labor) | gilt | [R2-A](../konzepte/r2-a-schattenflieger.md), D-073 |
+| D-366 | 07.12.2026 | **Darstellung**: Flieger 0,9 Felder über dem eigenen Schatten, über allen Läufern; Effekte und Schützen zielen auf die Figur; gemaltes Standbild bis zur 3D-Figur | gilt | [R2-A](../konzepte/r2-a-schattenflieger.md), D-307 |

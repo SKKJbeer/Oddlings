@@ -357,7 +357,7 @@ final class FxDirector {
         guard start - enemy.lastArmorSpark >= FxStyle.armorSparkGap else { return false }
         enemy.lastArmorSpark = start
         stats.armorSparks += 1
-        let at = CGPoint(x: enemy.position.x, y: enemy.position.y + enemy.height * 0.6)
+        let at = CGPoint(x: enemy.position.x, y: enemy.position.y + enemy.lift + enemy.height * 0.6)
         if start > time {
             after(start - time) { [weak self] in self?.sparks(at: at, count: 4, color: FxStyle.armorSpark, speed: 2.2, size: 0.18) }
         } else {
@@ -370,7 +370,7 @@ final class FxDirector {
     /// Gerufenen erscheinen mit ihrem eigenen Auftritt (`spawn`).
     func summon(_ boss: EnemyNode) {
         stats.summons += 1
-        let at = CGPoint(x: boss.position.x, y: boss.position.y + boss.height * 0.3)
+        let at = CGPoint(x: boss.position.x, y: boss.position.y + boss.lift + boss.height * 0.3)
         sparks(at: at, count: FxStyle.summonSparks, color: FxStyle.summonColor, speed: 1.6, size: 0.3)
         // Mit Bildfolge hebt er den Stab und stößt ihn auf; die Folge endet in
         // der Schildhaltung, `release` kehrt dorthin zurück.
@@ -418,7 +418,7 @@ final class FxDirector {
         ring(at: healer.position, radius: radius, color: FxStyle.healColor, duration: FxStyle.healRingLife,
              flatten: 0.45, additive: true)
         for patient in patients {
-            sparks(at: CGPoint(x: patient.position.x, y: patient.position.y + patient.height * 0.6),
+            sparks(at: CGPoint(x: patient.position.x, y: patient.position.y + patient.lift + patient.height * 0.6),
                    count: FxStyle.healSparks, color: FxStyle.healColor, speed: 0.6, size: 0.18)
         }
         return true
@@ -427,7 +427,7 @@ final class FxDirector {
     /// Beim ersten Heilen einer Mission ein kurzer Hinweis über der Hexe, wie bei der Panzerung.
     func healHint(_ healer: EnemyNode) {
         stats.healHints += 1
-        hint(at: CGPoint(x: healer.position.x, y: healer.position.y + healer.height * 1.6), text: BattleTexts.healHint)
+        hint(at: CGPoint(x: healer.position.x, y: healer.position.y + healer.lift + healer.height * 1.6), text: BattleTexts.healHint)
     }
 
     /// Der Pilzbalg platzt (D-176): Sporenwolke und Druckring am Todesort; die
@@ -443,7 +443,7 @@ final class FxDirector {
     /// Beim ersten gepanzerten Gegner einer Mission ein kurzer Hinweis über ihm.
     func armorHint(_ enemy: EnemyNode) {
         stats.armorHints += 1
-        hint(at: CGPoint(x: enemy.position.x, y: enemy.position.y + enemy.height * 1.6), text: BattleTexts.armorHint)
+        hint(at: CGPoint(x: enemy.position.x, y: enemy.position.y + enemy.lift + enemy.height * 1.6), text: BattleTexts.armorHint)
     }
 
     /// Tod: Treffer-Halt, Stauchen, Zerplatzen in Rauch, Splittern und Münzen;
@@ -495,7 +495,7 @@ final class FxDirector {
         animate(enemy, key: "fade", delay: delay, duration: life, end: .remove) { node, t in
             node.alpha = CGFloat(1 - Ease.quadIn(max(0, t - 0.5) * 2))
         }
-        let center = CGPoint(x: enemy.position.x, y: enemy.position.y + enemy.height * 0.45)
+        let center = CGPoint(x: enemy.position.x, y: enemy.position.y + enemy.lift + enemy.height * 0.45)
         let color = FxStyle.enemyColor(enemy.kind)
         after(delay + (falls ? FxStyle.deathFramesLife * 0.8 : FxStyle.deathLife * 0.55)) { [weak self] in
             guard let self else { return }
@@ -740,7 +740,7 @@ final class FxDirector {
             let length = FxStyle.arrowLength * field
             sprite.size = CGSize(width: length, height: length / FxTextures.aspect(.arrow))
             sprite.zPosition = 2
-            let distance = Double(hypot(target.position.x - origin.x, target.position.y - origin.y) / max(field, 1))
+            let distance = Double(hypot(target.aimPoint.x - origin.x, target.aimPoint.y - origin.y) / max(field, 1))
             let life = min(FxStyle.arrowMaxLife, max(FxStyle.arrowMinLife, distance / FxStyle.arrowSpeed))
             arrivals[target.enemyID] = max(arrivals[target.enemyID] ?? 0, time + life)
             let start = vec(origin)
@@ -749,7 +749,7 @@ final class FxDirector {
             animate(sprite, duration: life, end: .recycle, onEnd: { [weak self] in
                 self?.sparks(at: landed, count: FxStyle.arrowHitSparks, color: FxStyle.arrowSpark, speed: 2.2, size: 0.32)
             }) { [weak target] node, t in
-                let goal = target.map { CGPoint(x: $0.position.x, y: $0.position.y + $0.height * 0.45) } ?? landed
+                let goal = target.map { CGPoint(x: $0.position.x, y: $0.position.y + $0.lift + $0.height * 0.45) } ?? landed
                 let (position, angle) = FxMath.arc(from: start, to: Vec(x: Double(goal.x), y: Double(goal.y)),
                                                    height: height, at: t)
                 node.position = CGPoint(x: position.x, y: position.y)
@@ -768,7 +768,7 @@ final class FxDirector {
         stats.bolts += 1
         flare(tower)
         var points = [vec(CGPoint(x: tower.position.x, y: tower.position.y + FxStyle.crystalHeight * field))]
-        points += targets.map { vec(CGPoint(x: $0.position.x, y: $0.position.y + $0.height * 0.45)) }
+        points += targets.map { vec(CGPoint(x: $0.position.x, y: $0.position.y + $0.lift + $0.height * 0.45)) }
         for index in 0..<(points.count - 1) {
             let delay = Double(index) * FxStyle.boltLinkDelay
             // Wie der Ton: verlangsamt im Moment des Schusses, nicht erst beim Einschlag.
@@ -1396,7 +1396,7 @@ final class FxDirector {
         }
         guard !clouds.isEmpty else { return 0 }
         return enemies.filter { enemy in
-            let body = CGPoint(x: enemy.position.x, y: enemy.position.y + enemy.height * 0.45)
+            let body = CGPoint(x: enemy.position.x, y: enemy.position.y + enemy.lift + enemy.height * 0.45)
             return clouds.contains { $0.frame.insetBy(dx: $0.frame.width * 0.15, dy: $0.frame.height * 0.15).contains(body) }
         }.count
     }

@@ -22,6 +22,7 @@ struct BalanceConfig: Codable {
                                              // zones: [BuildZone]? (Bauinseln, A-4, D-141)
                                              // fords: [CellRect]? (Furten auf dem Weg, A-6, D-231)
                                              // paths: [[[x,y]]]? (weitere Wege 1, 2 …, A-9, D-244)
+                                             // airPaths: [[[x,y]]]? (Fluglinien hinter den Wegen, R2-A, D-360)
     var towers: [TowerKind: TowerConfig]     // nur Kampftürme (TowerKind.combat)
     var bank: BankConfig?                    // Zwergenbank, nur wo die Mission sie anbietet (P2-5, D-083)
     var upgrades: [TowerKind: UpgradeConfig]? // Stufe 2 je Kampfturm, ab Mission 3 (P2-6, D-084)
@@ -83,6 +84,14 @@ struct SpawnGroup: Codable { var enemy: EnemyKind; var count: Int; var interval:
 // nicht gibt), pathUnused (weiterer Weg ohne Gruppe); Inseln halten Abstand zu jedem Weg,
 // eine Furt muss nur irgendeinen Weg berühren. Fehlt `paths`, ist alles wie bis 0.59 und
 // keine Prüfsumme ändert sich.
+
+// Flieger (R2-A, D-360 bis D-365): map.airPaths zählt hinter den Bodenwegen weiter
+// (map.groundPaths, dann Fluglinien = map.allPaths); MissionMap.groundRouteCount trennt sie.
+// Fluglinien enden an der Festung, sperren keinen Bauplatz und zählen nicht für Abstand,
+// Einrasten der Fähigkeit oder Mauer. EnemyConfig.flying: Bool? (nur auf Fluglinien),
+// TowerConfig.hitsAir: Bool? (trifft Flieger; Stufe 2 und 3 erben es). ConfigValidation:
+// flyerOnGround, walkerInAir, noAirDefense, flyerCannotSplitOrLead. Fehlen alle drei Felder,
+// ändert sich keine Prüfsumme.
 ```
 
 `[TowerKind: …]` in der **Konfiguration** ist unbedenklich, weil nur nachgeschlagen

@@ -154,7 +154,6 @@ public struct SpecializationConfig: Codable, Equatable, Sendable {
     public var keepsDamageOnSlowed: Bool?
     /// Schadensfaktor auf alles, was der Sporenpuls verlangsamt (Fäulnis, P3-2).
     public var vulnerableFactor: Double?
-
     public init(cost: Int, scale: [TowerStat: Double]? = nil, targets: Int? = nil, extraJumps: Int? = nil,
                 keepsDamageOnSlowed: Bool? = nil, vulnerableFactor: Double? = nil) {
         self.cost = cost
@@ -445,9 +444,12 @@ public struct MapConfig: Codable, Equatable, Sendable {
     /// derselben Festung. Fehlt das Feld, gibt es nur einen Weg wie bis 0.59 und die
     /// Prüfsummen bleiben unverändert.
     public var paths: [[Point]]?
+    /// Fluglinien (R2-A, D-360): zählen hinter den Bodenwegen weiter. Sie enden an der
+    /// Festung, sperren aber keinen Bauplatz. Fehlt das Feld, gibt es keine.
+    public var airPaths: [[Point]]?
 
     public init(width: Int, height: Int, minDistanceFromPath: Double, path: [Point], zones: [BuildZone]? = nil,
-                fords: [CellRect]? = nil, paths: [[Point]]? = nil) {
+                fords: [CellRect]? = nil, paths: [[Point]]? = nil, airPaths: [[Point]]? = nil) {
         self.width = width
         self.height = height
         self.minDistanceFromPath = minDistanceFromPath
@@ -455,10 +457,14 @@ public struct MapConfig: Codable, Equatable, Sendable {
         self.zones = zones
         self.fords = fords
         self.paths = paths
+        self.airPaths = airPaths
     }
 
-    /// Alle Wege in fester Reihenfolge, Weg 0 zuerst.
-    public var allPaths: [[Point]] { [path] + (paths ?? []) }
+    /// Bodenwege in fester Reihenfolge, Weg 0 zuerst.
+    public var groundPaths: [[Point]] { [path] + (paths ?? []) }
+
+    /// Alle Wege: erst die Bodenwege, dann die Fluglinien (D-360).
+    public var allPaths: [[Point]] { groundPaths + (airPaths ?? []) }
 }
 
 /// Wirkung des Geländes (A-6). Nur Faktoren; wo das Gelände liegt, sagt die Karte.
@@ -622,6 +628,8 @@ public enum EnemyKind: String, Codable, CaseIterable, CodingKeyRepresentable, Se
     /// Heiler und Teiler (D-143, A-6). Was sie können, steht in `EnemyConfig.heal`
     /// und `.split`; der Name im Code gibt Bild, Ton und Text einen festen Schlüssel.
     case witch, puffball, sporeling
+    /// Schattenflieger (R2-A, D-361): zieht auf einer Fluglinie, `EnemyConfig.flying`.
+    case shadowFlyer
 }
 
 /// Wen ein Turm mit Einzelziel zuerst nimmt (07, „Zielwahl“). Wählbar ab
@@ -673,12 +681,15 @@ public struct TowerConfig: Codable, Equatable, Sendable {
     /// Der Puls macht verlangsamte Gegner für die Dauer der Verlangsamung
     /// verwundbar (Fäulnis, P3-2).
     public var vulnerableFactor: Double?
+    /// Trifft Flieger (R2-A, D-362). Fehlt es, schießt der Turm an ihnen vorbei;
+    /// Aufwertung und Spezialisierung erben es.
+    public var hitsAir: Bool?
 
     public init(
         cost: Int, range: Double, damage: Double, attackInterval: Double, targeting: Targeting,
         chainJumps: Int? = nil, chainRadius: Double? = nil, chainFalloff: Double? = nil,
         slowFactor: Double? = nil, slowDuration: Double? = nil, targets: Int? = nil,
-        keepsDamageOnSlowed: Bool? = nil, vulnerableFactor: Double? = nil
+        keepsDamageOnSlowed: Bool? = nil, vulnerableFactor: Double? = nil, hitsAir: Bool? = nil
     ) {
         self.cost = cost
         self.range = range
@@ -693,6 +704,7 @@ public struct TowerConfig: Codable, Equatable, Sendable {
         self.targets = targets
         self.keepsDamageOnSlowed = keepsDamageOnSlowed
         self.vulnerableFactor = vulnerableFactor
+        self.hitsAir = hitsAir
     }
 }
 
@@ -721,11 +733,14 @@ public struct EnemyConfig: Codable, Equatable, Sendable {
     public var heal: HealConfig? = nil
     /// Zerfällt beim Tod in kleinere Gegner (Pilzbalg, D-176).
     public var split: SplitConfig? = nil
+    /// Fliegt auf einer Fluglinie (R2-A, D-361): nur Türme mit `hitsAir` treffen ihn,
+    /// Sporen, Fähigkeit, Mauer und Furt nicht (D-363). Fehlt es, läuft er am Boden.
+    public var flying: Bool? = nil
 
     public init(hp: Double, speed: Double, reward: Int, leakDamage: Int,
                 armor: Double? = nil, armorMinShare: Double? = nil,
                 slowScale: Double? = nil, boss: BossConfig? = nil,
-                heal: HealConfig? = nil, split: SplitConfig? = nil) {
+                heal: HealConfig? = nil, split: SplitConfig? = nil, flying: Bool? = nil) {
         self.hp = hp
         self.speed = speed
         self.reward = reward
@@ -736,7 +751,11 @@ public struct EnemyConfig: Codable, Equatable, Sendable {
         self.boss = boss
         self.heal = heal
         self.split = split
+        self.flying = flying
     }
+
+    /// Fliegt der Gegner (D-361)? Eine Stelle für Simulation, Prüfung und Bild.
+    public var isFlying: Bool { flying ?? false }
 }
 
 /// Heiler (D-175): alle `interval` Sekunden bekommt jeder andere lebende

@@ -76,6 +76,10 @@ public struct ConfigIssue: Hashable, Sendable, CustomStringConvertible {
         case tooFewTowers              // weniger als zwei Kampftürme: keine Mischung möglich (Säule 1)
         case rewardNeedsRule           // kein Kopfgeld ohne `emptyPurse`, Kopfgeld trotz `emptyPurse`
         case emptyPurseNeedsBank       // ohne Kopfgeld und ohne Bank gäbe es nach dem Start kein Gold
+        case flyerOnGround             // Flieger auf einem Bodenweg (D-361)
+        case walkerInAir               // Bodengegner auf einer Fluglinie (D-361)
+        case noAirDefense              // Flieger in der Mission, aber kein Turm mit hitsAir (D-362)
+        case flyerCannotSplitOrLead    // Flieger zerfällt, ist Boss oder entsteht aus einem Zerfall (D-361)
     }
 
     public init(field: String, rule: Rule) {
@@ -137,6 +141,10 @@ public struct ConfigIssue: Hashable, Sendable, CustomStringConvertible {
         case .unknownPath: "\(field) nennt einen Weg, den map.paths nicht hat"
         case .pathNotFinite: "\(field) hat einen Punkt, der keine endliche Zahl ist"
         case .pathUnused: "\(field): auf diesem Weg kommt kein Gegner"
+        case .flyerOnGround: "\(field) schickt einen Flieger auf einen Bodenweg"
+        case .walkerInAir: "\(field) schickt einen Bodengegner auf eine Fluglinie"
+        case .noAirDefense: "\(field): Flieger kommen, aber kein Turm hat hitsAir"
+        case .flyerCannotSplitOrLead: "\(field): ein Flieger zerfällt nicht, ist kein Boss und entsteht nicht aus einem Zerfall"
         case .needsOnePeak: "\(field) braucht genau eine Welle mit Rolle peak vor dem Finale"
         case .starsOutOfOrder: "\(field) braucht 0 < two ≤ three ≤ fortressLives"
         case .invalidID: "\(field) darf nur Kleinbuchstaben, Ziffern und Bindestriche enthalten"
@@ -338,6 +346,20 @@ extension BalanceConfig {
                 }
                 if enemy.boss != nil { found.append(.init(field: "\(field).split", rule: .bossSplits)) }
             }
+            if enemy.isFlying, enemy.split != nil || enemy.boss != nil {
+                found.append(.init(field: "\(field).flying", rule: .flyerCannotSplitOrLead))
+            }
+            if let into = enemy.split?.into, enemies[into]?.isFlying == true {
+                found.append(.init(field: "\(field).split.into", rule: .flyerCannotSplitOrLead))
+            }
+            if let summon = enemy.boss?.summon, enemies[summon]?.isFlying == true {
+                found.append(.init(field: "\(field).boss.summon", rule: .flyerCannotSplitOrLead))
+            }
+        }
+        // Flieger ohne Turm, der sie trifft, wären ein sicherer Verlust (D-362).
+        let flyers = waves.contains { $0.groups.contains { enemies[$0.enemy]?.isFlying == true } }
+        if flyers, !TowerKind.combat.contains(where: { towers[$0]?.hitsAir == true }) {
+            found.append(.init(field: "towers", rule: .noAirDefense))
         }
         for (index, wave) in waves.enumerated() {
             let bosses = wave.groups.filter { enemies[$0.enemy]?.boss != nil }.reduce(0) { $0 + $1.count }
@@ -398,8 +420,12 @@ extension BalanceConfig {
     private func pathIssues() -> [ConfigIssue] {
         var found: [ConfigIssue] = []
         let all = map.allPaths
+        let ground = map.groundPaths.count
+        func name(_ index: Int) -> String {
+            index == 0 ? "map.path" : index < ground ? "map.paths[\(index - 1)]" : "map.airPaths[\(index - ground)]"
+        }
         for (index, points) in all.enumerated() {
-            let field = index == 0 ? "map.path" : "map.paths[\(index - 1)]"
+            let field = name(index)
             if !points.allSatisfy({ $0.x.isFinite && $0.y.isFinite }) {
                 found.append(.init(field: field, rule: .pathNotFinite))
             }
@@ -414,15 +440,20 @@ extension BalanceConfig {
         for (w, wave) in waves.enumerated() {
             for (g, group) in wave.groups.enumerated() {
                 let route = group.path ?? 0
+                let field = "waves[\(w)].groups[\(g)].path"
                 if route < 0 || route >= all.count {
-                    found.append(.init(field: "waves[\(w)].groups[\(g)].path", rule: .unknownPath))
+                    found.append(.init(field: field, rule: .unknownPath))
                 } else {
                     used[route] = true
+                    // Flieger nur auf Fluglinien, Bodengegner nur auf Wegen (D-361).
+                    let flying = enemies[group.enemy]?.isFlying ?? false
+                    if flying && route < ground { found.append(.init(field: field, rule: .flyerOnGround)) }
+                    if !flying && route >= ground { found.append(.init(field: field, rule: .walkerInAir)) }
                 }
             }
         }
         for index in all.indices.dropFirst() where !used[index] {
-            found.append(.init(field: "map.paths[\(index - 1)]", rule: .pathUnused))
+            found.append(.init(field: name(index), rule: .pathUnused))
         }
         return found
     }
@@ -436,7 +467,8 @@ extension BalanceConfig {
         guard let zones = map.zones, map.width > 0, map.height > 0 else { return found }
         if zones.isEmpty { return [.init(field: "map.zones", rule: .noZones)] }
         // Ohne gültigen Weg meldet `pathTooShort` schon den Fehler; der Abstand entfällt.
-        let routes = map.allPaths.filter { $0.count >= 2 }.map { PathGeometry(points: $0) }
+        // Nur Bodenwege sperren Bauplatz (D-360).
+        let routes = map.groundPaths.filter { $0.count >= 2 }.map { PathGeometry(points: $0) }
         var seen: [Cell] = []
         var ids: [String] = []
         for (z, zone) in zones.enumerated() {
