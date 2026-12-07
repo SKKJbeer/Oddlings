@@ -4,8 +4,7 @@ import OddlingsCore
 /// keinen Namen nennt, heißt die Mission nach ihrer Nummer, bis Steffen Namen
 /// festlegt (07: Namen im Entwurf sind Platzhalter).
 enum CampaignTexts {
-    static let regionName = "Flüsterwald"
-    static let regionLabel = "Region 1"
+    static func regionLabel(_ number: Int) -> String { "Region \(number)" }
     static let start = "Starten"
     static let again = "Nochmal spielen"
     /// Zurück auf die Weltkarte (W-1); ohne Welt führt derselbe Knopf ins Menü.
@@ -49,6 +48,15 @@ enum CampaignTexts {
         case "m7": "Der Moorkönig"
         case "n1": "Nebenmission 1"
         case "n2": "Nebenmission 2"
+        case "2-1": "Passfuß"
+        case "2-2": "Krähenschlucht"
+        case "2-3": "Frostwehr"
+        case "2-4": "Runentor"
+        case "2-5a": "Gletscherweg"
+        case "2-6a": "Eisbruch"
+        case "2-5b": "Tiefenhalle"
+        case "2-6b": "Schmiedeherz"
+        case "2-7": "Gletschertor"
         default: id
         }
     }
@@ -59,6 +67,8 @@ enum CampaignTexts {
         switch id {
         case "n1": "N1"
         case "n2": "N2"
+        // Region 2 (D-368): Die Region steht im Kopf der Karte, im Knoten nur die Mission.
+        case let region where region.contains("-"): region.split(separator: "-").last.map { $0.uppercased() } ?? region
         default: id.dropFirst().uppercased()
         }
     }
@@ -83,6 +93,13 @@ enum CampaignTexts {
         case "m7": "Alles zusammen gegen den Moorkönig."
         case "n1": "Der Weg von Mission 1, neu gelegt. Zwei Türme müssen reichen."
         case "n2": "Der Pilzhain mit neuem Weg. Gold gibt nur die Bank."
+        case "2-1": "Ein Turm am Hang sieht zwei Kehren."
+        case "2-2": "Schattenflieger nehmen die kurze Linie."
+        case "2-3": "Schnee bremst, die Klippe reicht weit."
+        case "2-4": "Schildträger halten den Schild nach vorn."
+        case "2-5a", "2-6a": "Der Gletscher schickt die Flieger."
+        case "2-5b", "2-6b": "Die Tiefenhalle schickt Schild und Heiler."
+        case "2-7": "Alles zusammen gegen den Frostwyrm."
         default: "Eine Sonderregel für den zweiten Durchgang."
         }
     }
@@ -96,6 +113,7 @@ enum CampaignTexts {
         case .specializations: "Neu: Spezialisierungen"
         case .boss: "Neu: der Boss des Flüsterwalds"
         case .specialRule: "Neu: Sonderregel"
+        case .serpentine: "Neu: Kehren am Hang"
         case nil: nil
         }
     }

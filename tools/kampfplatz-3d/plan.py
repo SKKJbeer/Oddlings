@@ -234,7 +234,7 @@ def plane(mission, ort, ziel, C=96):
         if im_feld(x, y):
             continue
         h = rnd.uniform(*o["wald"]["hoehe"])
-        d = {"art": "baum", "x": round(x, 3), "y": round(y, 3), "r": round(h * 0.42, 3), "h": round(h, 3),
+        d = {"art": o["wald"].get("art", "baum"), "x": round(x, 3), "y": round(y, 3), "r": round(h * 0.42, 3), "h": round(h, 3),
              "farbe": rnd.randrange(len(o["wald"]["farben"]))}
         if frei(d):
             dinge.append(d)

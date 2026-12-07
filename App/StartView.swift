@@ -13,22 +13,22 @@ struct StartView: View {
     private let watchNode: String
 
     init() {
-        let campaign: CampaignConfig
+        let campaigns: [CampaignConfig]
         do {
-            campaign = try CampaignConfig.regionOne()
+            campaigns = try CampaignConfig.world()
         } catch {
             // Eine fehlerhafte Regionsdatei ist ein Baufehler; die Kerntests
-            // laden dieselbe Datei und fangen ihn vor der Auslieferung.
-            fatalError("Region 1 lädt nicht: \(error)")
+            // laden dieselben Dateien und fangen ihn vor der Auslieferung.
+            fatalError("Regionen laden nicht: \(error)")
         }
         // Der Probelauf in der CI startet direkt die Vorführung, damit das
         // Bildschirmfoto die Szene zeigt; die Oberflächentests der Mission
         // starten direkt das eigene Spiel.
         let arguments = ProcessInfo.processInfo.arguments
-        var first = campaign.nodes[0].id
+        var first = campaigns[0].nodes[0].id
         #if DEBUG
         // Oberflächentests einer bestimmten Mission (P2-5: Mission 2 mit Bank).
-        if let node = SaveLocation.argument(after: "--e2e-knoten"), campaign.nodes.contains(where: { $0.id == node }) {
+        if let node = SaveLocation.argument(after: "--e2e-knoten"), campaigns.node(node) != nil {
             first = node
         }
         #endif
@@ -38,7 +38,7 @@ struct StartView: View {
         // Vor dem Fluss: Er liest beim Start, welche Regionen schon aufgingen (W-1).
         if arguments.contains("--e2e-frisch") { WorldMemory().reset() }
         #endif
-        let flow = AppFlow(campaign: campaign, store: SaveLocation.store(), screen: screen)
+        let flow = AppFlow(campaigns: campaigns, store: SaveLocation.store(), screen: screen)
         #if DEBUG
         // Oberflächentests, die nicht den Aufbau prüfen, beginnen mit fertigem Avatar.
         if flow.avatar == nil, let raw = SaveLocation.argument(after: "--e2e-avatar"), let race = Race(rawValue: raw) {

@@ -9,7 +9,10 @@ enum CampaignStyle {
     /// region-01.json beziehen sich darauf; die Karte wird eingepasst, nie
     /// beschnitten, damit auf keinem Gerät ein Knoten fehlt.
     static let mapAspect: CGFloat = 1.6
-    static let mapImage = "map_region01"
+    /// Gemaltes Bild je Region: `region-02` → `map_region02` (D-373).
+    static func mapImage(for campaignID: String) -> String {
+        "map_" + campaignID.replacingOccurrences(of: "-", with: "")
+    }
     static let panelWidth: CGFloat = 280
     static let margin: CGFloat = 12
     /// Füllung um die eingepasste Karte (D-213): Unschärfe, Abdunkeln, weiche Kante.

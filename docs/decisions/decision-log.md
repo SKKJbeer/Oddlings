@@ -239,3 +239,11 @@ Eine Nummer doppelt bricht den CI-Schritt `regeln` (`scripts/links-pruefen.py`).
 | D-364 | 07.12.2026 | **Kettenblitz** springt zwischen Boden und Luft, wenn der Turm Flieger trifft | gilt | [R2-A](../konzepte/r2-a-schattenflieger.md), D-084 |
 | D-365 | 07.12.2026 | **Abdeckung** zählt Fluglinien nur für Türme mit `hitsAir` (Bot, Labor) | gilt | [R2-A](../konzepte/r2-a-schattenflieger.md), D-073 |
 | D-366 | 07.12.2026 | **Darstellung**: Flieger 0,9 Felder über dem eigenen Schatten, über allen Läufern; Effekte und Schützen zielen auf die Figur; gemaltes Standbild bis zur 3D-Figur | gilt | [R2-A](../konzepte/r2-a-schattenflieger.md), D-307 |
+| D-367 | 07.12.2026 | **Ablauf**: alle gebauten Regionen nach `world.json` geladen; aktive Region = Region des gewählten Knotens; Betreten wählt ihren nächsten offenen Knoten | gilt | [R2-B Teil 1](../konzepte/r2-b-eisengipfel-teil-1.md), D-355 |
+| D-368 | 07.12.2026 | **Kennungen** in Region 2 „2-1“ bis „2-7“, Dateien `mission-2-1`; im Knoten nur „1“/„5A“, die Region im Kopf der Karte | gilt | [R2-B Teil 1](../konzepte/r2-b-eisengipfel-teil-1.md), 0.58.1 |
+| D-369 | 07.12.2026 | **Ganze Region 2 auf der Karte**, ungebaute Knoten „in Arbeit“ | gilt | [R2-B Teil 1](../konzepte/r2-b-eisengipfel-teil-1.md), D-341 |
+| D-370 | 07.12.2026 | **Mission 2-1 Passfuß**: Serpentine mit vier Hangstücken und drei Kehren, zehn Wellen, Region-1-Mischung ohne Boss, Zielreserve 1,30, Menschenbot 0,55 | gilt | [R2-B Teil 1](../konzepte/r2-b-eisengipfel-teil-1.md), D-146 |
+| D-371 | 07.12.2026 | **Labor spielt die Welt**: vor 2-1 ist Region 1 mit drei Sternen gewonnen; beste Bauweise ohne Fortschritt ≥ 1,02 | gilt | [R2-B Teil 1](../konzepte/r2-b-eisengipfel-teil-1.md), D-347 |
+| D-372 | 07.12.2026 | **Winter-Bausatz** im Diorama: Schnee, Fels, verschneite Kiefern (`kiefer`), Torburg im Schnee | gilt | [R2-B Teil 1](../konzepte/r2-b-eisengipfel-teil-1.md), D-210 |
+| D-373 | 07.12.2026 | **Regionskarte Eisengipfel** als Collage, ins Weltbild eingesetzt | gilt | [R2-B Teil 1](../konzepte/r2-b-eisengipfel-teil-1.md), D-353 |
+| D-374 | 07.12.2026 | **Sterne im Kopf der Regionskarte** zählen nur die Region; Weltkarte, Ränge und Helden zählen alles | gilt | [R2-B Teil 1](../konzepte/r2-b-eisengipfel-teil-1.md), D-356 |

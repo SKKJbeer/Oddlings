@@ -208,6 +208,25 @@ for i, d in enumerate(plan["dinge"]):
             off = Vector((math.cos(a) * r * 0.35, math.sin(a) * r * 0.35, h * (0.55 + 0.12 * k)))
             s = r * (0.85 - 0.12 * k) * rnd.uniform(0.9, 1.1)
             klumpen(p + off, (s, s, s * 0.85), krone, saat=i * 7 + k)
+    elif art == "kiefer":
+        # Verschneite Kiefer (Eisengipfel, D-372): drei Kegel übereinander, auf jedem
+        # eine Schneehaube. Spitz statt rund, damit der Wald nicht nach Region 1 aussieht.
+        zylinder(p, h * 0.05, h * 0.25, stamm)
+        krone = mat("krone", d.get("farbe", 0))
+        schnee = mat("schnee", d.get("farbe", 0))
+        for k in range(3):
+            unten = h * (0.18 + 0.24 * k)
+            hoch = h * (0.5 - 0.08 * k)
+            breit = r * (1.0 - 0.26 * k)
+            bpy.ops.mesh.primitive_cone_add(vertices=10, radius1=breit, depth=hoch,
+                                            location=p + Vector((0, 0, unten + hoch / 2)))
+            kegel = bpy.context.object
+            kegel.rotation_euler = (0, 0, rnd.uniform(0, math.pi))
+            kegel.data.materials.append(krone)
+            bpy.ops.mesh.primitive_cone_add(vertices=10, radius1=breit * 0.7, depth=hoch * 0.45,
+                                            location=p + Vector((0, 0, unten + hoch * 0.78)))
+            haube = bpy.context.object
+            haube.data.materials.append(schnee)
     elif art == "busch":
         for k in range(3):
             off = Vector((rnd.uniform(-r, r) * 0.5, rnd.uniform(-r, r) * 0.4, h * 0.45))

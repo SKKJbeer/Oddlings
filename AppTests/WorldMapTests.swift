@@ -22,7 +22,7 @@ final class WorldMapTests: XCTestCase {
 
     @MainActor
     private func makeFlow(avatar: Bool = true) throws -> AppFlow {
-        let flow = AppFlow(campaign: try CampaignConfig.regionOne(), store: SaveStore(directory: directory),
+        let flow = AppFlow(campaigns: try CampaignConfig.world(), store: SaveStore(directory: directory),
                            worldMemory: memory)
         if avatar { XCTAssertTrue(flow.createAvatar(heroID: .brokk)) }
         flow.showMenu()
@@ -46,7 +46,7 @@ final class WorldMapTests: XCTestCase {
     func testCameraLandsRegionOnTheRegionMap() throws {
         let size = CGSize(width: 932, height: 430)
         let image = WorldFlight.imageRect(in: size, aspect: WorldStyle.aspect)
-        let world = try WorldConfig.bundled(campaigns: [try CampaignConfig.regionOne()])
+        let world = try WorldConfig.bundled(campaigns: try CampaignConfig.world())
         let region = WorldFlight.rect(try XCTUnwrap(world.region("r1")).rect, in: image)
         let target = WorldFlight.target(in: size)
         XCTAssertEqual(target, CampaignMapView.mapRect(in: CGSize(width: size.width - CampaignStyle.panelWidth, height: size.height)))
@@ -155,10 +155,11 @@ final class WorldMapTests: XCTestCase {
         XCTAssertEqual(flow.screen, .world)
         XCTAssertEqual(flow.worldEntry, "r1")
         let world = try XCTUnwrap(flow.world)
-        XCTAssertEqual(flow.worldState(world.regions[1]), .comingSoon)
+        XCTAssertEqual(flow.worldState(world.regions[1]), .open(stars: 0, maximum: flow.campaigns[1].maximumStars),
+                       "seit 0.70.0 steht hinter den Wolken die Regionskarte (D-367)")
         flow.markRevealed("r2")
         XCTAssertNil(flow.pendingReveal)
-        let again = AppFlow(campaign: flow.campaign, store: SaveStore(directory: directory), worldMemory: memory)
+        let again = AppFlow(campaigns: flow.campaigns, store: SaveStore(directory: directory), worldMemory: memory)
         XCTAssertNil(again.pendingReveal, "gemerkt über den Neustart")
         again.leaveBattle()
         XCTAssertEqual(again.screen, .map)
@@ -169,7 +170,7 @@ final class WorldMapTests: XCTestCase {
         let flow = try makeFlow()
         flow.seedStarsForTests(3, on: "m1")
         XCTAssertEqual(flow.worldStars.earned, 3)
-        XCTAssertEqual(flow.worldStars.maximum, flow.campaign.maximumStars)
+        XCTAssertEqual(flow.worldStars.maximum, flow.campaigns.maximumStars, "beide gebauten Regionen")
     }
 
     func testMemoryReadsOnlyStringsAndResets() {
@@ -186,7 +187,7 @@ final class WorldMapTests: XCTestCase {
     }
 
     func testEveryRegionHasNameBossAndTeaser() throws {
-        let world = try WorldConfig.bundled(campaigns: [try CampaignConfig.regionOne()])
+        let world = try WorldConfig.bundled(campaigns: try CampaignConfig.world())
         for region in world.regions {
             XCTAssertNotEqual(WorldTexts.name(region.id), region.id)
             XCTAssertFalse(WorldTexts.boss(region.id).isEmpty)

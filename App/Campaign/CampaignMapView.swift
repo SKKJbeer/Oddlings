@@ -91,13 +91,13 @@ private struct MapBackdrop: View {
 
     var body: some View {
         ZStack(alignment: .topLeading) {
-            if UIImage(named: CampaignStyle.mapImage) != nil {
+            if UIImage(named: CampaignStyle.mapImage(for: campaign.id)) != nil {
                 // Review 2, U2 (D-213): Die Karte ist eingepasst, damit kein Knoten
                 // fehlt. Was ringsum frei bleibt, füllt dasselbe Bild, vergrößert,
                 // weich und abgedunkelt; die Kanten der eingepassten Karte laufen
                 // weich hinein. So steht man im Wald statt vor einem Bild im Dunkel.
                 GeometryReader { proxy in
-                    Image(CampaignStyle.mapImage)
+                    Image(CampaignStyle.mapImage(for: campaign.id))
                         .resizable()
                         .scaledToFill()
                         .frame(width: proxy.size.width, height: proxy.size.height)
@@ -106,7 +106,7 @@ private struct MapBackdrop: View {
                         .clipped()
                 }
                 .ignoresSafeArea()
-                Image(CampaignStyle.mapImage)
+                Image(CampaignStyle.mapImage(for: campaign.id))
                     .resizable()
                     .frame(width: rect.width, height: rect.height)
                     .mask(
@@ -206,17 +206,18 @@ private struct MapHeader: View {
             .buttonStyle(ChunkyButtonStyle(kind: .wood, height: 44, fontSize: 17))
             .accessibilityIdentifier("map.back")
             VStack(alignment: .leading, spacing: 0) {
-                Text(CampaignTexts.regionLabel.uppercased())
+                Text(CampaignTexts.regionLabel(flow.regionNumber).uppercased())
                     .font(UITheme.bodyHeavy(12))
                     .tracking(1.5)
                     .foregroundStyle(CampaignStyle.gold)
-                Text(CampaignTexts.regionName)
+                Text(WorldTexts.name(flow.currentRegion ?? ""))
                     .font(UITheme.display(28))
                     .shadow(color: UITheme.outline, radius: 0, x: 0, y: 3)
+                    .accessibilityIdentifier("map.region")
             }
             HStack(spacing: 4) {
                 Image(systemName: "star.fill").foregroundStyle(CampaignStyle.gold)
-                Text("\(flow.progress.totalStars) / \(flow.campaign.maximumStars)")
+                Text("\(flow.regionStars.earned) / \(flow.regionStars.maximum)")
                     .monospacedDigit()
             }
             .font(UITheme.bodyHeavy(16))
@@ -224,7 +225,7 @@ private struct MapHeader: View {
             .frame(minHeight: 32)
             .background(Capsule().fill(Color.black.opacity(0.45)))
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(CampaignTexts.stars(flow.progress.totalStars, of: flow.campaign.maximumStars))
+            .accessibilityLabel(CampaignTexts.stars(flow.regionStars.earned, of: flow.regionStars.maximum))
             .accessibilityIdentifier("map.stars")
         }
         .foregroundStyle(UITheme.cream)

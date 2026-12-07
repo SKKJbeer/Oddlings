@@ -75,11 +75,9 @@ final class WorldE2ETests: XCTestCase {
         XCTAssertTrue(title.waitForExistence(timeout: 6), "die Wolken reißen auf, der Titel steigt")
         XCTAssertEqual(title.label, "Neue Region: Eisengipfel")
         e2e.screenshot("welt-3-aufreissen", in: self)
-        XCTAssertEqual(e2e.regionState("r2"), "bald")
+        let maximum = try CampaignConfig.bundled(named: "region-02").maximumStars
+        XCTAssertEqual(e2e.regionState("r2"), "offen, 0 von \(maximum) Sternen", "seit 0.70.0 ist der Eisengipfel spielbar")
         XCTAssertTrue(title.waitForNonExistence(timeout: 6), "der Titel geht wieder")
-        e2e.region("r2").tap()
-        XCTAssertEqual(e2e.app.staticTexts["world.info.status"].label,
-                       "Die Wolken sind fort. Die Missionen kommen mit dem nächsten Update.")
         XCTAssertEqual(e2e.regionState("r3"), "gesperrt, Nach dem Sieg über den Frostwyrm")
         e2e.app.terminate()
 
@@ -89,6 +87,36 @@ final class WorldE2ETests: XCTestCase {
         playAgain.tap()
         XCTAssertTrue(again.region("r2").waitForExistence(timeout: 5))
         XCTAssertFalse(again.app.otherElements["world.reveal"].waitForExistence(timeout: 4), "das Aufreißen läuft nur einmal")
-        XCTAssertEqual(again.regionState("r2"), "bald")
+        XCTAssertEqual(again.regionState("r2"), "offen, 0 von \(maximum) Sternen")
+    }
+
+    /// R2-B Teil 1 (D-367 bis D-370): Nach dem Moorkönig fliegt man in den Eisengipfel,
+    /// die Regionskarte zeigt Region 2 mit dem Passfuß offen und dem Rest in Arbeit,
+    /// und „Starten“ öffnet die Schlacht mit Kehren am Hang.
+    @MainActor
+    func testEnterEisengipfelAndStartPassFoot() throws {
+        let e2e = try E2EApp(["--e2e-volle-sterne", "m7", "--e2e-erste-welle", E2EApp.wavesOnHold],
+                             storage: "eisengipfel", avatar: .dwarves, mission: "mission-2-1")
+        let play = e2e.app.buttons["menu.play"]
+        XCTAssertTrue(play.waitForExistence(timeout: 15))
+        play.tap()
+        let title = e2e.app.otherElements["world.reveal"]
+        if title.waitForExistence(timeout: 6) { XCTAssertTrue(title.waitForNonExistence(timeout: 8)) }
+        XCTAssertTrue(e2e.region("r2").waitForExistence(timeout: 5))
+        e2e.region("r2").tap()
+        XCTAssertTrue(e2e.mapStart.waitForExistence(timeout: 8), "der Flug endet auf der Karte des Eisengipfels")
+        RunLoop.current.run(until: Date().addingTimeInterval(1.2))
+        XCTAssertEqual(e2e.app.staticTexts["map.region"].label, "Eisengipfel")
+        let regionMaximum = try CampaignConfig.bundled(named: "region-02").maximumStars
+        XCTAssertEqual(e2e.app.otherElements["map.stars"].label, "0 von \(regionMaximum) Sternen",
+                       "der Kopf zählt nur die Sterne der Region (D-374)")
+        XCTAssertEqual(e2e.nodeState("2-1"), "offen")
+        XCTAssertEqual(e2e.nodeState("2-2"), "in Arbeit", "die übrigen Missionen stehen schon auf der Karte (D-369)")
+        XCTAssertEqual(e2e.app.staticTexts["map.panel.title"].label, "Passfuß", "der nächste offene Knoten ist gewählt")
+        e2e.screenshot("eisengipfel-1-karte", in: self)
+        e2e.mapStart.tap()
+        e2e.waitForBoard()
+        XCTAssertTrue(e2e.waveLabel.contains("\(e2e.config.waves.count)"), "zehn Wellen am Passfuß")
+        e2e.screenshot("eisengipfel-2-passfuss", in: self)
     }
 }

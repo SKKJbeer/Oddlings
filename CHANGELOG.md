@@ -11,7 +11,36 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - Ein Eintrag, der nichts an der App ändert (nur Dokumente), hebt die Version
   nicht und löst keinen Bau aus. Dort steht „Dokumente, kein Bau“ (D-023).
 
-## 0.69.0 – 07.12.2026 (R2-A: Schattenflieger)
+## 0.70.0 – 07.12.2026 (R2-B Teil 1: Eisengipfel und Mission 2-1 „Passfuß“)
+
+### Neu
+- **Region 2 Eisengipfel** ist betretbar: Nach dem Moorkönig fliegt man von der Weltkarte hinein und
+  landet auf der gemalten Regionskarte mit Kiefern, Felsen, Gletscher und Eistor. Alle neun
+  Hauptknoten stehen auf der Karte, gebaut ist 2-1, der Rest zeigt „in Arbeit“ (D-367 bis D-369).
+- **Mission 2-1 „Passfuß“**: Der Weg quert den verschneiten Hang in vier Hangstücken mit drei
+  Haarnadelkehren. Jede Insel am Hang sieht zwei Hangstücke; die Tafel sagt „Neu: Kehren am Hang“.
+  Zehn Wellen mit der Mischung aus Region 1, viele Flitzer in lockeren Reihen (D-370).
+- **Winter im Diorama**: Schnee, Fels, verschneite Kiefern, kühles Winterlicht (D-372).
+- Der Kopf der Regionskarte nennt die Region („Region 2 · Eisengipfel“) und zählt nur ihre Sterne
+  (D-374). Im Knoten steht nur die Mission („1“, „5A“), D-368.
+
+### Technik
+- Kern: `CampaignConfig.world()` lädt alle Regionen aus `world.json`; `[CampaignConfig].node(_:)`,
+  `campaign(containing:)`, `maximumStars`; Spielstand, Ausrüstung und Helden prüfen gegen die ganze
+  Welt. `CampaignNovelty.serpentine`.
+- App: `AppFlow.campaigns`, die aktive Region folgt dem gewählten Knoten; `isPlayable` verlangt eine
+  betretbare Region; `CampaignStyle.mapImage(for:)`.
+- Labor spielt die Welt: vor 2-1 ist Region 1 mit drei Sternen gewonnen; die beste Bauweise gewinnt
+  2-1 auch ohne Fortschritt (D-371).
+- Werkzeug: `diorama.py` kann `kiefer`, `regionscollage.py` nimmt einen Satz (`SATZ=`), Region 1
+  bleibt Bild für Bild gleich.
+
+### Tests
+- Kern `RegionTwoTests` (10), `WorldTests` angepasst; alle Kerntests grün.
+- App `RegionTwoAppTests` (4): 333 App-Unit-Tests. E2E `testEnterEisengipfelAndStartPassFoot`
+  (Shard 1: 31).
+
+## 0.69.0 – 07.12.2026 (R2-A: Schattenflieger) · Bau 97 VALID
 
 ### Neu
 - **Schattenflieger**, der erste Gegner, der nicht auf dem Weg läuft: ein Fledermaus-Kobold mit

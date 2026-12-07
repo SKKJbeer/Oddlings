@@ -157,8 +157,9 @@ final class TextFitTests: XCTestCase {
         XCTAssertEqual(CampaignTexts.short("m5a"), "5A")
         XCTAssertEqual(CampaignTexts.short("m6b"), "6B")
         XCTAssertEqual(CampaignTexts.short("n1"), "N1")
-        let campaign = try CampaignConfig.regionOne()
-        for node in campaign.nodes {
+        XCTAssertEqual(CampaignTexts.short("2-1"), "1", "die Region steht im Kopf (D-368)")
+        XCTAssertEqual(CampaignTexts.short("2-5a"), "5A")
+        for node in try CampaignConfig.world().flatMap(\.nodes) {
             let size: CGFloat = switch node.kind {
             case .main: CampaignStyle.mainNode
             case .boss: CampaignStyle.bossNode

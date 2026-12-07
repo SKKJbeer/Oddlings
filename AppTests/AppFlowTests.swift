@@ -16,7 +16,7 @@ final class AppFlowTests: XCTestCase {
 
     @MainActor
     private func makeFlow() throws -> AppFlow {
-        AppFlow(campaign: try CampaignConfig.regionOne(), store: SaveStore(directory: directory))
+        AppFlow(campaigns: try CampaignConfig.world(), store: SaveStore(directory: directory))
     }
 
     @MainActor
