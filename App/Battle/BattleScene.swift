@@ -487,7 +487,7 @@ final class BattleScene: SKScene {
                                                    width: field * 1.6, height: field * 2.0),
                                cornerWidth: field * 0.2, cornerHeight: field * 0.2, transform: nil)
         fortress.removeAllChildren()
-        if let picture = BattleSprites.fortress(field: field) {
+        if let picture = BattleSprites.fortress(field: field, skin: model.sim.config.map.fortressSkin) {
             // Das Bild ersetzt die Form; die Form bleibt als unsichtbarer Träger
             // für das Aufblitzen bei einem Durchbruch.
             fortress.fillColor = .clear

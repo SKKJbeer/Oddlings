@@ -45,7 +45,7 @@ STANDARD = {
     "gebietsteile": [["teich*.png", 0, 0.05, True], ["ruine*.png", 1, 0.07, False]],
     "boss": "hoehle*.png", "baeume": "baum*.png", "wegfarbe": 0.7, "furche": [52, 38, 22],
     "waldboden": [0.8, 0.42], "schatten": [8, 14, 8], "licht": [255, 236, 205], "rand": [8, 18, 12],
-    "kuehl": [0.25, 0.1, -0.05], "auch_any": False,
+    "kuehl": [0.25, 0.1, -0.05],
 }
 satz = dict(STANDARD, **(json.load(open(os.environ["SATZ"])) if os.environ.get("SATZ") else {}))
 GEBIETE = [tuple(g[0]) for g in satz["gebiete"]]
@@ -89,8 +89,7 @@ def kurve(a, b, schritte=60):
              (1 - t) ** 2 * y0 + 2 * (1 - t) * t * my + t * t * y1) for t in (i / schritte for i in range(schritte + 1))]
 
 
-kanten = [kurve(knoten[v]["position"], k["position"]) for k in knoten.values()
-          for v in k.get("requires", []) + (k.get("requiresAny", []) if satz["auch_any"] else [])]
+kanten = [kurve(knoten[v]["position"], k["position"]) for k in knoten.values() for v in k.get("requires", [])]
 wegpunkte = [p for k in kanten for p in k]
 
 

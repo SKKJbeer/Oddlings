@@ -69,4 +69,14 @@ final class RegionTwoAppTests: XCTestCase {
         }
         XCTAssertEqual(CampaignStyle.mapImage(for: "region-02"), "map_region02")
     }
+
+    /// D-372: Der Passfuß hat die verschneite Torburg; ohne Gestalt bleibt die gewöhnliche.
+    func testPassFootUsesSnowFortress() throws {
+        let config = try BalanceConfig.bundledMission(named: "mission-2-1")
+        XCTAssertEqual(BattleSprites.fortressName(skin: config.map.fortressSkin), "fortress_snow")
+        XCTAssertEqual(BattleSprites.fortressName(skin: nil), BattleSprites.fortressName)
+        XCTAssertEqual(BattleSprites.fortressName(skin: "fehlt"), BattleSprites.fortressName, "ohne Bild die gewöhnliche")
+        XCTAssertEqual(BattleSprites.fortress(field: 40, skin: "snow")?.texture?.size(),
+                       BattleSprites.fortress(field: 40)?.texture?.size(), "gleiches Quadrat, gleicher Fuß")
+    }
 }

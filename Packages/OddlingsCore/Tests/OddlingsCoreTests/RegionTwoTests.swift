@@ -128,4 +128,16 @@ final class RegionTwoTests: XCTestCase {
             XCTAssertGreaterThanOrEqual(try XCTUnwrap(best), floor, "\(race): beste Bauweise ohne Fortschritt")
         }
     }
+
+    /// D-372: 2-1 steht im Schnee; die Gestalt wird ein Bildname und ist nur aus Kleinbuchstaben.
+    func testPassFootHasSnowFortressAndSkinIsChecked() throws {
+        var config = try BalanceConfig.bundledMission(named: "mission-2-1")
+        XCTAssertEqual(config.map.fortressSkin, "snow")
+        XCTAssertTrue(config.issues().isEmpty)
+        for bad in ["", "../icon", "Snow", "snow_2", String(repeating: "a", count: 17)] {
+            config.map.fortressSkin = bad
+            XCTAssertTrue(config.issues().contains(ConfigIssue(field: "map.fortressSkin", rule: .badFortressSkin)), bad)
+        }
+        XCTAssertNil(try BalanceConfig.bundledMission(named: "mission-07").map.fortressSkin, "Region 1 bleibt")
+    }
 }

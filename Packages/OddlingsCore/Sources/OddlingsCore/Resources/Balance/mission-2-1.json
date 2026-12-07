@@ -30,7 +30,8 @@
       {"id": "oberhang", "kind": "turn", "rects": [[12, 1, 2, 3]]},
       {"id": "letzte-linie", "kind": "lastLine", "rects": [[14, 6, 2, 2]]}
     ],
-    "_path": "D-370: Serpentine. Von unten links den Hang hinauf, drei Kehren (oben, unten, oben), dann zum Tor rechts."
+    "_path": "D-370: Serpentine. Von unten links den Hang hinauf, drei Kehren (oben, unten, oben), dann zum Tor rechts.",
+    "fortressSkin": "snow"
   },
   "_terrain": "A-7 (D-237): Anhöhe wie in Region 1; die Felsnase steht zwischen zwei Hangstücken.",
   "terrain": {

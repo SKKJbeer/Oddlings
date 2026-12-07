@@ -308,13 +308,19 @@ for i, d in enumerate(plan["dinge"]):
             if k % 3 == 0:
                 zylinder(q + Vector((0, 0, lang * 0.75)), 0.035, lang * 0.2, mat("stumpf", 0))
     elif art == "hoehle":
-        # Felsbuckel mit dunklem Maul nach rechts: Die Gegner kommen heraus.
+        # Felsbuckel mit dunklem Maul nach rechts: Die Gegner kommen heraus. Kommt der Weg
+        # von unten (2-1), ist alles um "dreh" gedreht und das Maul zeigt nach oben.
+        dreh = d.get("dreh", 0.0)
+        c, s_ = math.cos(dreh), math.sin(dreh)
+        def lage(ox, oy, oz):
+            return p + Vector((ox * c - oy * s_, ox * s_ + oy * c, oz))
         fels = farbmaterial("hoehle", F["hoehle"], streuung=0.25)
         for k, (ox, oz, s) in enumerate(((-0.35, 0.45, 0.85), (0.1, 0.65, 0.7), (-0.5, 0.25, 0.75), (0.2, 0.2, 0.55))):
-            klumpen(p + Vector((ox, 0.35, oz)), (s, s * 0.9, s * 0.8), fels, 2, 0.3, 900 + k)
+            b = klumpen(lage(ox, 0.35, oz), (s, s * 0.9, s * 0.8), fels, 2, 0.3, 900 + k)
+            b.rotation_euler = (0, 0, dreh)
         maul = farbmaterial("maul", (18, 14, 12), streuung=0.0)
-        m = klumpen(p + Vector((0.45, -0.15, 0.3)), (0.12, 0.42, 0.36), maul, 2, 0.04, 950)
-        m.rotation_euler = (0, 0, 0.25)
+        m = klumpen(lage(0.45, -0.15, 0.3), (0.12, 0.42, 0.36), maul, 2, 0.04, 950)
+        m.rotation_euler = (0, 0, 0.25 + dreh)
 
 # --- Mauerzüge der Torburg (Grafik 11, D-191) -------------------------------------------
 # Von den Türmen der Torburg in den Wald: Die Burg riegelt das Tal ab. Die Torburg selbst

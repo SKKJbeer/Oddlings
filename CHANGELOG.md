@@ -37,7 +37,7 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 
 ### Tests
 - Kern `RegionTwoTests` (10), `WorldTests` angepasst; alle Kerntests grün.
-- App `RegionTwoAppTests` (4): 333 App-Unit-Tests. E2E `testEnterEisengipfelAndStartPassFoot`
+- App `RegionTwoAppTests` (5): 334 App-Unit-Tests. E2E `testEnterEisengipfelAndStartPassFoot`
   (Shard 1: 31).
 
 ## 0.69.0 – 07.12.2026 (R2-A: Schattenflieger) · Bau 97 VALID

@@ -149,10 +149,10 @@ jobs:
             -derivedDataPath build/DerivedDataRelease \
             CODE_SIGNING_ALLOWED=NO 2>&1 | tail -n 40
 
-      # Die 333 App-Unit-Tests bleiben auf diesem Simulator seriell.
+      # Die 334 App-Unit-Tests bleiben auf diesem Simulator seriell.
       # Die 58 UI-Tests laufen in zwei eigenen macOS-Jobs auf getrennten
       # Maschinen; zwei Simulator-Klone auf demselben Runner waren langsamer.
-      - name: App testen (333 Unit-Tests)
+      - name: App testen (334 Unit-Tests)
         run: |
           set -o pipefail
           status=0
@@ -164,8 +164,8 @@ jobs:
             CODE_SIGNING_ALLOWED=NO > build/app-test.log 2>&1 || status=$?
           grep -E "Test Case .*(passed|failed)|: error:|Executed [0-9]+ test" build/app-test.log || true
           tail -n 30 build/app-test.log
-          if [ "$status" -eq 0 ] && ! grep -Eq 'Executed 333 tests, with 0 failures' build/app-test.log; then
-            echo "::error::Die vollständige AppTests-Suite (333 Tests) wurde nicht mit null Fehlern bestätigt."
+          if [ "$status" -eq 0 ] && ! grep -Eq 'Executed 334 tests, with 0 failures' build/app-test.log; then
+            echo "::error::Die vollständige AppTests-Suite (334 Tests) wurde nicht mit null Fehlern bestätigt."
             status=1
           fi
           mkdir -p build/probe && cp build/app-test.log build/probe/
