@@ -11,6 +11,8 @@ import os
 final class AppFlow {
     enum Screen: Equatable {
         case menu
+        /// Weltkarte (W-1): zwischen Hauptmenü und Regionskarte.
+        case world
         /// Avatar-Aufbau (R-5), einmal vor der ersten Karte.
         case setup
         case map
@@ -63,13 +65,26 @@ final class AppFlow {
     /// Gilt, bis die Schlacht endet, verlassen oder neu gestartet wird.
     private(set) var resume: ResumePlan?
 
+    // MARK: Welt (W-1)
+
+    /// Fehlt nur, wenn die Weltdatei nicht zur Region passt (Tests mit eigener
+    /// Region); dann führt „Spielen“ wie früher direkt auf die Regionskarte.
+    let world: WorldConfig?
+    /// Aus dieser Region fliegt die Weltkarte heraus, wenn sie erscheint (Rückfahrt).
+    private(set) var worldEntry: String?
+    /// Die Regionskarte kommt gerade aus der Fahrt: Weiß klärt sich, Knoten fallen.
+    private(set) var mapArrival = false
+    /// Regionen, deren Aufreißen gezeigt wurde (D-356, Voreinstellung).
+    private(set) var seenRegions: [String]
+    @ObservationIgnored private let worldMemory: WorldMemory
+
     @ObservationIgnored private let store: SaveStore?
     @ObservationIgnored private var save: SaveGame
     @ObservationIgnored private var writable: Bool
     private static let log = Logger(subsystem: "de.skkjbeer.oddlings", category: "save")
 
     /// `store` fehlt nur in Tests, die nichts schreiben wollen.
-    init(campaign: CampaignConfig, store: SaveStore?, screen: Screen = .menu) {
+    init(campaign: CampaignConfig, store: SaveStore?, screen: Screen = .menu, worldMemory: WorldMemory = WorldMemory()) {
         var loadedSave = SaveGame()
         var loadedWritable = false
         if let store {
@@ -97,6 +112,14 @@ final class AppFlow {
             races = nil
             Self.log.error("Völkerboni nicht geladen: \(String(describing: error), privacy: .public)")
         }
+        do {
+            world = try WorldConfig.bundled(campaigns: [campaign])
+        } catch {
+            world = nil
+            Self.log.error("Welt nicht geladen: \(String(describing: error), privacy: .public)")
+        }
+        self.worldMemory = worldMemory
+        seenRegions = worldMemory.seen
         selectedNode = campaign.continueNode(progress: loadedSave.progress)?.id ?? campaign.nodes.first?.id ?? ""
         self.screen = screen
         restoreBattle()
@@ -150,7 +173,16 @@ final class AppFlow {
     func leaveBattle() {
         resume = nil
         discardSavedBattle()
-        showMap()
+        // Nach dem Bosssieg führt der Weg auf die Weltkarte: Dort reißen die
+        // Wolken über der nächsten Region auf (Konzept 3.4, Schritt 1).
+        if pendingReveal != nil, avatar != nil, world != nil {
+            justImproved = nil
+            worldEntry = currentRegion
+            mapArrival = false
+            screen = .world
+        } else {
+            showMap()
+        }
     }
 
     private func discardSavedBattle() {
@@ -168,6 +200,77 @@ final class AppFlow {
     func showMenu() { screen = .menu }
     func showWatch() { screen = .watch }
     func showSpike() { screen = .spike }
+
+    // MARK: Welt (W-1)
+
+    /// Alle gebauten Regionen. Heute eine; die Liste ist die Stelle, an der
+    /// Region 2 (0.70.0) dazukommt.
+    var campaigns: [CampaignConfig] { [campaign] }
+
+    func worldState(_ region: WorldRegion) -> WorldRegionState {
+        world?.state(of: region, campaigns: campaigns, progress: progress) ?? .locked(.expansion)
+    }
+
+    /// Die nächste Region, deren Wolken aufgehen sollen, und die noch keiner sah.
+    var pendingReveal: String? {
+        world?.pendingReveals(campaigns: campaigns, progress: progress, seen: seenRegions).first
+    }
+
+    /// Einmal gezeigt, nie wieder (D-356).
+    func markRevealed(_ region: String) {
+        worldMemory.markSeen(region)
+        seenRegions = worldMemory.seen
+    }
+
+    /// Die Region des gewählten Knotens; ohne Treffer die erste.
+    var currentRegion: String? {
+        world?.region(containing: selectedNode, campaigns: campaigns)?.id ?? world?.regions.first?.id
+    }
+
+    /// Sterne aller gebauten Regionen und was sie zusammen hergeben.
+    var worldStars: (earned: Int, maximum: Int) {
+        var earned = 0, maximum = 0
+        for region in campaigns {
+            earned += region.nodes.reduce(0) { $0 + progress.stars(for: $1.id) }
+            maximum += region.maximumStars
+        }
+        return (earned, maximum)
+    }
+
+    /// „Spielen“ im Hauptmenü. Ohne Avatar erst der Aufbau, ohne Welt wie früher
+    /// die Regionskarte.
+    func showWorld() {
+        justImproved = nil
+        guard avatar != nil else { return showMap() }
+        guard world != nil else { return showMap() }
+        worldEntry = nil
+        mapArrival = false
+        screen = .world
+    }
+
+    /// Die Fahrt hinein ist am Schnitt angekommen: Die Regionskarte übernimmt.
+    /// Nur eine betretbare Region öffnet; die Karte zeigt Gesperrtes ohne Fahrt,
+    /// dies ist die zweite Sicherung dahinter.
+    @discardableResult
+    func enterRegion(_ id: String) -> Bool {
+        guard avatar != nil, let region = world?.region(id), worldState(region).isEnterable else { return false }
+        worldEntry = nil
+        mapArrival = true
+        screen = .map
+        return true
+    }
+
+    /// „Welt“ auf der Regionskarte: zurück mit der Fahrt heraus.
+    func leaveRegion() {
+        guard world != nil else { return showMenu() }
+        justImproved = nil
+        worldEntry = currentRegion
+        mapArrival = false
+        screen = .world
+    }
+
+    func finishMapArrival() { mapArrival = false }
+    func finishWorldEntry() { worldEntry = nil }
 
     /// Ohne Avatar führt jeder Weg zur Karte erst durch den Aufbau.
     func showMap() {

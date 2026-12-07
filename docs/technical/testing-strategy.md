@@ -194,12 +194,13 @@ Umgesetzt ab Version 0.5.1; Aufbau und Grundsätze: [e2e-tests.md](../konzepte/e
 | `GuideE2ETests` | 3 | Mission 1 frisch: Hand erst beim Zögern, nach dem ersten Turm der Pfeil, nach dem Rufen nichts; nach Neustart der App keins mehr; Schalter aus zeigt nichts; Schalter „Hinweise“ in den Einstellungen (`guide.state`, P2-8) |
 | `BossE2ETests` | 1 | Mission 7 mit `--e2e-bosswelle`: die Lebensleiste des Moorkönigs erscheint mit seinem Auftritt (P3-4) |
 | `TowerAimE2ETests` | 2 | Wachturm bauen: Schütze blickt aufs Ziel und drückt ab, verkauft ist er weg; mit `--e2e-elfen` steht der Elfenschütze da (A-5 Teil 3, D-185) |
+| `WorldE2ETests` | 3 | Weltkarte (W-1): in den Flüsterwald fliegen und zurück, gesperrte Region erklärt sich und bleibt zu, nach dem Moorkönig reißt der Eisengipfel genau einmal auf (auch nach Neustart nicht wieder) |
 | `SoundE2ETests` | 2 | Menümusik, Vorführung spielt jede Klanggruppe mit Kampfmusik und ohne Bedientöne, Lautstärkeregler überstehen Neustart (P2-3) |
 
 **Testschalter** (nur Debug-Bau, ändern keine Regel): `--play` (Mission direkt),
-`--demo`, `--e2e-frisch` (leerer Speicher, Hinweise des Einstiegs zurückgesetzt), `--e2e-ohne-hinweise` (Schalter „Hinweise“ aus), `--e2e-speicher`, `--e2e-avatar <volk>`
+`--demo`, `--e2e-frisch` (leerer Speicher, Hinweise des Einstiegs und `WorldMemory` zurückgesetzt), `--e2e-ohne-hinweise` (Schalter „Hinweise“ aus), `--e2e-speicher`, `--e2e-avatar <volk>`
 (fester Startheld als Testfixture), `--e2e-volle-sterne`, `--e2e-erz N` (Meisterschaftsfunken für Helden-Skills), `--e2e-knoten <id>` (mit `--play` oder `--demo`: diese Mission statt M1), `--e2e-erste-welle` (erste Welle gehalten),
-`--e2e-zeitraffer N`, `--e2e-abklingzeit`, `--e2e-bosswelle` (nur die letzte Welle, P3-4), `--e2e-mitspieler`, `--e2e-fx`, `--e2e-elfen` (Elfenschütze auf dem Wachturm ohne Avatar, A-5 Teil 3), `--e2e-ton` (Tonzähler `audio.stats`),
+`--e2e-zeitraffer N`, `--e2e-zeitlupe N` (Fahrt der Weltkarte N-mal langsamer, damit das Überspringen kein Wettlauf ist, W-1), `--e2e-abklingzeit`, `--e2e-bosswelle` (nur die letzte Welle, P3-4), `--e2e-mitspieler`, `--e2e-fx`, `--e2e-elfen` (Elfenschütze auf dem Wachturm ohne Avatar, A-5 Teil 3), `--e2e-ton` (Tonzähler `audio.stats`),
 `--fx-messung`, `--kontaktabzug` (Messung für den Kontaktabzug nach `Documents/kontaktabzug-<mission>.json`, A-1). Ein neuer Schalter kommt hier in die Liste.
 
 **Was sie prüfen.** Nicht einzelne Regeln (das tun die Paket-Tests), sondern dass

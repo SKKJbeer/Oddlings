@@ -6,6 +6,17 @@ import SwiftUI
 /// nur den `AppFlow`; was offen ist, entscheidet die Region im Kern.
 struct CampaignMapView: View {
     let flow: AppFlow
+    /// Ankunft aus der Weltkarte (W-1, Konzept 3.3): Die Karte tritt aus der
+    /// weißen Wolke, die Knoten fallen nacheinander herein. Beim ersten Bild
+    /// gesetzt, damit kein Bild ohne Wolke dazwischen aufblitzt.
+    @State private var arrivalWhite: Double
+    @State private var nodesLanded: Bool
+
+    init(flow: AppFlow) {
+        self.flow = flow
+        _arrivalWhite = State(initialValue: flow.mapArrival ? 1 : 0)
+        _nodesLanded = State(initialValue: !flow.mapArrival)
+    }
 
     var body: some View {
         HStack(spacing: 0) {
@@ -14,13 +25,18 @@ struct CampaignMapView: View {
                     let rect = Self.mapRect(in: proxy.size)
                     ZStack(alignment: .topLeading) {
                         MapBackdrop(campaign: flow.campaign, rect: rect)
-                        ForEach(flow.campaign.nodes, id: \.id) { node in
+                        ForEach(Array(flow.campaign.nodes.enumerated()), id: \.element.id) { index, node in
                             NodeButton(
                                 node: node,
                                 state: flow.state(of: node),
                                 selected: flow.selectedNode == node.id,
                                 highlighted: flow.justImproved == node.id
                             ) { flow.selectedNode = node.id }
+                            .scaleEffect(nodesLanded ? 1 : 1.6)
+                            .opacity(nodesLanded ? 1 : 0)
+                            .animation(.spring(response: 0.32, dampingFraction: 0.62)
+                                .delay(WorldStyle.arrivalFade * 0.5 + Double(index) * WorldStyle.nodeStagger),
+                                       value: nodesLanded)
                             .position(Self.point(node.position, in: rect))
                         }
                     }
@@ -31,6 +47,17 @@ struct CampaignMapView: View {
             .background(CampaignStyle.forestDeep)
             MissionPanel(flow: flow)
                 .frame(width: CampaignStyle.panelWidth)
+        }
+        .overlay {
+            if arrivalWhite > 0 {
+                Color.white.opacity(arrivalWhite).ignoresSafeArea().allowsHitTesting(false)
+            }
+        }
+        .onAppear {
+            guard flow.mapArrival else { return }
+            flow.finishMapArrival()
+            withAnimation(.easeOut(duration: WorldStyle.arrivalFade)) { arrivalWhite = 0 }
+            nodesLanded = true
         }
         .ignoresSafeArea(edges: .vertical)
         .statusBarHidden()
@@ -173,7 +200,7 @@ private struct MapHeader: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            Button { flow.showMenu() } label: {
+            Button { flow.leaveRegion() } label: {
                 Label(CampaignTexts.back, systemImage: "chevron.left")
             }
             .buttonStyle(ChunkyButtonStyle(kind: .wood, height: 44, fontSize: 17))

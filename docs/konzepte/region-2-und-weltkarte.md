@@ -361,7 +361,7 @@ Simulationsänderung braucht, also parallel zu 0.65.x und 0.66.x laufen kann.
   `WorldProgress` leitet aus `CampaignProgress` je Region ab: offen, gesperrt, beendet, Sternsumme.
   Daten in `Resources/Campaign/world.json`, beim Laden geprüft (Rechtecke im Bild, keine Überlappung,
   Bedingungen zeigen auf vorhandene Regionen). Keine neue Spielregel, keine Iteration über Dictionaries.
-- **Spielstand:** Schema 5 mit `regionProgress` je Region statt einem Fortschritt; Region 1 wird beim
+- **Spielstand:** *(überholt durch D-355, siehe [W-1](w-1-weltkarte.md): ein Fortschritt für alle Regionen, kein neues Schema)* Schema 5 mit `regionProgress` je Region statt einem Fortschritt; Region 1 wird beim
   Laden aus Schema 4 übernommen (Migrationstest). Dazu `revealedRegions`, damit das Aufreißen genau
   einmal läuft.
 - **App:** `App/World/WorldMapView` (SwiftUI-Hülle) mit `WorldScene` (SpriteKit, `SKCameraNode`),

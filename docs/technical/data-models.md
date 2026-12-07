@@ -294,6 +294,20 @@ besten Sterne je Mission (Veteran-Sterne seit A-10 getrennt, `totalVeteranStars`
 `state(of:)` (`completed`/`open`/`inPreparation`/`locked(Grund)`), `totalStars` und
 den Avatarrang. `StarRating` vergibt 1 bis 3 Sterne aus übrigen Leben.
 
+## Welt (W-1)
+
+`Resources/Campaign/world.json` → `WorldConfig { id, aspect, regions: [WorldRegion], road, roadStops }`.
+Eine Region hat `id`, optional `campaign` (Datei der Regionskarte, fehlt sie: „bald“), `rect`
+(Lage im Weltbild in Anteilen, Seitenverhältnis wie die Regionskarte, 1,6) und Sperren: `after`
+(Kennung einer früheren Region, deren Boss besiegt sein muss), `purchase` (bis Phase 5 erfüllt,
+D-352), `expansion` (immer gesperrt). `state(of:campaigns:progress:)` → `open`/`completed`
+(mit Sternen)/`comingSoon`/`locked(after | expansion)`; `pendingReveals` → Regionen, deren Sperre
+fiel und die noch nicht aufgerissen sind. Beim Laden geprüft (`WorldIssue`): doppelte Kennung,
+Rechteck außerhalb oder überlappend, unbekannte oder spätere `after`, erste Region gesperrt,
+unbekannte Kampagne, Knotenkennung in zwei Regionen, falsches Seitenverhältnis, Straße außerhalb.
+Ein `CampaignProgress` gilt für alle Regionen (D-355); „Aufreißen gesehen“ steht nicht im
+Spielstand, sondern in `UserDefaults` (`WorldMemory`, Schlüssel `world.revealed`, D-356).
+
 ## Speicherstand (umgesetzt R-1, R-5, R-6, P2-2)
 
 `SaveGame { schemaVersion = 7, progress: CampaignProgress, avatar: Avatar?, battle: SuspendedBattle? }` als
