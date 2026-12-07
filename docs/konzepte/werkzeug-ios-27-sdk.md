@@ -1,6 +1,6 @@
 # Werkzeug: Bau mit Xcode 27 und dem iOS-27-SDK
 
-**Stand:** 07.12.2026 · **Version:** 0.69.1 · **Entscheidungen:** D-400 bis D-402
+**Stand:** 07.12.2026 · **Version:** 0.69.1 · **Entscheidungen:** D-400 bis D-403
 
 ## Anlass
 
@@ -24,6 +24,7 @@ klarer Meldung, nicht erst als Mail von Apple.
 | `ci.yml` (`iphone`, UI-Shards, `simulator-validation`) und `testflight.yml` | `runs-on: xcode-27` statt `macos-15` |
 | `scripts/xcode-waehlen.sh` | wählt weiter das neueste Xcode, prüft aber das **iOS-SDK** (`xcrun --sdk iphoneos --show-sdk-version`) gegen `MIN_SDK` (27) |
 | `scripts/regeln-pruefen.sh` | jeder `runs-on` ist `ubuntu-*` oder `xcode-27`+, `MIN_SDK` ≥ 27, jeder Ablauf mit `xcodebuild` ruft vorher das Auswahlskript |
+| `scripts/simulator-waehlen.py` (neu) | eine Stelle für die Simulatorwahl der drei macOS-Jobs, Tests in `scripts/tests` |
 | `project.yml` | `MARKETING_VERSION` 0.69.1; Deployment-Target bleibt iOS 17.0 |
 
 Nicht im Umfang: Linux-Job `core-linux` (eigenes Swift für Linux, kein Apple-SDK).
@@ -41,6 +42,13 @@ Nicht im Umfang: Linux-Job `core-linux` (eigenes Swift für Linux, kein Apple-SD
   höheres Ziel würde Geräte ausschließen und ist eine Produktentscheidung. Sollte Xcode 27
   ein Ziel unter iOS 17 je verweigern, kommt es als Karte an Steffen, nicht stillschweigend.
 
+- **D-403 · Ein gewöhnliches iPhone als Simulator.** Die Laufzeit iOS 27 bringt ein
+  „iPhone Duo“ mit zwei Bildschirmen, und es stand in der Liste vorn. Die alte Wahl „erstes
+  iPhone“ nahm es; `simctl io screenshot` brach im Probelauf ab („Cannot choose between 2
+  displays“). Jetzt nimmt `scripts/simulator-waehlen.py` das neueste nummerierte iPhone,
+  Pro vor Grundmodell, Sonderformen nur als Rückfall. Gleiche Wahl in Bau, UI-Tests und
+  Probelauf, wie bisher.
+
 ## Sicherheit
 
 Keine neuen Geheimnisse, keine neuen fremden Actions. Das Bild stellt GitHub selbst.
@@ -52,7 +60,7 @@ weiter am Ende gelöscht).
 - Neuer Swift-Compiler in Xcode 27: neue Warnungen oder Fehler unter Swift 6. Behoben wird
   im selben PR.
 - Neue Simulator-Laufzeit iOS 27: Zeiten der UI-Tests und Leistungsprobe können sich
-  verschieben. Die Simulatorwahl nimmt weiter das neueste iPhone.
+  verschieben. Neue Gerätetypen (Duo) fängt D-403 ab.
 - Kapazität des neuen Bilds: Läufe können „not acquired“ abbrechen; dann einmal
   `rerun-failed-jobs`.
 
@@ -60,6 +68,8 @@ weiter am Ende gelöscht).
 
 1. `scripts/regeln-pruefen.sh` grün; Gegenprobe rot mit `runs-on: macos-15` und mit
    `MIN_SDK=26` (beide gesehen).
-2. PR-CI: `iphone` (Debug, Release, Probelauf), UI-Shards und `simulator-validation` grün
+2. `scripts/tests/test_simulator_waehlen.py`: Duo vorn in der Liste → Pro wird gewählt (alte
+   Logik wählt das Duo, rot gesehen).
+3. PR-CI: `iphone` (Debug, Release, Probelauf), UI-Shards und `simulator-validation` grün
    auf `xcode-27`, im Log „iOS-SDK 27.x“.
-3. Nach dem Merge: TestFlight-Lauf, im Log kein ITMS-90725, „Bau N: VALID“.
+4. Nach dem Merge: TestFlight-Lauf, im Log kein ITMS-90725, „Bau N: VALID“.

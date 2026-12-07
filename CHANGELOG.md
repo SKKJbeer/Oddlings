@@ -19,7 +19,10 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
   Pflicht).
 - `scripts/xcode-waehlen.sh` prüft das iOS-SDK statt der Xcode-Nummer (Xcode 26.3 brachte SDK 26.2)
   und verlangt mindestens 27; `scripts/regeln-pruefen.sh` hält Bild, Grenze und Aufruf fest.
-- Deployment-Target bleibt iOS 17.0. Am Spiel ändert sich nichts (D-400 bis D-402,
+- Die CI wählt den Simulator an einer Stelle (`scripts/simulator-waehlen.py`): das neueste
+  gewöhnliche iPhone, nie das neue „iPhone Duo“ mit zwei Bildschirmen, an dem das
+  Bildschirmfoto im Probelauf scheiterte.
+- Deployment-Target bleibt iOS 17.0. Am Spiel ändert sich nichts (D-400 bis D-403,
   [Konzept](docs/konzepte/werkzeug-ios-27-sdk.md)).
 - Bau: folgt.
 
