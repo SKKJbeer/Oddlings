@@ -268,7 +268,7 @@ jobs:
   simulator-validation:
     name: Simulator-Probe und Kontaktabzug
     runs-on: xcode-27
-    timeout-minutes: 45
+    timeout-minutes: 60
     concurrency:
       group: simulator-validation-${{ github.event.pull_request.head.ref || github.ref_name }}
       cancel-in-progress: true
@@ -392,10 +392,11 @@ jobs:
       # fünf Bilder an festen Zeiten, ein Clip von 4 s und die Messung der App.
       # Zum Ansehen im PR; Grenzen melden sich als Warnung, hart prüfen die App-Tests.
       - name: Kontaktabzug
-        # Der komplette Abzug umfasst neun Missionen, je fünf Simulatorbilder
-        # und einen Clip. Auf macOS-15-Runnern schwankt simctl stark; 25 Minuten
-        # halten genug Reserve, der Job selbst bleibt auf 45 Minuten begrenzt.
-        timeout-minutes: 25
+        # Der Abzug umfasst jede Mission mit Datei (Region 1 und 2), je fünf
+        # Simulatorbilder und einen Clip, gut 1,5 Minuten je Mission auf dem
+        # xcode-27-Bild. Mit 2-1 waren es 25 Minuten nur für die Bilder (R2-B,
+        # Lauf 47827039682); 40 Minuten tragen noch 2-2 und 2-3.
+        timeout-minutes: 40
         run: |
           OUT=build/kontaktabzug
           mkdir -p "$OUT"
