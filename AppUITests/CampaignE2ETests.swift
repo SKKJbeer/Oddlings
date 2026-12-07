@@ -57,20 +57,14 @@ final class CampaignE2ETests: XCTestCase {
 
         e2e.app.terminate()
         let again = try E2EApp(storage: "sieg", fresh: false)
-        let play = again.app.buttons["menu.play"]
-        XCTAssertTrue(play.waitForExistence(timeout: 15))
-        play.tap()
-        XCTAssertTrue(again.mapStart.waitForExistence(timeout: 5))
+        again.openRegionOne()
         XCTAssertEqual(again.nodeState("m1"), earned, "der Sieg ist nach dem Neustart der App noch da")
     }
 
     @MainActor
     func testLockedMissionsShowWhyAndDoNotStart() throws {
         let e2e = try E2EApp(avatar: .elves)
-        let play = e2e.app.buttons["menu.play"]
-        XCTAssertTrue(play.waitForExistence(timeout: 15))
-        play.tap()
-        XCTAssertTrue(e2e.mapStart.waitForExistence(timeout: 5))
+        e2e.openRegionOne()
         XCTAssertEqual(e2e.nodeState("m1"), "offen")
         XCTAssertTrue(e2e.mapStart.isEnabled)
         XCTAssertEqual(e2e.nodeState("m3"), "gesperrt")
@@ -79,6 +73,10 @@ final class CampaignE2ETests: XCTestCase {
         XCTAssertFalse(e2e.mapStart.isEnabled)
         e2e.node("n1").tap()
         XCTAssertEqual(e2e.app.staticTexts["map.panel.status"].label, "Ab 6 Sternen, du hast 0")
+        // P3-5 (D-320, D-324): Die Tafel nennt Sonderregel und Banner schon vor dem Freischalten.
+        XCTAssertEqual(e2e.app.descendants(matching: .any)["map.panel.rule"].label, "Nur Wachturm und Sporenturm")
+        XCTAssertEqual(e2e.app.descendants(matching: .any)["map.panel.banner"].label,
+                       "Erster Sieg: Banner „Zwei Türme“")
         XCTAssertFalse(e2e.mapStart.isEnabled)
         e2e.node("m7").tap()
         XCTAssertEqual(e2e.app.staticTexts["map.panel.title"].label, "Der Moorkönig")
@@ -90,10 +88,7 @@ final class CampaignE2ETests: XCTestCase {
     @MainActor
     func testVeteranStageAppearsAfterWinAndStarts() throws {
         let e2e = try E2EApp(["--e2e-volle-sterne", "m1"], storage: "veteran", avatar: .dwarves)
-        let play = e2e.app.buttons["menu.play"]
-        XCTAssertTrue(play.waitForExistence(timeout: 15))
-        play.tap()
-        XCTAssertTrue(e2e.mapStart.waitForExistence(timeout: 5))
+        e2e.openRegionOne()
         let normal = e2e.app.buttons["map.stage.normal"], veteran = e2e.app.buttons["map.stage.veteran"]
         let stars = e2e.app.descendants(matching: .any)["map.panel.stars"]
         e2e.node("m2").tap()

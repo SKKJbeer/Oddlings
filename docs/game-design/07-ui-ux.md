@@ -75,11 +75,11 @@ den Ausgang schaut, sieht dort, was ein Durchbruch kostet.
 
 ## 3 Schirme und Abläufe
 
-Umgesetzte Schirmfolge (`AppFlow`, Stand 0.12.0):
+Umgesetzte Schirmfolge (`AppFlow`, Stand 0.68.1):
 
 ```
-                    (nur beim ersten Mal)
-Hauptmenü ──Spielen──▶ Avatar-Aufbau ──▶ Kampagnenkarte ──Starten──▶ Schlacht ◀──Weiter── Pause
+Erststart ──Spielen──▶ Heldenwahl ──▶ Mission 1 ──erster Sieg──▶ Mission 2
+Hauptmenü ──Spielen──▶ Weltkarte ──Region──▶ Kampagnenkarte ──Starten──▶ Schlacht ◀──Weiter── Pause
    │  ▲                                    │   ▲                        │
    │  │                                    │   └────── Karte ─── Ergebnis (Sieg / Niederlage) ──Nochmal──▶ Schlacht
    │  └────────────── Zurück ──────────────┤
@@ -187,6 +187,16 @@ Erscheint als Tafel über der stehenden Karte, ohne Ladezeit.
 - Bei Wiederholungssiegen und Niederlagen bleibt „Nochmal spielen“ bzw.
   „Nochmal versuchen“ die Hauptaktion.
 
+### Weltkarte (umgesetzt 0.68.0, W-1)
+Große gemalte Welt mit fünf Regionen zwischen Hauptmenü und Regionskarte; seit 0.68.0
+führt „Spielen“ hierher, „Weiter“ springt wie bisher direkt in die Mission. Offene Regionen
+tragen ein Holzschild mit Name und Sternen, gesperrte liegen entsättigt unter Wolken. Tipp auf
+eine offene Region: Wolkenflug von 1,6 s, Match-Cut in die Regionskarte (D-350); deren Knopf
+„Welt“ fliegt in 1,1 s hinaus. Tipp auf eine gesperrte Region: kurzes Rütteln und eine Tafel mit
+Boss und dem Satz, was sie öffnet, kein Kaufknopf (D-351). Nach dem Bosssieg reißen die Wolken
+der nächsten Region einmal auf (4,6 s, überspringbar). „Bewegung reduzieren“ ersetzt Flug und
+Fahrt durch Überblendungen (D-359). Konzept: [W-1](../konzepte/w-1-weltkarte.md).
+
 ### Kampagnenkarte (umgesetzt 0.7.0, gemalt 0.10.2)
 Gemalte Region 1 nach K4 (D-027): sieben Hauptmissionen mit Gabelung nach
 Mission 4 (Sumpfpfad oder Ruinen, beide führen zum Boss), zwei Nebenmissionen
@@ -201,8 +211,8 @@ Heute spielbar ist nur Mission 1; die übrigen Knoten zeigen „in Vorbereitung�
 den Grund der Sperre.
 
 ### Avatar-Aufbau (umgesetzt 0.11.0, R-5)
-Einmal beim ersten „Spielen“: links die beiden Völker mit Fähigkeit und Zug, rechts
-Porträt und Name. Danach ist das Volk gesetzt (D-063). Einzelheiten:
+Einmal beim ersten „Spielen“ wählen neue Spieler Brokk oder Lyra. Die Bestätigung
+speichert den Helden und startet die erste offene Mission. Einzelheiten:
 [R-5](../konzepte/r-5-avatar.md).
 
 ### Avatar-Menü (umgesetzt 0.12.0, R-6; Ausrüstung 0.19.0, R-7a; Schmiede 0.21.0, R-7b)

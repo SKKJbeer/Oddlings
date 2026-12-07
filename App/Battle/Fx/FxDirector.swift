@@ -67,6 +67,24 @@ final class FxDirector {
         let end: End
         let update: (SKNode, Double) -> Void
         let onEnd: (() -> Void)?
+        /// Fassung dieses Schlüssels am Knoten; eine neuere ersetzt sie (D-309).
+        var generation = 0
+    }
+
+    /// Knoten und Schlüssel einer ersetzbaren Bewegung.
+    private struct TweenKey: Hashable {
+        let node: ObjectIdentifier
+        let key: String
+    }
+    /// Neueste Fassung je Knoten und Schlüssel (L-1, D-309). Ersetzen war eine
+    /// Suche durch alle laufenden Bewegungen, bei jedem Treffer; jetzt zählt der
+    /// Schlüssel hoch, und die alte Fassung fällt im nächsten Schritt weg.
+    private var generations: [TweenKey: Int] = [:]
+
+    /// Ersetzt durch eine neuere Bewegung mit demselben Schlüssel?
+    private func isStale(_ tween: Tween) -> Bool {
+        guard let key = tween.key else { return false }
+        return generations[TweenKey(node: ObjectIdentifier(tween.node), key: key)] != tween.generation
     }
 
     /// Die Ebene der flüchtigen Effekte, in der Welt-Node der Szene.
@@ -111,7 +129,7 @@ final class FxDirector {
         FxTextures.prewarm()
     }
 
-    var runningTweens: Int { tweens.count }
+    var runningTweens: Int { tweens.reduce(0) { $0 + (isStale($1) ? 0 : 1) } }
     /// Wann der fliegende Pfeil beim Gegner ankommt, nil ohne Pfeil.
     func arrival(for enemyID: Int) -> Double? { arrivals[enemyID] }
     var pooledSprites: Int { pool.count }
@@ -131,6 +149,8 @@ final class FxDirector {
         var write = 0
         for read in tweens.indices {
             let tween = tweens[read]
+            // Ersetzt: fällt weg wie vorher beim Entfernen, ohne Ende und ohne Rückgabe.
+            if isStale(tween) { continue }
             if time >= tween.start {
                 let t = tween.duration > 0 ? min(1, (time - tween.start) / tween.duration) : 1
                 tween.update(tween.node, t)
@@ -150,7 +170,9 @@ final class FxDirector {
 
     /// Alles abräumen (Neustart, neue Größe).
     func reset() {
-        for tween in tweens {
+        // Ersetzte überspringen: ihr Knoten gehört der neueren Bewegung, sonst
+        // käme ein Bild zweimal in den Vorrat.
+        for tween in tweens where !isStale(tween) {
             switch tween.end {
             case .keep: break
             case .remove: tween.node.removeFromParent()
@@ -158,6 +180,7 @@ final class FxDirector {
             }
         }
         tweens = []
+        generations = [:]
         // Was ohne Bewegung steht (das Bollwerk), geht mit.
         layer.removeAllChildren()
         arrivals = [:]
@@ -168,6 +191,10 @@ final class FxDirector {
     }
 
     private func finish(_ tween: Tween) {
+        if let key = tween.key {
+            let id = TweenKey(node: ObjectIdentifier(tween.node), key: key)
+            if generations[id] == tween.generation { generations[id] = nil }
+        }
         tween.onEnd?()
         switch tween.end {
         case .keep: break
@@ -181,11 +208,15 @@ final class FxDirector {
     private func animate(_ node: SKNode, key: String? = nil, delay: Double = 0, duration: Double,
                          end: End = .keep, onEnd: (() -> Void)? = nil,
                          _ update: @escaping (SKNode, Double) -> Void) {
+        var tween = Tween(node: node, key: key, start: time + delay, duration: duration,
+                          end: end, update: update, onEnd: onEnd)
         if let key {
-            tweens.removeAll { $0.key == key && $0.node === node }
+            let id = TweenKey(node: ObjectIdentifier(node), key: key)
+            let generation = (generations[id] ?? 0) + 1
+            generations[id] = generation
+            tween.generation = generation
         }
-        tweens.append(Tween(node: node, key: key, start: time + delay, duration: duration,
-                            end: end, update: update, onEnd: onEnd))
+        tweens.append(tween)
     }
 
     private func after(_ delay: Double, _ action: @escaping () -> Void) {

@@ -149,10 +149,10 @@ jobs:
             -derivedDataPath build/DerivedDataRelease \
             CODE_SIGNING_ALLOWED=NO 2>&1 | tail -n 40
 
-      # Die 296 App-Unit-Tests bleiben auf diesem Simulator seriell.
-      # Die 54 UI-Tests laufen in zwei eigenen macOS-Jobs auf getrennten
+      # Die 324 App-Unit-Tests bleiben auf diesem Simulator seriell.
+      # Die 58 UI-Tests laufen in zwei eigenen macOS-Jobs auf getrennten
       # Maschinen; zwei Simulator-Klone auf demselben Runner waren langsamer.
-      - name: App testen (296 Unit-Tests)
+      - name: App testen (324 Unit-Tests)
         run: |
           set -o pipefail
           status=0
@@ -164,8 +164,8 @@ jobs:
             CODE_SIGNING_ALLOWED=NO > build/app-test.log 2>&1 || status=$?
           grep -E "Test Case .*(passed|failed)|: error:|Executed [0-9]+ test" build/app-test.log || true
           tail -n 30 build/app-test.log
-          if [ "$status" -eq 0 ] && ! grep -Eq 'Executed 296 tests, with 0 failures' build/app-test.log; then
-            echo "::error::Die vollständige AppTests-Suite (296 Tests) wurde nicht mit null Fehlern bestätigt."
+          if [ "$status" -eq 0 ] && ! grep -Eq 'Executed 324 tests, with 0 failures' build/app-test.log; then
+            echo "::error::Die vollständige AppTests-Suite (324 Tests) wurde nicht mit null Fehlern bestätigt."
             status=1
           fi
           mkdir -p build/probe && cp build/app-test.log build/probe/
@@ -197,13 +197,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # 27 Fälle, ca. 10:23 min kumulierte Testlaufzeit laut CI-Lauf #478.
+          # 30 Fälle (27 plus 3 Weltkarte W-1), ca. 10:23 min kumulierte Testlaufzeit laut CI-Lauf #478.
           - shard: 1
-            expected_tests: 27
-            classes: "AvatarE2ETests GuideE2ETests NavigationE2ETests CampaignE2ETests AbilityE2ETests SoundE2ETests MissionE2ETests RegionIslandsE2ETests BossE2ETests WalkE2ETests"
-          # 27 Fälle, ca. 10:15 min kumulierte Testlaufzeit laut CI-Lauf #478.
+            expected_tests: 30
+            classes: "AvatarE2ETests GuideE2ETests NavigationE2ETests CampaignE2ETests AbilityE2ETests SoundE2ETests MissionE2ETests RegionIslandsE2ETests BossE2ETests WalkE2ETests WorldE2ETests"
+          # 28 Fälle, ca. 10:25 min kumulierte Testlaufzeit laut CI-Lauf #478.
           - shard: 2
-            expected_tests: 27
+            expected_tests: 28
             classes: "HUDE2ETests TablesE2ETests SpecializationE2ETests BuildAndSellE2ETests ResumeE2ETests BankE2ETests TowerAimE2ETests ArmorE2ETests UpgradeE2ETests EffectsE2ETests"
     steps:
       - uses: actions/checkout@v4
@@ -365,12 +365,52 @@ jobs:
           # Untergrenze wie FxStyle.probeMinimumFPS. Der Simulator rechnet anders
           # als ein iPhone; die eigentliche Abnahme ist das Gerät (WP-01).
           grenze = 30
-          text = f"Bildrate im Simulator: {m['averageFPS']:.1f} fps im Mittel, längstes Bild {m['worstFrameMS']:.1f} ms, {int(m['frames'])} Bilder"
+          text = (f"Bildrate im Simulator: {m['averageFPS']:.1f} fps im Mittel, p95 {m.get('p95MS', 0):.1f} ms, "
+                  f"p99 {m.get('p99MS', 0):.1f} ms, längstes Bild {m['worstFrameMS']:.1f} ms, "
+                  f"Ruckler {int(m.get('hitches', 0))}, {int(m['frames'])} Bilder")
           if m["averageFPS"] < grenze:
               print(f"::error::{text} (Grenze {grenze})")
               sys.exit(1)
           print(f"::notice::{text}")
           PY
+
+      # Lastprobe (L-1, D-302): die vollsten Missionen auf der Veteran-Stufe im
+      # dreifachen Zeitraffer, je 40 s gemessen (zwei Spielminuten, späte Wellen). Der Simulator rechnet Debug und anders als ein
+      # iPhone; deshalb nur Bericht und Warnung. Hart prüfen PerformanceTests.
+      - name: Lastprobe M6a und M7
+        timeout-minutes: 8
+        run: |
+          DATA=$(xcrun simctl get_app_container "$UDID" de.skkjbeer.oddlings data)
+          for knoten in m6a m7; do
+            rm -f "$DATA/Documents/fx-messung.json"
+            xcrun simctl terminate "$UDID" de.skkjbeer.oddlings 2>/dev/null || true
+            xcrun simctl launch "$UDID" de.skkjbeer.oddlings --demo --e2e-knoten "$knoten" --e2e-veteran \
+              --e2e-zeitraffer 3 --fx-messung --fx-messung-sekunden 40
+            for i in $(seq 1 60); do
+              [ -f "$DATA/Documents/fx-messung.json" ] && break
+              sleep 1
+            done
+            if [ ! -f "$DATA/Documents/fx-messung.json" ]; then
+              echo "::warning::Lastprobe $knoten: keine Messung geschrieben"
+              continue
+            fi
+            cp "$DATA/Documents/fx-messung.json" "build/probe/last-$knoten.json"
+            python3 - "build/probe/last-$knoten.json" "$knoten" <<'PY'
+          import json, sys
+          m = json.load(open(sys.argv[1]))
+          text = (f"Lastprobe {sys.argv[2]} Veteran 3×: {m['averageFPS']:.1f} fps, p99 {m.get('p99MS', 0):.1f} ms, "
+                  f"längstes {m['worstFrameMS']:.1f} ms, Ruckler {int(m.get('hitches', 0))}, "
+                  f"bis Welle {int(m.get('lastWave', 0))}, höchstens {int(m.get('maxEnemies', 0))} Gegner")
+          print(("::warning::" if m["averageFPS"] < 30 else "::notice::") + text)
+          with open("build/probe/lastprobe.md", "a") as f:
+              f.write(f"- {text}\n")
+              for h in m.get("hitchList", [])[:10]:
+                  f.write(f"  - {h['second']:.1f} s, Welle {h['wave']}: {h['frameMS']:.0f} ms, Szene {h['sceneMS']:.1f} ms "
+                          f"({h['slowest']}), {h['events']} Ereignisse, {h['enemies']} Gegner, neu: {h['newKinds']}, Musik: {h['music']}\n")
+          PY
+          done
+          xcrun simctl terminate "$UDID" de.skkjbeer.oddlings 2>/dev/null || true
+          [ -f build/probe/lastprobe.md ] && { echo "### Lastprobe"; cat build/probe/lastprobe.md; } >> "$GITHUB_STEP_SUMMARY" || true
 
       # Kontaktabzug (A-1, D-145): jede Mission der Region in der Vorführung,
       # fünf Bilder an festen Zeiten, ein Clip von 4 s und die Messung der App.

@@ -73,6 +73,9 @@ public struct ConfigIssue: Hashable, Sendable, CustomStringConvertible {
         case unknownPath               // Gruppe nennt einen Weg, den die Karte nicht hat
         case pathNotFinite             // Wegpunkt ist keine endliche Zahl
         case pathUnused                // Weg, auf dem nie ein Gegner kommt
+        case tooFewTowers              // weniger als zwei Kampftürme: keine Mischung möglich (Säule 1)
+        case rewardNeedsRule           // kein Kopfgeld ohne `emptyPurse`, Kopfgeld trotz `emptyPurse`
+        case emptyPurseNeedsBank       // ohne Kopfgeld und ohne Bank gäbe es nach dem Start kein Gold
     }
 
     public init(field: String, rule: Rule) {
@@ -102,6 +105,9 @@ public struct ConfigIssue: Hashable, Sendable, CustomStringConvertible {
         case .ranksOutOfOrder: "\(field) braucht steigende Schwellen größer als 0"
         case .talentRowsDontMatchRanks: "\(field) braucht genau eine Reihe je Rang über I"
         case .fieldNotInAbility: "\(field) gibt es bei dieser Fähigkeit nicht"
+        case .tooFewTowers: "\(field) braucht mindestens zwei Kampftürme"
+        case .rewardNeedsRule: "\(field): Gegner ohne Gold nur mit specialRule emptyPurse, dann alle"
+        case .emptyPurseNeedsBank: "\(field) emptyPurse braucht eine Bank"
         case .bankNotATower: "\(field) gehört in den Abschnitt bank"
         case .strategyNeedsBank: "\(field) nennt bank, die Mission hat keine"
         case .upgradeNeedsCombatTower: "\(field) gibt es nur für watch, lightning und spore"
@@ -251,10 +257,20 @@ extension BalanceConfig {
         found += waveRoleIssues()
 
         if towers[.bank] != nil { found.append(.init(field: "towers.bank", rule: .bankNotATower)) }
+        // Ein Kampfturm darf nur fehlen, wenn die Sonderregel es sagt (D-320);
+        // zwei bleiben immer, sonst gewinnt keine Mischung (Säule 1).
+        let present = TowerKind.combat.filter { towers[$0] != nil }
+        if present.count < 2 { found.append(.init(field: "towers", rule: .tooFewTowers)) }
+        let rewards = EnemyKind.allCases.compactMap { enemies[$0]?.reward }
+        let purse = mission.specialRule == .emptyPurse
+        if !rewards.isEmpty, purse ? rewards.contains { $0 != 0 } : rewards.contains(0) {
+            found.append(.init(field: "enemies.reward", rule: .rewardNeedsRule))
+        }
+        if purse, bank == nil { found.append(.init(field: "mission.specialRule", rule: .emptyPurseNeedsBank)) }
         for kind in TowerKind.combat {
             let field = "towers.\(kind.rawValue)"
             guard let tower = towers[kind] else {
-                found.append(.init(field: field, rule: .missingTower))
+                if mission.specialRule != .twoTowers { found.append(.init(field: field, rule: .missingTower)) }
                 continue
             }
             positive(Double(tower.cost), "\(field).cost")
@@ -345,6 +361,10 @@ extension BalanceConfig {
             let steps = simStrategies?[name] ?? []
             if bank == nil && steps.contains(where: { $0.kind == .bank }) {
                 found.append(.init(field: "simStrategies.\(name)", rule: .strategyNeedsBank))
+            }
+            // Fehlt ein Turm ohne Sonderregel, meldet das schon `towers.<art>`.
+            if mission.specialRule == .twoTowers, steps.contains(where: { $0.kind != .bank && towers[$0.kind] == nil }) {
+                found.append(.init(field: "simStrategies.\(name)", rule: .missingTower))
             }
             if steps.contains(where: { if case .upgrade(let kind) = $0 { upgrades?[kind] == nil } else { false } }) {
                 found.append(.init(field: "simStrategies.\(name)", rule: .strategyNeedsUpgrades))

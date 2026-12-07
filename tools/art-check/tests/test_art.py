@@ -317,6 +317,48 @@ class Regionskarte(unittest.TestCase):
             self.assertGreater(hell, schnitt * (1.1 if k["kind"] == "boss" else 1.25), k["id"])
 
 
+class Weltkarte(unittest.TestCase):
+    """W-1 (D-345): Jede gebaute Region liegt im Weltbild genau dort, wo world.json
+    sie fuehrt. Sonst bricht der Match-Cut beim Hineinfliegen, und das faellt
+    erst am Geraet auf."""
+
+    def test_regionskarte_liegt_im_weltbild(self):
+        welt = json.load(open(os.path.join(WURZEL, "Packages/OddlingsCore/Sources/OddlingsCore/Resources/Campaign/world.json")))
+        bild = Image.open(os.path.join(WURZEL, "App/Assets.xcassets/Maps/map_world.imageset/map_world@3x.jpg")).convert("L")
+        B, H = bild.size
+        self.assertAlmostEqual(B / H, welt["aspect"], places=2)
+        karten = {"region-01": "App/Assets.xcassets/Maps/map_region01.imageset/map_region01@3x.jpg"}
+        gebaut = [r for r in welt["regions"] if r.get("campaign")]
+        self.assertTrue(gebaut)
+        for region in gebaut:
+            r = region["rect"]
+            box = (round(r["x"] * B), round(r["y"] * H), round((r["x"] + r["width"]) * B), round((r["y"] + r["height"]) * H))
+            karte = Image.open(os.path.join(WURZEL, karten[region["campaign"]])).convert("L")
+            groesse = (160, 100)
+            # Innen 80 %: Der Rand ist absichtlich weich in die Insel geblendet.
+            innen = lambda im: im.resize(groesse, Image.BILINEAR).crop((16, 10, 144, 90))
+            a, b = list(innen(bild.crop(box)).getdata()), list(innen(karte).getdata())
+            ma, mb = sum(a) / len(a), sum(b) / len(b)
+            kov = sum((x - ma) * (y - mb) for x, y in zip(a, b))
+            sa = math.sqrt(sum((x - ma) ** 2 for x in a)); sb = math.sqrt(sum((y - mb) ** 2 for y in b))
+            self.assertGreater(kov / (sa * sb), 0.9, f"{region['id']}: Regionskarte liegt nicht in ihrem Ausschnitt")
+            # Gegenprobe: ein verschobener Ausschnitt passt nicht.
+            versetzt = (box[0] + (box[2] - box[0]) // 3, box[1], box[2] + (box[2] - box[0]) // 3, box[3])
+            c = list(innen(bild.crop(versetzt)).getdata()); mc = sum(c) / len(c)
+            kc = sum((x - mc) * (y - mb) for x, y in zip(c, b)) / (math.sqrt(sum((x - mc) ** 2 for x in c)) * sb)
+            self.assertLess(kc, 0.6, "die Probe unterscheidet Lagen")
+
+    def test_wolken_sind_freigestellt(self):
+        for name in "abc":
+            wolke = Image.open(os.path.join(WURZEL, f"App/Assets.xcassets/Maps/map_cloud_{name}.imageset/map_cloud_{name}@3x.png"))
+            self.assertEqual(wolke.mode, "RGBA")
+            alpha = wolke.getchannel("A")
+            B, H = wolke.size
+            # Rand durchsichtig, Mitte deckend: eine Wolke, kein Ausschnitt mit Meer.
+            self.assertLess(max(alpha.getpixel((0, 0)), alpha.getpixel((B - 1, H - 1)), alpha.getpixel((0, H - 1))), 20, name)
+            self.assertGreater(alpha.getpixel((B // 2, H // 2)), 200, name)
+
+
 class Kartenvorlage(unittest.TestCase):
     def test_weg_liegt_wo_die_simulation_ihn_fuehrt(self):
         konf = os.path.join(WURZEL, "Packages/OddlingsCore/Sources/OddlingsCore/Resources/Balance/mvp-mission-01.json")

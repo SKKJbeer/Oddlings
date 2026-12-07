@@ -26,7 +26,7 @@ final class CampaignTests: XCTestCase {
         XCTAssertEqual(config.nodes.count, 11, "sieben Hauptmissionen mit zwei Wegen (9 Knoten) und zwei Nebenmissionen")
         XCTAssertEqual(config.nodes.filter { $0.kind == .side }.compactMap(\.stars), [6, 15])
         XCTAssertEqual(config.nodes.filter { $0.kind == .boss }.map(\.id), ["m7"])
-        XCTAssertEqual(config.nodes.compactMap(\.mission), ["mvp-mission-01", "mission-02", "mission-03", "mission-04", "mission-05a", "mission-06a", "mission-05b", "mission-06b", "mission-07"])
+        XCTAssertEqual(config.nodes.compactMap(\.mission), ["mvp-mission-01", "mission-02", "mission-03", "mission-04", "mission-05a", "mission-06a", "mission-05b", "mission-06b", "mission-07", "mission-n1", "mission-n2"])
     }
 
     func testRegionOneStatesAtStartAndAfterMissionOne() throws {
@@ -66,7 +66,7 @@ final class CampaignTests: XCTestCase {
         XCTAssertEqual(config.continueNode(progress: all6)?.id, "m7", "Weiter zum Boss")
         let region = all6.recording(stars: 1, for: "m7")
         XCTAssertEqual(config.state(of: try XCTUnwrap(config.node("m7")), progress: region), .completed(stars: 1))
-        XCTAssertEqual(config.continueNode(progress: region)?.id, "m7", "Region geschafft: Weiter bleibt beim Boss")
+        XCTAssertEqual(config.continueNode(progress: region)?.id, "n1", "Region geschafft: Weiter mit der offenen Nebenmission (P3-5)")
         XCTAssertEqual(try RaceTable.bundled().rank(stars: both.totalStars), 2,
                        "drei Sterne in M1 und M2 bringen Rang II und die erste Talentwahl")
     }
@@ -84,6 +84,35 @@ final class CampaignTests: XCTestCase {
         let side = config.nodes[5]
         XCTAssertEqual(config.state(of: side, progress: progress([("a", 3)])), .locked(.stars(4)))
         XCTAssertEqual(config.state(of: side, progress: progress([("a", 3), ("b", 1)])), .open)
+    }
+
+    /// P3-5 (D-322, D-324): Beide Nebenmissionen sind gebaut, öffnen über Sterne
+    /// und geben ihr Banner erst mit dem Sieg; der Spielstand trägt kein eigenes Feld.
+    func testSideMissionsOpenByStarsAndGiveBannerOnWin() throws {
+        let config = try CampaignConfig.regionOne()
+        let n1 = try XCTUnwrap(config.node("n1")), n2 = try XCTUnwrap(config.node("n2"))
+        XCTAssertEqual([n1.banner, n2.banner], ["banner-n1", "banner-n2"])
+        let five = progress([("m1", 3), ("m2", 2)])
+        XCTAssertEqual(config.state(of: n1, progress: five), .locked(.stars(6)))
+        let six = five.recording(stars: 3, for: "m2")
+        XCTAssertEqual(config.state(of: n1, progress: six), .open)
+        XCTAssertEqual(config.state(of: n2, progress: six), .locked(.stars(15)))
+        XCTAssertEqual(config.banners(progress: six), [])
+        let won = six.recording(stars: 1, for: "n1")
+        XCTAssertEqual(config.state(of: n1, progress: won), .completed(stars: 1))
+        XCTAssertEqual(config.banners(progress: won), ["banner-n1"])
+        XCTAssertEqual(config.maximumStars, 33, "neun Hauptknoten und zwei Nebenmissionen")
+    }
+
+    func testBannerOnlyOnSideMissionAndOnlyOnce() {
+        let at = Point(x: 0.5, y: 0.5)
+        let nodes: [CampaignNode] = [
+            .init(id: "a", kind: .main, position: at, banner: "x"),
+            .init(id: "s", kind: .side, position: at, stars: 1, banner: "y"),
+            .init(id: "t", kind: .side, position: at, stars: 1, banner: "y"),
+        ]
+        let rules = CampaignConfig(id: "r", nodes: nodes).issues(loadMission: anyMission).map(\.rule)
+        XCTAssertEqual(rules, [.bannerOutsideSide, .duplicateBanner])
     }
 
     func testContinueNodeIsFirstOpenUnwonInFileOrder() {

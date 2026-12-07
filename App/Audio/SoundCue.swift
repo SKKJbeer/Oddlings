@@ -23,6 +23,8 @@ enum SoundMoment: Equatable, Sendable {
     case bossArrived, bossShield, bossSummon, bossShieldDown
     /// Moorhexe heilt, Pilzbalg platzt (D-175, D-176).
     case healed, split
+    /// Weltkarte (W-1, D-358): Flug hinein, gesperrte Region, Wolken reißen auf.
+    case regionEntered, regionLocked, regionRevealed
     case user(UserAction)
 }
 
@@ -61,4 +63,7 @@ enum MusicMood: String, CaseIterable, Sendable {
 
     /// Sieg und Niederlage klingen einmal aus, alles andere schleift.
     var loops: Bool { self != .victory && self != .defeat }
+
+    /// Wechsel, die mitten in einer Schlacht passieren und deshalb vorab geöffnet werden.
+    static let duringBattle: [MusicMood] = [.finalWave, .victory, .defeat]
 }

@@ -1,0 +1,228 @@
+{
+  "_status": "HYPOTHESE – Nebenmission 1 „Zwei Türme“ (P3-5, D-320): nur Wachturm und Sporenturm, Wiese von M1 mit neuem Weg. Im Labor abgestimmt, nicht spielgetestet.",
+  "_einheiten": "Strecken in Feldern (1 Feld = 1 Bauraster-Zelle), Zeiten in Sekunden, Geschwindigkeit in Feldern/Sekunde",
+  "simulation": { "ticksPerSecond": 30 },
+  "mission": {
+    "id": "mission-n1",
+    "fortressLives": 20,
+    "startGold": 150,
+    "firstWaveDelay": 20,
+    "timeBetweenWaves": 15,
+    "sellRefundRate": 0.7,
+    "stars": { "two": 15, "three": 20 },
+    "specialRule": "twoTowers"
+  },
+  "map": {
+    "width": 16,
+    "height": 9,
+    "minDistanceFromPath": 0.9,
+    "path": [[-1, 6.5], [3.5, 6.5], [3.5, 2.5], [7.5, 2.5], [7.5, 6.5], [11.5, 6.5], [11.5, 3.5], [17, 3.5]],
+    "zones": [
+      { "id": "vorposten", "kind": "outpost", "rects": [[0, 7, 3, 2]] },
+      { "id": "kehre-west", "kind": "turn", "rects": [[4, 3, 3, 3]] },
+      { "id": "hang-nord", "kind": "longSide", "rects": [[8, 0, 3, 2]] },
+      { "id": "kehre-ost", "kind": "turn", "rects": [[8, 3, 3, 3]] },
+      { "id": "wiese-sued", "kind": "longSide", "rects": [[8, 7, 3, 2]] },
+      { "id": "nordost", "kind": "longSide", "rects": [[12, 1, 3, 1]] },
+      { "id": "letzte-linie", "kind": "lastLine", "rects": [[13, 4, 2, 2]] }
+    ],
+    "_zones": "N1 (D-322): sieben Inseln am neuen Weg, Kehren zwischen den Schleifen, letzte Linie vor dem Tor."
+  },
+  "_ability": "Steinregen (D-025, R-3). HYPOTHESE bis zum Spieltest; Mission 1 hat ihn, solange sie die einzige spielbare ist (D-060).",
+  "ability": {
+    "radius": 1.2,
+    "damage": 20,
+    "delay": 0.8,
+    "stunDuration": 1.0,
+    "cooldown": 35,
+    "snapDistance": 1.0
+  },
+  "towers": {
+    "watch": { "cost": 50, "range": 2.5, "damage": 12, "attackInterval": 0.8, "targeting": "first" },
+    "spore": {
+      "cost": 50,
+      "range": 2.2,
+      "damage": 1,
+      "attackInterval": 1.0,
+      "targeting": "aura",
+      "slowFactor": 0.5,
+      "slowDuration": 1.5
+    }
+  },
+  "enemies": {
+    "raider": { "hp": 70, "speed": 1.0, "reward": 5, "leakDamage": 1 },
+    "runner": { "hp": 52, "speed": 2.2, "reward": 4, "leakDamage": 1 },
+    "brute": { "hp": 370, "speed": 0.6, "reward": 20, "leakDamage": 3 }
+  },
+  "waves": [
+    { "role": "intro", "hpScale": 1.1, "groups": [{ "enemy": "raider", "count": 10, "interval": 1.5 }] },
+    {
+      "role": "probe",
+      "hpScale": 1.15,
+      "groups": [{ "enemy": "raider", "count": 14, "interval": 1.2 }]
+    },
+    {
+      "role": "breather",
+      "hpScale": 1.2,
+      "groups": [{ "enemy": "runner", "count": 8, "interval": 1.1 }]
+    },
+    {
+      "role": "probe",
+      "hpScale": 1.3,
+      "groups": [
+        { "enemy": "raider", "count": 18, "interval": 0.9 },
+        { "enemy": "runner", "count": 5, "interval": 0.9, "delay": 6 }
+      ]
+    },
+    { "role": "probe", "hpScale": 1.4, "groups": [{ "enemy": "raider", "count": 24, "interval": 0.6 }] },
+    {
+      "role": "probe",
+      "hpScale": 1.5,
+      "groups": [
+        { "enemy": "brute", "count": 2, "interval": 4.0 },
+        { "enemy": "raider", "count": 18, "interval": 0.8, "delay": 2 }
+      ]
+    },
+    {
+      "role": "breather",
+      "hpScale": 1.55,
+      "groups": [{ "enemy": "runner", "count": 12, "interval": 0.7 }]
+    },
+    {
+      "role": "probe",
+      "hpScale": 1.65,
+      "groups": [
+        { "enemy": "raider", "count": 28, "interval": 0.5 },
+        { "enemy": "runner", "count": 8, "interval": 0.6, "delay": 10 }
+      ]
+    },
+    {
+      "role": "peak",
+      "hpScale": 1.8,
+      "groups": [
+        { "enemy": "brute", "count": 4, "interval": 3.0 },
+        { "enemy": "raider", "count": 22, "interval": 0.5, "delay": 4 }
+      ]
+    },
+    {
+      "role": "finale",
+      "hpScale": 1.9,
+      "groups": [
+        { "enemy": "raider", "count": 34, "interval": 0.4 },
+        { "enemy": "runner", "count": 14, "interval": 0.5, "delay": 8 },
+        { "enemy": "brute", "count": 3, "interval": 2.0, "delay": 14 }
+      ]
+    }
+  ],
+  "demoStrategy": "Mix Wach/Sporen",
+  "simStrategies": {
+    "Mix Wach/Sporen": [
+      "watch",
+      "watch",
+      "spore",
+      "watch",
+      "watch",
+      "spore",
+      "watch",
+      "watch",
+      "spore",
+      "watch",
+      "watch",
+      "spore",
+      "watch",
+      "watch",
+      "watch",
+      "spore",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch"
+    ],
+    "Mix Sporen vorn": [
+      "spore",
+      "watch",
+      "watch",
+      "spore",
+      "watch",
+      "watch",
+      "spore",
+      "watch",
+      "spore",
+      "watch",
+      "watch",
+      "spore",
+      "watch",
+      "watch",
+      "spore",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch"
+    ],
+    "Nur Wachtürme": [
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch"
+    ],
+    "Nur Sporentürme": [
+      "spore",
+      "spore",
+      "spore",
+      "spore",
+      "spore",
+      "spore",
+      "spore",
+      "spore",
+      "spore",
+      "spore",
+      "spore",
+      "spore",
+      "spore",
+      "spore",
+      "spore",
+      "spore",
+      "spore",
+      "spore",
+      "spore",
+      "spore",
+      "spore",
+      "spore",
+      "spore",
+      "spore"
+    ]
+  }
+}

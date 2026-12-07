@@ -223,7 +223,7 @@ struct BalanceTests {
     func monocultureLosesOnEveryFirstPlay() throws {
         for play in try FirstPlay.all(races: Race.allCases) {
             let sim = Simulation(config: play.greedyConfig)
-            for kind in [TowerKind.lightning, .spore] {
+            for kind in [TowerKind.lightning, .spore] where sim.config.towers[kind] != nil {
                 let order = Array(repeating: StrategyStep.build(kind), count: LabConfig.standard.monocultureSteps)
                 #expect(sim.play(order, castsAbility: true).state.outcome == .lost, "\(play.node) \(play.race): nur \(kind)")
             }

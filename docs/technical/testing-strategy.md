@@ -55,6 +55,13 @@ Status: **gilt**, umgesetzt bis 0.12.0; Ende-zu-Ende-Tests **[ENTSCHIEDEN D-029]
   `core-linux` (Paket unter Linux), `iphone` (Paket im Release-Bau, App-Bau, seit 0.24.1 auch die App im Release-Bau wie für TestFlight,
   `AppTests`, `AppUITests`, Probelauf im Simulator mit Bildschirmfotos und
   Spielstand im Artefakt `simulator-probe`). Zusammengeführt wird nur, wenn alle grün sind.
+- **Leistung (L-1, seit 0.67.0):** `PerformanceTests` prüft Vorladen je Mission (jede
+  Gegnerart samt Gefolge und Zerfall), Textur- und Schriftvorrat, Tiefen der Gegnerteile
+  ohne `SKShapeNode`, das Ersetzen von Bewegungen und die Rechenzeit der Szene in M6a und
+  M7 auf der Veteran-Stufe bei 2× (Mittel unter 8 ms, p99 unter 50 ms, Debug im
+  Simulator). Der Probelauf meldet p95, p99, Stocker und Ruckler; der Schritt
+  „Lastprobe M6a und M7“ (Veteran, 3×, 40 s) schreibt Werte und Ruckler mit Ursache in
+  den Bericht des Laufs, ohne zu sperren. E2E: `HUDE2ETests` mit `--e2e-bildrate`.
 - Seit WP-10 decken die Swift-Tests Determinismus (`DeterminismTests`: Replay
   mit Prüfsumme, 1× = 2×, Speichern/Laden mitten in der Welle, feste Prüfsumme
   einer kleinen Mission, die Linux und macOS gleich liefern müssen) und Balance
@@ -85,6 +92,7 @@ Status: **gilt**, umgesetzt bis 0.12.0; Ende-zu-Ende-Tests **[ENTSCHIEDEN D-029]
   `TowerStatsTests.testHeightLiftsRangeOnTheSheet`, E2E: der Zettel der ersten Welle
   nennt keine Rolle.
 - Seit A-9 (0.60.0, mehrere Wege): Simulation `MultiPathTests` (Gegner folgen ihrem Weg, Durchbruch nach dessen Länge, Turm trifft auf beiden Wegen, Zielwahl „Erster“ über Wege nach Restweg, Bauabstand zu jedem Weg, Furt nur auf ihrem Weg, Zerfall bleibt auf dem Weg, Steinregen trifft an der Kreuzung beide, Bollwerk hält auf dem gemeinsamen Stück beide und rastet auf Weg 1 ein, Weg in der Prüfsumme, Abdeckung nach Anteil gewichtet, Prüfung beim Laden, Spielstand mit Weg). Ohne `paths` sind alle Läufe bitgleich zu 0.59 (einmal mit allen 18 Erstspielen je Mission und Volk geprüft, Prüfsummen unverändert). `ConfigValidationTests`, `SuspendedBattleTests` und `MissionSixTests` (M6a lehrt Teilen: Ruinen- und freie Formen vor den Sumpfformen, D-247) angepasst. `LabTests.idleRouteWarns` (Weg ohne Turm in allen Siegen ist eine Warnung, `wege|<Mission>`). App `BuildAidsTests` (Zettel nennt je Gruppe ihren Eingang, gleiche Art an zwei Eingängen getrennt, ein Weg ohne Eingang, Eingang aus dem nächsten Rand), `BattleSceneTests.testEntranceArrowGlowsWhileItsWaveWaits` (ganze Mission 6a), `PathViewTests` je Weg. E2E `HUDE2ETests.testForecastNamesTheEntranceInMissionSixA`.
+- Seit P3-5 (0.66.0, Nebenmissionen): `SideMissionTests` (N1 baut nur Wachturm und Sporenturm, Blitz wird abgewiesen; N2 zahlt für keinen Gegner Gold und hat Bank und Aufwertung; je Volk gewinnt die beste Mischung beim frühesten Fortschritt, „Mix ohne Bank“ verliert N2; frühester Fortschritt 6 bzw. 15 Sterne; Determinismus), `BalanceConfigTests` (Prüfregeln `tooFewTowers`, `rewardNeedsRule`, `emptyPurseNeedsBank`, `missingTower` für Bauweisen), `CampaignTests` (N1/N2 öffnen nach Sternen, Banner nur an Nebenmissionen, nur einmal, aus dem Fortschritt; 33 Sterne), `BalanceTests.monocultureLosesOnEveryFirstPlay` nur über angebotene Türme. App: `AppFlowTests.testSideMissionWinBringsBannerOnce`, `testSideMissionPanelNamesItsRule`, „Weiter“ nach dem Boss zu N1; N1/N2 in den Missionslisten von `BattleSpritesTests`, `TowerGroundingTests`, `HudLayoutTests`, `BuildAidsTests`, `TextFitTests`. E2E `CampaignE2ETests.testLockedMissionsShowWhyAndDoNotStart` liest Sonderregel und Banner in der Tafel.
 - Seit 0.64.1 (Karte S45): `VeteranTests.veteranStarsOpenSideMissions` (Veteran-Sterne öffnen N1 mit, der Rang bleibt).
 - Seit A-3 Rest (0.64.0, Zielmaßstab): `art-check` misst die sichtbare Höhe jedes Gegners gegen `massstab` (D-281) und hält `BattleStyle.enemyHeight` gleich der Bildseite (D-282); Tests `test_massstab_getroffen`, `test_massstab_verfehlt`, `test_gegnergroesse_gleich_in_app_und_vertrag`.
 - Seit A-10 (0.63.0, Veteran-Stufe): Simulation `VeteranTests` (Faktoren für Leben, Anzahl und Startgold, ein Boss bleibt einer, Prüfung ungültiger Faktoren, jede Hauptmission hat eine gültige Stufe, Veteran-Sterne erst nach dem Sieg und getrennt von Normal, Spielstand mit und ohne Veteran-Sterne, falscher Wert fällt allein weg, Schema 3 → 4, gesicherte Mission trägt die Stufe), `VeteranBalanceTests` (je Mission: beste Mischung des schwächeren Volks mit Rang und Ausrüstung nach drei Sternen im Band 1,0 bis 1,2, Abstand der Völker höchstens 0,45, keine Monokultur gewinnt; D-262), `MissionSevenTests.heraldsBeforeKing` (0.62.0). App `AppFlowTests.testVeteranStageOpensAfterWinAndKeepsItsOwnStars` (gesperrt vor dem Sieg, Stufe prägt die Mission, eigene Sterne, Erz wie wiederholt, Fortsetzen auf der Stufe), `CampaignPanelTests.testPanelWithStagePickerFits`. E2E `CampaignE2ETests.testVeteranStageAppearsAfterWinAndStarts`.
@@ -186,12 +194,13 @@ Umgesetzt ab Version 0.5.1; Aufbau und Grundsätze: [e2e-tests.md](../konzepte/e
 | `GuideE2ETests` | 3 | Mission 1 frisch: Hand erst beim Zögern, nach dem ersten Turm der Pfeil, nach dem Rufen nichts; nach Neustart der App keins mehr; Schalter aus zeigt nichts; Schalter „Hinweise“ in den Einstellungen (`guide.state`, P2-8) |
 | `BossE2ETests` | 1 | Mission 7 mit `--e2e-bosswelle`: die Lebensleiste des Moorkönigs erscheint mit seinem Auftritt (P3-4) |
 | `TowerAimE2ETests` | 2 | Wachturm bauen: Schütze blickt aufs Ziel und drückt ab, verkauft ist er weg; mit `--e2e-elfen` steht der Elfenschütze da (A-5 Teil 3, D-185) |
+| `WorldE2ETests` | 3 | Weltkarte (W-1): in den Flüsterwald fliegen und zurück, gesperrte Region erklärt sich und bleibt zu, nach dem Moorkönig reißt der Eisengipfel genau einmal auf (auch nach Neustart nicht wieder) |
 | `SoundE2ETests` | 2 | Menümusik, Vorführung spielt jede Klanggruppe mit Kampfmusik und ohne Bedientöne, Lautstärkeregler überstehen Neustart (P2-3) |
 
 **Testschalter** (nur Debug-Bau, ändern keine Regel): `--play` (Mission direkt),
-`--demo`, `--e2e-frisch` (leerer Speicher, Hinweise des Einstiegs zurückgesetzt), `--e2e-ohne-hinweise` (Schalter „Hinweise“ aus), `--e2e-speicher`, `--e2e-avatar <volk>`
+`--demo`, `--e2e-frisch` (leerer Speicher, Hinweise des Einstiegs und `WorldMemory` zurückgesetzt), `--e2e-ohne-hinweise` (Schalter „Hinweise“ aus), `--e2e-speicher`, `--e2e-avatar <volk>`
 (fester Startheld als Testfixture), `--e2e-volle-sterne`, `--e2e-erz N` (Meisterschaftsfunken für Helden-Skills), `--e2e-knoten <id>` (mit `--play` oder `--demo`: diese Mission statt M1), `--e2e-erste-welle` (erste Welle gehalten),
-`--e2e-zeitraffer N`, `--e2e-abklingzeit`, `--e2e-bosswelle` (nur die letzte Welle, P3-4), `--e2e-mitspieler`, `--e2e-fx`, `--e2e-elfen` (Elfenschütze auf dem Wachturm ohne Avatar, A-5 Teil 3), `--e2e-ton` (Tonzähler `audio.stats`),
+`--e2e-zeitraffer N`, `--e2e-zeitlupe N` (Fahrt der Weltkarte N-mal langsamer, damit das Überspringen kein Wettlauf ist, W-1), `--e2e-abklingzeit`, `--e2e-bosswelle` (nur die letzte Welle, P3-4), `--e2e-mitspieler`, `--e2e-fx`, `--e2e-elfen` (Elfenschütze auf dem Wachturm ohne Avatar, A-5 Teil 3), `--e2e-ton` (Tonzähler `audio.stats`),
 `--fx-messung`, `--kontaktabzug` (Messung für den Kontaktabzug nach `Documents/kontaktabzug-<mission>.json`, A-1). Ein neuer Schalter kommt hier in die Liste.
 
 **Was sie prüfen.** Nicht einzelne Regeln (das tun die Paket-Tests), sondern dass

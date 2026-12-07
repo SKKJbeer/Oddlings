@@ -13,6 +13,8 @@ public struct FirstPlay: Sendable {
     public var equipment: EquipmentTable
 
     /// Alle Knoten der Region mit Missionsdatei, in Kartenreihenfolge.
+    /// Eine Nebenmission spielt das Labor zum frühesten Zeitpunkt: mit den
+    /// Hauptmissionen in Kartenreihenfolge, bis ihre Sternzahl erreicht ist (D-325).
     public static func all(races: [Race]) throws -> [FirstPlay] {
         let campaign = try CampaignConfig.regionOne()
         let table = try RaceTable.bundled()
@@ -22,16 +24,27 @@ public struct FirstPlay: Sendable {
         for node in campaign.nodes {
             guard let file = node.mission else { continue }
             let mission = try BalanceConfig.bundledMission(named: file)
+            let played = node.kind == .side ? earliest(for: node, in: campaign) : progress
             for race in races {
                 guard let raceConfig = table.races[race] else { throw LabError.config("Volk \(race.rawValue) fehlt") }
-                let rank = table.rank(stars: progress.totalStars)
+                let rank = table.rank(stars: played.totalStars)
                 result.append(FirstPlay(node: node.id, mission: mission, race: race, raceConfig: raceConfig,
                                         unlockedRows: min(AvatarRank.unlockedRows(rank: rank), raceConfig.talents?.count ?? 0),
-                                        progress: progress, equipment: equipment))
+                                        progress: played, equipment: equipment))
             }
-            progress = progress.recording(stars: StarRating.maximum, for: node.id)
+            if node.kind != .side { progress = progress.recording(stars: StarRating.maximum, for: node.id) }
         }
         return result
+    }
+
+    /// Kleinster Fortschritt aus Hauptmissionen mit drei Sternen, der die Nebenmission öffnet.
+    static func earliest(for node: CampaignNode, in campaign: CampaignConfig) -> CampaignProgress {
+        var progress = CampaignProgress()
+        for main in campaign.nodes where main.kind != .side && main.mission != nil {
+            if progress.unlockStars >= node.stars ?? 0 { break }
+            progress = progress.recording(stars: StarRating.maximum, for: main.id)
+        }
+        return progress
     }
 
     /// Ohne Generator: Seite A in jeder freien Reihe und das erste erhaltene Stück

@@ -11,7 +11,7 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - Ein Eintrag, der nichts an der App ändert (nur Dokumente), hebt die Version
   nicht und löst keinen Bau aus. Dort steht „Dokumente, kein Bau“ (D-023).
 
-## 0.64.3 – 06.12.2026 (Spieleinstieg bis Mission 2)
+## 0.68.1 – 07.12.2026 (Spieleinstieg bis Mission 2)
 
 - Die Heldenwahl startet die erste offene Mission direkt. Startknopf und
   Heldenkarten zeigen Namen und fehlende Sterne korrekt.
@@ -21,6 +21,95 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
   Siegtafel führt direkt zur zweiten Mission oder mit ihr vorausgewählt zur Karte.
 - Bereits laufende Spielstände von Mission 1 starten wegen der geänderten
   Missionsregeln beim ersten Fortsetzen neu.
+
+## 0.68.0 – 06.12.2026 (W-1: Weltkarte) · Bau 96 VALID
+
+### Neu
+- **Weltkarte**: „Spielen“ führt auf eine große gemalte Welt mit fünf Regionen (Flüsterwald,
+  Eisengipfel, Sturmklamm, Glutschlund, Mondsee), verbunden durch eine goldene Straße. Die
+  Kopfzeile zeigt die Sterne der ganzen Welt.
+- **Wolkenflug mit Match-Cut** (D-350): Ein Tipp auf den Flüsterwald fliegt in 1,6 s durch die
+  Wolken und landet ohne Schnitt auf der Regionskarte, die Knoten fallen gestaffelt ein. „Welt“ auf
+  der Regionskarte fliegt in 1,1 s hinaus. Ein Tipp während des Flugs überspringt ihn.
+- **Gesperrte Regionen** liegen entsättigt unter Wolken. Ein Tipp rüttelt kurz und öffnet eine Tafel
+  mit Boss und dem Satz, was die Region öffnet. Kein Kaufknopf (D-351).
+- **Aufreißen**: Nach dem Sieg über den Moorkönig führt „zurück“ auf die Welt, die Straße wächst,
+  die Wolken über dem Eisengipfel reißen auf, „Neue Region“ erscheint. Genau einmal, auch nach
+  Neustart (D-356). Bis R2-A steht dort „bald“.
+- Klänge für Einflug, Sperre und Aufreißen aus vorhandenen Klängen, tiefer gestimmt (D-358).
+- „Bewegung reduzieren“: Überblendung statt Flug (D-359). VoiceOver liest jede Region mit Zustand.
+
+### Technik
+- Kern: `WorldConfig` aus `Campaign/world.json` mit Prüfung beim Laden (`WorldIssue`, zwölf Regeln),
+  Zustand je Region aus dem vorhandenen Fortschritt, kein neues Spielstand-Schema (D-355).
+- App: `App/World/` (`WorldMapView`, `WorldFlight`, `WorldMemory`, `WorldTexts`, `WorldStyle`),
+  Schirm `.world` in `AppFlow`.
+- Bild: Weltbild 2732×1708 als Collage mit eingesetzter Regionskarte, drei freigestellte Wolken (D-357,
+  [Entstehung](art/karten/welt/ENTSTEHUNG.md)).
+
+### Tests
+- Kern `WorldTests` (12), App `WorldMapTests` (13) und `SoundMapTests` (+1), E2E `WorldE2ETests` (3),
+  `art-check` Klasse `Weltkarte` (2). Vorhandene E2E-Tests gehen über die Welt in die Region.
+
+Konzept: [W-1](docs/konzepte/w-1-weltkarte.md). Bau folgt.
+
+## 0.67.0 – 06.12.2026 (L-1: Flüssig spielen) · Bau 95 VALID
+
+### Behoben
+- Ruckler beim ersten Auftritt einer Gegnerart: Alle Bilder einer Mission (Gegner samt
+  Boss-Gefolge und Sporlingen, Türme, Spezialisierungen, Schützen, Torburg, Effekte) liegen
+  vor der ersten Welle auf der Grafikkarte (D-304). Vorher lud SpriteKit sie mitten in der
+  Welle, beim Moorkönig 90 Bilder auf einmal.
+- Ruckler zur letzten Welle und am Ende: Die Musik für Schlusswelle, Sieg und Niederlage
+  wird beim Start der Schlacht vorbereitet (D-305).
+- Goldzahlen werden je Text einmal gezeichnet statt bei jeder Beute (D-306).
+- Weniger Zeichenaufrufe in vollen Wellen: Schatten und Lebensleisten aller Gegner werden
+  gebündelt, das Panzerschild ist ein Bild (D-307); das Gras am Turmfuß ist ein fertiges
+  Bild statt eines Maskenschnitts je Turm (D-308); ersetzte Effektbewegungen kosten kein
+  Durchsuchen mehr (D-309).
+
+### Neu
+- Einstellungen → „Bildrate“: unten links Mission, Welle, Bilder je Sekunde, Ruckler,
+  längstes Bild und Rechenzeit der Szene (D-303). Damit lässt sich ein Ruckeln am Gerät
+  einer Stelle zuordnen.
+- Messung in Phasen als Signposts für Instruments (D-301); die Leistungsprobe schreibt
+  p95/p99, Stocker, Ruckler und je Ruckler die Ursache; Lastprobe M6a und M7 auf der
+  Veteran-Stufe in der CI (D-302). Konzept: `docs/konzepte/l-1-fluessig-spielen.md`.
+
+### Tests
+- `PerformanceTests` (10): Vorladen je Mission, Gefolge und Zerfall, Texturvorrat,
+  Schriftvorrat, Tiefen der Gegnerteile ohne `SKShapeNode`, Ersetzen von Bewegungen,
+  Bildratenanzeige, Phasenmessung, Rechenzeit M6a und M7 Veteran bei 2×.
+- `FxMathTests` (Ruckler und Perzentile), `AudioDirectorTests` (Musik vorbereitet),
+  `TowerGroundingTests` (Gras ohne `SKCropNode`), E2E `HUDE2ETests` (Bildrate ein und aus).
+## 0.66.0 – 06.12.2026 (P3-5: Nebenmissionen N1 und N2)
+
+### Neu
+- **N1 „Zwei Türme“** (ab 6 Sternen): der Ort von Mission 1 mit neu gelegtem Weg und
+  eigenem Diorama. Gebaut werden nur Wachturm und Sporenturm (D-320, Karte S21/S22).
+- **N2 „Leere Kasse“** (ab 15 Sternen): der Pilzhain von Mission 3 mit neuem Weg. Gegner
+  bringen kein Gold, es gibt nur das Startgold und die Zwergenbank (D-321).
+- Der erste Sieg einer Nebenmission bringt ein **Banner**: kleiner Wimpel neben dem
+  Helden auf der Kampagnenkarte, Zeile in der Missionstafel, Ansage auf der
+  Ergebnistafel. Sterne und Meisterschaftsfunken wie jede Mission (D-323, D-324, Karte S23).
+- Die Missionstafel nennt die Sonderregel jeder Nebenmission in einer Zeile.
+
+### Geändert
+- Sonderregeln stehen als Daten in der Missionsdatei (`specialRule`), die Simulation
+  bekommt keine neue Regel: N1 bietet zwei Türme an, N2 hat Belohnung 0 je Gegner. Die
+  Prüfung beim Laden hält beides zusammen (D-320, D-321).
+- Die Region hat 33 Sterne. Helden öffnen sich weiter bis 27, Nebenmissionen haben
+  keine Veteran-Stufe (D-326). „Weiter“ führt nach dem Boss zur offenen Nebenmission.
+- Das Balance-Labor spielt Nebenmissionen mit dem frühesten Fortschritt, mit dem sie
+  sich öffnen (D-325).
+
+### Tests
+- Kern: `SideMissionTests` (zwei Türme, leere Kasse, gute Mischung gewinnt beim ersten
+  Spielen, „Mix ohne Bank“ verliert N2, Determinismus), neue Prüfregeln in
+  `BalanceConfigTests`, Banner in `CampaignTests`.
+- App: Banner beim ersten Sieg und Sonderregel in `AppFlowTests`, N1/N2 in allen
+  Missionslisten (Boden, Licht, Kopfleiste, Wellenvorschau, Textlängen), Tafel im
+  E2E-Test der Kampagnenkarte.
 
 ## 0.64.2 – 06.12.2026 (Avatarporträts)
 

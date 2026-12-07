@@ -12,6 +12,21 @@ final class HUDE2ETests: XCTestCase {
         XCTAssertEqual(e2e.lives, e2e.config.mission.fortressLives)
         XCTAssertEqual(e2e.waveLabel, "Welle 0/\(e2e.config.waves.count)")
         XCTAssertTrue(e2e.nextWave.exists)
+        XCTAssertFalse(e2e.app.descendants(matching: .any)["battle.frameMeter"].exists, "Bildrate ist aus, bis man sie einschaltet")
+    }
+
+    /// Bildrate (L-1, D-303): eingeschaltet steht unten links, wie flüssig das
+    /// Spiel läuft, und die Zahl kommt aus der laufenden Messung.
+    @MainActor
+    func testFrameMeterShowsLiveFrameRate() throws {
+        let e2e = try E2EApp(["--play", "--e2e-bildrate"])
+        e2e.waitForBoard()
+        let meter = e2e.app.descendants(matching: .any)["battle.frameMeter"]
+        XCTAssertTrue(meter.waitForExistence(timeout: 5), "Bildrate unten links")
+        e2e.nextWave.tap()
+        let measured = NSPredicate(format: "value BEGINSWITH 'fps=' AND NOT (value BEGINSWITH 'fps=0 ')")
+        expectation(for: measured, evaluatedWith: meter)
+        waitForExpectations(timeout: 10)
     }
 
     @MainActor

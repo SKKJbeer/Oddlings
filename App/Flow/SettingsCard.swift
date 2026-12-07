@@ -13,6 +13,7 @@ struct SettingsCard: View {
     @State private var guide = AppSettings.guide()
     @State private var sound = AppSettings.soundVolume()
     @State private var music = AppSettings.musicVolume()
+    @State private var frameMeter = AppSettings.frameMeter()
 
     var body: some View {
         ZStack {
@@ -57,6 +58,14 @@ struct SettingsCard: View {
                         .foregroundStyle(UITheme.parchment)
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
+                    // Bildrate in der Schlacht (L-1, D-303): Werkzeug wie die Leistungsprobe daneben.
+                    Toggle(isOn: $frameMeter) {
+                        Text(BattleTexts.frameMeterToggle).font(UITheme.bodyHeavy(14))
+                    }
+                    .fixedSize()
+                    .tint(UITheme.goldFace)
+                    .accessibilityIdentifier("settings.frameMeter")
+                    .onChange(of: frameMeter) { _, on in AppSettings.setFrameMeter(on) }
                     Button(action: onSpike) { Text(BattleTexts.spike) }
                         .buttonStyle(ChunkyButtonStyle(kind: .wood, height: 36, fontSize: 14))
                         .accessibilityIdentifier("settings.spike")

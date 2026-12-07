@@ -6,6 +6,17 @@ import SwiftUI
 /// nur den `AppFlow`; was offen ist, entscheidet die Region im Kern.
 struct CampaignMapView: View {
     let flow: AppFlow
+    /// Ankunft aus der Weltkarte (W-1, Konzept 3.3): Die Karte tritt aus der
+    /// weißen Wolke, die Knoten fallen nacheinander herein. Beim ersten Bild
+    /// gesetzt, damit kein Bild ohne Wolke dazwischen aufblitzt.
+    @State private var arrivalWhite: Double
+    @State private var nodesLanded: Bool
+
+    init(flow: AppFlow) {
+        self.flow = flow
+        _arrivalWhite = State(initialValue: flow.mapArrival ? 1 : 0)
+        _nodesLanded = State(initialValue: !flow.mapArrival)
+    }
 
     var body: some View {
         HStack(spacing: 0) {
@@ -14,13 +25,18 @@ struct CampaignMapView: View {
                     let rect = Self.mapRect(in: proxy.size)
                     ZStack(alignment: .topLeading) {
                         MapBackdrop(campaign: flow.campaign, rect: rect)
-                        ForEach(flow.campaign.nodes, id: \.id) { node in
+                        ForEach(Array(flow.campaign.nodes.enumerated()), id: \.element.id) { index, node in
                             NodeButton(
                                 node: node,
                                 state: flow.state(of: node),
                                 selected: flow.selectedNode == node.id,
                                 highlighted: flow.justImproved == node.id
                             ) { flow.selectedNode = node.id }
+                            .scaleEffect(nodesLanded ? 1 : 1.6)
+                            .opacity(nodesLanded ? 1 : 0)
+                            .animation(.spring(response: 0.32, dampingFraction: 0.62)
+                                .delay(WorldStyle.arrivalFade * 0.5 + Double(index) * WorldStyle.nodeStagger),
+                                       value: nodesLanded)
                             .position(Self.point(node.position, in: rect))
                         }
                     }
@@ -31,6 +47,17 @@ struct CampaignMapView: View {
             .background(CampaignStyle.forestDeep)
             MissionPanel(flow: flow)
                 .frame(width: CampaignStyle.panelWidth)
+        }
+        .overlay {
+            if arrivalWhite > 0 {
+                Color.white.opacity(arrivalWhite).ignoresSafeArea().allowsHitTesting(false)
+            }
+        }
+        .onAppear {
+            guard flow.mapArrival else { return }
+            flow.finishMapArrival()
+            withAnimation(.easeOut(duration: WorldStyle.arrivalFade)) { arrivalWhite = 0 }
+            nodesLanded = true
         }
         .ignoresSafeArea(edges: .vertical)
         .statusBarHidden()
@@ -173,7 +200,7 @@ private struct MapHeader: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            Button { flow.showMenu() } label: {
+            Button { flow.leaveRegion() } label: {
                 Label(CampaignTexts.back, systemImage: "chevron.left")
             }
             .buttonStyle(ChunkyButtonStyle(kind: .wood, height: 44, fontSize: 17))
@@ -369,11 +396,17 @@ private struct AvatarSummary: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Button { flow.openAvatar() } label: {
-                AvatarBadge(avatar: avatar, rank: flow.rank, size: 36, news: flow.avatarNews)
+            HStack(spacing: 6) {
+                Button { flow.openAvatar() } label: {
+                    AvatarBadge(avatar: avatar, rank: flow.rank, size: 36, news: flow.avatarNews)
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("map.avatar")
+                // Banner der Nebenmissionen als kleine Wimpel neben dem Helden (D-324).
+                ForEach(flow.banners, id: \.self) { banner in
+                    BannerPennant(id: banner)
+                }
             }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("map.avatar")
             if detail {
                 Text(CampaignTexts.raceDetail(avatar.race))
                     .font(UITheme.body(13))
@@ -382,6 +415,22 @@ private struct AvatarSummary: View {
                     .accessibilityIdentifier("map.race.detail")
             }
         }
+    }
+}
+
+/// Wimpel für ein errungenes Banner. Farbe je Banner, damit zwei nebeneinander
+/// unterscheidbar bleiben.
+struct BannerPennant: View {
+    let id: String
+
+    var body: some View {
+        Image(systemName: "flag.fill")
+            .font(.system(size: 18, weight: .heavy))
+            .foregroundStyle(id == "banner-n2" ? CampaignStyle.parchment : CampaignStyle.gold)
+            .shadow(color: UITheme.outline, radius: 0, x: 0, y: 2)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(CampaignTexts.bannerName(id))
+            .accessibilityIdentifier("map.banner.\(id)")
     }
 }
 
@@ -437,11 +486,30 @@ struct MissionPanel: View {
                 .font(UITheme.body(14))
                 .foregroundStyle(CampaignStyle.parchment)
                 .fixedSize(horizontal: false, vertical: true)
-            if showNovelty, let novelty = CampaignTexts.novelty(node.novelty) {
+            if let rule = CampaignTexts.rule(flow.mission(for: node.id)?.mission.specialRule) {
+                // Die Sonderregel fällt nie weg: Ohne sie verliert man N1/N2 ohne zu wissen, warum.
+                Label(rule, systemImage: "exclamationmark.shield.fill")
+                    .font(UITheme.bodyHeavy(14))
+                    .foregroundStyle(CampaignStyle.gold)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(rule)
+                    .accessibilityIdentifier("map.panel.rule")
+            } else if showNovelty, let novelty = CampaignTexts.novelty(node.novelty) {
                 Label(novelty, systemImage: "sparkles")
                     .font(UITheme.bodyHeavy(14))
                     .foregroundStyle(CampaignStyle.gold)
                     .fixedSize(horizontal: false, vertical: true)
+            }
+            if let banner = node.banner {
+                let line = CampaignTexts.bannerLine(banner, owned: flow.banners.contains(banner))
+                Label(line, systemImage: "flag.fill")
+                    .font(UITheme.body(14))
+                    .foregroundStyle(CampaignStyle.parchment)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(line)
+                    .accessibilityIdentifier("map.panel.banner")
             }
             Spacer(minLength: 2)
             if let avatar = flow.avatar { AvatarSummary(avatar: avatar, flow: flow, detail: race) }
