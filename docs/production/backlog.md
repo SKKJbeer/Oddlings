@@ -178,12 +178,11 @@ Abkürzungen: **Abh.** = Abhängigkeiten.
 - **Abh.:** WP-12 bis WP-14 · **Risiken:** gezeichnete Tafeln bis zu den UI-Bildern
 
 ### WP-15 · Erster Spieltest
-- **Ziel:** Phase 1 abschließen mit Menschen, nicht mit Code.
-- **Umfang:** Build auf Steffens Gerät bzw. TestFlight; drei Personen spielen Mission 1;
-  Beobachtungsbogen: Wird der Sporenturm gebaut? Wann? Verstehen sie die Kette?
-  Dauer, Ergebnis, Abbrüche, Fehltipps (entscheidet D-030, HUD-Ecken).
-- **Abnahme:** Protokoll in `docs/production/playtests/`; Balancewerte angepasst oder
-  bestätigt; Phase 2 geschnitten.
+- **Ziel:** Den Einstieg vom ersten Start bis Mission 2 am iPhone prüfen.
+- **Umfang:** Fünf neue Spieler beginnen mit frischer Installation. Beobachtet
+  werden Zeit bis zum ersten Turm, Sporen-Blitz-Kombination und Start von Mission 2.
+- **Abnahme:** Protokolle und Zielwerte im
+  [Beobachtungsbogen](playtests/beobachtungsbogen.md), Balancewerte bestätigt oder angepasst.
 - **Abh.:** WP-14, UI-01 · **Risiken:** Ergebnis „macht keinen Spaß" ist ein gültiges Ergebnis
 
 ---

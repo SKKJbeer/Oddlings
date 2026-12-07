@@ -221,7 +221,7 @@ enum BattleTexts {
     /// Sporenfunke (E2, P2-8): Blitz trifft ein verlangsamtes Ziel.
     static let sparkWord = "Sporenfunke!"
     /// Einmal je Gerät unter dem ersten Funken (K8). Beschreibt die Regel, verspricht keinen Bonus.
-    static let sparkSentence = "Gebremst rücken sie zusammen – der Blitz trifft mehr."
+    static let sparkSentence = "Sporen bremsen. Der Blitz trifft mehr Gegner."
     /// VoiceOver, solange Hand bzw. Pfeil des Einstiegs stehen.
     static let guideBuild = "Tippe auf ein helles Feld neben dem Weg, um einen Turm zu bauen."
     static let guideWave = "Ruft die erste Welle jetzt."
@@ -256,6 +256,11 @@ enum BattleTexts {
 
     static let giveUp = "Aufgeben"
     static let menu = "Menü"
+    static let campaignMap = "Karte"
+    static func continueTo(_ mission: String) -> String { "Weiter zu \(mission)" }
+    static func heroesUnlocked(_ names: [String]) -> String {
+        "\(names.joined(separator: ", ")) freigeschaltet"
+    }
     static let wonBanner = "Sieg!"
     static let lostBanner = "Die Festung ist gefallen"
     static let againWon = "Nochmal spielen"

@@ -81,12 +81,13 @@ struct StartView: View {
     @ViewBuilder private var screen: some View {
         switch flow.screen {
         case .menu:
+            let next = flow.avatar == nil ? nil : flow.continueNode
             MainMenuView(
-                continueTitle: flow.continueNode.map { MenuTexts.continueTitle(CampaignTexts.name($0.id)) },
-                continueDetail: flow.continueNode.flatMap { node in
+                continueTitle: next.map { MenuTexts.continueTitle(CampaignTexts.name($0.id)) },
+                continueDetail: next.flatMap { node in
                     flow.mission(for: node.id).map { MenuTexts.waves($0.waves.count) }
                 },
-                onContinue: { if let node = flow.continueNode { flow.start(node.id) } },
+                onContinue: { if let next { flow.start(next.id) } },
                 onPlay: { flow.showWorld() }, onWatch: { flow.showWatch() },
                 onSettings: { showsSettings = true },
                 avatar: flow.avatar, rank: flow.rank, news: flow.avatarNews,
@@ -109,10 +110,10 @@ struct StartView: View {
             if let mission = flow.battleMission(for: node) {
                 BattleView(mission: mission, mode: .play, resume: flow.resume?.node == node ? flow.resume : nil,
                            intro: flow.showsIntro(for: node), race: flow.race,
-                           onClose: { flow.leaveBattle() },
-                           onSuspend: { seed, state in flow.suspend(node, seed: seed, state: state) }) { outcome, lives in
+                           onClose: { flow.leaveBattle(suggestedMission: $0) },
+                           onSuspend: { seed, state in flow.suspend(node, seed: seed, state: state) },
+                           onContinue: { flow.start($0.id) }) { outcome, lives in
                     flow.finish(node, outcome: outcome, livesLeft: lives)
-                    return flow.lastReward
                 }
                 // Neuer Knoten, neue Schlacht: ohne eigene Kennung behielte
                 // SwiftUI den Zustand der vorigen Mission.
@@ -122,7 +123,7 @@ struct StartView: View {
             }
         case .watch:
             if let mission = flow.mission(for: watchNode) {
-                BattleView(mission: mission, mode: .watch, race: flow.race, onClose: { flow.showMenu() })
+                BattleView(mission: mission, mode: .watch, race: flow.race, onClose: { _ in flow.showMenu() })
             }
         case .spike:
             SpikeView()

@@ -75,11 +75,11 @@ den Ausgang schaut, sieht dort, was ein Durchbruch kostet.
 
 ## 3 Schirme und Abläufe
 
-Umgesetzte Schirmfolge (`AppFlow`, Stand 0.12.0):
+Umgesetzte Schirmfolge (`AppFlow`, Stand 0.69.1):
 
 ```
-                    (nur beim ersten Mal)
-Hauptmenü ──Spielen──▶ Avatar-Aufbau ──▶ Weltkarte ──Region──▶ Kampagnenkarte ──Starten──▶ Schlacht ◀──Weiter── Pause
+Erststart ──Spielen──▶ Heldenwahl ──▶ Mission 1 ──erster Sieg──▶ Mission 2
+Hauptmenü ──Spielen──▶ Weltkarte ──Region──▶ Kampagnenkarte ──Starten──▶ Schlacht ◀──Weiter── Pause
    │  ▲                                    │   ▲                        │
    │  │                                    │   └────── Karte ─── Ergebnis (Sieg / Niederlage) ──Nochmal──▶ Schlacht
    │  └────────────── Zurück ──────────────┤
@@ -181,9 +181,11 @@ Erscheint als Tafel über der stehenden Karte, ohne Ladezeit.
   Gegner. Darunter **ein** Hinweis, abgeleitet aus dem, was am häufigsten
   durchgebrochen ist (z. B. Flitzer → Sporenturm an der Kurve). So lehrt die
   Niederlage, statt nur zu strafen.
-- Primärknopf rechts: „Nochmal spielen" / „Nochmal versuchen". Neustart in unter
-  einer Sekunde.
-- Sterne kommen erst mit der Kampagne (Phase 3).
+- Beim ersten normalen Sieg in Mission 1 zeigt die Tafel Sterne und neu
+  freigeschaltete Helden. Der goldene Knopf „Weiter zu Mission 2“ startet die
+  freigeschaltete Mission direkt. „Karte“ und „Nochmal“ sind daneben erreichbar.
+- Bei Wiederholungssiegen und Niederlagen bleibt „Nochmal spielen“ bzw.
+  „Nochmal versuchen“ die Hauptaktion.
 
 ### Weltkarte (umgesetzt 0.68.0, W-1)
 Große gemalte Welt mit fünf Regionen zwischen Hauptmenü und Regionskarte; seit 0.68.0
@@ -209,8 +211,8 @@ Heute spielbar ist nur Mission 1; die übrigen Knoten zeigen „in Vorbereitung�
 den Grund der Sperre.
 
 ### Avatar-Aufbau (umgesetzt 0.11.0, R-5)
-Einmal beim ersten „Spielen“: links die beiden Völker mit Fähigkeit und Zug, rechts
-Porträt und Name. Danach ist das Volk gesetzt (D-063). Einzelheiten:
+Einmal beim ersten „Spielen“ wählen neue Spieler Brokk oder Lyra. Die Bestätigung
+speichert den Helden und startet die erste offene Mission. Einzelheiten:
 [R-5](../konzepte/r-5-avatar.md).
 
 ### Avatar-Menü (umgesetzt 0.12.0, R-6; Ausrüstung 0.19.0, R-7a; Schmiede 0.21.0, R-7b)

@@ -178,7 +178,7 @@ Umgesetzt ab Version 0.5.1; Aufbau und Grundsätze: [e2e-tests.md](../konzepte/e
 | Datei | Fälle | Ablauf |
 |---|---|---|
 | `NavigationE2ETests` | 4 | Menü → Karte → Mission → zurück, Vorführung, Hintergrund pausiert, Einstellung übersteht Neustart |
-| `CampaignE2ETests` | 2 | Sterne nach Sieg überstehen Neustart, Ergebnistafel nennt Meisterschaftsfunken, Mission 2 danach offen und startbar, gesperrte Missionen nennen den Grund |
+| `CampaignE2ETests` | 3 | Erster Sieg zeigt Sterne, Funken und neue Helden. Weiter startet Mission 2 direkt. Sterne überstehen den Neustart. Gesperrte Missionen nennen den Grund. Veteran lässt sich nach dem ersten Sieg starten. |
 | `ArmorE2ETests` | 1 | Mission 4: zwei Wachtürme, die erste Panzerbestie wirft Funken an der Panzerung, der Hinweis kommt genau einmal (`fx.stats`, P2-10) |
 | `SpecializationE2ETests` | 3 | Mission 5a: Wachturm bauen, aufwerten, spezialisieren (zweimal tippen, „Salve“, Preis abgezogen, Zielwahl bleibt) (P3-1); Mission 5b: Sporenturm zur „Fäulnis“ (P3-2); Mission 6a: zwei Sterne, Falkenhorst vorgemerkt, Salve gewechselt und gekauft (P3-3); nach der Salve meldet `scene.art` das Bild `tower_watch_volley` und die gemalte Auswahl (A-5) |
 | `UpgradeE2ETests` | 1 | Mission 3: Turm bauen, Kampfbilanz und Schaden/s am Turm, erstes Tippen auf Aufwerten zeigt „Wachturm → II“ mit dem Plus aus der Konfiguration und „gleich“ bei der Reichweite (UI-02), aufwerten (zweimal tippen, Preis abgezogen, „Wachturm II“), Zielwahl schaltet Erster → Letzter → Stärkster ohne Gold (P2-6) |

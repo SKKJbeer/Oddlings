@@ -6,7 +6,9 @@
 
 ## Stand
 
-**Version 0.69.0 ausgeliefert:** Schattenflieger: Fluglinien (`map.airPaths`), Luftabwehr über `hitsAir`, der Flieger schwebt über seinem Schatten; eingesetzt ab Mission 2-2 (R2-A, D-360 bis D-366). Davor **0.68.0:** Weltkarte mit fünf Regionen, Wolkenflug mit Match-Cut in die Regionskarte und Aufreißen des Eisengipfels nach dem Moorkönig (W-1, D-355 bis D-359). Davor **0.67.0:** flüssig spielen (L-1, D-300 bis D-309, Bau 95 VALID). Davor **0.66.0:** Nebenmissionen N1 „Zwei Türme“ und N2 „Leere Kasse“ mit Banner beim ersten Sieg (P3-5, D-320 bis D-326, Bau 94 VALID). Davor 0.64.2: zehn Avatar-Porträts als 3D-Renderings, Bau 92 VALID.
+**Version 0.69.1 vorbereitet:** direkter Missionsstart nach der Heldenwahl, Sporenfunke am Vorposten und direkter Übergang von der Siegtafel zu Mission 2. Der TestFlight-Bau steht aus.
+
+**Version 0.69.0 ausgeliefert (Bau 97 VALID):** Schattenflieger: Fluglinien (`map.airPaths`), Luftabwehr über `hitsAir`, der Flieger schwebt über seinem Schatten; eingesetzt ab Mission 2-2 (R2-A, D-360 bis D-366). Davor **0.68.0:** Weltkarte mit fünf Regionen, Wolkenflug mit Match-Cut in die Regionskarte und Aufreißen des Eisengipfels nach dem Moorkönig (W-1, D-355 bis D-359). Davor **0.67.0:** flüssig spielen (L-1, D-300 bis D-309, Bau 95 VALID). Davor **0.66.0:** Nebenmissionen N1 „Zwei Türme“ und N2 „Leere Kasse“ mit Banner beim ersten Sieg (P3-5, D-320 bis D-326, Bau 94 VALID). Davor 0.64.2: zehn Avatar-Porträts als 3D-Renderings, Bau 92 VALID.
 
 **Phase 1 technisch fertig, Spieltest WP-15 offen.** Mission 1 ist spielbar
 (WP-02 bis WP-14, UI-01). Vorgezogener Spielrahmen (D-060) steht bis R-6: Hauptmenü,

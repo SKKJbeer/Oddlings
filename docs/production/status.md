@@ -5,7 +5,7 @@ ergänzt, D-067). Reihenfolge, Pakete und alles, was auf dich wartet, stehen in 
 [Roadmap](roadmap.md); Einzelheiten im [Backlog](backlog.md), offene Fragen im
 [Register](offene-fragen.md).
 
-**Stand: 07.12.2026** · Ausgeliefert: Version 0.69.0 (Bau folgt): der **Schattenflieger**, der erste Gegner, der nicht auf dem Weg läuft. Er nimmt eine eigene Fluglinie zur Festung und schwebt über seinem Schatten. Ihn treffen nur Türme mit Luftabwehr (in Region 2 Wach- und Blitzturm), Sporen, Steinregen, Mauer und Furt nicht. Der Kettenblitz springt zwischen Boden und Luft. Er erscheint ab Mission 2-2; Region 1 bleibt, wie sie ist ([Konzept](../konzepte/r2-a-schattenflieger.md), D-360 bis D-366).
+**Stand: 07.12.2026** · Ausgeliefert: Version 0.69.0 (Bau 97 VALID): der **Schattenflieger**, der erste Gegner, der nicht auf dem Weg läuft. Er nimmt eine eigene Fluglinie zur Festung und schwebt über seinem Schatten. Ihn treffen nur Türme mit Luftabwehr (in Region 2 Wach- und Blitzturm), Sporen, Steinregen, Mauer und Furt nicht. Der Kettenblitz springt zwischen Boden und Luft. Er erscheint ab Mission 2-2; Region 1 bleibt, wie sie ist ([Konzept](../konzepte/r2-a-schattenflieger.md), D-360 bis D-366).
 Davor 0.68.0: die **Weltkarte** mit Wolkenflug in die Regionskarte und Aufreißen des Eisengipfels nach dem Moorkönig, Bau 96 VALID. 0.67.0: flüssig spielen, Bau 95 VALID.
 
 ## Als Nächstes geplant
@@ -13,6 +13,8 @@ Davor 0.68.0: die **Weltkarte** mit Wolkenflug in die Regionskarte und Aufreiße
 R2-B (0.70.0): Regionskarte Eisengipfel, Serpentine, Klippe und Schneewehe, Missionen 2-1 bis 2-3 mit
 Kampfplätzen; dort kommt der Schattenflieger zum ersten Mal. Danach Schildträger (R2-C), Gabelung
 (R2-D) und der Frostwyrm als fliegender Boss (R2-E). [Konzept](../konzepte/region-2-und-weltkarte.md)
+
+**Version 0.69.1 vorbereitet.** Die Heldenwahl startet die erste offene Mission. Der erste Sieg in Mission 1 zeigt Sterne und Freischaltungen und führt zur zweiten Mission. Der TestFlight-Bau steht aus.
 
 ## Wartet auf dich
 
@@ -29,9 +31,9 @@ Kampfplätzen; dort kommt der Schattenflieger zum ersten Mal. Danach Schildträg
    verliert ihren Vorteil auf gebremste Ziele (0.27.0, D-079).
 1. Volk wechseln, bevor es eine Spielwährung gibt: Entscheidungskarte im Haupt-Thread.
    Blockiert nichts, es gilt „gar nicht“.
-2. **Spieltest mit drei Personen** (WP-15) auf dem neuesten Bau, mit dem
-   [Beobachtungsbogen](playtests/beobachtungsbogen.md). Davon hängen Phase 2 und die
-   Werte von Mission 1 ab.
+2. **Spieltest mit fünf neuen Spielern** (WP-15) mit dem überarbeiteten Einstieg,
+   von der Heldenwahl bis Mission 2. Ziele und Ablauf stehen im
+   [Beobachtungsbogen](playtests/beobachtungsbogen.md).
 3. Was Mission 4 Neues bringt: Entscheidungskarte im Thread „Mission 3 mit
    Aufwertungen bauen“. Gebaut ist die Empfehlung, Panzerbestie mit Rüstung.
 4. Ohne Eile: drei Karten zur Schmiede (R-7b) im Haupt-Thread: woher die Spielwährung

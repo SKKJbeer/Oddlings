@@ -213,6 +213,12 @@ Spielstand (SaveStore) ──▶ AppFlow: feste HeroID, Meisterschaft je Held, F
 
 ### Einstieg ohne Erklärtext (P2-8)
 
+Nach der Erstwahl speichert `AppFlow` den Helden und startet die erste offene
+Mission. Beim ersten normalen Sieg in Mission 1 gibt `finish` die gespeicherten
+Sterne, neuen Helden und die gerade freigeschaltete Folgemission an die Siegtafel.
+„Weiter“ verwendet denselben Missionseinstieg wie die Karte. Öffnet der Spieler
+die Karte, wird die Folgemission vorausgewählt.
+
 ```
 BattleController.afterFrame ── Türme, Welle, Knopf, Pause ──▶ BattleGuide ◀──▶ GuideMemory (UserDefaults)
         ▲ tap: überspringen                                       │ shown: none / build(Zelle) / wave
@@ -220,8 +226,9 @@ BattleController.afterFrame ── Türme, Welle, Knopf, Pause ──▶ BattleG
 FxDirector.bolt ── onCombo(Ort) ──▶ BattleScene ──▶ sparkCallout   └──▶ BattleTopBar (Pfeil am Welle-Knopf)
 ```
 
-Die Zelle der Hand kommt aus `MissionMap.bestCell` im Kern, derselben Suche wie beim
-Mitspieler. Ob eine Mission die Zeichen hat, entscheidet `AppFlow.showsIntro`
+Die Hand bevorzugt Bauplätze des Vorpostens. `MissionMap.bestCell` bewertet die
+Wegabdeckung wie beim Mitspieler. Hat eine Karte keinen freien Vorposten, sucht
+die Hand auf der ganzen Karte. Ob eine Mission die Zeichen hat, entscheidet `AppFlow.showsIntro`
 (erste Mission, nie gewonnen). [Konzept](../konzepte/p2-8-synergie-sichtbar.md)
 
 ### Fortsetzen nach Neustart (P2-2)
