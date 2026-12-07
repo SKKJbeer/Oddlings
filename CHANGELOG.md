@@ -22,6 +22,9 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - Die CI wählt den Simulator an einer Stelle (`scripts/simulator-waehlen.py`): das neueste
   gewöhnliche iPhone, nie das neue „iPhone Duo“ mit zwei Bildschirmen, an dem das
   Bildschirmfoto im Probelauf scheiterte.
+- Zwei Oberflächentests an das langsamere Simulatortempo unter Xcode 27 angepasst: Die Weltkarte
+  läuft dort in Zeitlupe 6 statt 4, damit „Überspringen“ lange genug lebt, und der Einstiegstest
+  verlangt nach dem ersten Turm nur noch „keine Hand“ statt genau den Zwischenzustand „none“.
 - Kontaktabzug: Hängt die Videoaufnahme im Simulator, fehlt nur der Clip (Warnung), der Lauf
   bleibt grün; Bilder und Messungen sind weiter Pflicht.
 - Deployment-Target bleibt iOS 17.0. Am Spiel ändert sich nichts (D-400 bis D-404,

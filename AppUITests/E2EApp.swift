@@ -172,6 +172,18 @@ struct E2EApp {
         XCTAssertEqual(element.label, expected, file: file, line: line)
     }
 
+    /// Wartet, bis ein Element eine der Beschriftungen trägt. Für Zustände, die auf
+    /// einem langsamen Simulator schneller weiterziehen, als der Test sie abfragt.
+    func waitFor(_ element: XCUIElement, labelIn expected: Set<String>, timeout: TimeInterval = 5,
+                 file: StaticString = #filePath, line: UInt = #line) {
+        let end = Date().addingTimeInterval(timeout)
+        while !expected.contains(element.label) && Date() < end {
+            RunLoop.current.run(until: Date().addingTimeInterval(0.1))
+        }
+        XCTAssertTrue(expected.contains(element.label), "\(element.label) nicht in \(expected.sorted())",
+                      file: file, line: line)
+    }
+
     /// Bildschirmfoto als Anhang und, wenn die CI einen Ordner nennt
     /// (`ODDLINGS_BILDER`), als Datei zum Vergleich mit dem Entwurf.
     func screenshot(_ name: String, in test: XCTestCase) {

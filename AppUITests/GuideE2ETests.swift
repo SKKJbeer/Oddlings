@@ -20,7 +20,10 @@ final class GuideE2ETests: XCTestCase {
 
         let cell = try XCTUnwrap(e2e.map.buildableCells.first)
         e2e.build(.watch, at: cell)
-        e2e.waitFor(e2e.guideState, label: "none")
+        // Nach dem ersten Turm ist die Hand weg. Unter Xcode 27 dauert das Bauen im
+        // Test länger als die Wartezeit bis zum Pfeil, „none“ ist dann schon vorbei
+        // (Lauf 47820622900); deshalb genügt jeder Zustand ohne Hand.
+        e2e.waitFor(e2e.guideState, labelIn: ["none", "wave"])
         e2e.waitFor(e2e.guideState, label: "wave", timeout: 20)
         XCTAssertTrue(e2e.nextWave.exists)
         e2e.screenshot("einstieg-pfeil", in: self)
