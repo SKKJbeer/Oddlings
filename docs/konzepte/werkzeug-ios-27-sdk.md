@@ -1,6 +1,6 @@
 # Werkzeug: Bau mit Xcode 27 und dem iOS-27-SDK
 
-**Stand:** 07.12.2026 · **Version:** 0.69.1 · **Entscheidungen:** D-400 bis D-403
+**Stand:** 07.12.2026 · **Version:** 0.69.1 · **Entscheidungen:** D-400 bis D-404
 
 ## Anlass
 
@@ -48,6 +48,11 @@ Nicht im Umfang: Linux-Job `core-linux` (eigenes Swift für Linux, kein Apple-SD
   displays“). Jetzt nimmt `scripts/simulator-waehlen.py` das neueste nummerierte iPhone,
   Pro vor Grundmodell, Sonderformen nur als Rückfall. Gleiche Wahl in Bau, UI-Tests und
   Probelauf, wie bisher.
+- **D-404 · Clip im Kontaktabzug ist Beiwerk.** Unter iOS 27 hing die Videoaufnahme in
+  Mission 2 länger als 15 s beim Schreiben und wurde hart beendet; der Simulator blieb danach
+  „busy“, die nächste Aufnahme endete sofort, und `kill -INT` auf den schon beendeten Vorgang
+  brach den Schritt ab. Jetzt 30 s zum Schreiben, `kill` tolerant, fehlender Clip als Warnung.
+  Bilder und Messungen bleiben Pflicht.
 
 ## Sicherheit
 

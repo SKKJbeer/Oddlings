@@ -422,10 +422,15 @@ jobs:
                 xcrun simctl io "$UDID" recordVideo --codec h264 --force "$mappe/clip.mp4" &
                 REC=$!
                 sleep 4
-                kill -INT "$REC"
+                # Die Aufnahme kann schon beendet sein: Unter iOS 27 bleibt nach einer
+                # hart beendeten Aufnahme der Simulator „busy“ und die nächste endet
+                # sofort (0.69.1, D-404). Der Clip ist Beiwerk, die Bilder zählen.
+                kill -INT "$REC" 2>/dev/null || true
                 # Hängt die Aufnahme nach dem Stoppen, hält sie sonst den Lauf auf.
-                ( sleep 15; kill -9 "$REC" 2>/dev/null ) &
+                # 15 s reichten unter iOS 27 nicht immer zum Schreiben.
+                ( sleep 30; kill -9 "$REC" 2>/dev/null ) &
                 wait "$REC" || true
+                [ -s "$mappe/clip.mp4" ] || echo "::warning::$knoten: kein Clip aufgenommen"
                 sleep 1
               else
                 sleep 5

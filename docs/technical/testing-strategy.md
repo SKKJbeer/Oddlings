@@ -55,7 +55,7 @@ Status: **gilt**, umgesetzt bis 0.12.0; Ende-zu-Ende-Tests **[ENTSCHIEDEN D-029]
   `core-linux` (Paket unter Linux), `iphone` (Paket im Release-Bau, App-Bau, seit 0.24.1 auch die App im Release-Bau wie für TestFlight,
   `AppTests`, `AppUITests`, Probelauf im Simulator mit Bildschirmfotos und
   Spielstand im Artefakt `simulator-probe`). Zusammengeführt wird nur, wenn alle grün sind.
-- **Werkzeugkette (seit 0.69.1, D-400 bis D-403):** alle macOS-Jobs auf dem Bild `xcode-27`;
+- **Werkzeugkette (seit 0.69.1, D-400 bis D-404):** alle macOS-Jobs auf dem Bild `xcode-27`;
   `scripts/xcode-waehlen.sh` verlangt das iOS-SDK ab 27, `scripts/simulator-waehlen.py` wählt
   in allen drei Jobs dasselbe gewöhnliche iPhone (Tests in `scripts/tests`).
 - **Leistung (L-1, seit 0.67.0):** `PerformanceTests` prüft Vorladen je Mission (jede

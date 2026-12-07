@@ -22,7 +22,9 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - Die CI wählt den Simulator an einer Stelle (`scripts/simulator-waehlen.py`): das neueste
   gewöhnliche iPhone, nie das neue „iPhone Duo“ mit zwei Bildschirmen, an dem das
   Bildschirmfoto im Probelauf scheiterte.
-- Deployment-Target bleibt iOS 17.0. Am Spiel ändert sich nichts (D-400 bis D-403,
+- Kontaktabzug: Hängt die Videoaufnahme im Simulator, fehlt nur der Clip (Warnung), der Lauf
+  bleibt grün; Bilder und Messungen sind weiter Pflicht.
+- Deployment-Target bleibt iOS 17.0. Am Spiel ändert sich nichts (D-400 bis D-404,
   [Konzept](docs/konzepte/werkzeug-ios-27-sdk.md)).
 - Bau: folgt.
 
