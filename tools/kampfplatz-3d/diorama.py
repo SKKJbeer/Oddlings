@@ -307,6 +307,41 @@ for i, d in enumerate(plan["dinge"]):
             halm.data.materials.append(mat("farn", d["farbe"] + k))
             if k % 3 == 0:
                 zylinder(q + Vector((0, 0, lang * 0.75)), 0.035, lang * 0.2, mat("stumpf", 0))
+    elif art == "bruecke":
+        # Seilbrücke über die Schlucht (2-2, D-377): Bohlen quer zum Weg, zwei Seile als
+        # Geländer, Pfosten an beiden Enden. Die Bohlen liegen flach und sind wie der Boden in
+        # der Tiefe gestreckt, damit sie den gemalten Weg genau decken; Pfosten und Seile nicht.
+        laenge = d["laenge"]
+        tief = 0.78 * K
+        bohle = farbmaterial("bohle", F.get("bohle", (112, 84, 58)), streuung=0.3)
+        seil = farbmaterial("seil", F.get("seil", (150, 128, 96)), streuung=0.1)
+        x0 = d["x"] - laenge / 2
+        anzahl = max(2, round(laenge / 0.17))
+        for k in range(anzahl):
+            bx = x0 + (k + 0.5) * laenge / anzahl
+            durchhang = 0.06 * math.sin(math.pi * (k + 0.5) / anzahl)
+            bpy.ops.mesh.primitive_cube_add(size=1, location=welt(bx, d["y"], 0.04 - durchhang))
+            b = bpy.context.object
+            b.scale = (laenge / anzahl * 0.82, tief * rnd.uniform(0.92, 1.0), 0.04)
+            b.rotation_euler = (0, 0, rnd.uniform(-0.04, 0.04))
+            b.data.materials.append(bohle)
+        for seite in (-1, 1):
+            py = d["y"] + seite * 0.42
+            for ex in (x0, x0 + laenge):
+                zylinder(welt(ex, py), 0.045, 0.42, stamm)
+            # Seil als Kette kurzer Zylinder mit Durchhang
+            glieder = 16
+            for k in range(glieder):
+                t0, t1 = k / glieder, (k + 1) / glieder
+                z0 = 0.38 - 0.12 * math.sin(math.pi * t0)
+                z1 = 0.38 - 0.12 * math.sin(math.pi * t1)
+                a = welt(x0 + laenge * t0, py, z0)
+                b_ = welt(x0 + laenge * t1, py, z1)
+                mitte = (a + b_) / 2
+                bpy.ops.mesh.primitive_cylinder_add(vertices=6, radius=0.018, depth=(b_ - a).length, location=mitte)
+                ob = bpy.context.object
+                ob.rotation_euler = (b_ - a).to_track_quat("Z", "Y").to_euler()
+                ob.data.materials.append(seil)
     elif art == "hoehle":
         # Felsbuckel mit dunklem Maul nach rechts: Die Gegner kommen heraus. Kommt der Weg
         # von unten (2-1), ist alles um "dreh" gedreht und das Maul zeigt nach oben.

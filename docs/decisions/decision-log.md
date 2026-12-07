@@ -247,6 +247,13 @@ Eine Nummer doppelt bricht den CI-Schritt `regeln` (`scripts/links-pruefen.py`).
 | D-372 | 07.12.2026 | **Winter-Bausatz** im Diorama: Schnee, Fels, verschneite Kiefern (`kiefer`), Torburg im Schnee | gilt | [R2-B Teil 1](../konzepte/r2-b-eisengipfel-teil-1.md), D-210 |
 | D-373 | 07.12.2026 | **Regionskarte Eisengipfel** als Collage, ins Weltbild eingesetzt | gilt | [R2-B Teil 1](../konzepte/r2-b-eisengipfel-teil-1.md), D-353 |
 | D-374 | 07.12.2026 | **Sterne im Kopf der Regionskarte** zählen nur die Region; Weltkarte, Ränge und Helden zählen alles | gilt | [R2-B Teil 1](../konzepte/r2-b-eisengipfel-teil-1.md), D-356 |
+| D-375 | 07.12.2026 | **Mission 2-2 Krähenschlucht**: Bodenweg um die Schlucht, über die Seilbrücke, zwei lange senkrechte Stücke | gilt | [R2-B Teil 2](../konzepte/r2-b-eisengipfel-teil-2.md), D-370 |
+| D-376 | 07.12.2026 | **Fluglinie quer über die Schlucht** kreuzt den Bodenweg dreimal, an jeder Kreuzung eine Insel | gilt | [R2-B Teil 2](../konzepte/r2-b-eisengipfel-teil-2.md), D-360 |
+| D-377 | 07.12.2026 | **Keine Bauinsel in der Schlucht**; `plan.py` kennt `schluchten`, `diorama.py` die `bruecke` | gilt | [R2-B Teil 2](../konzepte/r2-b-eisengipfel-teil-2.md), D-372 |
+| D-378 | 07.12.2026 | **Flieger ab Welle 3**, zuerst allein vor den Läufern, danach gemischt; kein Boss | gilt | [R2-B Teil 2](../konzepte/r2-b-eisengipfel-teil-2.md), D-146 |
+| D-379 | 07.12.2026 | **Wach- und Blitzturm treffen Flieger** in 2-2, Sporenturm nicht | gilt | [R2-B Teil 2](../konzepte/r2-b-eisengipfel-teil-2.md), D-362 |
+| D-380 | 07.12.2026 | **Labor 2-2**: Zielreserve 1,28, Menschenbot 0,5, jede Monokultur verliert | gilt | [R2-B Teil 2](../konzepte/r2-b-eisengipfel-teil-2.md), D-071 |
+| D-381 | 07.12.2026 | **Neuheit `flyers`**: „Neu: Schattenflieger“ auf Tafel und Knoten | gilt | [R2-B Teil 2](../konzepte/r2-b-eisengipfel-teil-2.md), D-370 |
 | D-400 | 07.12.2026 | **Bau mit Xcode 27**: alle macOS-Jobs auf dem GitHub-Bild `xcode-27` (Anlass ITMS-90725 zu Bau 97); Label und SDK-Grenze werden gemeinsam gehoben | gilt | [Werkzeug iOS 27](../konzepte/werkzeug-ios-27-sdk.md) |
 | D-401 | 07.12.2026 | **SDK statt Xcode-Nummer prüfen**: `xcode-waehlen.sh` verlangt iOS-SDK ≥ `MIN_SDK` (27), CI und TestFlight nutzen dasselbe Skript | gilt | [Werkzeug iOS 27](../konzepte/werkzeug-ios-27-sdk.md) |
 | D-402 | 07.12.2026 | **Deployment-Target bleibt iOS 17.0**; eine Anhebung wäre Produktentscheidung und kommt als Karte an Steffen | gilt | [Werkzeug iOS 27](../konzepte/werkzeug-ios-27-sdk.md) |

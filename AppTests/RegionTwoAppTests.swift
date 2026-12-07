@@ -59,8 +59,33 @@ final class RegionTwoAppTests: XCTestCase {
         XCTAssertNotNil(flow.mission(for: "2-1"))
         flow.showMenu()
         flow.start("2-2")
-        XCTAssertEqual(flow.screen, .menu, "2-2 ist in Arbeit")
+        XCTAssertEqual(flow.screen, .menu, "2-2 bleibt zu, bis 2-1 gewonnen ist")
     }
+
+    /// R2-B Teil 2 (D-375, D-381): Nach dem Passfuß öffnet die Krähenschlucht mit eigener
+    /// Neuheit auf der Tafel, eigenem Kampfplatz und der Torburg im Schnee.
+    func testCrowGorgeOpensAfterPassFoot() throws {
+        let flow = try makeFlow()
+        flow.seedStarsForTests(3, on: "m7")
+        flow.seedStarsForTests(2, on: "2-1")
+        flow.start("2-2")
+        XCTAssertEqual(flow.screen, .battle(node: "2-2"))
+        let mission = try XCTUnwrap(flow.mission(for: "2-2"))
+        XCTAssertEqual(mission.map.airPaths?.count, 1)
+        XCTAssertEqual(CampaignTexts.novelty(.flyers), "Neu: Schattenflieger")
+        XCTAssertEqual(BattleSprites.fortressName(skin: mission.map.fortressSkin), "fortress_snow")
+    }
+
+    /// Jede gebaute Mission der Welt hat ihr Bild vom Kampfplatz und ihr Licht.
+    func testEveryBuiltMissionHasGroundImageAndLight() throws {
+        for node in try CampaignConfig.world().flatMap(\.nodes) {
+            guard let mission = node.mission else { continue }
+            let name = BattleSprites.groundName(missionID: mission)
+            XCTAssertNotNil(UIImage(named: name), "\(node.id): \(name)")
+            XCTAssertNotNil(BattlefieldLight.color(missionID: mission), "\(node.id): Licht in kampfplatzlicht.json")
+        }
+    }
+}
 
     func testEveryRegionHasItsOwnMapImage() throws {
         for campaign in try CampaignConfig.world() {

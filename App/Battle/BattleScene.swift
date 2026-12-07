@@ -302,7 +302,9 @@ final class BattleScene: SKScene {
     /// Schützen (A-5 Teil 3): Zahl, davon mit Ziel, davon zum Ziel blickend.
     var artSummary: String {
         let pictures = towerNodes.keys.sorted().compactMap { towerNodes[$0]?.pictureName }
-        return "towers=\(pictures.joined(separator: ",")) selection=\(selectionStyle) \(aimSummary)"
+        // Flieger (R2-B Teil 2): wie viele gerade über dem Boden schweben.
+        let flying = enemyNodes.values.filter { $0.lift > 0 }.count
+        return "towers=\(pictures.joined(separator: ",")) selection=\(selectionStyle) \(aimSummary) flieger=\(flying)"
     }
 
     /// `schuetzen=2 zielen=1 treffen=1 elfen=0 elfenbilder=1`: Schützen, davon mit Ziel, davon mit

@@ -114,6 +114,7 @@ enum CampaignTexts {
         case .boss: "Neu: der Boss des Flüsterwalds"
         case .specialRule: "Neu: Sonderregel"
         case .serpentine: "Neu: Kehren am Hang"
+        case .flyers: "Neu: Schattenflieger"
         case nil: nil
         }
     }

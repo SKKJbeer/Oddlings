@@ -43,6 +43,8 @@ final class FxDirector {
         /// Türme zielen (A-5 Teil 3): Schussfolgen der Schützen, einziehende
         /// Funken am Blitzkristall.
         var shots = 0, motes = 0
+        /// Treffer auf Flieger (R2-B Teil 2, D-379): Wach- und Blitzturm treffen in der Luft.
+        var airHits = 0
 
         var summary: String {
             "arrows=\(arrows) bolts=\(bolts) combos=\(combos) spores=\(spores) hits=\(hits) deaths=\(deaths) "
@@ -53,7 +55,7 @@ final class FxDirector {
                 + " callouts=\(callouts) sentences=\(sentences) guides=\(guides) summons=\(summons)"
                 + " guards=\(guards) unguards=\(unguards) heals=\(heals) splits=\(splits) healHints=\(healHints)"
                 + " footfalls=\(footfalls) bends=\(bends) stacked=\(stacked) damped=\(damped) merged=\(merged)"
-                + " shots=\(shots) motes=\(motes)"
+                + " shots=\(shots) motes=\(motes) airHits=\(airHits)"
         }
     }
 
@@ -324,6 +326,7 @@ final class FxDirector {
         guard start - enemy.lastHit >= FxStyle.hitFlashGap else { return }
         enemy.lastHit = start
         stats.hits += 1
+        if enemy.lift > 0 { stats.airHits += 1 }
         let delay = start - time
         let knock = FxStyle.hitKnockback * field
         if let flash = enemy.flash {
