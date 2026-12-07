@@ -5,7 +5,7 @@ ergänzt, D-067). Reihenfolge, Pakete und alles, was auf dich wartet, stehen in 
 [Roadmap](roadmap.md); Einzelheiten im [Backlog](backlog.md), offene Fragen im
 [Register](offene-fragen.md).
 
-**Stand: 07.12.2026** · Ausgeliefert: Version 0.69.0 (Bau folgt): der **Schattenflieger**, der erste Gegner, der nicht auf dem Weg läuft. Er nimmt eine eigene Fluglinie zur Festung und schwebt über seinem Schatten. Ihn treffen nur Türme mit Luftabwehr (in Region 2 Wach- und Blitzturm), Sporen, Steinregen, Mauer und Furt nicht. Der Kettenblitz springt zwischen Boden und Luft. Er erscheint ab Mission 2-2; Region 1 bleibt, wie sie ist ([Konzept](../konzepte/r2-a-schattenflieger.md), D-360 bis D-366).
+**Stand: 07.12.2026** · Ausgeliefert: Version 0.69.1 (Bau folgt): gebaut mit **Xcode 27 und dem iOS-27-SDK**, wie Apple es ab April 2027 verlangt (Hinweis ITMS-90725 zu Bau 97); am Spiel ändert sich nichts ([Konzept](../konzepte/werkzeug-ios-27-sdk.md), D-400 bis D-404). Davor 0.69.0: der **Schattenflieger**, der erste Gegner, der nicht auf dem Weg läuft. Er nimmt eine eigene Fluglinie zur Festung und schwebt über seinem Schatten. Ihn treffen nur Türme mit Luftabwehr (in Region 2 Wach- und Blitzturm), Sporen, Steinregen, Mauer und Furt nicht. Der Kettenblitz springt zwischen Boden und Luft. Er erscheint ab Mission 2-2; Region 1 bleibt, wie sie ist ([Konzept](../konzepte/r2-a-schattenflieger.md), D-360 bis D-366).
 Davor 0.68.0: die **Weltkarte** mit Wolkenflug in die Regionskarte und Aufreißen des Eisengipfels nach dem Moorkönig, Bau 96 VALID. 0.67.0: flüssig spielen, Bau 95 VALID.
 
 ## Als Nächstes geplant

@@ -17,7 +17,7 @@ Abkürzungen: **Abh.** = Abhängigkeiten.
 
 ### WP-01 · Technik-Spike: App-Hülle und Leistungsprobe
 - **Stand:** in TestFlight (Bau 4, VALID, 25.10.2026), Messung auf dem iPhone offen.
-  Gebaut wird mit Xcode 26, Apple nimmt ältere SDKs nicht mehr an.
+  Gebaut wird mit Xcode 27 (iOS-27-SDK, D-400), Apple nimmt ältere SDKs ab April 2027 nicht mehr an.
 - **Ziel:** Beweisen, dass SwiftUI + SpriteKit auf dem iPhone trägt, bevor darauf gebaut wird.
 - **Umfang:** `project.yml` (XcodeGen), leere SwiftUI-App im Querformat, `SpriteView` mit
   einer Szene, die 300 Sprites auf einem Pfad bewegt und 30 Kettenblitz-Linien je

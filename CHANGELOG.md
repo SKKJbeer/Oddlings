@@ -11,6 +11,23 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - Ein Eintrag, der nichts an der App ändert (nur Dokumente), hebt die Version
   nicht und löst keinen Bau aus. Dort steht „Dokumente, kein Bau“ (D-023).
 
+## 0.69.1 – 07.12.2026 (Werkzeug: Xcode 27 und iOS-27-SDK)
+
+### Technik
+- Alle macOS-Abläufe (CI und TestFlight) laufen auf dem GitHub-Bild `xcode-27`. Anlass: Apple
+  meldete zu Bau 97 ITMS-90725 (gebaut mit dem iOS-26.2-SDK, ab April 2027 ist das iOS-27-SDK
+  Pflicht).
+- `scripts/xcode-waehlen.sh` prüft das iOS-SDK statt der Xcode-Nummer (Xcode 26.3 brachte SDK 26.2)
+  und verlangt mindestens 27; `scripts/regeln-pruefen.sh` hält Bild, Grenze und Aufruf fest.
+- Die CI wählt den Simulator an einer Stelle (`scripts/simulator-waehlen.py`): das neueste
+  gewöhnliche iPhone, nie das neue „iPhone Duo“ mit zwei Bildschirmen, an dem das
+  Bildschirmfoto im Probelauf scheiterte.
+- Kontaktabzug: Hängt die Videoaufnahme im Simulator, fehlt nur der Clip (Warnung), der Lauf
+  bleibt grün; Bilder und Messungen sind weiter Pflicht.
+- Deployment-Target bleibt iOS 17.0. Am Spiel ändert sich nichts (D-400 bis D-404,
+  [Konzept](docs/konzepte/werkzeug-ios-27-sdk.md)).
+- Bau: folgt.
+
 ## 0.69.0 – 07.12.2026 (R2-A: Schattenflieger)
 
 ### Neu

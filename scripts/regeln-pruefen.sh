@@ -95,6 +95,20 @@ while IFS= read -r datei; do
   grep -qF "$(basename "$datei")" "$ARCH" || melde "$ARCH: Kerndatei $datei fehlt (§5, D-067)"
 done < <(git ls-files -co --exclude-standard -- "$CORE/OddlingsCore/*.swift")
 
+# Apple misst Uploads am iOS-SDK (ITMS-90725, D-400): Jeder macOS-Job läuft auf
+# dem Bild xcode-27, und das Auswahlskript verlangt mindestens dieses SDK. Ein
+# Job auf einem älteren Bild baut grün und wird erst beim Hochladen gewarnt.
+treffer=$(grep -nE '^\s*runs-on:' .github/workflows/*.yml | grep -vE 'runs-on:\s*(ubuntu-[a-z0-9.]+|xcode-(2[7-9]|[3-9][0-9])(-xlarge)?)\s*$')
+[ -n "$treffer" ] && melde "macOS-Job nicht auf dem Bild xcode-27 (D-400):
+$treffer"
+grep -qE '^MIN_SDK="\$\{MIN_SDK:-(2[7-9]|[3-9][0-9])\}"' scripts/xcode-waehlen.sh \
+  || melde "scripts/xcode-waehlen.sh verlangt nicht mindestens das iOS-27-SDK (D-400)"
+for wf in .github/workflows/*.yml; do
+  if grep -q 'xcodebuild' "$wf" && ! grep -q 'scripts/xcode-waehlen.sh' "$wf"; then
+    melde "$wf ruft xcodebuild, ohne vorher scripts/xcode-waehlen.sh (D-400)"
+  fi
+done
+
 # Dokumente verweisen aufeinander statt sich zu wiederholen. Ein toter Verweis
 # macht eine Entscheidung unauffindbar.
 # Konfliktmarken: #52 und #53 haben sie am 01.11.2026 unbemerkt auf main gebracht.

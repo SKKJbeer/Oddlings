@@ -1,10 +1,14 @@
 #!/usr/bin/env bash
-# Apple nimmt seit 28.04.2026 nur Uploads an, die mit dem iOS-26-SDK gebaut
-# sind. Das Standard-Xcode des Läufers ist älter, übersetzt trotzdem sauber und
-# wird erst beim Hochladen abgelehnt. Deshalb das neueste Xcode wählen und
-# abbrechen, wenn es keins ab 26 gibt. CI und TestFlight nutzen dasselbe Skript,
-# damit der Simulatorbau mit demselben SDK prüft, das später hochgeladen wird.
+# Wählt das neueste Xcode auf dem Läufer und bricht ab, wenn dessen iOS-SDK
+# älter ist, als Apple beim Hochladen verlangt (D-400).
+#
+# Geprüft wird das SDK, nicht die Xcode-Nummer: Xcode 26.3 brachte das
+# iOS-26.2-SDK mit, und Apple misst am SDK (ITMS-90725 zu Bau 97). Ab April 2027
+# nimmt Apple nur noch Bauten mit dem iOS-27-SDK an. Ein älteres SDK übersetzt
+# sauber und fällt erst beim Hochladen auf, deshalb prüfen CI und TestFlight
+# mit demselben Skript: Der Simulatorbau prüft dasselbe SDK, das hochgeladen wird.
 set -euo pipefail
+MIN_SDK="${MIN_SDK:-27}"
 beste=""; bestev=""
 for app in /Applications/Xcode*.app; do
   [ -d "$app" ] || continue
@@ -14,10 +18,11 @@ for app in /Applications/Xcode*.app; do
   fi
 done
 [ -n "$beste" ] || { echo "::error::Kein Xcode auf dem Läufer."; exit 1; }
-if [ "${bestev%%.*}" -lt 26 ]; then
-  echo "::error::Neuestes Xcode ist $bestev, Apple verlangt 26 oder neuer. In runs-on auf ein neueres macOS-Bild wechseln."
+sudo xcode-select -s "$beste/Contents/Developer"
+sdk=$(xcrun --sdk iphoneos --show-sdk-version)
+echo "Gewählt: $beste ($bestev), iOS-SDK $sdk"
+xcodebuild -version
+if [ "${sdk%%.*}" -lt "$MIN_SDK" ]; then
+  echo "::error::Xcode $bestev bringt das iOS-SDK $sdk, Apple verlangt $MIN_SDK oder neuer. In runs-on das Bild xcode-$MIN_SDK (oder neuer) nehmen."
   exit 1
 fi
-sudo xcode-select -s "$beste/Contents/Developer"
-echo "Gewählt: $beste ($bestev)"
-xcodebuild -version
