@@ -239,3 +239,6 @@ Eine Nummer doppelt bricht den CI-Schritt `regeln` (`scripts/links-pruefen.py`).
 | D-364 | 07.12.2026 | **Kettenblitz** springt zwischen Boden und Luft, wenn der Turm Flieger trifft | gilt | [R2-A](../konzepte/r2-a-schattenflieger.md), D-084 |
 | D-365 | 07.12.2026 | **Abdeckung** zählt Fluglinien nur für Türme mit `hitsAir` (Bot, Labor) | gilt | [R2-A](../konzepte/r2-a-schattenflieger.md), D-073 |
 | D-366 | 07.12.2026 | **Darstellung**: Flieger 0,9 Felder über dem eigenen Schatten, über allen Läufern; Effekte und Schützen zielen auf die Figur; gemaltes Standbild bis zur 3D-Figur | gilt | [R2-A](../konzepte/r2-a-schattenflieger.md), D-307 |
+| D-400 | 07.12.2026 | **Bau mit Xcode 27**: alle macOS-Jobs auf dem GitHub-Bild `xcode-27` (Anlass ITMS-90725 zu Bau 97); Label und SDK-Grenze werden gemeinsam gehoben | gilt | [Werkzeug iOS 27](../konzepte/werkzeug-ios-27-sdk.md) |
+| D-401 | 07.12.2026 | **SDK statt Xcode-Nummer prüfen**: `xcode-waehlen.sh` verlangt iOS-SDK ≥ `MIN_SDK` (27), CI und TestFlight nutzen dasselbe Skript | gilt | [Werkzeug iOS 27](../konzepte/werkzeug-ios-27-sdk.md) |
+| D-402 | 07.12.2026 | **Deployment-Target bleibt iOS 17.0**; eine Anhebung wäre Produktentscheidung und kommt als Karte an Steffen | gilt | [Werkzeug iOS 27](../konzepte/werkzeug-ios-27-sdk.md) |

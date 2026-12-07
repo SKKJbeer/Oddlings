@@ -121,9 +121,9 @@ auf einem Mac archivieren und keine IPA manuell hochladen.
    `Packages/**`, `project.yml` oder den dort aufgeführten Build-Skripten.
    Für einen gezielten erneuten Upload kann der Workflow in GitHub Actions mit
    **Run workflow** auf `main` manuell gestartet werden.
-3. Der Job läuft auf `macos-15`. Er installiert XcodeGen und wählt über
-   `scripts/xcode-waehlen.sh` das neueste verfügbare Xcode (mindestens Xcode 26,
-   wegen des erforderlichen iOS-26-SDKs). Danach erzeugt `xcodegen generate`
+3. Der Job läuft auf dem Bild `xcode-27`. Er installiert XcodeGen und wählt über
+   `scripts/xcode-waehlen.sh` das neueste verfügbare Xcode; das Skript prüft das
+   iOS-SDK (mindestens 27, `MIN_SDK`), nicht die Xcode-Nummer (D-400, D-401). Danach erzeugt `xcodegen generate`
    das nicht eingecheckte Xcode-Projekt.
 4. Die Versionsnummer kommt aus `MARKETING_VERSION` in `project.yml`.
    `CURRENT_PROJECT_VERSION` wird beim Archivieren mit
@@ -168,8 +168,9 @@ auf einem Mac archivieren und keine IPA manuell hochladen.
   Commit posten.
 - **App-Eintrag fehlt:** App Store Connect → Apps → + → Neue App, Plattform iOS,
   Bundle-ID `de.skkjbeer.oddlings`; danach Workflow erneut starten.
-- **Xcode/SDK zu alt:** `scripts/xcode-waehlen.sh` muss Xcode 26 oder neuer
-  finden. Nicht den SDK-Check umgehen; stattdessen ein passendes macOS-Runner-
+- **Xcode/SDK zu alt** (oder Apple meldet ITMS-90725): `scripts/xcode-waehlen.sh`
+  muss ein iOS-SDK ab `MIN_SDK` finden. Für das nächste Pflicht-SDK `runs-on`
+  (`xcode-NN`) und `MIN_SDK` gemeinsam heben, `regeln-pruefen.sh` verlangt beides. Nicht den SDK-Check umgehen; stattdessen ein passendes macOS-Runner-
   Image verwenden.
 - **Apple meldet FAILED/INVALID:** den konkreten Fehler aus App Store Connect
   bzw. dem Workflow-Log beheben. Nicht bloß den Lauf wiederholen.
