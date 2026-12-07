@@ -151,8 +151,8 @@ Jede Zeile ist eine Version im [CHANGELOG](../../CHANGELOG.md).
 | A-8: M6a und M7 an der Kurve, Boss verlangt die richtige Bauweise (D-240, Karte S40) | 0.59.1 | 81 | [Konzept](../konzepte/a-8-schwierigkeit-und-wellenbogen.md) |
 | L-1 Flüssig spielen: Bilder vorladen, Musik vorbereiten, Zeichenaufrufe bündeln, Gras als Bild, Bildrate in den Einstellungen, Lastprobe in der CI (D-300 bis D-309) | 0.67.0 | 95 | [Konzept](../konzepte/l-1-fluessig-spielen.md) |
 | W-1 Weltkarte: fünf Regionen, Wolkenflug mit Match-Cut, Aufreißen nach dem Bosssieg (D-355 bis D-359) | 0.68.0 | 96 | [Konzept](../konzepte/w-1-weltkarte.md) |
-| R2-A Schattenflieger: Fluglinien, Luftabwehr mit `hitsAir`, Flieger schwebt über seinem Schatten (D-360 bis D-366) | 0.69.0 | – | [Konzept](../konzepte/r2-a-schattenflieger.md) |
-| Werkzeug: Bau mit Xcode 27 und iOS-27-SDK (ITMS-90725, D-400 bis D-404) | 0.69.1 | – | [Konzept](../konzepte/werkzeug-ios-27-sdk.md) |
+| R2-A Schattenflieger: Fluglinien, Luftabwehr mit `hitsAir`, Flieger schwebt über seinem Schatten (D-360 bis D-366) | 0.69.0 | 97 | [Konzept](../konzepte/r2-a-schattenflieger.md) |
+| Werkzeug: Bau mit Xcode 27 und iOS-27-SDK (ITMS-90725, D-400 bis D-404) | 0.69.1 | 98 | [Konzept](../konzepte/werkzeug-ios-27-sdk.md) |
 
 ## Gilt für jedes Paket
 

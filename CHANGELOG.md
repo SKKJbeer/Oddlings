@@ -11,7 +11,7 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - Ein Eintrag, der nichts an der App ändert (nur Dokumente), hebt die Version
   nicht und löst keinen Bau aus. Dort steht „Dokumente, kein Bau“ (D-023).
 
-## 0.69.1 – 07.12.2026 (Werkzeug: Xcode 27 und iOS-27-SDK)
+## 0.69.1 – 07.12.2026 (Werkzeug: Xcode 27 und iOS-27-SDK) · Bau 98 VALID
 
 ### Technik
 - Alle macOS-Abläufe (CI und TestFlight) laufen auf dem GitHub-Bild `xcode-27`. Anlass: Apple
@@ -26,9 +26,11 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
   bleibt grün; Bilder und Messungen sind weiter Pflicht.
 - Deployment-Target bleibt iOS 17.0. Am Spiel ändert sich nichts (D-400 bis D-404,
   [Konzept](docs/konzepte/werkzeug-ios-27-sdk.md)).
-- Bau: folgt.
+- **Bau 98 VALID**, gebaut mit Xcode 27.2 und dem iOS-SDK 27.2; Apple meldet kein ITMS-90725 mehr.
+  Bau 99 ist derselbe Stand (von Hand angestoßen, weil der Lauf nach dem Merge erst spät auf
+  einen Läufer kam), ebenfalls VALID.
 
-## 0.69.0 – 07.12.2026 (R2-A: Schattenflieger)
+## 0.69.0 – 07.12.2026 (R2-A: Schattenflieger) · Bau 97 VALID
 
 ### Neu
 - **Schattenflieger**, der erste Gegner, der nicht auf dem Weg läuft: ein Fledermaus-Kobold mit

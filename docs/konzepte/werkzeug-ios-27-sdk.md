@@ -1,6 +1,6 @@
 # Werkzeug: Bau mit Xcode 27 und dem iOS-27-SDK
 
-**Stand:** 07.12.2026 · **Version:** 0.69.1 · **Entscheidungen:** D-400 bis D-404
+**Stand:** 07.12.2026 · **Version:** 0.69.1 · **Bau 98 VALID** (ohne ITMS-90725) · **Entscheidungen:** D-400 bis D-404
 
 ## Anlass
 
