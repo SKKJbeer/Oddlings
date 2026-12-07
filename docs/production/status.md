@@ -6,7 +6,7 @@ ergänzt, D-067). Reihenfolge, Pakete und alles, was auf dich wartet, stehen in 
 [Register](offene-fragen.md).
 
 **Stand: 06.12.2026** · Ausgeliefert: Version 0.68.0 (Bau folgt): die **Weltkarte**. „Spielen“ führt auf eine große gemalte Welt mit fünf Regionen. Ein Tipp auf den Flüsterwald fliegt durch die Wolken hinein und landet ohne Schnitt auf der Regionskarte; „Welt“ fliegt wieder hinaus. Gesperrte Regionen liegen unter Wolken und sagen in einem Satz, was sie öffnet. Nach dem Sieg über den Moorkönig reißen die Wolken über dem Eisengipfel einmal auf, dort steht bis R2-A „bald“ ([Konzept](../konzepte/w-1-weltkarte.md), D-355 bis D-359).
-Davor 0.67.0: flüssig spielen (Bilder vorladen, Musik vorbereiten, Schalter „Bildrate“). 0.66.0: Nebenmissionen N1 „Zwei Türme“ und N2 „Leere Kasse“ mit Banner (Bau 94 VALID).
+Davor 0.67.0: flüssig spielen (Bilder vorladen, Musik vorbereiten, Schalter „Bildrate“), Bau 95 VALID. 0.66.0: Nebenmissionen N1 „Zwei Türme“ und N2 „Leere Kasse“ mit Banner (Bau 94 VALID).
 
 ## Als Nächstes geplant
 

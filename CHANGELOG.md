@@ -42,7 +42,7 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 
 Konzept: [W-1](docs/konzepte/w-1-weltkarte.md). Bau folgt.
 
-## 0.67.0 – 06.12.2026 (L-1: Flüssig spielen)
+## 0.67.0 – 06.12.2026 (L-1: Flüssig spielen) · Bau 95 VALID
 
 ### Behoben
 - Ruckler beim ersten Auftritt einer Gegnerart: Alle Bilder einer Mission (Gegner samt
