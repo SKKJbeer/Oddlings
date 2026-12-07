@@ -5,15 +5,13 @@ ergänzt, D-067). Reihenfolge, Pakete und alles, was auf dich wartet, stehen in 
 [Roadmap](roadmap.md); Einzelheiten im [Backlog](backlog.md), offene Fragen im
 [Register](offene-fragen.md).
 
-**Stand: 06.12.2026** · Ausgeliefert: Version 0.67.0, Bau 95 VALID in TestFlight (L-1 flüssig spielen): Bilder einer Mission werden vor der ersten Welle geladen, die Musik fürs Ende vorbereitet, Goldzahlen nur einmal gezeichnet, Schatten und Leisten der Gegner gebündelt und das Gras am Turmfuß als fertiges Bild gesetzt. Neu in den Einstellungen: „Bildrate“ zeigt unten links fps, Ruckler und das längste Bild. Davor: Version 0.66.0 (Bau folgt): die Nebenmissionen N1 „Zwei Türme“ (ab 6 Sternen, nur Wachturm und Sporenturm) und N2 „Leere Kasse“ (ab 15 Sternen, Gegner bringen kein Gold) auf bekannten Orten mit neuem Weg; der erste Sieg bringt ein Banner neben dem Helden. Gebaut nach deinen Karten S21 bis S23 (Empfehlungen). Davor 0.64.2, Bau 92 VALID: zehn 3D-Heldenporträts.
-Davor 0.66.0, Bau 94 VALID: die Nebenmissionen N1 „Zwei Türme“ (ab 6 Sternen, nur Wachturm und Sporenturm) und N2 „Leere Kasse“ (ab 15 Sternen, Gegner bringen kein Gold) mit Banner beim ersten Sieg.
-davor 0.27.0 (Wahl zwischen zwei Spezialisierungen, Mission 6a „Sumpfpfad II“ und 6b „Ruinen II“, Bau 50 VALID), 0.26.1 (gemalte Kampfplätze für Sumpfpfad und Ruinen, Bau 49 VALID), 0.26.0 (Mission 5b „Ruinen“ mit Falkenhorst, Funkensäule, Fäulnis, Bau 48 VALID), 0.25.0 (Spezialisierungen: Salve, Gewitterkrone, Moorherz, dazu Mission 5a „Sumpfpfad“, Bau 47 VALID), 0.24.1 (Sporenfunke sichtbar, Einstieg ohne Erklärtext, Bau 46 VALID), 0.23.0 (Blitz allein verliert Mission 2 und 3, Bau 44), 0.22.0 (Fortsetzen: eine laufende Mission übersteht das Beenden der App, Bau 43 VALID), 0.21.1 (Balance-Labor in der CI, Bau 42 VALID), 0.21.0 (Schmiede mit Erz im Avatar-Menü, Bau 41 VALID), 0.20.0 (Mission 4 mit gepanzerter Panzerbestie, Bau 40), 0.19.0 (Ausrüstung im Avatar-Menü, Bau 39 VALID), 0.18.0 (Mission 3 mit Aufwertungen, Bau 38 VALID), 0.16.1 (gemalte Kampfplätze für Mission 2 bis 4), 0.16.0 (Mission 2 mit Zwergenbank). Der Spielrahmen R-1 bis R-6 steht. Spielbar ist ganz Region 1: Mission 1 bis 4, der Sumpfpfad (5a und 6a), die Ruinen (5b und 6b) und der Moorkönig (7), dazu die Nebenmissionen N1 und N2.
+**Stand: 06.12.2026** · Ausgeliefert: Version 0.68.0 (Bau folgt): die **Weltkarte**. „Spielen“ führt auf eine große gemalte Welt mit fünf Regionen. Ein Tipp auf den Flüsterwald fliegt durch die Wolken hinein und landet ohne Schnitt auf der Regionskarte; „Welt“ fliegt wieder hinaus. Gesperrte Regionen liegen unter Wolken und sagen in einem Satz, was sie öffnet. Nach dem Sieg über den Moorkönig reißen die Wolken über dem Eisengipfel einmal auf, dort steht bis R2-A „bald“ ([Konzept](../konzepte/w-1-weltkarte.md), D-355 bis D-359).
+Davor 0.67.0: flüssig spielen (Bilder vorladen, Musik vorbereiten, Schalter „Bildrate“), Bau 95 VALID. 0.66.0: Nebenmissionen N1 „Zwei Türme“ und N2 „Leere Kasse“ mit Banner (Bau 94 VALID).
 
 ## Als Nächstes geplant
 
-Region 2 „Eisengipfel“ und die Weltkarte sind konzipiert ([Konzept](../konzepte/region-2-und-weltkarte.md)), Karten
-S46 bis S49 am 06.12.2026 entschieden: Boss Frostwyrm (fliegt), Schildträger, Wolkenflug mit Match-Cut,
-Weltkarte zuerst als 0.68.0.
+Region 2 „Eisengipfel“ in Paketen R2-A bis R2-F (0.69.0 bis 0.74.0, [Konzept](../konzepte/region-2-und-weltkarte.md)):
+zuerst R2-A mit Regionskarte und den ersten Missionen, danach Schildträger, Frostwyrm als fliegender Boss.
 
 ## Wartet auf dich
 

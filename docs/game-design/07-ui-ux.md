@@ -79,7 +79,7 @@ Umgesetzte Schirmfolge (`AppFlow`, Stand 0.12.0):
 
 ```
                     (nur beim ersten Mal)
-Hauptmenü ──Spielen──▶ Avatar-Aufbau ──▶ Kampagnenkarte ──Starten──▶ Schlacht ◀──Weiter── Pause
+Hauptmenü ──Spielen──▶ Avatar-Aufbau ──▶ Weltkarte ──Region──▶ Kampagnenkarte ──Starten──▶ Schlacht ◀──Weiter── Pause
    │  ▲                                    │   ▲                        │
    │  │                                    │   └────── Karte ─── Ergebnis (Sieg / Niederlage) ──Nochmal──▶ Schlacht
    │  └────────────── Zurück ──────────────┤
@@ -184,6 +184,16 @@ Erscheint als Tafel über der stehenden Karte, ohne Ladezeit.
 - Primärknopf rechts: „Nochmal spielen" / „Nochmal versuchen". Neustart in unter
   einer Sekunde.
 - Sterne kommen erst mit der Kampagne (Phase 3).
+
+### Weltkarte (umgesetzt 0.68.0, W-1)
+Große gemalte Welt mit fünf Regionen zwischen Hauptmenü und Regionskarte; seit 0.68.0
+führt „Spielen“ hierher, „Weiter“ springt wie bisher direkt in die Mission. Offene Regionen
+tragen ein Holzschild mit Name und Sternen, gesperrte liegen entsättigt unter Wolken. Tipp auf
+eine offene Region: Wolkenflug von 1,6 s, Match-Cut in die Regionskarte (D-350); deren Knopf
+„Welt“ fliegt in 1,1 s hinaus. Tipp auf eine gesperrte Region: kurzes Rütteln und eine Tafel mit
+Boss und dem Satz, was sie öffnet, kein Kaufknopf (D-351). Nach dem Bosssieg reißen die Wolken
+der nächsten Region einmal auf (4,6 s, überspringbar). „Bewegung reduzieren“ ersetzt Flug und
+Fahrt durch Überblendungen (D-359). Konzept: [W-1](../konzepte/w-1-weltkarte.md).
 
 ### Kampagnenkarte (umgesetzt 0.7.0, gemalt 0.10.2)
 Gemalte Region 1 nach K4 (D-027): sieben Hauptmissionen mit Gabelung nach

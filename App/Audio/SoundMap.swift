@@ -49,6 +49,12 @@ enum SoundMap {
         // Sporenfunke, Platzen dumpf wie ein Sporenpuls.
         case .healed: [Request(cue: .combo, semitones: AudioStyle.healSemitones)]
         case .split: [Request(cue: .sporePuff, semitones: AudioStyle.splitSemitones)]
+        // Weltkarte (W-1, D-358): keine neuen Dateien (D-082). Der Flug ist ein
+        // tiefer Wellenruf hinter dem Bestätigen, das Aufreißen ein tiefer
+        // Mauersturz unter dem Wellenruf, wie eine Fanfare aus Stein.
+        case .regionEntered: [Request(cue: .uiConfirm), Request(cue: .wave, semitones: AudioStyle.flightSemitones)]
+        case .regionLocked: [Request(cue: .uiDeny)]
+        case .regionRevealed: [Request(cue: .wallDown, semitones: AudioStyle.revealSemitones), Request(cue: .wave)]
         case .user(let action): [Request(cue: cue(for: action))]
         }
     }

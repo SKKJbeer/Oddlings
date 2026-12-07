@@ -7,17 +7,17 @@ final class NavigationE2ETests: XCTestCase {
     @MainActor
     func testMenuToMapToMissionAndBack() throws {
         let e2e = try E2EApp(avatar: .elves)
+        e2e.openRegionOne()
         let play = e2e.app.buttons["menu.play"]
-        XCTAssertTrue(play.waitForExistence(timeout: 15), "Startbildschirm")
-        play.tap()
-        XCTAssertTrue(e2e.mapStart.waitForExistence(timeout: 5), "Spielen öffnet die Karte")
         XCTAssertEqual(e2e.app.staticTexts["map.panel.title"].label, "Mission 1", "gewählt ist die nächste Mission")
         e2e.mapStart.tap()
         e2e.waitForBoard()
         e2e.app.buttons["hud.back"].tap()
         XCTAssertTrue(e2e.mapBack.waitForExistence(timeout: 5), "Zurück aus der Mission führt zur Karte")
         e2e.mapBack.tap()
-        XCTAssertTrue(play.waitForExistence(timeout: 5), "Menü auf der Karte führt zum Startbildschirm")
+        XCTAssertTrue(e2e.worldBack.waitForExistence(timeout: 5), "Welt auf der Karte führt zur Weltkarte (W-1)")
+        e2e.worldBack.tap()
+        XCTAssertTrue(play.waitForExistence(timeout: 5), "Menü auf der Weltkarte führt zum Startbildschirm")
     }
 
     @MainActor

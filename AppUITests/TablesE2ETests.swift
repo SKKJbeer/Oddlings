@@ -102,8 +102,13 @@ final class TablesE2ETests: XCTestCase {
         XCTAssertEqual(panelTitle.frame.minX, e2e.mapStart.frame.minX, accuracy: 1,
                        "Titel und Startknopf sind an der Missionstafel linksbündig ausgerichtet")
         RunLoop.current.run(until: Date().addingTimeInterval(1))
-        e2e.screenshot("5-weltkarte", in: self)
+        e2e.screenshot("5-regionskarte", in: self)
         e2e.mapBack.tap()
+        XCTAssertTrue(e2e.worldBack.waitForExistence(timeout: 5))
+        RunLoop.current.run(until: Date().addingTimeInterval(1.5))
+        assertFits([e2e.worldBack, e2e.region("r1"), e2e.region("r2")], in: e2e)
+        e2e.screenshot("6-weltkarte", in: self)
+        e2e.worldBack.tap()
         XCTAssertTrue(e2e.app.buttons["menu.play"].waitForExistence(timeout: 5))
         let menuSettings = e2e.app.buttons["menu.settings"]
         let menuPlay = e2e.app.buttons["menu.play"]

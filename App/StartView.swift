@@ -34,6 +34,10 @@ struct StartView: View {
         #endif
         let screen: AppFlow.Screen = arguments.contains("--demo") ? .watch
             : arguments.contains("--play") ? .battle(node: first) : .menu
+        #if DEBUG
+        // Vor dem Fluss: Er liest beim Start, welche Regionen schon aufgingen (W-1).
+        if arguments.contains("--e2e-frisch") { WorldMemory().reset() }
+        #endif
         let flow = AppFlow(campaign: campaign, store: SaveLocation.store(), screen: screen)
         #if DEBUG
         // Oberflächentests, die nicht den Aufbau prüfen, beginnen mit fertigem Avatar.
@@ -70,7 +74,7 @@ struct StartView: View {
     private func updateMusic() {
         switch flow.screen {
         case .battle, .watch: break
-        case .menu, .setup, .map, .avatar, .spike: AudioDirector.shared.setMood(.menu)
+        case .menu, .world, .setup, .map, .avatar, .spike: AudioDirector.shared.setMood(.menu)
         }
     }
 
@@ -83,7 +87,7 @@ struct StartView: View {
                     flow.mission(for: node.id).map { MenuTexts.waves($0.waves.count) }
                 },
                 onContinue: { if let node = flow.continueNode { flow.start(node.id) } },
-                onPlay: { flow.showMap() }, onWatch: { flow.showWatch() },
+                onPlay: { flow.showWorld() }, onWatch: { flow.showWatch() },
                 onSettings: { showsSettings = true },
                 avatar: flow.avatar, rank: flow.rank, news: flow.avatarNews,
                 onAvatar: { flow.openAvatar() })
@@ -93,6 +97,8 @@ struct StartView: View {
                                  onSpike: { showsSettings = false; flow.showSpike() })
                 }
             }
+        case .world:
+            WorldMapView(flow: flow)
         case .setup:
             AvatarSetupView(flow: flow)
         case .map:
