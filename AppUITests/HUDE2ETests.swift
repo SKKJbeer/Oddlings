@@ -69,7 +69,9 @@ final class HUDE2ETests: XCTestCase {
     /// bringt, mit den Zahlen der Missionsdatei; nach dem Rufen die nächste.
     @MainActor
     func testForecastNamesTheNextWave() throws {
-        let e2e = try E2EApp(["--play", "--e2e-ohne-hinweise"])
+        // Welle 1 wartet auf den Tipp: Auf einem langsamen Simulator lief der Countdown
+        // sonst schon vor dem Tippen ab, und der Tipp rief Welle 2 (PR #162).
+        let e2e = try E2EApp(["--play", "--e2e-ohne-hinweise", "--e2e-erste-welle", E2EApp.wavesOnHold])
         e2e.waitForBoard()
         let tag = e2e.app.descendants(matching: .any)["hud.forecast"]
         XCTAssertTrue(tag.waitForExistence(timeout: 5), "Zettel unter dem Wellenknopf")
@@ -92,7 +94,8 @@ final class HUDE2ETests: XCTestCase {
     /// kommt; Welle 1 kommt nur von Westen, Welle 4 auch von Süden.
     @MainActor
     func testForecastNamesTheEntranceInMissionSixA() throws {
-        let e2e = try E2EApp(["--play", "--e2e-knoten", "m6a", "--e2e-ohne-hinweise"], mission: "mission-06a")
+        let e2e = try E2EApp(["--play", "--e2e-knoten", "m6a", "--e2e-ohne-hinweise", "--e2e-erste-welle", E2EApp.wavesOnHold],
+                             mission: "mission-06a")
         e2e.waitForBoard()
         let tag = e2e.app.descendants(matching: .any)["hud.forecast"]
         XCTAssertTrue(tag.waitForExistence(timeout: 5), "Zettel unter dem Wellenknopf")
@@ -100,12 +103,17 @@ final class HUDE2ETests: XCTestCase {
         XCTAssertTrue(tag.label.contains("von Westen"), tag.label)
         XCTAssertFalse(tag.label.contains("von Süden"), tag.label)
         let south = try XCTUnwrap(e2e.config.waves.firstIndex { $0.groups.contains { $0.path == 1 } })
-        for wave in 1...south {
+        // Zwischen den Wellen läuft eine Pause, die von selbst rufen kann; deshalb
+        // nicht jede Nummer erwarten, sondern rufen, bis der Zettel Welle `south + 1` nennt.
+        let targetPrefix = "Welle \(south + 1): "
+        for _ in 1...south where !tag.label.hasPrefix(targetPrefix) {
+            let before = tag.label
             e2e.nextWave.tap()
-            let next = NSPredicate(format: "label BEGINSWITH %@", "Welle \(wave + 1): ")
-            expectation(for: next, evaluatedWith: tag)
-            waitForExpectations(timeout: 10)
+            expectation(for: NSPredicate(format: "label != %@", before), evaluatedWith: tag)
+            waitForExpectations(timeout: 20)
         }
+        expectation(for: NSPredicate(format: "label BEGINSWITH %@", targetPrefix), evaluatedWith: tag)
+        waitForExpectations(timeout: 20)
         XCTAssertTrue(tag.label.contains("von Süden"), tag.label)
         e2e.screenshot("a-9-zwei-eingaenge", in: self)
     }

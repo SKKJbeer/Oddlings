@@ -702,6 +702,27 @@ liegen die Elfen höher: „Mix mit Aufwertung“ +0,12, „Mix ohne Aufwertung�
 Mit dem Mondmal vor der Rüstung waren es +0,15; deshalb rechnet die Simulation
 erst die Rüstung, dann das Mal (02). Bemerkt, nicht weiter geändert, wie in M3.
 
+### Mission 2-1 – Passfuß, Ergebnis der Prüfung (0.70.0) [HYPOTHESE]
+
+Erste Mission des Eisengipfels (D-370, D-371). Das Labor spielt sie nach Region 1 mit drei Sternen.
+Die Serpentine legt die Hangstücke drei Felder auseinander, so dass ein Blitzturm zwei davon trifft.
+Erste Fassung mit der Wellenmischung von M7: Blitz allein gewann, der Menschenbot gewann 92 %. Was
+geholfen hat: viele Flitzer und Plünderer in **lockeren Reihen** (Abstand ×1,5 gegenüber M5a), denn
+der Kettenblitz springt nur zu Nachbarn in 1,3 Feldern; die Mischung trifft einzeln und verliert
+dadurch nichts. Startgold 230.
+
+| Bauweise | Zwerge | Elfen |
+|---|---|---|
+| Nur Blitz | 0,94 (verliert) | 0,90 (verliert) |
+| beste Mischung | 1,23 | 1,20 |
+| Mittel der besten Bauweise | 1,22 (Kurve 1,30, erlaubt ±0,15) | |
+| Menschenbot | 67 % (Ziel 55 %) | |
+
+Ohne jeden Fortschritt (kein Stern, kein Talent, keine Ausrüstung) gewinnt die beste Bauweise noch
+(Test `testBestBuildWinsTwoOneWithoutProgress`, Untergrenze 1,02). Warnungen wie in M5a: kein
+Zufallslauf gewinnt, frühe Wellen kosten so viel wie der Höhepunkt (die beste Bauweise verliert dort
+kein Leben).
+
 ### Moorhexe und Pilzbalg in M6a, M6b und M7, Ergebnis der Prüfung (0.42.0) [HYPOTHESE]
 
 Regeln D-175, D-176, Einsatz D-177 ([Konzept](../konzepte/a-6-heiler-und-teiler.md)).

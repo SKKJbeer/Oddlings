@@ -29,7 +29,7 @@ final class UIArtTests: XCTestCase {
     func testCampaignMapIsPaintedInTheMapAspect() throws {
         // Ohne Bild zeichnet die Karte still den Ersatzwald; mit falschem Seitenverhältnis
         // lägen die Knoten neben ihren Lichtungen.
-        let picture = try XCTUnwrap(UITheme.image(CampaignStyle.mapImage))
+        let picture = try XCTUnwrap(UITheme.image(CampaignStyle.mapImage(for: "region-01")))
         XCTAssertEqual(picture.size.width / picture.size.height, CampaignStyle.mapAspect, accuracy: 0.01)
     }
 }

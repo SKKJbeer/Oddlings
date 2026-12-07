@@ -41,11 +41,13 @@ public struct SaveStore: Sendable {
         self.directory = directory
     }
 
-    public func load(campaign: CampaignConfig) -> Loaded {
+    public func load(campaign: CampaignConfig) -> Loaded { load(campaigns: [campaign]) }
+
+    public func load(campaigns: [CampaignConfig]) -> Loaded {
         var notes: [String] = []
         var writable = true
         for (url, source) in [(primaryURL, Source.primary), (previousURL, Source.previous)] {
-            switch read(url, campaign: campaign) {
+            switch read(url, campaigns: campaigns) {
             case .missing:
                 continue
             case .decoded(let decoded):
@@ -87,7 +89,7 @@ public struct SaveStore: Sendable {
         case newer(Int)
     }
 
-    private func read(_ url: URL, campaign: CampaignConfig) -> ReadResult {
+    private func read(_ url: URL, campaigns: [CampaignConfig]) -> ReadResult {
         let files = FileManager.default
         guard files.fileExists(atPath: url.path) else { return .missing }
         if let size = (try? files.attributesOfItem(atPath: url.path))?[.size] as? NSNumber,
@@ -97,7 +99,7 @@ public struct SaveStore: Sendable {
         let data: Data
         do { data = try Data(contentsOf: url) } catch { return .failed(String(describing: error)) }
         do {
-            return .decoded(try SaveGameCodec.decode(data, campaign: campaign))
+            return .decoded(try SaveGameCodec.decode(data, campaigns: campaigns))
         } catch .newerSchema(let version) {
             return .newer(version)
         } catch {

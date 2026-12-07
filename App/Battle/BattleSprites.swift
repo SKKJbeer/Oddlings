@@ -146,7 +146,7 @@ enum BattleSprites {
     /// Gegnerart, jede Gestalt der baubaren Türme samt Schatten, die Schützen
     /// des Volks und die Torburg.
     static func textures(for config: BalanceConfig, guardFigure: GuardFigure) -> [SKTexture] {
-        var names: [String] = [fortressName, fortressShadowName]
+        var names: [String] = [fortressName(skin: config.map.fortressSkin), fortressShadowName]
         var textures: [SKTexture] = []
         for kind in enemyKinds(in: config).sorted(by: { $0.rawValue < $1.rawValue }) {
             names.append(enemyName(kind))
@@ -212,9 +212,16 @@ enum BattleSprites {
         return node
     }
 
+    /// Bild der Torburg in ihrer Gestalt (D-372): `fortress_snow` im Eisengipfel. Fehlt das
+    /// Bild der Gestalt, steht die gewöhnliche Torburg da statt keiner.
+    static func fortressName(skin: String?) -> String {
+        guard let skin, texture(named: fortressName + "_" + skin) != nil else { return fortressName }
+        return fortressName + "_" + skin
+    }
+
     /// Festung, Fuß auf dem Ursprung; nil, solange kein Bild im Katalog liegt.
-    static func fortress(field: CGFloat) -> SKSpriteNode? {
-        guard let texture = texture(named: fortressName) else { return nil }
+    static func fortress(field: CGFloat, skin: String? = nil) -> SKSpriteNode? {
+        guard let texture = texture(named: fortressName(skin: skin)) else { return nil }
         let side = BattleStyle.fortressSpriteSide * field
         let sprite = SKSpriteNode(texture: texture)
         sprite.name = fortressName

@@ -68,6 +68,12 @@
       "grundriss": true,
       "alpha": true
     },
+    "fortress_snow": {
+      "seiteZellen": 4.0,
+      "anker": 0.34,
+      "grundriss": true,
+      "alpha": true
+    },
     "enemy_raider": {
       "seiteZellen": 0.9,
       "anker": 0.1,
@@ -456,6 +462,15 @@
       "ordner": "App/Assets.xcassets/Maps",
       "format": "jpg"
     },
+    "map_region02": {
+      "pixel": [
+        2400,
+        1500
+      ],
+      "alpha": false,
+      "ordner": "App/Assets.xcassets/Maps",
+      "format": "jpg"
+    },
     "map_world": {
       "pixel": [
         2732,
@@ -603,6 +618,20 @@
         2
       ],
       "mission": "Packages/OddlingsCore/Sources/OddlingsCore/Resources/Balance/mission-07.json"
+    },
+    "map_mission21_ground": {
+      "zellen": [
+        24,
+        13
+      ],
+      "alpha": false,
+      "ordner": "App/Assets.xcassets/Maps",
+      "format": "jpg",
+      "rand": [
+        4,
+        2
+      ],
+      "mission": "Packages/OddlingsCore/Sources/OddlingsCore/Resources/Balance/mission-2-1.json"
     },
     "map_missionn1_ground": {
       "zellen": [

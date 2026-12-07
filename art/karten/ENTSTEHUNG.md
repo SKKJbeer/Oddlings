@@ -1,5 +1,50 @@
 # Karten — Entstehung
 
+## `map_mission21_ground` (Mission 2-1 Passfuß, 0.70.0, D-370, D-372)
+
+07.12.2026, [Konzept R2-B Teil 1](../../docs/konzepte/r2-b-eisengipfel-teil-1.md). Erster
+Kampfplatz im Schnee, Ablauf wie die Dioramen von Region 1 (Abschnitte weiter unten) mit dem
+Winter-Bausatz aus `tools/kampfplatz-3d/orte/mission-2-1.json` (Zufall 41, Licht 228,236,255
+wie `kampfplatzlicht.json`, `boden: schnee`, Wald aus Kiefern mit Schneehauben, Felsen im
+Saum und auf der Wiese). Texturen: `region02/textur-schnee-rohbild.jpg` und
+`region02/textur-pfad-rohbild.jpg` (siehe `map_region02`). Der Weg kommt von unten; die Höhle
+steht dort, ihr Maul zeigt ins Feld (`plan.py`, `eingang`).
+
+1. **Plan und Render:** `plan.py mission-2-1.json orte/mission-2-1.json <ordner> 64`,
+   `diorama.py <ordner> render.png 24` → `diorama/mission21-render.jpg`.
+2. **Übermalen:** Render auf 1024 × 576, **Seed 5, Stärke 0,35**, Verschiebung 0,5, Prompt:
+   `hand-painted mobile strategy game battlefield seen from above at a 40 degree angle, stylized 3D, cool clear winter morning light, fresh white snow with soft blue shadows and gentle snow drifts, a winding trodden grey-brown gravel mountain trail with pebbles climbing in hairpin turns, low snowy hills as building plots framed by dry stone walls of grey field stones, a cobbled forecourt at the end of the trail, short grey castle walls with round towers with snowy blue slate roofs leading into the forest at the right, snowy dark fir trees around the edge with soft shadows, in the surrounding forest edge only: grey granite boulders with snow caps, a few dry winter grass tufts, a cave entrance of snowy boulders at the bottom, rich painterly textures, high detail, even lighting, no glow, no light rays, no text, no characters`.
+   **Retusche:** FLUX malte auf die Anhöhe `felsnase` eine Hütte; die Stelle (1024 × 576,
+   418,160 bis 528,252, weiche Kante 5 px) ist mit dem Render überdeckt → `diorama/mission21-rohbild.png`.
+3. **Hochrechnen und Atlas:** `hochskalieren.sh rohbild gross.png 3096x1677`,
+   `atlas.py gross.png map_mission21_ground 24x13 voll _ App/Assets.xcassets/Maps`.
+
+**Verworfen:** ein erster Durchgang mit Seed 13, Stärke 0,3 (Weg begann links an der Höhle
+statt unten, Hütte auf der Anhöhe, Felsflecken auf den Inseln), Seed 13, Stärke 0,35 auf dem
+neuen Render (wieder ein Haus auf der Anhöhe, die Mauern der Torburg als dunkle Maschinen).
+Geprüft mit `test_bild_zeigt_die_inseln_als_grashuegel` und `test_weg_und_wald_liegen_richtig`,
+die im Schnee Schnee statt Gras und Kies statt Erde verlangen.
+
+## `map_region02` (Regionskarte Eisengipfel, 0.70.0, D-373)
+
+07.12.2026, [Konzept R2-B Teil 1](../../docs/konzepte/r2-b-eisengipfel-teil-1.md). Gebaut wie
+`map_region01` (weiter unten): Collage aus gemalten Teilen, damit Lichtungen, Wege und Gebiete
+pixelgenau unter den Knoten aus `region-02.json` liegen. Teile unter `region02/`, FLUX.1-schnell,
+euler, 4 Schritte, Stil-Teil `stylized 3D cartoon game asset, hand-painted textures, soft cool winter sunlight from top left, seen from directly above, top-down view`:
+
+- `textur-schnee-rohbild.jpg`, **Seed 31**, 512: `seamless ground texture of fresh mountain snow with soft blue shadows, tiny sparkles and a few small grey pebbles poking through, <Stil>, uniform pattern filling the whole image, no objects, no paths`. Die Kiesel als dunkle Flecken herausgenommen (Schwelle 228, Maximumfilter 21, mit weichgezeichnetem Schnee aufgefüllt).
+- `textur-pfad-rohbild.jpg`, **Seed 31**, 512: `seamless ground texture of a trodden mountain trail of grey-brown gravel and packed earth with thin patches of snow, <Stil>, uniform pattern filling the whole image, no objects`. Ausschnitt (170, 0, 340, 512).
+- `blatt-kiefern.png`, **Seed 22**, 768: `sprite sheet of six separate round snowy fir tree crowns seen from directly above, dark green pine needles with white snow resting on the branches, each tree isolated and evenly spaced on a plain flat dark slate grey background, stylized 3D cartoon game asset, hand-painted textures, soft cool winter sunlight from top left, top-down view, no ground, no text`. Mit `zerlegen.py` in sechs Kiefern. **Verworfen:** Seed 31 auf weißem Grund (blaue Schneeflocken statt Bäume: der weiße Schnee verschwand im Grund).
+- `blatt-felsen.png`, **Seed 31**, 512: `sprite sheet of six separate grey granite mountain boulders and rock outcrops with snow caps and small ice crystals, each isolated and evenly spaced on a plain white background, <Stil>, no ground, no text`. Zerlegt in vier Felsen.
+- `eistor.png`, **Seed 31**, 512: `a fantasy glacier gate seen from above, a huge arch of blue ice and snowy grey rock blocking a mountain pass, icicles, frozen dark cave mouth, isolated on a plain white background, <Stil>, no text`. `freistellen.py … isnet-general-use 0`; steht am Boss-Knoten 2-7.
+
+Zusammensetzen: `SATZ=art/karten/region02/satz.json regionscollage.py region-02.json <teile> aus.jpg 2400`
+(Schnee als Grund, Pfad als Weg, Kiefern als Wald, Felsen in beiden Gebieten, Eistor als
+Boss; Farben, Licht und Schatten aus `satz.json`), dann `atlas.py aus.jpg map_region02
+2400x1500px voll _ App/Assets.xcassets/Maps`. Ohne `SATZ` baut das Skript `map_region01`
+bytegleich wie zuvor. Danach `art/karten/welt/weltkarte.py` (Region 2 im Weltbild, Rand endet
+an der Küste, die gemalten Wolken bleiben darüber).
+
 ## `map_missionn1_ground`, `map_missionn2_ground` (Nebenmissionen N1 und N2, 0.66.0, D-322)
 
 06.12.2026. [Konzept P3-5](../../docs/konzepte/p3-5-nebenmissionen.md). Bekannter Ort mit

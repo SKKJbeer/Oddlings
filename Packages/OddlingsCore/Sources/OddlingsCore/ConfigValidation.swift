@@ -80,6 +80,7 @@ public struct ConfigIssue: Hashable, Sendable, CustomStringConvertible {
         case walkerInAir               // Bodengegner auf einer Fluglinie (D-361)
         case noAirDefense              // Flieger in der Mission, aber kein Turm mit hitsAir (D-362)
         case flyerCannotSplitOrLead    // Flieger zerfällt, ist Boss oder entsteht aus einem Zerfall (D-361)
+        case badFortressSkin           // Gestalt der Torburg nicht aus Kleinbuchstaben (D-372)
     }
 
     public init(field: String, rule: Rule) {
@@ -144,6 +145,7 @@ public struct ConfigIssue: Hashable, Sendable, CustomStringConvertible {
         case .flyerOnGround: "\(field) schickt einen Flieger auf einen Bodenweg"
         case .walkerInAir: "\(field) schickt einen Bodengegner auf eine Fluglinie"
         case .noAirDefense: "\(field): Flieger kommen, aber kein Turm hat hitsAir"
+        case .badFortressSkin: "\(field) darf nur Kleinbuchstaben enthalten, 1 bis 16"
         case .flyerCannotSplitOrLead: "\(field): ein Flieger zerfällt nicht, ist kein Boss und entsteht nicht aus einem Zerfall"
         case .needsOnePeak: "\(field) braucht genau eine Welle mit Rolle peak vor dem Finale"
         case .starsOutOfOrder: "\(field) braucht 0 < two ≤ three ≤ fortressLives"
@@ -355,6 +357,12 @@ extension BalanceConfig {
             if let summon = enemy.boss?.summon, enemies[summon]?.isFlying == true {
                 found.append(.init(field: "\(field).boss.summon", rule: .flyerCannotSplitOrLead))
             }
+        }
+        // Die Gestalt wird Teil eines Bildnamens; nur Kleinbuchstaben, damit aus der
+        // Datei kein fremder Name oder Pfad entsteht (D-372).
+        if let skin = map.fortressSkin,
+           skin.isEmpty || skin.count > 16 || !skin.unicodeScalars.allSatisfy({ ("a"..."z").contains($0) }) {
+            found.append(.init(field: "map.fortressSkin", rule: .badFortressSkin))
         }
         // Flieger ohne Turm, der sie trifft, wären ein sicherer Verlust (D-362).
         let flyers = waves.contains { $0.groups.contains { enemies[$0.enemy]?.isFlying == true } }

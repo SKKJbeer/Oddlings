@@ -12,34 +12,49 @@ public struct FirstPlay: Sendable {
     public var progress: CampaignProgress
     public var equipment: EquipmentTable
 
-    /// Alle Knoten der Region mit Missionsdatei, in Kartenreihenfolge.
+    /// Alle Knoten der Welt mit Missionsdatei, Region für Region in Kartenreihenfolge
+    /// (D-371): Vor der ersten Mission von Region 2 sind alle Hauptmissionen von
+    /// Region 1 mit drei Sternen gewonnen.
     /// Eine Nebenmission spielt das Labor zum frühesten Zeitpunkt: mit den
     /// Hauptmissionen in Kartenreihenfolge, bis ihre Sternzahl erreicht ist (D-325).
     public static func all(races: [Race]) throws -> [FirstPlay] {
-        let campaign = try CampaignConfig.regionOne()
+        let campaigns = try CampaignConfig.world()
         let table = try RaceTable.bundled()
-        let equipment = try EquipmentTable.bundled(campaign: campaign)
+        let equipment = try EquipmentTable.bundled(campaigns: campaigns)
         var result: [FirstPlay] = []
         var progress = CampaignProgress()
-        for node in campaign.nodes {
-            guard let file = node.mission else { continue }
-            let mission = try BalanceConfig.bundledMission(named: file)
-            let played = node.kind == .side ? earliest(for: node, in: campaign) : progress
-            for race in races {
-                guard let raceConfig = table.races[race] else { throw LabError.config("Volk \(race.rawValue) fehlt") }
-                let rank = table.rank(stars: played.totalStars)
-                result.append(FirstPlay(node: node.id, mission: mission, race: race, raceConfig: raceConfig,
-                                        unlockedRows: min(AvatarRank.unlockedRows(rank: rank), raceConfig.talents?.count ?? 0),
-                                        progress: played, equipment: equipment))
+        for campaign in campaigns {
+            let before = progress
+            for node in campaign.nodes {
+                guard let file = node.mission else { continue }
+                let mission = try BalanceConfig.bundledMission(named: file)
+                let played = node.kind == .side ? earliest(for: node, in: campaign, after: before) : progress
+                for race in races {
+                    guard let raceConfig = table.races[race] else { throw LabError.config("Volk \(race.rawValue) fehlt") }
+                    let rank = table.rank(stars: played.totalStars)
+                    result.append(FirstPlay(node: node.id, mission: mission, race: race, raceConfig: raceConfig,
+                                            unlockedRows: min(AvatarRank.unlockedRows(rank: rank), raceConfig.talents?.count ?? 0),
+                                            progress: played, equipment: equipment))
+                }
+                if node.kind != .side { progress = progress.recording(stars: StarRating.maximum, for: node.id) }
             }
-            if node.kind != .side { progress = progress.recording(stars: StarRating.maximum, for: node.id) }
         }
         return result
     }
 
+    /// Dieselbe Mission ohne jeden Fortschritt: kein Rang, keine Talente, keine
+    /// Ausrüstung. Für die erste Mission einer Region gilt damit eine Untergrenze (D-371).
+    public var withoutProgress: FirstPlay {
+        var bare = self
+        bare.progress = CampaignProgress()
+        bare.unlockedRows = 0
+        return bare
+    }
+
     /// Kleinster Fortschritt aus Hauptmissionen mit drei Sternen, der die Nebenmission öffnet.
-    static func earliest(for node: CampaignNode, in campaign: CampaignConfig) -> CampaignProgress {
-        var progress = CampaignProgress()
+    static func earliest(for node: CampaignNode, in campaign: CampaignConfig,
+                         after before: CampaignProgress = CampaignProgress()) -> CampaignProgress {
+        var progress = before
         for main in campaign.nodes where main.kind != .side && main.mission != nil {
             if progress.unlockStars >= node.stars ?? 0 { break }
             progress = progress.recording(stars: StarRating.maximum, for: main.id)

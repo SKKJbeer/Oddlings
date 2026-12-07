@@ -25,7 +25,11 @@ final class AppFlow {
     }
 
     private(set) var screen: Screen
-    let campaign: CampaignConfig
+    /// Alle gebauten Regionen in Weltreihenfolge (D-367).
+    let campaigns: [CampaignConfig]
+    /// Die Region des gewählten Knotens: Knotenkennungen sind weltweit eindeutig,
+    /// also gibt es keinen zweiten Zustand, der danebenliegen könnte (D-367).
+    var campaign: CampaignConfig { campaigns.campaign(containing: selectedNode) ?? campaigns[0] }
     private(set) var progress: CampaignProgress
     /// Gewählter Knoten auf der Karte; die Tafel zeigt ihn.
     var selectedNode: String
@@ -84,24 +88,29 @@ final class AppFlow {
     private static let log = Logger(subsystem: "de.skkjbeer.oddlings", category: "save")
 
     /// `store` fehlt nur in Tests, die nichts schreiben wollen.
-    init(campaign: CampaignConfig, store: SaveStore?, screen: Screen = .menu, worldMemory: WorldMemory = WorldMemory()) {
+    convenience init(campaign: CampaignConfig, store: SaveStore?, screen: Screen = .menu, worldMemory: WorldMemory = WorldMemory()) {
+        self.init(campaigns: [campaign], store: store, screen: screen, worldMemory: worldMemory)
+    }
+
+    init(campaigns: [CampaignConfig], store: SaveStore?, screen: Screen = .menu, worldMemory: WorldMemory = WorldMemory()) {
+        precondition(!campaigns.isEmpty, "mindestens eine Region")
         var loadedSave = SaveGame()
         var loadedWritable = false
         if let store {
-            let loaded = store.load(campaign: campaign)
+            let loaded = store.load(campaigns: campaigns)
             for note in loaded.notes { Self.log.error("\(note, privacy: .public)") }
             Self.log.notice("Spielstand \(String(describing: loaded.source), privacy: .public), Avatar \(loaded.save.avatar == nil ? "fehlt" : "da", privacy: .public), \(store.directory.path, privacy: .public)")
             loadedSave = loaded.save
             loadedWritable = loaded.writable
         }
-        self.campaign = campaign
+        self.campaigns = campaigns
         self.store = store
         save = loadedSave
         writable = loadedWritable
         progress = loadedSave.progress
         avatar = loadedSave.avatar
         do {
-            heroes = try HeroTable.bundled(campaign: campaign)
+            heroes = try HeroTable.bundled(campaigns: campaigns)
         } catch {
             heroes = nil
             Self.log.error("Helden nicht geladen: \(String(describing: error), privacy: .public)")
@@ -113,14 +122,14 @@ final class AppFlow {
             Self.log.error("Völkerboni nicht geladen: \(String(describing: error), privacy: .public)")
         }
         do {
-            world = try WorldConfig.bundled(campaigns: [campaign])
+            world = try WorldConfig.bundled(campaigns: campaigns)
         } catch {
             world = nil
             Self.log.error("Welt nicht geladen: \(String(describing: error), privacy: .public)")
         }
         self.worldMemory = worldMemory
         seenRegions = worldMemory.seen
-        selectedNode = campaign.continueNode(progress: loadedSave.progress)?.id ?? campaign.nodes.first?.id ?? ""
+        selectedNode = Self.latestNode(in: campaigns, progress: loadedSave.progress)
         self.screen = screen
         restoreBattle()
     }
@@ -135,7 +144,7 @@ final class AppFlow {
     private func restoreBattle() {
         guard let battle = save.battle, screen == .menu else { return }
         stage = battle.stage ?? .normal
-        guard avatar != nil, stage == .normal || veteranOpen(battle.node), let node = campaign.node(battle.node), state(of: node).isPlayable,
+        guard avatar != nil, stage == .normal || veteranOpen(battle.node), let node = campaigns.node(battle.node), isPlayable(node),
               let mission = battleMission(for: node.id) else {
             Self.log.error("Gesicherte Mission \(battle.node, privacy: .public) nicht spielbar, verworfen")
             return discardSavedBattle()
@@ -193,7 +202,28 @@ final class AppFlow {
 
     var continueNode: CampaignNode? { campaign.continueNode(progress: progress) }
 
-    func state(of node: CampaignNode) -> CampaignNodeState { campaign.state(of: node, progress: progress) }
+    /// Zustand in der eigenen Region des Knotens.
+    func state(of node: CampaignNode) -> CampaignNodeState {
+        (campaigns.campaign(containing: node.id) ?? campaign).state(of: node, progress: progress)
+    }
+
+    /// Spielbar heißt auch: Die Region des Knotens ist betretbar (D-367). Die Karte
+    /// einer gesperrten Region ist nicht zu sehen; dies ist die zweite Sicherung.
+    func isPlayable(_ node: CampaignNode) -> Bool {
+        guard state(of: node).isPlayable else { return false }
+        guard let world, let region = campaigns.campaign(containing: node.id),
+              let place = world.regions.first(where: { $0.campaign == region.id }) else { return true }
+        return worldState(place).isEnterable
+    }
+
+    /// Startknoten beim Öffnen der App: der nächste offene Knoten der spätesten
+    /// betretenen Region, damit „Weiter“ nach dem Moorkönig in Region 2 zeigt.
+    private static func latestNode(in campaigns: [CampaignConfig], progress: CampaignProgress) -> String {
+        for region in campaigns.reversed() where region.nodes.contains(where: { progress.stars(for: $0.id) > 0 }) {
+            if let node = region.continueNode(progress: progress) { return node.id }
+        }
+        return campaigns[0].continueNode(progress: progress)?.id ?? campaigns[0].nodes.first?.id ?? ""
+    }
 
     // MARK: Schirme
 
@@ -202,10 +232,6 @@ final class AppFlow {
     func showSpike() { screen = .spike }
 
     // MARK: Welt (W-1)
-
-    /// Alle gebauten Regionen. Heute eine; die Liste ist die Stelle, an der
-    /// Region 2 (0.70.0) dazukommt.
-    var campaigns: [CampaignConfig] { [campaign] }
 
     func worldState(_ region: WorldRegion) -> WorldRegionState {
         world?.state(of: region, campaigns: campaigns, progress: progress) ?? .locked(.expansion)
@@ -225,6 +251,19 @@ final class AppFlow {
     /// Die Region des gewählten Knotens; ohne Treffer die erste.
     var currentRegion: String? {
         world?.region(containing: selectedNode, campaigns: campaigns)?.id ?? world?.regions.first?.id
+    }
+
+    /// Laufende Nummer der gezeigten Region in der Welt („Region 2“).
+    var regionNumber: Int {
+        guard let id = currentRegion, let index = world?.regions.firstIndex(where: { $0.id == id }) else {
+            return (campaigns.firstIndex { $0.id == campaign.id } ?? 0) + 1
+        }
+        return index + 1
+    }
+
+    /// Sterne der gezeigten Region (D-374); Ränge und Helden zählen weiter alle.
+    var regionStars: (earned: Int, maximum: Int) {
+        (campaign.nodes.reduce(0) { $0 + progress.stars(for: $1.id) }, campaign.maximumStars)
     }
 
     /// Sterne aller gebauten Regionen und was sie zusammen hergeben.
@@ -253,7 +292,13 @@ final class AppFlow {
     /// dies ist die zweite Sicherung dahinter.
     @discardableResult
     func enterRegion(_ id: String) -> Bool {
-        guard avatar != nil, let region = world?.region(id), worldState(region).isEnterable else { return false }
+        guard avatar != nil, let region = world?.region(id), worldState(region).isEnterable,
+              let campaign = WorldConfig.campaign(of: region, in: campaigns) else { return false }
+        // Die Regionskarte folgt dem gewählten Knoten (D-367); bleibt man in der
+        // Region, bleibt auch die Wahl.
+        if campaign.node(selectedNode) == nil {
+            selectedNode = campaign.continueNode(progress: progress)?.id ?? campaign.nodes[0].id
+        }
         worldEntry = nil
         mapArrival = true
         screen = .map
@@ -282,7 +327,7 @@ final class AppFlow {
     /// ohne Startknopf; dies ist die zweite Sicherung dahinter.
     func start(_ nodeID: String, stage: MissionStage = .normal) {
         guard avatar != nil else { return showMap() }
-        guard let node = campaign.node(nodeID), state(of: node).isPlayable else { return }
+        guard let node = campaigns.node(nodeID), isPlayable(node) else { return }
         guard stage == .normal || veteranOpen(nodeID) else { return }
         self.stage = stage
         selectedNode = nodeID
@@ -292,13 +337,13 @@ final class AppFlow {
     }
 
     func mission(for nodeID: String) -> BalanceConfig? {
-        guard let name = campaign.node(nodeID)?.mission else { return nil }
+        guard let name = campaigns.node(nodeID)?.mission else { return nil }
         return try? BalanceConfig.bundledMission(named: name)
     }
 
     /// Veteran-Stufe offen: Hauptmission mit Veteran-Block, auf Normal gewonnen (D-148).
     func veteranOpen(_ nodeID: String) -> Bool {
-        guard let node = campaign.node(nodeID), node.kind != .side, progress.stars(for: nodeID) > 0 else { return false }
+        guard let node = campaigns.node(nodeID), node.kind != .side, progress.stars(for: nodeID) > 0 else { return false }
         return mission(for: nodeID)?.veteran != nil
     }
 
@@ -437,7 +482,7 @@ final class AppFlow {
     }
 
     /// Banner aus dem Fortschritt (D-323): nichts Eigenes im Spielstand.
-    var banners: [String] { campaign.banners(progress: progress) }
+    var banners: [String] { campaigns.flatMap { $0.banners(progress: progress) } }
 
     /// Gespeichert wird hier, beim Ergebnis, nicht beim Verlassen der App: Beendet
     /// das System die App danach, ist der Sieg trotzdem da.
@@ -469,8 +514,8 @@ final class AppFlow {
             if lastMasteryPoints > 0 || hadBattle { persist() }
             return stars
         }
-        let bannersBefore = Set(campaign.banners(progress: progress))
-        lastBanner = campaign.banners(progress: next).first { !bannersBefore.contains($0) }
+        let bannersBefore = Set(campaigns.flatMap { $0.banners(progress: progress) })
+        lastBanner = campaigns.flatMap { $0.banners(progress: next) }.first { !bannersBefore.contains($0) }
         let alreadyOwned = Set(avatar?.unlockedHeroes ?? [])
         let unlockedBefore = Set(heroes?.unlocked(stars: progress.totalStars).map(\.id) ?? []).union(alreadyOwned)
         progress = next
@@ -493,7 +538,7 @@ final class AppFlow {
     /// Mission der Region und nur, solange sie nie gewonnen wurde: Wer sie schon
     /// geschafft hat, hat das Bauen und Rufen gelernt.
     func showsIntro(for nodeID: String) -> Bool {
-        nodeID == campaign.nodes.first?.id && progress.stars(for: nodeID) == 0
+        nodeID == campaigns[0].nodes.first?.id && progress.stars(for: nodeID) == 0
     }
 
     #if DEBUG
@@ -501,7 +546,7 @@ final class AppFlow {
     /// gibt, damit ein Rang über sechs Sternen prüfbar ist, solange nur
     /// Mission 1 spielbar ist.
     func seedStarsForTests(_ stars: Int, on nodeID: String) {
-        guard campaign.node(nodeID) != nil else { return }
+        guard campaigns.node(nodeID) != nil else { return }
         let next = progress.recording(stars: stars, for: nodeID)
         guard next != progress else { return }
         progress = next

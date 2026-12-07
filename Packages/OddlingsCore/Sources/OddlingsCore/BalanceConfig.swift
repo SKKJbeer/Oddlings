@@ -447,9 +447,13 @@ public struct MapConfig: Codable, Equatable, Sendable {
     /// Fluglinien (R2-A, D-360): zählen hinter den Bodenwegen weiter. Sie enden an der
     /// Festung, sperren aber keinen Bauplatz. Fehlt das Feld, gibt es keine.
     public var airPaths: [[Point]]?
+    /// Gestalt der Torburg (R2-B, D-372), etwa `snow` für die verschneite. Nur Darstellung:
+    /// Die App wählt damit das Bild `fortress_<gestalt>`; die Simulation liest es nie.
+    public var fortressSkin: String?
 
     public init(width: Int, height: Int, minDistanceFromPath: Double, path: [Point], zones: [BuildZone]? = nil,
-                fords: [CellRect]? = nil, paths: [[Point]]? = nil, airPaths: [[Point]]? = nil) {
+                fords: [CellRect]? = nil, paths: [[Point]]? = nil, airPaths: [[Point]]? = nil,
+                fortressSkin: String? = nil) {
         self.width = width
         self.height = height
         self.minDistanceFromPath = minDistanceFromPath
@@ -458,6 +462,7 @@ public struct MapConfig: Codable, Equatable, Sendable {
         self.fords = fords
         self.paths = paths
         self.airPaths = airPaths
+        self.fortressSkin = fortressSkin
     }
 
     /// Bodenwege in fester Reihenfolge, Weg 0 zuerst.

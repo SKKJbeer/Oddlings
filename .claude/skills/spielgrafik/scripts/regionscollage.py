@@ -20,6 +20,10 @@ Wege folgen CampaignMapView.drawTrails (quadratisch, Kontrollpunkt 0,18 seitlich
 damit die gestrichelte Spur der App auf dem gemalten Weg liegt. Seitenverhaeltnis
 16:10 wie CampaignStyle.mapAspect.
 
+Mit SATZ=<satz.json> gilt ein anderer Satz Teile und Farben (Region 2: Schnee,
+Kiefern, Felsen, Eistor). Ohne SATZ bleibt alles wie fuer Region 1, Bild fuer Bild gleich.
+Schluessel siehe STANDARD unten.
+
 Mit [vorschau.png] zeichnet das Skript zusaetzlich die Knoten in App-Groesse ein
 (52/66/44 pt auf einer 454 pt breiten Karte: iPhone quer, abzueglich
 seitlicher Sicherheitsraender und der 280 pt breiten Missionstafel), um die Lichtungen zu beurteilen.
@@ -34,7 +38,18 @@ H = round(B / 1.6)
 knoten = {k["id"]: k for k in json.load(open(region))["nodes"]}
 rnd = random.Random(5)
 at = lambda p: (p[0] * B, p[1] * H)
-SUMPF, RUINEN = ("m5a", "m6a"), ("m5b", "m6b")
+# Region 1 ohne SATZ; jeder Schluessel einzeln ueberschreibbar.
+STANDARD = {
+    "gebiete": [[["m5a", "m6a"], [70, 120, 110], 0.45, 0.2], [["m5b", "m6b"], [150, 140, 120], 0.4, 0.2]],
+    "bossfarbe": [90, 40, 30],
+    "gebietsteile": [["teich*.png", 0, 0.05, True], ["ruine*.png", 1, 0.07, False]],
+    "boss": "hoehle*.png", "baeume": "baum*.png", "wegfarbe": 0.7, "furche": [52, 38, 22],
+    "waldboden": [0.8, 0.42], "schatten": [8, 14, 8], "licht": [255, 236, 205], "rand": [8, 18, 12],
+    "kuehl": [0.25, 0.1, -0.05],
+}
+satz = dict(STANDARD, **(json.load(open(os.environ["SATZ"])) if os.environ.get("SATZ") else {}))
+GEBIETE = [tuple(g[0]) for g in satz["gebiete"]]
+SUMPF, RUINEN = GEBIETE[0], GEBIETE[1]
 
 
 def lade(muster):
@@ -111,9 +126,9 @@ def gebietsmitte(ids):
 # --- Boden ---------------------------------------------------------------------------
 gras = flaeche(os.path.join(teile, "gras.png"), B // 60)
 # FLUX malt den Weg zu orange; auf der Karte soll er Erde sein, nicht Leuchtfarbe.
-weg = ImageEnhance.Color(flaeche(os.path.join(teile, "weg.png"), B // 60)).enhance(0.7)
+weg = ImageEnhance.Color(flaeche(os.path.join(teile, "weg.png"), B // 60)).enhance(satz["wegfarbe"])
 # Waldboden: dunkel und kuehl, man sieht ihn nur zwischen den Kronen.
-bild = ImageEnhance.Brightness(ImageEnhance.Color(gras).enhance(0.8)).enhance(0.42)
+bild = ImageEnhance.Brightness(ImageEnhance.Color(gras).enhance(satz["waldboden"][0])).enhance(satz["waldboden"][1])
 offen = Image.new("L", (B, H), 0)
 for k in knoten.values():
     rx, ry = lichtung(k)
@@ -122,10 +137,8 @@ bild.paste(gras, (0, 0), offen)
 
 # Gebiete: Sumpf kuehl und gruenblau, Ruinen staubig grau, Boss dunkel und rotbraun.
 (sx, sy), srx = gebietsmitte(SUMPF)
-(rx_, ry_), rrx = gebietsmitte(RUINEN)
-for (mitte, rx, ry, farbe, staerke) in (((sx, sy), srx, H * 0.2, (70, 120, 110), 0.45),
-                                         ((rx_, ry_), rrx, H * 0.2, (150, 140, 120), 0.4),
-                                         (at(next(k for k in knoten.values() if k["kind"] == "boss")["position"]), B * 0.13, H * 0.26, (90, 40, 30), 0.5)):
+toene = [(gebietsmitte(ids)[0], gebietsmitte(ids)[1], H * hoch, tuple(farbe), staerke) for ids, farbe, staerke, hoch in satz["gebiete"]]
+for (mitte, rx, ry, farbe, staerke) in toene + [(at(next(k for k in knoten.values() if k["kind"] == "boss")["position"]), B * 0.13, H * 0.26, tuple(satz["bossfarbe"]), 0.5)]:
     maske = ellipse(mitte, rx, ry, B * 0.05).point(lambda v: int(v * staerke))
     bild.paste(ImageChops.multiply(bild, Image.new("RGB", (B, H), tuple(min(255, c * 2) for c in farbe))), (0, 0), maske)
 
@@ -142,7 +155,7 @@ rauschen = Image.effect_noise((B // 10, H // 10), 70).resize((B, H), Image.BICUB
 wm = ImageChops.subtract(wegmaske(B * 0.022).filter(ImageFilter.GaussianBlur(B * 0.002)),
                          rauschen.point(lambda v: max(0, v - 160)))
 furche = wegmaske(B * 0.029).filter(ImageFilter.GaussianBlur(B * 0.003))
-bild.paste(Image.new("RGB", (B, H), (52, 38, 22)), (0, 0), furche.point(lambda v: int(v * 0.5)))
+bild.paste(Image.new("RGB", (B, H), tuple(satz["furche"])), (0, 0), furche.point(lambda v: int(v * 0.5)))
 bild.paste(weg, (0, 0), wm)
 
 # --- Teile ---------------------------------------------------------------------------
@@ -159,7 +172,7 @@ def setze(teil, x, y, breite, spiegeln=False, schatten=0.55, drehen=0):
     lagen.append((y + t.height / 2, t, round(x - t.width / 2), round(y - t.height / 2), schatten))
 
 
-baeume = lade("baum*.png")
+baeume = lade(satz["baeume"])
 boss_mitte = at(next(k for k in knoten.values() if k["kind"] == "boss")["position"])
 
 
@@ -169,7 +182,8 @@ def abschattiert(teil, x, y):
     hell = rnd.uniform(0.78, 1.04)
     kuehl = max(0.0, 1 - math.dist((x, y), (sx, sy)) / (srx * 1.2))
     finster = max(0.0, 1 - math.dist((x, y), boss_mitte) / (B * 0.2))
-    farbe = (hell * (1 - 0.25 * kuehl - 0.35 * finster), hell * (1 - 0.1 * kuehl - 0.4 * finster), hell * (1 + 0.05 * kuehl - 0.3 * finster))
+    kr, kg, kb = satz["kuehl"]
+    farbe = (hell * (1 - kr * kuehl - 0.35 * finster), hell * (1 - kg * kuehl - 0.4 * finster), hell * (1 - kb * kuehl - 0.3 * finster))
     r, g, b, a = teil.split()
     r, g, b = (k.point(lambda v, f=f: min(255, int(v * f))) for k, f in zip((r, g, b), farbe))
     return Image.merge("RGBA", (r, g, b, a))
@@ -194,13 +208,14 @@ def am_rand(k, anzahl, teile_, breite, abstand=1.0, drehbar=False):
         gesetzt += 1
 
 
-for name, gruppe, breite, drehbar in (("teich*.png", SUMPF, B * 0.05, True), ("ruine*.png", RUINEN, B * 0.07, False)):
+for name, gebiet, anteil, drehbar in satz["gebietsteile"]:
+    gruppe, breite = GEBIETE[gebiet], B * anteil
     stuecke = lade(name)
     if stuecke:
         for i in gruppe:
             am_rand(knoten[i], 3, stuecke, breite, 1.05, drehbar)
 for k in knoten.values():
-    if k["kind"] == "boss" and (bau := lade("hoehle*.png")):
+    if k["kind"] == "boss" and (bau := lade(satz["boss"])):
         kx, ky = at(k["position"])
         # Hoehle ueber der Medaille, nicht dahinter: Die Medaille ist auf dem iPhone ein
         # Siebtel der Kartenhoehe hoch und verdeckte die Hoehle sonst ganz (Vorschau 26.10.).
@@ -231,7 +246,7 @@ for _, t, x, y, st in lagen:
     schattenbild.paste(ImageChops.lighter(schattenbild.crop((x, y, x + t.width, y + t.height)), a),
                        (x + round(t.width * 0.12), y + round(t.height * 0.16)))
 schattenbild = schattenbild.filter(ImageFilter.GaussianBlur(B * 0.006))
-bild.paste(Image.new("RGB", (B, H), (8, 14, 8)), (0, 0), schattenbild)
+bild.paste(Image.new("RGB", (B, H), tuple(satz["schatten"])), (0, 0), schattenbild)
 bild = bild.convert("RGBA")
 for _, t, x, y, _ in sorted(lagen, key=lambda l: l[0]):
     bild.alpha_composite(t, (x, y)) if x >= 0 and y >= 0 else bild.paste(t, (x, y), t)
@@ -244,10 +259,10 @@ for k in knoten.values():
     rx, ry = lichtung(k)
     schein = ImageChops.lighter(schein, ellipse(at(k["position"]), rx * 1.3, ry * 1.3, B * 0.03).point(lambda v: int(v * 0.35)))
 bild = Image.composite(ImageEnhance.Brightness(bild).enhance(1.25), bild, schein)
-bild = ImageChops.multiply(bild, Image.new("RGB", (B, H), (255, 236, 205)))
+bild = ImageChops.multiply(bild, Image.new("RGB", (B, H), tuple(satz["licht"])))
 rand = Image.new("L", (B, H), 255)
 ImageDraw.Draw(rand).rounded_rectangle((B * 0.035, H * 0.05, B * 0.965, H * 0.95), radius=B * 0.08, fill=0)
-bild.paste(Image.new("RGB", (B, H), (8, 18, 12)), (0, 0), rand.filter(ImageFilter.GaussianBlur(B * 0.035)).point(lambda v: int(v * 0.85)))
+bild.paste(Image.new("RGB", (B, H), tuple(satz["rand"])), (0, 0), rand.filter(ImageFilter.GaussianBlur(B * 0.035)).point(lambda v: int(v * 0.85)))
 
 if ziel.lower().endswith((".jpg", ".jpeg")):
     bild.save(ziel, quality=86, optimize=True, progressive=True)

@@ -121,27 +121,29 @@ final class WorldTests: XCTestCase {
 
     // MARK: Die Datei im Paket
 
-    func testBundledWorldLoadsWithRegionOne() throws {
-        let regionOne = try CampaignConfig.regionOne()
-        let config = try WorldConfig.bundled(campaigns: [regionOne])
+    func testBundledWorldLoadsWithBothRegions() throws {
+        let campaigns = try CampaignConfig.world()
+        let config = try WorldConfig.bundled(campaigns: campaigns)
         XCTAssertEqual(config.regions.map(\.id), ["r1", "r2", "r3", "r4", "r5"])
-        XCTAssertEqual(config.regions.first?.campaign, "region-01")
+        XCTAssertEqual(config.regions.map(\.campaign), ["region-01", "region-02", nil, nil, nil], "Eisengipfel seit 0.70.0 (D-367)")
         XCTAssertEqual(config.regions.filter { $0.expansion == true }.map(\.id), ["r4", "r5"], "Erweiterungen (D-341)")
         let fresh = CampaignProgress()
-        XCTAssertEqual(config.state(of: config.regions[0], campaigns: [regionOne], progress: fresh),
-                       .open(stars: 0, maximum: regionOne.maximumStars))
-        XCTAssertEqual(config.state(of: config.regions[1], campaigns: [regionOne], progress: fresh), .locked(.after("r1")))
+        XCTAssertEqual(config.state(of: config.regions[0], campaigns: campaigns, progress: fresh),
+                       .open(stars: 0, maximum: campaigns[0].maximumStars))
+        XCTAssertEqual(config.state(of: config.regions[1], campaigns: campaigns, progress: fresh), .locked(.after("r1")))
         let kingDown = fresh.recording(stars: 1, for: "m7")
-        XCTAssertEqual(config.state(of: config.regions[1], campaigns: [regionOne], progress: kingDown), .comingSoon,
-                       "nach dem Moorkönig reißen die Wolken über dem Eisengipfel auf, gebaut wird er ab 0.69.0")
-        XCTAssertEqual(config.pendingReveals(campaigns: [regionOne], progress: kingDown, seen: []), ["r2"])
+        XCTAssertEqual(config.state(of: config.regions[1], campaigns: campaigns, progress: kingDown),
+                       .open(stars: 0, maximum: campaigns[1].maximumStars),
+                       "nach dem Moorkönig reißen die Wolken über dem Eisengipfel auf, und man kann hinein (0.70.0)")
+        XCTAssertEqual(config.state(of: config.regions[2], campaigns: campaigns, progress: kingDown), .locked(.after("r2")))
+        XCTAssertEqual(config.pendingReveals(campaigns: campaigns, progress: kingDown, seen: []), ["r2"])
         XCTAssertEqual(config.road(to: "r2").count, 3)
     }
 
     func testBundledWorldRejectsMissingRegionOne() {
         XCTAssertThrowsError(try WorldConfig.bundled(campaigns: [])) { error in
             guard case WorldError.invalid(let issues) = error else { return XCTFail("\(error)") }
-            XCTAssertEqual(issues.map(\.rule), [.unknownCampaign("region-01")])
+            XCTAssertEqual(issues.map(\.rule), [.unknownCampaign("region-01"), .unknownCampaign("region-02")])
         }
     }
 
