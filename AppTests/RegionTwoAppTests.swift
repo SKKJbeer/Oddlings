@@ -85,7 +85,6 @@ final class RegionTwoAppTests: XCTestCase {
             XCTAssertNotNil(BattlefieldLight.color(missionID: mission), "\(node.id): Licht in kampfplatzlicht.json")
         }
     }
-}
 
     func testEveryRegionHasItsOwnMapImage() throws {
         for campaign in try CampaignConfig.world() {
