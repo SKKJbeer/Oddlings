@@ -105,15 +105,17 @@ final class HUDE2ETests: XCTestCase {
         let south = try XCTUnwrap(e2e.config.waves.firstIndex { $0.groups.contains { $0.path == 1 } })
         // Zwischen den Wellen läuft eine Pause, die von selbst rufen kann; deshalb
         // nicht jede Nummer erwarten, sondern rufen, bis der Zettel Welle `south + 1` nennt.
+        // Der Knopf nimmt ein Tippen nicht in jedem Augenblick an (Lauf 47918509649: ein
+        // Tippen blieb ohne Folge); also erneut tippen, bis der Zettel weiterrückt.
         let targetPrefix = "Welle \(south + 1): "
-        for _ in 1...south where !tag.label.hasPrefix(targetPrefix) {
+        let deadline = Date().addingTimeInterval(150)
+        while !tag.label.hasPrefix(targetPrefix), Date() < deadline {
             let before = tag.label
-            e2e.nextWave.tap()
-            expectation(for: NSPredicate(format: "label != %@", before), evaluatedWith: tag)
-            waitForExpectations(timeout: 20)
+            if e2e.nextWave.waitForExistence(timeout: 5), e2e.nextWave.isHittable { e2e.nextWave.tap() }
+            let moved = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label != %@", before), object: tag)
+            _ = XCTWaiter().wait(for: [moved], timeout: 10)
         }
-        expectation(for: NSPredicate(format: "label BEGINSWITH %@", targetPrefix), evaluatedWith: tag)
-        waitForExpectations(timeout: 20)
+        XCTAssertTrue(tag.label.hasPrefix(targetPrefix), tag.label)
         XCTAssertTrue(tag.label.contains("von Süden"), tag.label)
         e2e.screenshot("a-9-zwei-eingaenge", in: self)
     }
