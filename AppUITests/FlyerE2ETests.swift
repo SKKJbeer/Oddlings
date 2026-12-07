@@ -18,15 +18,20 @@ final class FlyerE2ETests: XCTestCase {
 
     @MainActor
     func testShadowFlyersCrossTheGorgeAndWatchTowersHitThem() throws {
+        // Beginnt bei der ersten Welle mit Fliegern (D-378). Erst Wellen 1 und 2 zu spielen
+        // dauerte auf einem langsamen Simulator länger als 180 s (Lauf 47933443685).
+        let mission = try BalanceConfig.bundledMission(named: "mission-2-2")
+        let firstFlyerWave = try XCTUnwrap(mission.waves.firstIndex { $0.groups.contains { $0.path == 1 } })
         let e2e = try E2EApp(["--play", "--e2e-knoten", "2-2", "--e2e-zeitraffer", E2EApp.readableFastForward,
-                              "--e2e-erste-welle", E2EApp.wavesOnHold, "--e2e-fx", "--e2e-ohne-hinweise"],
+                              "--e2e-erste-welle", E2EApp.wavesOnHold, "--e2e-fx", "--e2e-ohne-hinweise",
+                              "--e2e-ab-welle", "\(firstFlyerWave + 1)"],
                              mission: "mission-2-2")
         e2e.waitForBoard()
         let air = try XCTUnwrap(e2e.config.map.airPaths?.first, "2-2 hat eine Fluglinie")
         XCTAssertEqual(e2e.config.towers[.watch]?.hitsAir, true)
         let range = try XCTUnwrap(e2e.config.towers[.watch]).range
-        // Zwei Wachtürme dicht an der Fluglinie, zwei, die am meisten Bodenweg sehen: Die ersten
-        // beiden Wellen kommen nur am Boden, Welle 3 bringt die Flieger (D-378).
+        // Zwei Wachtürme dicht an der Fluglinie, zwei, die am meisten Bodenweg sehen: Welle 3
+        // bringt die Flieger zuerst, danach Läufer (D-378).
         let cells = e2e.map.buildableCells
         let nearAir = cells.sorted { distance($0.center, to: air) < distance($1.center, to: air) }.prefix(2)
         let ground = cells.filter { !nearAir.contains($0) }.sorted {
