@@ -8,10 +8,13 @@ import XCTest
 @MainActor
 final class FlyerAppTests: XCTestCase {
     /// Mission 1 mit einer Fluglinie quer über die Karte und einem Wachturm, der Flieger trifft.
-    private func scene(_ enemies: [Enemy]) throws -> (BattleModel, BattleScene, Double) {
-        var config = try BalanceConfig.bundledMission(named: "mission-01")
+    /// `over`: eine freie Bauzelle, über die die Fluglinie knapp hinwegzieht.
+    private func scene(_ enemies: [Enemy], over cell: Cell? = nil) throws -> (BattleModel, BattleScene, Double) {
+        var config = try BalanceConfig.missionOne()
         let fortress = try XCTUnwrap(config.map.path.last)
-        config.map.airPaths = [[Point(x: -1, y: Double(config.map.height) - 1.5), fortress]]
+        let y = cell.map { $0.center.y + 0.6 } ?? Double(config.map.height) - 1.5
+        let x = cell?.center.x ?? 0
+        config.map.airPaths = [[Point(x: -1, y: y), Point(x: x, y: y), fortress]]
         config.towers[.watch]?.hitsAir = true
         config.enemies[.shadowFlyer] = EnemyConfig(hp: 60, speed: 1, reward: 4, leakDamage: 1, flying: true)
         var state = Simulation(config: config).newGame(seed: 1)
@@ -50,14 +53,16 @@ final class FlyerAppTests: XCTestCase {
     }
 
     func testWatchTowerShootsTheFlyer() throws {
-        let flyer = Enemy(id: 1, kind: .shadowFlyer, hp: 60, maxHP: 60, distance: 4, route: 1)
-        let (model, scene, frameTime) = try scene([flyer])
-        let map = model.sim.map
-        let at = map.route(1).position(at: flyer.distance)
-        let range = try XCTUnwrap(model.sim.config.stats(of: .watch, level: 1)?.range)
-        let cell = try XCTUnwrap((0..<model.sim.config.map.height).lazy.flatMap { y in
-            (0..<model.sim.config.map.width).lazy.map { Cell(x: $0, y: y) }
-        }.first { map.placement(of: $0, occupied: []) == .free && $0.center.distance(to: at) < range - 1 })
+        // Erst eine freie Bauinsel suchen, dann die Fluglinie knapp über sie legen;
+        // der Flieger steht anfangs eine halbe Turmreichweite vor der Zelle.
+        let plain = Simulation(config: try BalanceConfig.missionOne())
+        let cell = try XCTUnwrap((0..<plain.config.map.height).lazy.flatMap { y in
+            (2..<plain.config.map.width).lazy.map { Cell(x: $0, y: y) }
+        }.first { plain.map.placement(of: $0, occupied: []) == .free })
+        let range = try XCTUnwrap(plain.config.stats(of: .watch, level: 1)?.range)
+        let flyer = Enemy(id: 1, kind: .shadowFlyer, hp: 60, maxHP: 60,
+                          distance: 1 + cell.center.x - range / 2, route: 1)
+        let (model, scene, frameTime) = try scene([flyer], over: cell)
         model.enqueue(.build(.watch, cell))
         for _ in 0..<60 { scene.frame(after: frameTime) }
         XCTAssertLessThan(model.state.enemies.first { $0.id == 1 }?.hp ?? 0, 60, "getroffen")
