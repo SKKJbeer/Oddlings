@@ -128,7 +128,7 @@ struct WorldMapView: View {
         return (flight.inbound ? WorldStyle.whitePeak : WorldStyle.outbound) * Self.slowdown
     }
 
-    /// `--e2e-zeitlupe N` dehnt die Fahrt in den End-zu-End-Tests. Ohne sie ist das
+    /// `--e2e-zeitlupe N` dehnt Fahrt und Aufreißen in den End-zu-End-Tests. Ohne sie ist das
     /// Überspringen ein Wettlauf: Der Knopf lebt nur 0,9 s und war auf PR #158
     /// zwischen Finden und Tippen schon weg. Nur im Debug-Bau, damit kein
     /// ausgelieferter Bau einen Schalter für das Tempo hat.
@@ -153,10 +153,10 @@ struct WorldMapView: View {
     private func finishRevealLater() async {
         guard revealing != nil else { return }
         // Der Klang setzt ein, wenn die Wolken zu ziehen beginnen (Konzept 3.4, Schritt 4).
-        try? await Task.sleep(for: .seconds(1.6))
+        try? await Task.sleep(for: .seconds(1.6 * Self.slowdown))
         guard !Task.isCancelled else { return }
         AudioDirector.shared.play(.regionRevealed)
-        try? await Task.sleep(for: .seconds(WorldStyle.reveal - 1.6))
+        try? await Task.sleep(for: .seconds((WorldStyle.reveal - 1.6) * Self.slowdown))
         guard !Task.isCancelled else { return }
         revealing = nil
     }
@@ -195,7 +195,9 @@ struct WorldMapView: View {
     private func revealState(at date: Date) -> WorldFlight.Reveal {
         guard revealing != nil else { return WorldFlight.Reveal(road: 1, clouds: 1, title: 0) }
         if reduceMotion { return WorldFlight.Reveal(road: 1, clouds: 1, title: 1) }
-        return WorldFlight.reveal(at: date.timeIntervalSince(revealStart))
+        // Die Zeitlupe gilt auch hier: Der Titel steht sonst nur 1,8 s, und auf PR #162
+        // war er zwischen Finden und Lesen des Labels schon wieder weg.
+        return WorldFlight.reveal(at: date.timeIntervalSince(revealStart) / Self.slowdown)
     }
 
     /// Wie viel Wolke über einer Region liegt: gesperrt ganz, beim Aufreißen weniger.

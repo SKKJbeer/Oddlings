@@ -69,17 +69,18 @@ final class WorldE2ETests: XCTestCase {
 
     @MainActor
     func testKingDefeatedRevealsEisengipfelOnce() throws {
-        let e2e = try E2EApp(["--e2e-volle-sterne", "m7"], storage: "welt-aufreissen", avatar: .dwarves)
+        // Zeitlupe 3: Der Titel steht 6,6 s statt 2,2 s, sonst ist er beim Lesen des Labels schon weg.
+        let e2e = try E2EApp(["--e2e-volle-sterne", "m7", "--e2e-zeitlupe", "3"], storage: "welt-aufreissen", avatar: .dwarves)
         let play = e2e.app.buttons["menu.play"]
         XCTAssertTrue(play.waitForExistence(timeout: 15))
         play.tap()
         let title = e2e.app.otherElements["world.reveal"]
-        XCTAssertTrue(title.waitForExistence(timeout: 6), "die Wolken reißen auf, der Titel steigt")
+        XCTAssertTrue(title.waitForExistence(timeout: 15), "die Wolken reißen auf, der Titel steigt")
         XCTAssertEqual(title.label, "Neue Region: Eisengipfel")
         e2e.screenshot("welt-3-aufreissen", in: self)
         let maximum = try CampaignConfig.bundled(named: "region-02").maximumStars
         XCTAssertEqual(e2e.regionState("r2"), "offen, 0 von \(maximum) Sternen", "seit 0.70.0 ist der Eisengipfel spielbar")
-        XCTAssertTrue(title.waitForNonExistence(timeout: 6), "der Titel geht wieder")
+        XCTAssertTrue(title.waitForNonExistence(timeout: 15), "der Titel geht wieder")
         XCTAssertEqual(e2e.regionState("r3"), "gesperrt, Nach dem Sieg über den Frostwyrm")
         e2e.app.terminate()
 
