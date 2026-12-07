@@ -79,7 +79,10 @@ final class RegionTwoAppTests: XCTestCase {
     /// Jede gebaute Mission der Welt hat ihr Bild vom Kampfplatz und ihr Licht.
     func testEveryBuiltMissionHasGroundImageAndLight() throws {
         for node in try CampaignConfig.world().flatMap(\.nodes) {
-            guard let mission = node.mission else { continue }
+            guard let file = node.mission else { continue }
+            // Bild und Licht hängen an der Kennung in der Datei, nicht am Dateinamen
+            // (Mission 1 liegt in `mvp-mission-01`, heißt aber `mission-01`).
+            let mission = try BalanceConfig.bundledMission(named: file).mission.id
             let name = BattleSprites.groundName(missionID: mission)
             XCTAssertNotNil(UIImage(named: name), "\(node.id): \(name)")
             XCTAssertNotNil(BattlefieldLight.color(missionID: mission), "\(node.id): Licht in kampfplatzlicht.json")
