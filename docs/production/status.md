@@ -6,7 +6,7 @@ ergänzt, D-067). Reihenfolge, Pakete und alles, was auf dich wartet, stehen in 
 [Register](offene-fragen.md).
 
 **Stand: 07.12.2026** · Ausgeliefert: Version 0.70.0 (Bau folgt): **Region 2 Eisengipfel** ist betretbar. Nach dem Moorkönig fliegt man von der Weltkarte hinein, landet auf der gemalten Regionskarte und spielt **Mission 2-1 „Passfuß“**: Der Weg quert den verschneiten Hang in vier Hangstücken mit drei Kehren. Die übrigen Knoten stehen „in Arbeit“ auf der Karte ([Konzept](../konzepte/r2-b-eisengipfel-teil-1.md), D-367 bis D-374).
-Davor 0.69.0: der **Schattenflieger** mit eigener Fluglinie und Luftabwehr, Bau 97 VALID. 0.68.0: die Weltkarte, Bau 96 VALID.
+Davor 0.69.1: gebaut mit **Xcode 27 und dem iOS-27-SDK**, wie Apple es ab April 2027 verlangt (D-400 bis D-404). 0.69.0: der **Schattenflieger** mit eigener Fluglinie und Luftabwehr, Bau 97 VALID. 0.68.0: die Weltkarte, Bau 96 VALID.
 
 ## Als Nächstes geplant
 

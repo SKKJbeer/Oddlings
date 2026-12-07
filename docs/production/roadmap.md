@@ -152,6 +152,7 @@ Jede Zeile ist eine Version im [CHANGELOG](../../CHANGELOG.md).
 | L-1 Flüssig spielen: Bilder vorladen, Musik vorbereiten, Zeichenaufrufe bündeln, Gras als Bild, Bildrate in den Einstellungen, Lastprobe in der CI (D-300 bis D-309) | 0.67.0 | 95 | [Konzept](../konzepte/l-1-fluessig-spielen.md) |
 | W-1 Weltkarte: fünf Regionen, Wolkenflug mit Match-Cut, Aufreißen nach dem Bosssieg (D-355 bis D-359) | 0.68.0 | 96 | [Konzept](../konzepte/w-1-weltkarte.md) |
 | R2-A Schattenflieger: Fluglinien, Luftabwehr mit `hitsAir`, Flieger schwebt über seinem Schatten (D-360 bis D-366) | 0.69.0 | 97 | [Konzept](../konzepte/r2-a-schattenflieger.md) |
+| Werkzeug: Bau mit Xcode 27 und iOS-27-SDK (ITMS-90725, D-400 bis D-404) | 0.69.1 | – | [Konzept](../konzepte/werkzeug-ios-27-sdk.md) |
 | R2-B Teil 1 Eisengipfel betreten, Regionskarte, Mission 2-1 „Passfuß“ mit Serpentine, Winter im Diorama (D-367 bis D-374) | 0.70.0 | – | [Konzept](../konzepte/r2-b-eisengipfel-teil-1.md) |
 
 ## Gilt für jedes Paket

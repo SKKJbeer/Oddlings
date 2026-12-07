@@ -30,7 +30,8 @@ concurrency:
 
 jobs:
   testflight:
-    runs-on: macos-15
+    # iOS-27-SDK, Apple-Pflicht ab April 2027 (D-400)
+    runs-on: xcode-27
     timeout-minutes: 75
     env:
       KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
