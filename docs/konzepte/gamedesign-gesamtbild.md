@@ -19,8 +19,8 @@ Spezialisierungen und später als volkseigene Türme (Erweiterungen, D-015).
 | Region | Thema | Gegner | Gelände | Wege | Boss | Stand |
 |---|---|---|---|---|---|---|
 | 1 Flüsterwald | lernen, was welcher Turm kann | Plünderer, Flitzer, Panzerbestie, Moorhexe, Pilzbalg (D-143) | Anhöhe, Furt | ein Weg bis M5, ab M6 zwei Eingänge und Kreuzung (D-147) | Moorkönig | gebaut bis auf Gelände, Inseln, neue Gegner, Wege |
-| 2 Eisengipfel | Höhe und Luft | Schattenflieger (D-027), später Schildträger | Eis, Schneewehe | Serpentinen über Höhenstufen, Lawine sperrt einen Weg | Eisriese, zerschlägt je Phase einen Turm | [VORSCHLAG] |
-| 3 Sturmklamm | Wetter und Wege, die sich ändern | Gräber, Sturmrufer | Wind, Gewitter | umlegbare Tore | Sturmdrache, wechselt den Eingang | [VORSCHLAG] |
+| 2 Eisengipfel | Höhe und Luft | Schattenflieger (D-027), Schildträger (D-342) | Eis, Schneewehe | Serpentinen über Höhenstufen, Lawine sperrt einen Weg | Frostwyrm, fliegt, landet im letzten Drittel | [ENTSCHIEDEN] D-343, [Konzept](region-2-und-weltkarte.md) |
+| 3 Sturmklamm | Wetter und Wege, die sich ändern | Gräber, Sturmrufer | Wind, Gewitter | umlegbare Tore | Klammkoloss, wechselt den Eingang | [VORSCHLAG] (D-343) |
 
 ## 2 Komplexitätsleiter
 

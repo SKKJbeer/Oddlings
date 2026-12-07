@@ -6,7 +6,9 @@
 
 ## Stand
 
-**Version 0.66.0 ausgeliefert:** Nebenmissionen N1 „Zwei Türme“ und N2 „Leere Kasse“ mit Banner beim ersten Sieg (P3-5, D-320 bis D-326), Bau 94 VALID. Davor 0.64.2: zehn Avatar-Porträts als 3D-Renderings, Bau 92 VALID.
+**Version 0.67.0 ausgeliefert (L-1, flüssig spielen, Bau 95 VALID):** Bilder vorladen, Musik vorbereiten, Konturschrift einmal je Text, Schatten und Leisten gebündelt, Gras als fertiges Bild, Schalter „Bildrate“, Lastprobe in der CI ([Konzept](docs/konzepte/l-1-fluessig-spielen.md), D-300 bis D-309). Davor 0.66.0: Nebenmissionen N1 „Zwei Türme“ und N2 „Leere Kasse“ mit Banner beim ersten Sieg (P3-5, D-320 bis D-326); 0.64.2: zehn Avatar-Porträts als 3D-Renderings, Bau 92 VALID.
+
+**Davor 0.66.0:** Nebenmissionen N1 „Zwei Türme“ und N2 „Leere Kasse“ mit Banner beim ersten Sieg (P3-5, D-320 bis D-326), Bau 94 VALID. Davor 0.64.2: zehn Avatar-Porträts als 3D-Renderings, Bau 92 VALID.
 
 **Phase 1 technisch fertig, Spieltest WP-15 offen.** Mission 1 ist spielbar
 (WP-02 bis WP-14, UI-01). Vorgezogener Spielrahmen (D-060) steht bis R-6: Hauptmenü,

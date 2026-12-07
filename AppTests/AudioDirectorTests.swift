@@ -27,6 +27,8 @@ final class RecordingOutput: SoundOutput {
     func stopMusic(fade: TimeInterval) {}
     func suspend() { suspended = true }
     func resume() { suspended = false }
+    var prepared: [String] = []
+    func prepareMusic(files: [String]) { prepared += files }
 }
 
 @MainActor
@@ -106,6 +108,16 @@ final class AudioDirectorTests: XCTestCase {
         XCTAssertEqual(output.music.map(\.loops), [true, true, true, false, true])
         audio.setMood(.battle)
         XCTAssertEqual(output.music.count, 5, "gleiche Lage beginnt nicht von vorn")
+    }
+
+    /// L-1, D-305: Schlusswelle, Sieg und Niederlage sind beim Start der Schlacht
+    /// schon geöffnet; der Wechsel mitten im Spiel lädt nichts mehr.
+    func testBattleStartPreparesTheMusicThatComesMidBattle() throws {
+        let (audio, output) = try director()
+        XCTAssertTrue(output.prepared.isEmpty)
+        audio.startBattle()
+        XCTAssertEqual(output.prepared, ["music_final_wave.m4a", "music_victory.m4a", "music_defeat.m4a"])
+        XCTAssertFalse(output.prepared.contains(MusicMood.battle.file), "läuft schon")
     }
 
     func testPauseDucksTheMusic() throws {
