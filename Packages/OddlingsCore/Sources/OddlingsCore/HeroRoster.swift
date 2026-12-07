@@ -229,7 +229,10 @@ public struct HeroTable: Codable, Equatable, Sendable {
     }
 
     /// Alle zehn Portraits müssen eindeutig dem festen Heldenkatalog zugeordnet sein.
-    public func issues(campaign: CampaignConfig? = nil) -> [ConfigIssue] {
+    public func issues(campaign: CampaignConfig?) -> [ConfigIssue] { issues(campaigns: campaign.map { [$0] }) }
+
+    /// Mit allen Regionen der Welt (D-367); ohne Liste wird nichts gegen Knoten geprüft.
+    public func issues(campaigns: [CampaignConfig]? = nil) -> [ConfigIssue] {
         var found: [ConfigIssue] = []
         if heroes.count != HeroID.allCases.count {
             found.append(.init(field: "heroes", rule: .wrongCount))
@@ -244,7 +247,7 @@ public struct HeroTable: Codable, Equatable, Sendable {
                 found.append(.init(field: field, rule: .heroIdentityMismatch))
             }
             if hero.unlockStars < 0 { found.append(.init(field: "\(field).unlockStars", rule: .mustNotBeNegative)) }
-            if let campaign, hero.unlockStars > campaign.nodes.count * StarRating.maximum {
+            if let campaigns, hero.unlockStars > campaigns.maximumStars {
                 found.append(.init(field: "\(field).unlockStars", rule: .starsAboveMaximum))
             }
             found += hero.ability.issues(field: "\(field).ability")
@@ -287,21 +290,29 @@ public struct HeroTable: Codable, Equatable, Sendable {
         }
     }
 
-    public static func load(from data: Data, campaign: CampaignConfig? = nil) throws(ConfigError) -> HeroTable {
+    public static func load(from data: Data, campaign: CampaignConfig?) throws(ConfigError) -> HeroTable {
+        try load(from: data, campaigns: campaign.map { [$0] })
+    }
+
+    public static func load(from data: Data, campaigns: [CampaignConfig]? = nil) throws(ConfigError) -> HeroTable {
         let table: HeroTable
         do { table = try JSONDecoder().decode(HeroTable.self, from: data) }
         catch { throw .unreadable(String(describing: error)) }
-        let found = table.issues(campaign: campaign)
+        let found = table.issues(campaigns: campaigns)
         if !found.isEmpty { throw .invalid(found) }
         return table
     }
 
-    public static func bundled(campaign: CampaignConfig? = nil) throws(ConfigError) -> HeroTable {
+    public static func bundled(campaign: CampaignConfig?) throws(ConfigError) -> HeroTable {
+        try bundled(campaigns: campaign.map { [$0] })
+    }
+
+    public static func bundled(campaigns: [CampaignConfig]? = nil) throws(ConfigError) -> HeroTable {
         guard let url = Bundle.module.url(forResource: "heroes", withExtension: "json", subdirectory: "Balance")
         else { throw .resourceMissing("heroes") }
         let data: Data
         do { data = try Data(contentsOf: url) } catch { throw .unreadable(String(describing: error)) }
-        return try load(from: data, campaign: campaign)
+        return try load(from: data, campaigns: campaigns)
     }
 }
 

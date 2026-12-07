@@ -81,6 +81,11 @@ public enum SaveGameCodec {
     }
 
     public static func decode(_ data: Data, campaign: CampaignConfig) throws(Failure) -> Decoded {
+        try decode(data, campaigns: [campaign])
+    }
+
+    /// Prüft gegen alle Regionen der Welt (D-367): Ein Knoten aus Region 2 ist kein unbekannter.
+    public static func decode(_ data: Data, campaigns: [CampaignConfig]) throws(Failure) -> Decoded {
         let raw: RawSave
         do { raw = try JSONDecoder().decode(RawSave.self, from: data) } catch {
             throw .unreadable(String(describing: error))
@@ -91,7 +96,7 @@ public enum SaveGameCodec {
         var dropped: [Dropped] = []
         var records: [MissionRecord] = []
         for record in migrated.progress?.records ?? [] {
-            if campaign.node(record.mission) == nil {
+            if campaigns.node(record.mission) == nil {
                 dropped.append(.unknownMission(record.mission))
             } else if !(0...StarRating.maximum).contains(record.bestStars) {
                 dropped.append(.starsOutOfRange(mission: record.mission, stars: record.bestStars))
@@ -158,7 +163,7 @@ public enum SaveGameCodec {
         case .none, .absent: break
         case .unreadable: dropped.append(.unreadableBattle)
         case .read(let read):
-            if campaign.node(read.node) == nil { dropped.append(.unknownBattleNode(read.node)) } else { battle = read }
+            if campaigns.node(read.node) == nil { dropped.append(.unknownBattleNode(read.node)) } else { battle = read }
         }
         return Decoded(save: SaveGame(progress: CampaignProgress(records: records), avatar: avatar, battle: battle),
                        dropped: dropped)

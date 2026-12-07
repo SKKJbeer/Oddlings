@@ -208,6 +208,25 @@ for i, d in enumerate(plan["dinge"]):
             off = Vector((math.cos(a) * r * 0.35, math.sin(a) * r * 0.35, h * (0.55 + 0.12 * k)))
             s = r * (0.85 - 0.12 * k) * rnd.uniform(0.9, 1.1)
             klumpen(p + off, (s, s, s * 0.85), krone, saat=i * 7 + k)
+    elif art == "kiefer":
+        # Verschneite Kiefer (Eisengipfel, D-372): drei Kegel übereinander, auf jedem
+        # eine Schneehaube. Spitz statt rund, damit der Wald nicht nach Region 1 aussieht.
+        zylinder(p, h * 0.05, h * 0.25, stamm)
+        krone = mat("krone", d.get("farbe", 0))
+        schnee = mat("schnee", d.get("farbe", 0))
+        for k in range(3):
+            unten = h * (0.18 + 0.24 * k)
+            hoch = h * (0.5 - 0.08 * k)
+            breit = r * (1.0 - 0.26 * k)
+            bpy.ops.mesh.primitive_cone_add(vertices=10, radius1=breit, depth=hoch,
+                                            location=p + Vector((0, 0, unten + hoch / 2)))
+            kegel = bpy.context.object
+            kegel.rotation_euler = (0, 0, rnd.uniform(0, math.pi))
+            kegel.data.materials.append(krone)
+            bpy.ops.mesh.primitive_cone_add(vertices=10, radius1=breit * 0.7, depth=hoch * 0.45,
+                                            location=p + Vector((0, 0, unten + hoch * 0.78)))
+            haube = bpy.context.object
+            haube.data.materials.append(schnee)
     elif art == "busch":
         for k in range(3):
             off = Vector((rnd.uniform(-r, r) * 0.5, rnd.uniform(-r, r) * 0.4, h * 0.45))
@@ -289,13 +308,19 @@ for i, d in enumerate(plan["dinge"]):
             if k % 3 == 0:
                 zylinder(q + Vector((0, 0, lang * 0.75)), 0.035, lang * 0.2, mat("stumpf", 0))
     elif art == "hoehle":
-        # Felsbuckel mit dunklem Maul nach rechts: Die Gegner kommen heraus.
+        # Felsbuckel mit dunklem Maul nach rechts: Die Gegner kommen heraus. Kommt der Weg
+        # von unten (2-1), ist alles um "dreh" gedreht und das Maul zeigt nach oben.
+        dreh = d.get("dreh", 0.0)
+        c, s_ = math.cos(dreh), math.sin(dreh)
+        def lage(ox, oy, oz):
+            return p + Vector((ox * c - oy * s_, ox * s_ + oy * c, oz))
         fels = farbmaterial("hoehle", F["hoehle"], streuung=0.25)
         for k, (ox, oz, s) in enumerate(((-0.35, 0.45, 0.85), (0.1, 0.65, 0.7), (-0.5, 0.25, 0.75), (0.2, 0.2, 0.55))):
-            klumpen(p + Vector((ox, 0.35, oz)), (s, s * 0.9, s * 0.8), fels, 2, 0.3, 900 + k)
+            b = klumpen(lage(ox, 0.35, oz), (s, s * 0.9, s * 0.8), fels, 2, 0.3, 900 + k)
+            b.rotation_euler = (0, 0, dreh)
         maul = farbmaterial("maul", (18, 14, 12), streuung=0.0)
-        m = klumpen(p + Vector((0.45, -0.15, 0.3)), (0.12, 0.42, 0.36), maul, 2, 0.04, 950)
-        m.rotation_euler = (0, 0, 0.25)
+        m = klumpen(lage(0.45, -0.15, 0.3), (0.12, 0.42, 0.36), maul, 2, 0.04, 950)
+        m.rotation_euler = (0, 0, 0.25 + dreh)
 
 # --- Mauerzüge der Torburg (Grafik 11, D-191) -------------------------------------------
 # Von den Türmen der Torburg in den Wald: Die Burg riegelt das Tal ab. Die Torburg selbst

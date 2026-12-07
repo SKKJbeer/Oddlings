@@ -302,8 +302,13 @@ class Regionskarte(unittest.TestCase):
     faellt hier auf und nicht erst auf dem iPhone."""
 
     def test_unter_jedem_knoten_liegt_eine_lichtung(self):
-        region = os.path.join(WURZEL, "Packages/OddlingsCore/Sources/OddlingsCore/Resources/Campaign/region-01.json")
-        bild = Image.open(os.path.join(WURZEL, "App/Assets.xcassets/Maps/map_region01.imageset/map_region01@3x.jpg")).convert("L")
+        for nummer in ("01", "02"):
+            with self.subTest(region=nummer):
+                self.pruefe_lichtungen(nummer)
+
+    def pruefe_lichtungen(self, nummer):
+        region = os.path.join(WURZEL, f"Packages/OddlingsCore/Sources/OddlingsCore/Resources/Campaign/region-{nummer}.json")
+        bild = Image.open(os.path.join(WURZEL, f"App/Assets.xcassets/Maps/map_region{nummer}.imageset/map_region{nummer}@3x.jpg")).convert("L")
         B, H = bild.size
         self.assertAlmostEqual(B / H, 1.6, places=2)  # CampaignStyle.mapAspect
         schnitt = ImageStat.Stat(bild).mean[0]
@@ -327,7 +332,8 @@ class Weltkarte(unittest.TestCase):
         bild = Image.open(os.path.join(WURZEL, "App/Assets.xcassets/Maps/map_world.imageset/map_world@3x.jpg")).convert("L")
         B, H = bild.size
         self.assertAlmostEqual(B / H, welt["aspect"], places=2)
-        karten = {"region-01": "App/Assets.xcassets/Maps/map_region01.imageset/map_region01@3x.jpg"}
+        karten = {"region-01": "App/Assets.xcassets/Maps/map_region01.imageset/map_region01@3x.jpg",
+                  "region-02": "App/Assets.xcassets/Maps/map_region02.imageset/map_region02@3x.jpg"}
         gebaut = [r for r in welt["regions"] if r.get("campaign")]
         self.assertTrue(gebaut)
         for region in gebaut:
@@ -477,6 +483,12 @@ class KampfplatzDeko(unittest.TestCase):
                                 for yy in range(0, bild.height, 4)))
 
 
+def schneeboden(missionsdatei):
+    """R2-B (D-372): Im Eisengipfel ist der Boden Schnee statt Gras (`boden` im Ort)."""
+    ort = os.path.join(WURZEL, "tools/kampfplatz-3d/orte", os.path.basename(missionsdatei))
+    return os.path.exists(ort) and json.load(open(ort)).get("boden") == "schnee"
+
+
 def kampfplatzkarten():
     """Alle Karten des Vertrags mit Weggeometrie: (Name, Regel, Karte)."""
     vertrag = json.load(open(os.path.join(WURZEL, "art/asset-vertrag.json")))
@@ -540,9 +552,14 @@ class Kampfplatzbild(unittest.TestCase):
                 # A-7 (D-238): In einer Furt ist der Weg Wasser, nicht Erde.
                 in_furt = lambda x, y: any(fx <= x < fx + fb and fy <= y < fy + fh
                                            for fx, fy, fb, fh in karte.get("fords", []))
+                schnee = schneeboden(regel["mission"])
                 def weg(x, y):
                     p = px(x, y)
-                    if in_furt(x, y):
+                    if schnee:
+                        # Kiesweg im Schnee: deutlich dunkler als Schnee, grau statt blau.
+                        self.assertLess(sum(p) / 3, 170, ("Weg im Schnee", x, y))
+                        self.assertLess(p[2] - p[0], 20, ("Weg ist Kies, nicht Eis", x, y))
+                    elif in_furt(x, y):
                         self.assertGreater(p[2], p[0], ("Furt ist Wasser", x, y))
                     else:
                         self.assertGreater(p[0], p[1], (x, y))  # Erde, nicht Gras
@@ -574,9 +591,12 @@ class TuermeInDerWelt(unittest.TestCase):
     KARTEN = os.path.join(WURZEL, "App/Assets.xcassets/Maps")
 
     def missionen(self):
-        import re
-        return [re.fullmatch(r"map_mission(\w+)_ground\.imageset", e).group(1)
-                for e in sorted(os.listdir(self.KARTEN)) if e.startswith("map_mission")]
+        # Kennung aus der Missionsdatei: Das Bild heißt wie in der App ohne Bindestrich
+        # (BattleSprites.groundName), „2-1“ also map_mission21_ground (R2-B, D-368).
+        balance = os.path.join(WURZEL, "Packages/OddlingsCore/Sources/OddlingsCore/Resources/Balance")
+        kennungen = sorted(f[8:-5] for f in os.listdir(balance) if f.startswith("mission-")) + ["01"]
+        return [m for m in sorted(kennungen)
+                if os.path.isdir(os.path.join(self.KARTEN, f"map_mission{m.replace('-', '')}_ground.imageset"))]
 
     def bild(self, name):
         return Image.open(os.path.join(self.ATLAS, f"{name}.imageset", f"{name}@3x.png")).convert("RGBA")
@@ -801,7 +821,7 @@ class Diorama(unittest.TestCase):
     # wird gleich geprüft. (Missionsdatei, Ortsdatei, Bodenbild)
     DIORAMEN = [(MISSION, ORT, "map_mission01_ground")] + [
         (os.path.join(WURZEL, f"Packages/OddlingsCore/Sources/OddlingsCore/Resources/Balance/mission-{m}.json"),
-         os.path.join(WURZEL, f"tools/kampfplatz-3d/orte/mission-{m}.json"), f"map_mission{m}_ground")
+         os.path.join(WURZEL, f"tools/kampfplatz-3d/orte/mission-{m}.json"), f"map_mission{m.replace('-', '')}_ground")
         for m in sorted(f[8:-5] for f in os.listdir(os.path.join(WURZEL, "tools/kampfplatz-3d/orte"))
                         if f.startswith("mission-") and f != "mission-01.json")]
 
@@ -861,7 +881,8 @@ class Diorama(unittest.TestCase):
             karte = json.load(open(mission))["map"]
             inseln = modul.inselzellen(karte)
             arten = {d["art"] for d in p["dinge"]}
-            self.assertTrue({"baum", "busch", "fels", "kantenstein", "hoehle"} <= arten, arten)
+            # Bäume: Laubbaum in Region 1, Kiefer mit Schnee im Eisengipfel (R2-B).
+            self.assertTrue({"busch", "fels", "kantenstein", "hoehle"} <= arten and arten & {"baum", "kiefer"}, arten)
             for d in p["dinge"]:
                 if d["art"] in ("kantenstein", "hoehle", "halme"):
                     # Kante der Insel, Höhle am Eingang (Gegner kommen heraus), Grasbüschel
@@ -882,6 +903,27 @@ class Diorama(unittest.TestCase):
             im_feld = [d for d in p["dinge"] if d["art"] in ("busch", "fels", "stumpf", "farn")
                        and 0 <= d["x"] <= karte["width"] and 0 <= d["y"] <= karte["height"]]
             self.assertGreaterEqual(len(im_feld), 12)
+
+    def test_hoehle_steht_am_eingang_des_wegs(self):
+        # R2-B: 2-1 kommt von unten. Die Höhle steht vor dem ersten Wegpunkt außerhalb
+        # des Felds, die Spur beginnt hinter ihr, das Maul zeigt ins Feld.
+        for mission, ort, _ in self.DIORAMEN:
+            with self.subTest(ort=os.path.basename(ort)), tempfile.TemporaryDirectory() as t:
+                modul, p = self.plan(t, mission, ort)
+                karte = json.load(open(mission))["map"]
+                (x, y), (nx, ny) = karte["path"][0], karte["path"][1]
+                hoehle = next(d for d in p["dinge"] if d["art"] == "hoehle")
+                aussen = not (0 < hoehle["x"] < karte["width"] and 0 < hoehle["y"] < karte["height"])
+                self.assertTrue(aussen, hoehle)
+                # Höhle, erster Wegpunkt und zweiter liegen auf einer Linie.
+                kreuz = (x - hoehle["x"]) * (ny - y) - (y - hoehle["y"]) * (nx - x)
+                self.assertAlmostEqual(kreuz, 0, places=3)
+                # Maul (lokal +x, gedreht um dreh) zeigt zum zweiten Wegpunkt; in
+                # Blender ist y gespiegelt.
+                dreh = hoehle.get("dreh", 0.0)
+                richtung = (math.cos(dreh), -math.sin(dreh))
+                self.assertGreater(richtung[0] * (nx - x) + richtung[1] * (ny - y), 0, hoehle)
+                self.assertLess(math.dist(p["weglinie"][0], (hoehle["x"], hoehle["y"])), 0.5)
 
     def test_jeder_weg_hat_seine_spur(self):
         # A-9: Jeder Weg der Missionsdatei liegt im Bodenplan, ein weiterer Eingang kommt
@@ -945,7 +987,12 @@ class Diorama(unittest.TestCase):
                 cx, cy = rx + rb / 2 + 4, ry + rh / 2 + 2
                 r, g, b = ImageStat.Stat(bild.crop((int((cx - 0.3) * z), int((cy - 0.3) * z),
                                                     int((cx + 0.3) * z), int((cy + 0.3) * z)))).mean
-                self.assertLess(b, 0.5 * g, (zone["id"], "Mitte ist Gras"))
+                if schneeboden(mission):
+                    # Eisengipfel: Hügel unter Schnee, hell und kühl.
+                    self.assertGreater(min(r, g, b), 190, (zone["id"], "Mitte ist Schnee"))
+                    self.assertGreaterEqual(b, r, (zone["id"], "Schnee ist kühl"))
+                else:
+                    self.assertLess(b, 0.5 * g, (zone["id"], "Mitte ist Gras"))
                 kante = ImageStat.Stat(bild.crop((int((rx + 4.3) * z), int((ry + rh + 2 - 0.02) * z),
                                                   int((rx + rb + 3.7) * z), int((ry + rh + 2 + 0.12) * z)))).mean
                 self.assertLess(sum(kante), 0.5 * (r + g + b), (zone["id"], "Mauer an der Vorderkante"))

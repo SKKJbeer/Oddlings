@@ -147,6 +147,16 @@ def zweig(pfad, haupt, W, H, MX, MY):
     return teil
 
 
+def eingang(pfad, H):
+    """Ort der Höhle, Anfang der Wegspur und Drehung des Mauls (0 = nach rechts)."""
+    (x, y) = pfad[0]
+    if y >= H and x > 0:
+        return (x, H - HOEHLE_X), (x, H - HOEHLE_X + 0.35), round(math.pi / 2, 4)
+    if y <= 0 and x > 0:
+        return (x, HOEHLE_X), (x, HOEHLE_X - 0.35), round(-math.pi / 2, 4)
+    return (HOEHLE_X, y), (HOEHLE_X - 0.35, y), 0.0
+
+
 def verdeckt(flaeche, wege, inseln, festung):
     """True, wenn die Fläche einen Weg, eine Insel oder den Festungsplatz berührt."""
     x0, y0, x1, y1 = flaeche
@@ -179,7 +189,11 @@ def plane(mission, ort, ziel, C=96):
     lage = festungslage(karte)
     fest = (lage["fuss"][0], lage["fuss"][1], 1.7)  # Festungsplatz
     # Der Weg endet im Tor (D-194), nicht hinter der Burg.
-    weglinie = gerundet([(HOEHLE_X - 0.35, pfad[0][1])] + pfad[1:-1] + [lage["tor"]])
+    # Der Eingang liegt am Rand, an dem der Weg beginnt: links (Region 1) oder unten
+    # (Serpentine in 2-1, R2-B). Die Höhle steht so weit draußen wie links, ihr Maul
+    # zeigt ins Feld.
+    hoehle, start, dreh = eingang(pfad, H)
+    weglinie = gerundet([start] + pfad[1:-1] + [lage["tor"]])
     # Weitere Eingänge (A-9): jeder Weg aus der Missionsdatei kommt durch eine Öffnung im
     # Wald und mündet in den Hauptweg; alle Wege zusammen halten Wald und Dinge frei.
     alle = [pfad] + [[tuple(p) for p in w] for w in karte.get("paths", [])]
@@ -207,7 +221,8 @@ def plane(mission, ort, ziel, C=96):
         return 0 <= x <= W and 0 <= y <= H
 
     # Höhle am Eingang: steht vor dem Weg, darf ihn verdecken (Gegner kommen heraus)
-    dinge.append({"art": "hoehle", "x": HOEHLE_X, "y": pfad[0][1], "r": 1.0, "h": 1.0})
+    dinge.append({"art": "hoehle", "x": hoehle[0], "y": hoehle[1], "r": 1.0, "h": 1.0,
+                  **({"dreh": dreh} if dreh else {})})
     # Ortsteile (Review 2, D-210): was den Ort einer Mission ausmacht (Pilze, Ruinen,
     # Schilf, Tümpel), vor dem Wald gesetzt, damit keine Krone sie verdeckt. "rand" liegt
     # im inneren Waldsaum, "feld" auf der Wiese zwischen Weg und Inseln.
@@ -234,7 +249,7 @@ def plane(mission, ort, ziel, C=96):
         if im_feld(x, y):
             continue
         h = rnd.uniform(*o["wald"]["hoehe"])
-        d = {"art": "baum", "x": round(x, 3), "y": round(y, 3), "r": round(h * 0.42, 3), "h": round(h, 3),
+        d = {"art": o["wald"].get("art", "baum"), "x": round(x, 3), "y": round(y, 3), "r": round(h * 0.42, 3), "h": round(h, 3),
              "farbe": rnd.randrange(len(o["wald"]["farben"]))}
         if frei(d):
             dinge.append(d)

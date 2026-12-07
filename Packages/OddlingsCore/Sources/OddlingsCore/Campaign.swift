@@ -24,6 +24,8 @@ public enum CampaignNodeKind: String, Codable, Equatable, Sendable {
 /// Was eine Mission neu bringt (05, Spalte „Neu"). Die Anzeige steht in der App.
 public enum CampaignNovelty: String, Codable, Equatable, Sendable {
     case basics, bank, upgrades, armor, specializations, boss, specialRule
+    /// Region 2: Kehren am Hang (D-370).
+    case serpentine
 }
 
 public struct CampaignNode: Codable, Equatable, Sendable {
@@ -328,11 +330,51 @@ extension CampaignConfig {
 
     /// Region 1 „Flüsterwald" (D-027) aus den Paket-Ressourcen.
     public static func regionOne() throws(CampaignError) -> CampaignConfig {
-        let name = "region-01"
+        try bundled(named: "region-01")
+    }
+
+    /// Alle gebauten Regionen in der Reihenfolge der Weltdatei (D-367): jede
+    /// Region mit `campaign`. Die Weltdatei selbst prüft `WorldConfig`; hier zählt
+    /// nur, welche Regionsdateien es gibt.
+    public static func world() throws(CampaignError) -> [CampaignConfig] {
+        let name = "world"
+        guard let url = Bundle.module.url(forResource: name, withExtension: "json", subdirectory: "Campaign")
+        else { throw .resourceMissing(name) }
+        struct Listing: Decodable { struct Region: Decodable { var campaign: String? }; var regions: [Region] }
+        let listing: Listing
+        do { listing = try JSONDecoder().decode(Listing.self, from: Data(contentsOf: url)) } catch {
+            throw .unreadable(String(describing: error))
+        }
+        var result: [CampaignConfig] = []
+        for file in listing.regions.compactMap(\.campaign) { result.append(try bundled(named: file)) }
+        return result
+    }
+
+    /// Eine Regionsdatei aus den Paket-Ressourcen.
+    public static func bundled(named name: String) throws(CampaignError) -> CampaignConfig {
         guard let url = Bundle.module.url(forResource: name, withExtension: "json", subdirectory: "Campaign")
         else { throw .resourceMissing(name) }
         let data: Data
         do { data = try Data(contentsOf: url) } catch { throw .unreadable(String(describing: error)) }
         return try load(from: data)
     }
+}
+
+// MARK: - Alle Regionen (D-367)
+
+/// Knotenkennungen sind weltweit eindeutig (D-355): Ein Knoten genügt, um seine
+/// Region zu finden. Was einen Fortschritt prüft, fragt deshalb die ganze Liste.
+extension Array where Element == CampaignConfig {
+    public func node(_ id: String) -> CampaignNode? {
+        for campaign in self { if let found = campaign.node(id) { return found } }
+        return nil
+    }
+
+    /// Die Region, die den Knoten führt.
+    public func campaign(containing nodeID: String) -> CampaignConfig? {
+        first { $0.node(nodeID) != nil }
+    }
+
+    /// Sterne, die alle Regionen zusammen hergeben.
+    public var maximumStars: Int { reduce(0) { $0 + $1.maximumStars } }
 }

@@ -278,7 +278,10 @@ gelesen, haben aber keine aktive UI- oder Kampfwirkung.
 
 ## Kampagne (R-2)
 
-`Resources/Campaign/region-01.json` → `CampaignConfig { id, nodes: [CampaignNode] }`.
+`Resources/Campaign/region-01.json`, `region-02.json` → `CampaignConfig { id, nodes: [CampaignNode] }`.
+`CampaignConfig.world()` lädt alle Regionen, die `world.json` nennt, in Weltreihenfolge; Spielstand,
+Ausrüstung und Helden prüfen gegen diese Liste (R2-B, D-367). Kennungen sind weltweit eindeutig,
+in Region 2 heißen sie „2-1“ bis „2-7“ (D-368).
 Ein Knoten hat `id`, `kind` (`main`/`side`/`boss`), optional `mission` (Datei der
 Mission; fehlt sie, ist der Knoten „in Vorbereitung“), `position`, `requires`
 (oder `requiresAny` an der Gabelung), optional `stars` (Sternschwelle der

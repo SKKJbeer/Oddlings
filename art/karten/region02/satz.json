@@ -1,0 +1,15 @@
+{
+  "_zweck": "Satz fuer regionscollage.py (SATZ=...): Region 2 Eisengipfel, D-373. Gebiete: Gletscherweg (2-5a, 2-6a) eisblau, Tiefenhalle (2-5b, 2-6b) warm und dunkel.",
+  "gebiete": [[["2-5a", "2-6a"], [150, 200, 235], 0.4, 0.2], [["2-5b", "2-6b"], [130, 100, 72], 0.45, 0.2]],
+  "bossfarbe": [70, 110, 165],
+  "gebietsteile": [["fels*.png", 0, 0.045, false], ["fels*.png", 1, 0.045, false]],
+  "boss": "eistor*.png",
+  "baeume": "kiefer*.png",
+  "wegfarbe": 0.85,
+  "furche": [70, 70, 80],
+  "waldboden": [0.8, 0.55],
+  "schatten": [14, 22, 34],
+  "licht": [228, 238, 255],
+  "rand": [10, 16, 26],
+  "kuehl": [0.15, 0.05, -0.1]
+}

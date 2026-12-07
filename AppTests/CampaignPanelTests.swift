@@ -19,7 +19,7 @@ final class CampaignPanelTests: XCTestCase {
     }
 
     private func flow() throws -> AppFlow {
-        let flow = AppFlow(campaign: try CampaignConfig.regionOne(), store: SaveStore(directory: directory))
+        let flow = AppFlow(campaigns: try CampaignConfig.world(), store: SaveStore(directory: directory))
         XCTAssertTrue(flow.createAvatar(race: .elves, name: "Lyra", portrait: "elf-1"))
         return flow
     }

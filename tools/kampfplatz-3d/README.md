@@ -36,6 +36,14 @@ Gelände mit Regel (A-7, D-238) liest `plan.py` aus der Missionsdatei, nicht aus
 - Im FLUX-Prompt keine Bauten auf der Anhöhe nennen: Seed 23 in M4 malte sonst ein Haus
   darauf und die Torburg weg.
 
+Für den Eisengipfel (R2-B, 0.70.0) kamen zwei Dinge dazu:
+
+- `wald.art` im Ort: `baum` (Laubbaum, Standard) oder `kiefer` (Stamm, drei gestapelte
+  Kegel, Schneehauben in der Farbe `schnee`). Gilt für den ganzen Wald des Orts.
+- **Eingang unten oder oben:** Beginnt der Weg am unteren (oder oberen) Rand statt links,
+  steht die Höhle dort ebenso weit draußen (`HOEHLE_X`), die Spur beginnt hinter ihr und
+  das Maul ist um `dreh` gedreht, damit es ins Feld zeigt (Mission 2-1 kommt von unten).
+
 ## Ablauf (Mission 1, alle anderen genauso)
 
 ```bash

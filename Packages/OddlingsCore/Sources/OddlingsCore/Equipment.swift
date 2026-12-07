@@ -309,7 +309,10 @@ public struct EquipmentTable: Codable, Equatable, Sendable {
         }
     }
 
-    public func issues(campaign: CampaignConfig? = nil) -> [ConfigIssue] {
+    public func issues(campaign: CampaignConfig?) -> [ConfigIssue] { issues(campaigns: campaign.map { [$0] }) }
+
+    /// Mit allen Regionen der Welt (D-367); ohne Liste wird nichts gegen Knoten geprüft.
+    public func issues(campaigns: [CampaignConfig]? = nil) -> [ConfigIssue] {
         var found: [ConfigIssue] = []
         for (index, piece) in pieces.enumerated() {
             let field = "pieces.\(index)"
@@ -319,7 +322,7 @@ public struct EquipmentTable: Codable, Equatable, Sendable {
             }
             if !(piece.source.stars > 0) { found.append(.init(field: "\(field).source.stars", rule: .mustBePositive)) }
             if let mission = piece.source.mission {
-                if let campaign, campaign.node(mission) == nil {
+                if let campaigns, campaigns.node(mission) == nil {
                     found.append(.init(field: "\(field).source.mission", rule: .unknownMission))
                 }
                 if piece.source.stars > StarRating.maximum {
@@ -327,7 +330,7 @@ public struct EquipmentTable: Codable, Equatable, Sendable {
                 }
             }
             // Mehr Sterne, als die Region vergibt, hieße ein Stück, das niemand bekommt.
-            else if let campaign, piece.source.stars > campaign.nodes.count * StarRating.maximum {
+            else if let campaigns, piece.source.stars > campaigns.maximumStars {
                 found.append(.init(field: "\(field).source.stars", rule: .starsAboveMaximum))
             }
             var any = false
@@ -379,22 +382,30 @@ public struct EquipmentTable: Codable, Equatable, Sendable {
         return found
     }
 
-    public static func load(from data: Data, campaign: CampaignConfig? = nil) throws(ConfigError) -> EquipmentTable {
+    public static func load(from data: Data, campaign: CampaignConfig?) throws(ConfigError) -> EquipmentTable {
+        try load(from: data, campaigns: campaign.map { [$0] })
+    }
+
+    public static func load(from data: Data, campaigns: [CampaignConfig]? = nil) throws(ConfigError) -> EquipmentTable {
         let table: EquipmentTable
         do { table = try JSONDecoder().decode(EquipmentTable.self, from: data) } catch {
             throw .unreadable(String(describing: error))
         }
-        let found = table.issues(campaign: campaign)
+        let found = table.issues(campaigns: campaigns)
         if !found.isEmpty { throw .invalid(found) }
         return table
     }
 
-    public static func bundled(campaign: CampaignConfig? = nil) throws(ConfigError) -> EquipmentTable {
+    public static func bundled(campaign: CampaignConfig?) throws(ConfigError) -> EquipmentTable {
+        try bundled(campaigns: campaign.map { [$0] })
+    }
+
+    public static func bundled(campaigns: [CampaignConfig]? = nil) throws(ConfigError) -> EquipmentTable {
         guard let url = Bundle.module.url(forResource: "equipment", withExtension: "json", subdirectory: "Balance")
         else { throw .resourceMissing("equipment") }
         let data: Data
         do { data = try Data(contentsOf: url) } catch { throw .unreadable(String(describing: error)) }
-        return try load(from: data, campaign: campaign)
+        return try load(from: data, campaigns: campaigns)
     }
 }
 

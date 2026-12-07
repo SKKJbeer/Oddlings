@@ -5,13 +5,13 @@ ergänzt, D-067). Reihenfolge, Pakete und alles, was auf dich wartet, stehen in 
 [Roadmap](roadmap.md); Einzelheiten im [Backlog](backlog.md), offene Fragen im
 [Register](offene-fragen.md).
 
-**Stand: 07.12.2026** · Ausgeliefert: Version 0.69.1 (Bau folgt): gebaut mit **Xcode 27 und dem iOS-27-SDK**, wie Apple es ab April 2027 verlangt (Hinweis ITMS-90725 zu Bau 97); am Spiel ändert sich nichts ([Konzept](../konzepte/werkzeug-ios-27-sdk.md), D-400 bis D-404). Davor 0.69.0: der **Schattenflieger**, der erste Gegner, der nicht auf dem Weg läuft. Er nimmt eine eigene Fluglinie zur Festung und schwebt über seinem Schatten. Ihn treffen nur Türme mit Luftabwehr (in Region 2 Wach- und Blitzturm), Sporen, Steinregen, Mauer und Furt nicht. Der Kettenblitz springt zwischen Boden und Luft. Er erscheint ab Mission 2-2; Region 1 bleibt, wie sie ist ([Konzept](../konzepte/r2-a-schattenflieger.md), D-360 bis D-366).
-Davor 0.68.0: die **Weltkarte** mit Wolkenflug in die Regionskarte und Aufreißen des Eisengipfels nach dem Moorkönig, Bau 96 VALID. 0.67.0: flüssig spielen, Bau 95 VALID.
+**Stand: 07.12.2026** · Ausgeliefert: Version 0.70.0 (Bau folgt): **Region 2 Eisengipfel** ist betretbar. Nach dem Moorkönig fliegt man von der Weltkarte hinein, landet auf der gemalten Regionskarte und spielt **Mission 2-1 „Passfuß“**: Der Weg quert den verschneiten Hang in vier Hangstücken mit drei Kehren. Die übrigen Knoten stehen „in Arbeit“ auf der Karte ([Konzept](../konzepte/r2-b-eisengipfel-teil-1.md), D-367 bis D-374).
+Davor 0.69.1: gebaut mit **Xcode 27 und dem iOS-27-SDK**, wie Apple es ab April 2027 verlangt (D-400 bis D-404). 0.69.0: der **Schattenflieger** mit eigener Fluglinie und Luftabwehr, Bau 97 VALID. 0.68.0: die Weltkarte, Bau 96 VALID.
 
 ## Als Nächstes geplant
 
-R2-B (0.70.0): Regionskarte Eisengipfel, Serpentine, Klippe und Schneewehe, Missionen 2-1 bis 2-3 mit
-Kampfplätzen; dort kommt der Schattenflieger zum ersten Mal. Danach Schildträger (R2-C), Gabelung
+R2-B Teil 2 (0.70.1): Mission 2-2 „Krähenschlucht“, dort kommt der Schattenflieger zum ersten Mal.
+Teil 3 (0.70.2): Mission 2-3 „Frostwehr“ mit Schneewehe und Klippe. Danach Schildträger (R2-C), Gabelung
 (R2-D) und der Frostwyrm als fliegender Boss (R2-E). [Konzept](../konzepte/region-2-und-weltkarte.md)
 
 ## Wartet auf dich
