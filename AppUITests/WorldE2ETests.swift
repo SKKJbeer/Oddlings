@@ -19,7 +19,8 @@ final class WorldE2ETests: XCTestCase {
         XCTAssertEqual(e2e.regionState("r1"), "offen, 0 von \(maximum) Sternen")
         XCTAssertEqual(e2e.regionState("r2"), "gesperrt, Nach dem Sieg über den Moorkönig")
         XCTAssertEqual(e2e.regionState("r4"), "gesperrt, Kommt später als Erweiterung")
-        XCTAssertEqual(e2e.app.otherElements["world.stars"].label, "0 von \(maximum) Sternen")
+        // Die Weltkarte zählt alle betretbaren Regionen, die Region nur ihre (D-374).
+        XCTAssertEqual(e2e.app.otherElements["world.stars"].label, "0 von \(try CampaignConfig.world().maximumStars) Sternen")
         RunLoop.current.run(until: Date().addingTimeInterval(1))
         e2e.screenshot("welt-1-uebersicht", in: self)
 
@@ -91,7 +92,7 @@ final class WorldE2ETests: XCTestCase {
     }
 
     /// R2-B Teil 1 (D-367 bis D-370): Nach dem Moorkönig fliegt man in den Eisengipfel,
-    /// die Regionskarte zeigt Region 2 mit dem Passfuß offen und dem Rest in Arbeit,
+    /// die Regionskarte zeigt Region 2 mit dem Passfuß offen und den übrigen Knoten dahinter,
     /// und „Starten“ öffnet die Schlacht mit Kehren am Hang.
     @MainActor
     func testEnterEisengipfelAndStartPassFoot() throws {
@@ -111,7 +112,8 @@ final class WorldE2ETests: XCTestCase {
         XCTAssertEqual(e2e.app.otherElements["map.stars"].label, "0 von \(regionMaximum) Sternen",
                        "der Kopf zählt nur die Sterne der Region (D-374)")
         XCTAssertEqual(e2e.nodeState("2-1"), "offen")
-        XCTAssertEqual(e2e.nodeState("2-2"), "in Arbeit", "die übrigen Missionen stehen schon auf der Karte (D-369)")
+        // Die übrigen Missionen stehen schon auf der Karte (D-369); 2-2 wartet auf den Sieg in 2-1.
+        XCTAssertEqual(e2e.nodeState("2-2"), "gesperrt", "2-2 steht auf der Karte und folgt auf 2-1")
         XCTAssertEqual(e2e.app.staticTexts["map.panel.title"].label, "Passfuß", "der nächste offene Knoten ist gewählt")
         e2e.screenshot("eisengipfel-1-karte", in: self)
         e2e.mapStart.tap()
