@@ -97,7 +97,8 @@ Konzept: [W-1](docs/konzepte/w-1-weltkarte.md). Bau folgt.
   Bildratenanzeige, Phasenmessung, Rechenzeit M6a und M7 Veteran bei 2×.
 - `FxMathTests` (Ruckler und Perzentile), `AudioDirectorTests` (Musik vorbereitet),
   `TowerGroundingTests` (Gras ohne `SKCropNode`), E2E `HUDE2ETests` (Bildrate ein und aus).
-## 0.66.0 – 06.12.2026 (P3-5: Nebenmissionen N1 und N2)
+
+## 0.66.0 – 06.12.2026 (P3-5: Nebenmissionen N1 und N2) · Bau 94 VALID
 
 ### Neu
 - **N1 „Zwei Türme“** (ab 6 Sternen): der Ort von Mission 1 mit neu gelegtem Weg und
