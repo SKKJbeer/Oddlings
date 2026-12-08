@@ -1,5 +1,23 @@
 # Karten — Entstehung
 
+## `map_mission24_ground` (Mission 2-4 Runentor, 0.71.0, D-395)
+
+08.12.2026, [Konzept R2-C](../../docs/konzepte/r2-c-schildtraeger.md). Winter-Bausatz wie
+`map_mission23_ground` ohne Klippe, Ort `tools/kampfplatz-3d/orte/mission-2-4.json` (Zufall 54, Licht
+232,238,255 wie `kampfplatzlicht.json`). Der Weg fällt in den Kessel, läuft unter der Hangkante und
+biegt auf das Torfeld; die Schneewehe liegt auf der langen Geraden zwischen Hangkante und Graben.
+
+1. **Plan und Render:** `plan.py mission-2-4.json orte/mission-2-4.json <ordner> 64`,
+   `diorama.py <ordner> render.png 24` → `diorama/mission24-render.jpg`.
+2. **Übermalen:** Render auf 1024 × 576, **Seed 5, Stärke 0,35**, Verschiebung 0,5, Prompt:
+   `hand-painted mobile strategy game battlefield seen from above at a 40 degree angle, stylized 3D, cool clear winter morning light, fresh white snow with soft blue shadows, a soft snow drift lying across the trail at the bottom, a winding trodden grey-brown gravel mountain trail with pebbles dropping into a snowy hollow, a long straight stretch along a hillside and a turn up to the gate field, low snowy hills as building plots framed by dry stone walls of grey field stones, a cobbled forecourt at the end of the trail, short grey castle walls with round towers with snowy blue slate roofs leading into the forest at the right, snowy dark fir trees around the edge with soft shadows, grey granite boulders with snow caps, a cave entrance of snowy boulders at the top left, rich painterly textures, high detail, even lighting, no glow, no light rays, no text, no characters`.
+   **Retusche:** FLUX ließ die Wehe als blauen Fleck mit Streifen stehen. Darüber neun überlappende
+   Ellipsen auf den Feldern 8 und 9, nur auf dem Weg (Zeile 7), Licht von links oben, Schatten nach
+   rechts unten, wie in 2-3. Skript: `diorama/mission24-wehe.py <rohbild> <aus>` →
+   `diorama/mission24-rohbild.png`.
+3. **Hochrechnen und Atlas:** `hochskalieren.sh rohbild gross.png 3096x1677`,
+   `atlas.py gross.png map_mission24_ground 24x13 voll _ App/Assets.xcassets/Maps`.
+
 ## `map_mission23_ground` (Mission 2-3 Frostwehr, 0.70.2, D-385, D-389)
 
 08.12.2026, [Konzept R2-B Teil 3](../../docs/konzepte/r2-b-eisengipfel-teil-3.md). Winter-Bausatz wie

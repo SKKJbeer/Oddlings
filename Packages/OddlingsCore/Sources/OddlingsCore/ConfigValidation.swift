@@ -56,6 +56,8 @@ public struct ConfigIssue: Hashable, Sendable, CustomStringConvertible {
         case bossSummonsBoss           // ein Boss darf keinen Boss rufen
         case splitIntoInvalid          // Zerfall nur in eine Art der Mission, die selbst nicht zerfällt und kein Boss ist
         case bossSplits                // ein Boss zerfällt nicht
+        case shieldArcOutOfRange       // Schildwinkel über 0° bis höchstens 180° (D-391)
+        case flyerCannotCarryShield    // ein Flieger trägt keinen Schild (D-392)
         case tooManyBossesInWave       // höchstens ein Boss je Welle
         case noZones                   // `zones` vorhanden, aber leer: dann gäbe es keinen Bauplatz
         case zoneOutsideMap            // Rechteck ragt über den Kartenrand
@@ -129,6 +131,8 @@ public struct ConfigIssue: Hashable, Sendable, CustomStringConvertible {
         case .bossSummonsBoss: "\(field) ruft einen Boss oder einen Gegner ohne Werte"
         case .splitIntoInvalid: "\(field) zerfällt in einen Gegner ohne Werte, einen Boss oder einen, der selbst zerfällt"
         case .bossSplits: "\(field) ist ein Boss und darf nicht zerfallen"
+        case .shieldArcOutOfRange: "\(field) muss größer als 0 und höchstens 180 Grad sein"
+        case .flyerCannotCarryShield: "\(field) fliegt und kann keinen Schild tragen"
         case .tooManyBossesInWave: "\(field) hat mehr als einen Boss"
         case .noZones: "\(field) braucht mindestens eine Insel, sonst gibt es keinen Bauplatz"
         case .zoneOutsideMap: "\(field) ragt über den Rand der Karte"
@@ -362,6 +366,21 @@ extension BalanceConfig {
             }
             if let summon = enemy.boss?.summon, enemies[summon]?.isFlying == true {
                 found.append(.init(field: "\(field).boss.summon", rule: .flyerCannotSplitOrLead))
+            }
+            if let shield = enemy.shield {
+                // Ein halber Öffnungswinkel über 180° wäre ein Schild ohne Rückseite.
+                if !(shield.frontArc > 0 && shield.frontArc <= 180) {
+                    found.append(.init(field: "\(field).shield.frontArc", rule: .shieldArcOutOfRange))
+                }
+                // 0 heißt: von vorn ganz abgeprallt; erlaubt, anders als ein Bruchteil sonst.
+                nonNegative(shield.frontScale, "\(field).shield.frontScale")
+                if shield.frontScale > 1 {
+                    found.append(.init(field: "\(field).shield.frontScale", rule: .mustBeFraction))
+                }
+                nonNegative(shield.coverRange, "\(field).shield.coverRange")
+                if enemy.isFlying {
+                    found.append(.init(field: "\(field).shield", rule: .flyerCannotCarryShield))
+                }
             }
         }
         // Die Gestalt wird Teil eines Bildnamens; nur Kleinbuchstaben, damit aus der

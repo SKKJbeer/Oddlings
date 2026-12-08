@@ -673,6 +673,8 @@ public enum EnemyKind: String, Codable, CaseIterable, CodingKeyRepresentable, Se
     case witch, puffball, sporeling
     /// Schattenflieger (R2-A, D-361): zieht auf einer Fluglinie, `EnemyConfig.flying`.
     case shadowFlyer
+    /// Schildträger (R2-C, D-390): Treffer von vorn prallen ab, `EnemyConfig.shield`.
+    case shieldBearer
 }
 
 /// Wen ein Turm mit Einzelziel zuerst nimmt (07, „Zielwahl“). Wählbar ab
@@ -779,11 +781,15 @@ public struct EnemyConfig: Codable, Equatable, Sendable {
     /// Fliegt auf einer Fluglinie (R2-A, D-361): nur Türme mit `hitsAir` treffen ihn,
     /// Sporen, Fähigkeit, Mauer und Furt nicht (D-363). Fehlt es, läuft er am Boden.
     public var flying: Bool? = nil
+    /// Schild in Laufrichtung (R2-C, D-391): Treffer von vorn machen weniger Schaden,
+    /// und wer dicht dahinter läuft, ist mitgeschützt (D-392). Fehlt es, kein Schild.
+    public var shield: ShieldConfig? = nil
 
     public init(hp: Double, speed: Double, reward: Int, leakDamage: Int,
                 armor: Double? = nil, armorMinShare: Double? = nil,
                 slowScale: Double? = nil, boss: BossConfig? = nil,
-                heal: HealConfig? = nil, split: SplitConfig? = nil, flying: Bool? = nil) {
+                heal: HealConfig? = nil, split: SplitConfig? = nil, flying: Bool? = nil,
+                shield: ShieldConfig? = nil) {
         self.hp = hp
         self.speed = speed
         self.reward = reward
@@ -795,10 +801,28 @@ public struct EnemyConfig: Codable, Equatable, Sendable {
         self.heal = heal
         self.split = split
         self.flying = flying
+        self.shield = shield
     }
 
     /// Fliegt der Gegner (D-361)? Eine Stelle für Simulation, Prüfung und Bild.
     public var isFlying: Bool { flying ?? false }
+}
+
+/// Schild eines Gegners (R2-C, D-391, D-392). Gemessen wird der Winkel zwischen
+/// Laufrichtung und der Richtung zur Quelle des Treffers.
+public struct ShieldConfig: Codable, Equatable, Sendable {
+    /// Halber Öffnungswinkel nach vorn in Grad; liegt die Quelle darin, hält der Schild.
+    public var frontArc: Double
+    /// Anteil des Schadens, der von vorn durchkommt (0 bis 1).
+    public var frontScale: Double
+    /// So weit (Felder Weg) dahinter ist ein anderer Bodengegner mitgeschützt.
+    public var coverRange: Double
+
+    public init(frontArc: Double, frontScale: Double, coverRange: Double) {
+        self.frontArc = frontArc
+        self.frontScale = frontScale
+        self.coverRange = coverRange
+    }
 }
 
 /// Heiler (D-175): alle `interval` Sekunden bekommt jeder andere lebende

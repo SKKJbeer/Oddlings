@@ -358,6 +358,8 @@ final class EnemyNode: SKNode {
     var lastHit: Double = -.infinity
     /// Effekt-Uhr des letzten Funkens an der Panzerung (P2-10), eigene Grenze.
     var lastArmorSpark: Double = -.infinity
+    /// Letzter Abprall am Schild (D-396), gedrosselt wie der Panzerfunke.
+    var lastDeflect: Double = -.infinity
     /// Der Boss (P3-4) zeigt sein Leben in der Kopfleiste, nicht über dem Kopf.
     let isBoss: Bool
     /// Kuppel, solange der Schild des Bosses steht.

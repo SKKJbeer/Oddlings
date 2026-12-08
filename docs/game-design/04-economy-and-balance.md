@@ -723,6 +723,26 @@ Ohne jeden Fortschritt (kein Stern, kein Talent, keine Ausrüstung) gewinnt die 
 Zufallslauf gewinnt, frühe Wellen kosten so viel wie der Höhepunkt (die beste Bauweise verliert dort
 kein Leben).
 
+### Mission 2-4 – Runentor, Ergebnis der Prüfung (0.71.0) [HYPOTHESE]
+
+Erste Mission mit dem Schildträger (D-395, D-398). Der Träger geht ab Welle 3 vorn, Plünderer
+1,5 s dahinter in seiner Deckung. Erste Fassung mit einer Klippe am Wegende: Blitz allein gewann,
+weil die Kolonne dicht lief. Was geholfen hat: Klippe raus, lange Gerade mit Inseln beidseits,
+Plünderer und Flitzer in lockeren Reihen (Abstand ×1,3). Startgold 240.
+
+| Bauweise | Zwerge | Elfen |
+|---|---|---|
+| Nur Blitz | 0,96 (verliert) | 0,96 (verliert) |
+| Nur Wachtürme | 0,55 | 0,57 |
+| beste Mischung | 1,30 | 1,27 |
+| Mittel der besten Bauweise | 1,28 (Kurve 1,24, erlaubt ±0,15) | |
+| Menschenbot | 50 % (Ziel 50 %) | |
+
+Gemessen: Ob alle Türme frontal am Ende oder seitlich stehen, unterscheidet die Bots kaum, weil
+Türme mit Ziel „erster“ den Träger meist schon von hinten treffen. Der Kerntest prüft darum, dass
+der Schild die Mission spürbar schwerer macht (Reserve ohne Schild mehr als 0,05 über der mit).
+Warnung wie in 2-1: kein Zufallslauf gewinnt.
+
 ### Moorhexe und Pilzbalg in M6a, M6b und M7, Ergebnis der Prüfung (0.42.0) [HYPOTHESE]
 
 Regeln D-175, D-176, Einsatz D-177 ([Konzept](../konzepte/a-6-heiler-und-teiler.md)).

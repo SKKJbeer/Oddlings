@@ -20,8 +20,8 @@ den Schild. Das passt zur Bauinsel-Welt (D-141) und zur Säule „Kombination st
   Sprung) und der Laufrichtung des Gegners an seiner Stelle des Wegs.
 - Mission 2-4 „Runentor“ vor dem Mineneingang, Knoten 2-4 mit Neuheit `shieldBearer`
   („Neu: Schildträger“).
-- Darstellung: eigene 3D-Figur (Weg wie A-3: Vorlage, Modell, Skelett, Folgen), Abprall als
-  Effekt und Klang, Text im Wellenzettel.
+- Darstellung: gemaltes Standbild wie der Schattenflieger (A-3-Figur folgt), Abprall als Effekt
+  und Klang, Text im Wellenzettel.
 - Nicht: Lawine und Stollen (R2-D), Frostwyrm (R2-E).
 
 ## Regeln
@@ -32,12 +32,12 @@ den Schild. Das passt zur Bauinsel-Welt (D-141) und zur Säule „Kombination st
 | D-391 | **Treffer von vorn**: Liegt die Quelle im Winkel von höchstens `frontArc` (60°) zur Laufrichtung, macht der Treffer `frontScale` (0,25) des Schadens. Von der Seite und von hinten voll. Gemessen wird ab der Mitte des Gegners. | Ein Winkel ist im Bild lesbar: Wer frontal auf den Schild schießt, sieht Funken. |
 | D-392 | **Deckung**: Ein Bodengegner auf demselben Weg, der höchstens `coverRange` (1 Feld) hinter einem lebenden Schildträger läuft, bekommt von vorn denselben Schutz. Flieger nie, andere Schildträger schützen sich nicht gegenseitig doppelt (kein Stapeln). | Konzept 2.3: „Gegner direkt hinter ihm sind geschützt“. Ohne Stapeln bleibt eine Kolonne schlagbar. |
 | D-393 | **Quelle**: Wach- und Sporenturm schießen aus der Mitte ihrer Zelle; der erste Blitz aus dem Turm, jeder weitere Sprung aus dem vorigen Gegner. Ein Sprung von hinten ist also voll. Steinregen und Mondmal kommen von oben und sind immer voll. | Region-2-Konzept: „Blitz springt hinter den Schild“, Fähigkeit von oben. |
-| D-394 | **Rüstung zuerst**: Der Schild teilt den Schaden vor der Rüstung, Verwundbarkeit (Mondmal, Fäulnis) danach wie bisher. | Eine Reihenfolge, eine Stelle in `strike`. |
-| D-395 | **Mission 2-4 Runentor**: Weg mit einer langen Geraden auf das Tor zu und zwei Kehren davor; Inseln am Wegende (frontal) und seitlich der Kehren. Schildträger ab Welle 3, vor Plünderern; Flieger und Schneewehe als Bekanntes. Elf Wellen, kein Boss. | Der Ort entscheidet: Die frontale Insel am Ende ist die Falle für Einsteiger, die Kehren sind die Antwort. |
-| D-396 | **Abprall sichtbar**: Ereignis `shieldDeflected(id:)`; Funken am Schild und ein heller Klang. Der Zettel der Wellenvorschau nennt Schildträger. | Lesbarkeit (E3): Der Spieler muss sehen, warum der Turm wenig macht. |
+| D-394 | **Schild zuerst**: Der Schild teilt den Schaden vor der Rüstung, Verwundbarkeit (Mondmal, Fäulnis) danach wie bisher. | Eine Reihenfolge, eine Stelle in `strike`. |
+| D-395 | **Mission 2-4 Runentor**: Der Weg fällt vom Eingang in einen Kessel, läuft lang unter der Hangkante entlang, steigt in einer Kehre und biegt auf das Torfeld. Sechs Inseln: Eingang, Kessel, Hangkante und Graben beidseits der langen Geraden, Runenstein oben, Torfeld am Ende. Schildträger ab Welle 3 jeweils vorn, Plünderer 1,5 s dahinter (Deckung); Flieger und Schneewehe als Bekanntes. Elf Wellen, kein Boss. Keine Klippe. | Lange Gerade mit Inseln beidseits: Wer seitlich trifft, trifft voll; das Torfeld sieht den Träger frontal. |
+| D-396 | **Abprall sichtbar**: Ereignis `shieldDeflected(id:)` nach `enemyDamaged`; Funken am Schild und ein heller Klang. Der Zettel der Wellenvorschau nennt Schildträger. | Lesbarkeit (E3): Der Spieler muss sehen, warum der Turm wenig macht. |
 | D-397 | **Neuheit `shieldBearer`**: „Neu: Schildträger“ auf Tafel und Knoten. | Wie `flyers` (D-381). |
-| D-398 | **Labor 2-4**: Zielreserve nach der Kurve, Menschenbot 0,5; jede Monokultur verliert. Prüfung im Kerntest: dieselbe Bauweise verliert deutlich mehr Leben, wenn alle Türme frontal am Ende stehen. | Die Mission verlangt die Lage, nicht nur die Mischung. |
-| D-399 | **Figur**: 3D wie A-3 (Vorlage FLUX, Modell, Skelett, drei Blickrichtungen, Treffer, Sturz), Schild bleibt in der Laufrichtung vorn. | Der Schild muss in jede Richtung nach vorn zeigen, sonst lügt das Bild. |
+| D-398 | **Labor 2-4**: Zielreserve 1,24 nach der Kurve, Menschenbot 0,5; jede Monokultur verliert. Prüfung im Kerntest: Derselbe Bot (Zwerge, „Mix mit freier Wahl“) hat ohne Schild mehr als 0,05 Reserve mehr als mit. Gemessen: Ein Vergleich „alle frontal gegen alle seitlich“ unterscheidet kaum, weil Türme mit Ziel „erster“ meist den schon vorbeigelaufenen Gegner von hinten treffen. | Der Schild muss die Mission spürbar schwerer machen; die Lage wirkt über die Zielwahl („letzter“ trifft frontal). |
+| D-399 | **Figur**: zuerst ein gemaltes Standbild (FLUX, freigestellt, Atlas `enemy_shieldBearer`) wie der Schattenflieger; die Figur spiegelt sich mit der Laufrichtung, der Schild zeigt also nach vorn. Die 3D-Figur nach A-3 folgt mit der Figurenrunde für Region 2. | Spielbar zuerst; der Schild zeigt in Laufrichtung, das Bild lügt nicht. |
 
 ## Architektur
 
@@ -51,8 +51,8 @@ den Schild. Das passt zur Bauinsel-Welt (D-141) und zur Säule „Kombination st
 - Deckung wird je Treffer aus dem Zustand gelesen (nächster lebender Schildträger vor dem Gegner
   auf derselben Route), ohne neues Feld im Zustand; Iteration über das Array der Gegner, nie über
   Dictionary oder Set.
-- Ereignis `shieldDeflected(id:)` statt `enemyDamaged`, wenn der Faktor kleiner 1 war; der Schaden
-  steht trotzdem im Ereignis `enemyDamaged`, damit Zahlen und Bilanz stimmen.
+- Ereignis `shieldDeflected(id:)` zusätzlich nach `enemyDamaged`, wenn der Faktor kleiner 1 war; der
+  verringerte Schaden steht im Ereignis `enemyDamaged`, damit Zahlen und Bilanz stimmen.
 - App: Figur, Effekt am Ereignis (FxDirector), Klang (AudioDirector), Texte in `BattleTexts`.
 - Fehlt `shield`, bleibt alles wie bisher; alte Missionen und Prüfsummen bleiben gleich.
 
@@ -66,8 +66,9 @@ im Werkzeug (A-3, eigene Vorlage).
 - Kern (`ShieldBearerTests`): Treffer von vorn × `frontScale`, von der Seite und hinten voll; Grenze
   bei genau `frontArc`; Deckung bis `coverRange`, nicht weiter, nicht für Flieger, kein Stapeln;
   Kettenblitz von hinten voll; Steinregen voll; Reihenfolge Rüstung vor Verwundbarkeit; Prüfungen.
-- `RunegateTests`: 2-4 lädt, Schildträger ab Welle 3, frontal gebaute Türme verlieren mehr als
-  seitlich gebaute, Monokulturen verlieren.
+- `RunegateTests`: 2-4 lädt, Schildträger ab Welle 3 vorn, Plünderer dahinter, der Schild macht die
+  Mission schwerer (D-398), Blitz allein verliert.
 - App: Texte, Ereignis führt zu Effekt und Klang, Bodenbild und Licht für 2-4.
-- E2E: 2-4 ab der ersten Schildträgerwelle, Wachturm frontal am Ende, Effektzähler `deflects` steigt.
+- E2E (`ShieldBearerE2ETests`): 2-4 ab der ersten Schildträgerwelle, drei Wachtürme am Wegende,
+  Effektzähler `deflects` steigt.
 - art-check: Figur im Vertrag, Maßstab, Kampfplatz 2-4.

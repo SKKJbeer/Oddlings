@@ -32,7 +32,10 @@ final class RegionTwoTests: XCTestCase {
         XCTAssertEqual(region.state(of: region.nodes[2], progress: wonTwo), .open, "2-3 ist gebaut (0.70.2)")
         XCTAssertEqual(region.nodes[2].novelty, .snowAndCliff)
         let wonThree = progress([("2-1", 2), ("2-2", 1), ("2-3", 1)])
-        XCTAssertEqual(region.state(of: region.nodes[3], progress: wonThree), .inPreparation, "ungebaut steht „in Arbeit“ (D-369)")
+        XCTAssertEqual(region.state(of: region.nodes[3], progress: wonThree), .open, "2-4 ist gebaut (0.71.0)")
+        XCTAssertEqual(region.nodes[3].novelty, .shieldBearer)
+        let wonFour = progress([("2-1", 2), ("2-2", 1), ("2-3", 1), ("2-4", 1)])
+        XCTAssertEqual(region.state(of: region.nodes[4], progress: wonFour), .inPreparation, "ungebaut steht „in Arbeit“ (D-369)")
     }
 
     func testRegionTwoOpensOnlyAfterTheMoorKing() throws {

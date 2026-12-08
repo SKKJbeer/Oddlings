@@ -9,11 +9,15 @@ public struct Simulation: Sendable {
     /// Arten, die fliegen (D-361), als Feld nach `EnemyKind.allCases`; leer heißt: keine
     /// Ausnahme prüfen, Missionen ohne Flieger rechnen wie bisher.
     private let flyingKinds: [EnemyKind]
+    /// Arten mit Schild (D-391), wie `flyingKinds`: leer heißt, kein Treffer sucht Deckung,
+    /// und Missionen ohne Schildträger rechnen bitgleich wie bisher.
+    private let shieldKinds: [EnemyKind]
 
     public init(config: BalanceConfig) {
         self.config = config
         map = MissionMap(config: config.map, routeWeights: Self.routeWeights(config))
         flyingKinds = EnemyKind.allCases.filter { config.enemies[$0]?.isFlying ?? false }
+        shieldKinds = EnemyKind.allCases.filter { config.enemies[$0]?.shield != nil }
     }
 
     /// Fliegt der Gegner (D-361)?
@@ -322,8 +326,12 @@ public struct Simulation: Sendable {
     /// Vor der Rüstung gerechnet, hob Mondmal die Elfen in Mission 4 über die
     /// Grenze der Völker (03). Die Fähigkeit durchschlägt Rüstung (P2-10, K7).
     /// `absorbed` ist in derselben Einheit wie `dealt`, also mit dem Mal.
-    func strike(_ enemy: inout Enemy, by amount: Double, tick: Int, piercesArmor: Bool = false) -> Hit {
+    /// Der Schildträger teilt den Schaden davor (D-394): `frontShare` ist der Anteil aus
+    /// `shieldScale`, 1 heißt kein Schild im Weg.
+    func strike(_ enemy: inout Enemy, by amount: Double, tick: Int, piercesArmor: Bool = false,
+                frontShare: Double = 1) -> Hit {
         if enemy.shieldUntilTick != nil { return Hit(dealt: 0, absorbed: 0, shielded: true) }
+        let amount = amount * frontShare
         var factor = 1.0
         if let mark = enemy.vulnerable, mark.untilTick > tick { factor = mark.factor }
         var passed = amount
@@ -350,10 +358,13 @@ public struct Simulation: Sendable {
     /// `tower` ist der Index des schießenden Turms; er schreibt die Kampfbilanz
     /// (D-131). Gezählt wird nur, was am Leben ankam, und der Treffer, der es
     /// auf null bringt, ist der Sieg dieses Turms.
+    /// `from` ist der Ort, von dem der Treffer kommt (D-393); nil heißt von oben.
     private func damage(_ index: Int, by amount: Double, piercesArmor: Bool = false, tower: Int? = nil,
-                        _ state: inout GameState, _ events: inout [Event]) {
+                        from source: Point? = nil, _ state: inout GameState, _ events: inout [Event]) {
         let before = state.enemies[index].hp
-        let hit = strike(&state.enemies[index], by: amount, tick: state.tick, piercesArmor: piercesArmor)
+        let share = shieldScale(for: index, in: state.enemies, from: source)
+        let hit = strike(&state.enemies[index], by: amount, tick: state.tick, piercesArmor: piercesArmor,
+                         frontShare: share)
         if let tower {
             state.towers[tower].damageDealt += min(hit.dealt, max(0, before))
             if before > 0 && state.enemies[index].hp <= 0 { state.towers[tower].kills += 1 }
@@ -361,7 +372,41 @@ public struct Simulation: Sendable {
         let id = state.enemies[index].id
         if hit.shielded { return events.append(.shieldAbsorbed(id: id)) }
         events.append(.enemyDamaged(id: id, amount: hit.dealt))
+        if share < 1 { events.append(.shieldDeflected(id: id)) }
         if hit.absorbed > 0 { events.append(.armorAbsorbed(id: id, amount: hit.absorbed)) }
+    }
+
+    /// Anteil eines Treffers aus `source`, der am Schild vorbeikommt (D-391, D-392).
+    /// Es hält der eigene Schild oder, ohne eigenen, der des nächsten lebenden
+    /// Schildträgers höchstens `coverRange` voraus auf demselben Weg; nie beide (kein
+    /// Stapeln). Flieger und Treffer von oben (nil) gehen immer voll durch.
+    func shieldScale(for index: Int, in enemies: [Enemy], from source: Point?) -> Double {
+        guard !shieldKinds.isEmpty, let source else { return 1 }
+        let enemy = enemies[index]
+        guard !isFlying(enemy) else { return 1 }
+        var shield = config.enemies[enemy.kind]?.shield
+        if shield == nil {
+            var gap = Double.infinity
+            // Array statt Wörterbuch: bei gleichem Abstand gewinnt der ältere Träger.
+            for other in enemies where other.hp > 0 && shieldKinds.contains(other.kind)
+                && (other.route ?? 0) == (enemy.route ?? 0) && !isFlying(other) {
+                guard let cover = config.enemies[other.kind]?.shield else { continue }
+                let ahead = other.distance - enemy.distance
+                if ahead > 0 && ahead <= cover.coverRange && ahead < gap {
+                    gap = ahead
+                    shield = cover
+                }
+            }
+        }
+        guard let shield else { return 1 }
+        let route = map.route(enemy.route)
+        let here = route.position(at: enemy.distance)
+        let toSource = Point(x: source.x - here.x, y: source.y - here.y)
+        let length = toSource.distance(to: Point(x: 0, y: 0))
+        guard length > 0 else { return 1 }
+        let heading = route.direction(at: enemy.distance)
+        let cosine = (heading.x * toSource.x + heading.y * toSource.y) / length
+        return cosine >= cos(shield.frontArc * .pi / 180) ? shield.frontScale : 1
     }
 
     /// Wie bei der Verlangsamung: der stärkste aktive Faktor, und ein neues Mal
@@ -437,7 +482,9 @@ public struct Simulation: Sendable {
                 guard !hits.isEmpty else { continue }
                 // Erst der Schuss, dann die Treffer: wie bisher, nur über eine Stelle.
                 events.append(.towerFired(towerID: tower.id, targets: hits.map { state.enemies[$0].id }))
-                for hit in hits { damage(hit, by: stats.damage, tower: index, &state, &events) }
+                for hit in hits {
+                    damage(hit, by: stats.damage, tower: index, from: tower.cell.center, &state, &events)
+                }
             case .lightning:
                 guard let first = target(in: state.enemies, around: tower.cell.center, range: stats.range,
                                          mode: tower.targetMode, hitsAir: stats.hitsAir ?? false,
@@ -445,8 +492,12 @@ public struct Simulation: Sendable {
                 else { continue }
                 let chain = chainTargets(in: state.enemies, from: first, stats: stats, tick: state.tick)
                 events.append(.towerFired(towerID: tower.id, targets: chain.map { state.enemies[$0.index].id }))
+                // Der erste Blitz kommt vom Turm, jeder Sprung vom vorigen Gegner (D-393).
+                var source = tower.cell.center
                 for hit in chain {
-                    damage(hit.index, by: hit.damage, tower: index, &state, &events)
+                    let here = map.position(of: state.enemies[hit.index])
+                    damage(hit.index, by: hit.damage, tower: index, from: source, &state, &events)
+                    source = here
                 }
             case .spore:
                 let hits = enemiesInRange(state.enemies, around: tower.cell.center, range: stats.range,
@@ -455,7 +506,7 @@ public struct Simulation: Sendable {
                 guard !hits.isEmpty else { continue }
                 events.append(.towerFired(towerID: tower.id, targets: hits.map { state.enemies[$0].id }))
                 for hit in hits {
-                    damage(hit, by: stats.damage, tower: index, &state, &events)
+                    damage(hit, by: stats.damage, tower: index, from: tower.cell.center, &state, &events)
                     applySlow(to: &state.enemies[hit], stats: stats, tick: state.tick)
                     state.towers[index].slowHits += 1
                     // Fäulnis nach dem Schaden: Der Puls selbst trifft nicht stärker.

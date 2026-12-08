@@ -289,6 +289,8 @@ public enum Event: Equatable, Sendable {
     case bossShieldDropped(id: Int)
     /// Der Schild hat einen Treffer ganz geschluckt.
     case shieldAbsorbed(id: Int)
+    /// Ein Treffer prallte am Schild eines Schildträgers ab (D-396); der Rest steht in `enemyDamaged`.
+    case shieldDeflected(id: Int)
     /// Eine Moorhexe hat `healed` (Zustandsreihenfolge) zusammen um `amount` geheilt (D-175).
     case enemiesHealed(healerID: Int, healed: [Int], amount: Double)
     /// Ein Pilzbalg ist zerfallen; `into` sind die neuen Gegner (D-176).

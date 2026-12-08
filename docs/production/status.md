@@ -5,14 +5,14 @@ ergänzt, D-067). Reihenfolge, Pakete und alles, was auf dich wartet, stehen in 
 [Roadmap](roadmap.md); Einzelheiten im [Backlog](backlog.md), offene Fragen im
 [Register](offene-fragen.md).
 
-**Stand: 08.12.2026** · Ausgeliefert: Version 0.70.2 (Bau folgt): **Mission 2-3 „Frostwehr“** mit **Schneewehe** (Läufer langsamer, Flieger nicht) und **Klippe** (Turm reicht weiter, gegen Flieger noch weiter; die Tafel nennt „Reichweite · Klippe“) ([Konzept](../konzepte/r2-b-eisengipfel-teil-3.md), D-382 bis D-389).
-Davor 0.70.1: **Mission 2-2 „Krähenschlucht“**. Eine Felsschlucht teilt den Kampfplatz, der Weg quert sie auf einer Seilbrücke, und ab Welle 3 ziehen die ersten **Schattenflieger** auf einer geraden Linie über die Schlucht zum Tor. Wach- und Blitzturm treffen sie, der Sporenturm nicht ([Konzept](../konzepte/r2-b-eisengipfel-teil-2.md), D-375 bis D-381).
+**Stand: 08.12.2026** · Ausgeliefert: Version 0.71.0 (Bau folgt): der **Schildträger**. Treffer von vorn prallen größtenteils ab, wer dicht hinter ihm läuft, ist mitgeschützt, der Kettenblitz springt hinter den Schild. Erste Mission: **2-4 „Runentor“** ([Konzept](../konzepte/r2-c-schildtraeger.md), D-390 bis D-399).
+Davor 0.70.2: **Mission 2-3 „Frostwehr“** mit **Schneewehe** (Läufer langsamer, Flieger nicht) und **Klippe** (Turm reicht weiter, gegen Flieger noch weiter; die Tafel nennt „Reichweite · Klippe“) ([Konzept](../konzepte/r2-b-eisengipfel-teil-3.md), D-382 bis D-389).
+Davor 0.70.1 (Bau 101 VALID): **Mission 2-2 „Krähenschlucht“**. Eine Felsschlucht teilt den Kampfplatz, der Weg quert sie auf einer Seilbrücke, und ab Welle 3 ziehen die ersten **Schattenflieger** auf einer geraden Linie über die Schlucht zum Tor. Wach- und Blitzturm treffen sie, der Sporenturm nicht ([Konzept](../konzepte/r2-b-eisengipfel-teil-2.md), D-375 bis D-381).
 Davor 0.70.0: **Region 2 Eisengipfel** ist betretbar, mit Regionskarte und Mission 2-1 „Passfuß“ als Serpentine, Bau 100 VALID. 0.69.1: gebaut mit Xcode 27 und dem iOS-27-SDK (D-400 bis D-404). 0.69.0: der Schattenflieger, Bau 97 VALID.
 
 ## Als Nächstes geplant
 
-R2-C (0.71.0): der Schildträger. Danach Gabelung
-(R2-D) und der Frostwyrm als fliegender Boss (R2-E). [Konzept](../konzepte/region-2-und-weltkarte.md)
+R2-D (0.72.0): Gabelung mit Lawine und Stollen. Danach der Frostwyrm als fliegender Boss (R2-E). [Konzept](../konzepte/region-2-und-weltkarte.md)
 
 ## Wartet auf dich
 

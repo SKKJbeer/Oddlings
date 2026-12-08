@@ -58,6 +58,9 @@ enum AudioStyle {
     static let revealSemitones: Float = -7
     /// Flügelschlag des Schattenfliegers: hell und kurz, über dem Getümmel am Boden.
     static let flyerSemitones: Float = 6
+    /// Abprall am Eisschild (D-396): der Treffer eine Oktave höher, hell und hart wie Eis,
+    /// das Gegenstück zur tiefen Panzerung.
+    static let deflectSemitones: Float = 12
 
     /// Tonhöhenstufe je Kettenglied des Blitzes („Knistern, je Sprung höher").
     static let boltStepSemitones: Float = 1

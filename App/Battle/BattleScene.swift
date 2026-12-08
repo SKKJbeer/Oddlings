@@ -900,6 +900,9 @@ final class BattleScene: SKScene {
         case .shieldAbsorbed(let id):
             // Wie die Panzerung: Funke und dumpfer Treffer, mit derselben Grenze je Gegner.
             if let node = enemyNodes[id], fx.armor(node) { audio?.play(.armored) }
+        case .shieldDeflected(let id):
+            // Klang nur, wenn auch die Funken am Schild spielen (D-396).
+            if let node = enemyNodes[id], fx.deflect(node) { audio?.play(.deflected) }
         case .enemiesHealed(let healerID, let healed, _):
             // Klang nur, wenn auch der Ring spielt: dieselbe Grenze je Hexe.
             guard let healer = enemyNodes[healerID] else { return }
@@ -942,6 +945,8 @@ final class BattleScene: SKScene {
         case .bossShieldDropped: return .bossShieldDown
         // Spielt `play` selbst, gedrosselt mit dem Funken.
         case .shieldAbsorbed: return nil
+        // Spielt `play` selbst, gedrosselt mit den Funken am Schild.
+        case .shieldDeflected: return nil
         // Spielt `play` selbst, gedrosselt mit dem Ring.
         case .enemiesHealed: return nil
         case .enemySplit: return .split
