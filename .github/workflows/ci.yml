@@ -181,7 +181,9 @@ jobs:
   iphone-ui:
     name: iPhone UI shard ${{ matrix.shard }}
     runs-on: xcode-27
-    timeout-minutes: 35
+    # 35 reichten nicht mehr: Shard 2 brauchte auf dem xcode-27-Bild 21 Minuten nur für die
+    # Tests plus Bau und wurde abgebrochen (R2-B Teil 2, Lauf 47941230702).
+    timeout-minutes: 50
     concurrency:
       group: iphone-ui-${{ matrix.shard }}-${{ github.event.pull_request.head.ref || github.ref_name }}
       cancel-in-progress: true
