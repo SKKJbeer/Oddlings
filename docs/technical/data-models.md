@@ -85,6 +85,16 @@ struct EnemyConfig: Codable { var hp: Double; var speed: Double; var reward: Int
                               //   (Fähigkeit) = voll. Schild vor Rüstung vor Verwundbarkeit. Ereignis
                               //   shieldDeflected(id:) nach enemyDamaged. Prüfung: shieldArcOutOfRange,
                               //   flyerCannotCarryShield.
+                              // ab 0.80.0 optional: towerFactors: [String: Double]? – Konter (T-1, D-441, D-443):
+                              //   Schlüssel watch/lightning/spore oder eine Spezialisierung (schlägt ihren Turm),
+                              //   Wert 0…3 (0 = immun, beim Sporenturm auch keine Bremse), fehlt = 1. Faktor vor
+                              //   Schild vor Rüstung vor Mal. Ereignis matchup(id:strong:) nach enemyDamaged, nur
+                              //   bei Faktor ≠ 1. Prüfung: unknownMatchup, matchupOutOfRange, needsTwoAnswers
+                              //   (jeder Bodengegner einer Welle: ≥ 2 Kampftürme mit Faktor > 0).
+// TowerConfig.piercesArmor: Bool?, SpecializationConfig.hitsAir/piercesArmor: Bool? (ab 0.80.0):
+// Spezialisierung setzt sie auf Stufe 3; piercesArmor umgeht Rüstung wie der Steinregen.
+// Kein neues Spielstandschema: angehaltene Missionen älterer Fassungen verwirft der
+// Fingerabdruck wie bisher (P2-2).
 struct WaveConfig: Codable { var hpScale: Double; var groups: [SpawnGroup]
                              var role: WaveRole? }   // intro, probe, breather, peak, finale (A-6, D-233)
 // Rollen: an jeder Welle oder an keiner; erste intro, letzte finale, genau eine peak

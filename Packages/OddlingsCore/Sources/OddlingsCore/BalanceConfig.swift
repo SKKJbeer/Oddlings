@@ -154,14 +154,21 @@ public struct SpecializationConfig: Codable, Equatable, Sendable {
     public var keepsDamageOnSlowed: Bool?
     /// Schadensfaktor auf alles, was der Sporenpuls verlangsamt (Fäulnis, P3-2).
     public var vulnerableFactor: Double?
+    /// Trifft Flieger oder nicht, abweichend vom Turm (D-442: Gewitterkrone in der Luft).
+    public var hitsAir: Bool?
+    /// Durchschlägt Rüstung wie der Steinregen (Falkenhorst, D-443).
+    public var piercesArmor: Bool?
     public init(cost: Int, scale: [TowerStat: Double]? = nil, targets: Int? = nil, extraJumps: Int? = nil,
-                keepsDamageOnSlowed: Bool? = nil, vulnerableFactor: Double? = nil) {
+                keepsDamageOnSlowed: Bool? = nil, vulnerableFactor: Double? = nil,
+                hitsAir: Bool? = nil, piercesArmor: Bool? = nil) {
         self.cost = cost
         self.scale = scale
         self.targets = targets
         self.extraJumps = extraJumps
         self.keepsDamageOnSlowed = keepsDamageOnSlowed
         self.vulnerableFactor = vulnerableFactor
+        self.hitsAir = hitsAir
+        self.piercesArmor = piercesArmor
     }
 
     public func apply(to second: TowerConfig) -> TowerConfig {
@@ -170,6 +177,8 @@ public struct SpecializationConfig: Codable, Equatable, Sendable {
         if let extraJumps { tower.chainJumps = (tower.chainJumps ?? 0) + extraJumps }
         if let keepsDamageOnSlowed { tower.keepsDamageOnSlowed = keepsDamageOnSlowed }
         if let vulnerableFactor { tower.vulnerableFactor = vulnerableFactor }
+        if let hitsAir { tower.hitsAir = hitsAir }
+        if let piercesArmor { tower.piercesArmor = piercesArmor }
         return tower
     }
 }
@@ -729,12 +738,15 @@ public struct TowerConfig: Codable, Equatable, Sendable {
     /// Trifft Flieger (R2-A, D-362). Fehlt es, schießt der Turm an ihnen vorbei;
     /// Aufwertung und Spezialisierung erben es.
     public var hitsAir: Bool?
+    /// Durchschlägt Rüstung (D-443). Kommt nur über eine Spezialisierung (Falkenhorst).
+    public var piercesArmor: Bool?
 
     public init(
         cost: Int, range: Double, damage: Double, attackInterval: Double, targeting: Targeting,
         chainJumps: Int? = nil, chainRadius: Double? = nil, chainFalloff: Double? = nil,
         slowFactor: Double? = nil, slowDuration: Double? = nil, targets: Int? = nil,
-        keepsDamageOnSlowed: Bool? = nil, vulnerableFactor: Double? = nil, hitsAir: Bool? = nil
+        keepsDamageOnSlowed: Bool? = nil, vulnerableFactor: Double? = nil, hitsAir: Bool? = nil,
+        piercesArmor: Bool? = nil
     ) {
         self.cost = cost
         self.range = range
@@ -750,6 +762,7 @@ public struct TowerConfig: Codable, Equatable, Sendable {
         self.keepsDamageOnSlowed = keepsDamageOnSlowed
         self.vulnerableFactor = vulnerableFactor
         self.hitsAir = hitsAir
+        self.piercesArmor = piercesArmor
     }
 }
 
@@ -784,12 +797,17 @@ public struct EnemyConfig: Codable, Equatable, Sendable {
     /// Schild in Laufrichtung (R2-C, D-391): Treffer von vorn machen weniger Schaden,
     /// und wer dicht dahinter läuft, ist mitgeschützt (D-392). Fehlt es, kein Schild.
     public var shield: ShieldConfig? = nil
+    /// Konter (D-441, D-443): Faktor auf den Treffer eines Turms (`watch`, `lightning`,
+    /// `spore`) oder einer Spezialisierung (`volley`, …), vor Schild und Rüstung. Die
+    /// Spezialisierung schlägt ihren Turm; fehlt beides, gilt 1. Null beim Sporenturm
+    /// heißt auch: keine Verlangsamung. Nur Nachschlagen, nie darüber iterieren (Regel 6).
+    public var towerFactors: [String: Double]? = nil
 
     public init(hp: Double, speed: Double, reward: Int, leakDamage: Int,
                 armor: Double? = nil, armorMinShare: Double? = nil,
                 slowScale: Double? = nil, boss: BossConfig? = nil,
                 heal: HealConfig? = nil, split: SplitConfig? = nil, flying: Bool? = nil,
-                shield: ShieldConfig? = nil) {
+                shield: ShieldConfig? = nil, towerFactors: [String: Double]? = nil) {
         self.hp = hp
         self.speed = speed
         self.reward = reward
@@ -802,10 +820,17 @@ public struct EnemyConfig: Codable, Equatable, Sendable {
         self.split = split
         self.flying = flying
         self.shield = shield
+        self.towerFactors = towerFactors
     }
 
     /// Fliegt der Gegner (D-361)? Eine Stelle für Simulation, Prüfung und Bild.
     public var isFlying: Bool { flying ?? false }
+
+    /// Konterfaktor eines Turms dieser Art und Spezialisierung (D-443).
+    public func factor(against kind: TowerKind, specialization: Specialization? = nil) -> Double {
+        if let specialization, let value = towerFactors?[specialization.rawValue] { return value }
+        return towerFactors?[kind.rawValue] ?? 1
+    }
 }
 
 /// Schild eines Gegners (R2-C, D-391, D-392). Gemessen wird der Winkel zwischen

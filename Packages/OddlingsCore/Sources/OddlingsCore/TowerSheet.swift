@@ -138,3 +138,27 @@ public struct TowerChange: Equatable, Sendable {
         return after - before
     }
 }
+
+/// Gegen welche Gegner der Mission ein Turm stark oder schwach ist (D-441, Konzept T §7).
+/// Aus derselben Tabelle wie die Simulation (`EnemyConfig.factor`), in der Reihenfolge
+/// von `EnemyKind.allCases`, damit Tafel und Wellenzettel stabil bleiben.
+public struct TowerMatchups: Equatable, Sendable {
+    public let strong: [EnemyKind]
+    public let weak: [EnemyKind]
+    /// Faktor null: der Turm richtet nichts aus (beim Sporenturm auch keine Bremse).
+    public let useless: [EnemyKind]
+
+    public init(kind: TowerKind, specialization: Specialization? = nil, config: BalanceConfig) {
+        var strong: [EnemyKind] = [], weak: [EnemyKind] = [], useless: [EnemyKind] = []
+        for enemy in EnemyKind.allCases {
+            guard let stats = config.enemies[enemy] else { continue }
+            let factor = stats.factor(against: kind, specialization: specialization)
+            if factor > 1 { strong.append(enemy) } else if factor == 0 { useless.append(enemy) } else if factor < 1 { weak.append(enemy) }
+        }
+        self.strong = strong
+        self.weak = weak
+        self.useless = useless
+    }
+
+    public var isEmpty: Bool { strong.isEmpty && weak.isEmpty && useless.isEmpty }
+}

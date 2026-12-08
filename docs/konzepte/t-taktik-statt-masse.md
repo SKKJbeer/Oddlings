@@ -97,8 +97,8 @@ dasselbe (Stufe nach D-441), damit der Spieler zwei Wörter lernt, nicht eine Ta
 **Stufen [ENTSCHIEDEN] (D-441, „hart“):** stark ×1,5, schwach ×0,5, **immun ×0**. Immunität ist
 eine echte Regel: Ein immuner Gegner nimmt von diesem Turm keinen Schaden, beim Sporenturm auch
 keine Bremse. Damit das fair bleibt (Säule 5), gelten zwei Schranken in der Prüfung der
-Missionsdateien: Jeder Gegner hat **mindestens zwei Türme, die ihn treffen** (Regel
-`needsTwoAnswers`), und eine Immunität ist immer **sichtbar**, bevor der Gegner zum ersten
+Missionsdateien: Jeder Bodengegner hat **mindestens zwei Kampftürme, die ihn treffen** (Regel
+`needsTwoAnswers`; Flieger haben nach D-442 mit Absicht nur die Wachturm-Linie), und eine Immunität ist immer **sichtbar**, bevor der Gegner zum ersten
 Mal kommt (Wellenzettel, §7).
 
 **Matrix [Zahlen HYPOTHESE bis zum Labor]:** ++ stark, o neutral, − schwach, ✕ immun.
@@ -167,9 +167,8 @@ dem Region-2-Thread ab, bevor R2-E gebaut wird.
 - Flieger: `TowerConfig.hitsAir` nur noch am Wachturm; `SpecializationConfig.hitsAir: Bool?`
   kann es je Spezialisierung abweichend setzen (heute nicht genutzt, die Schwäche des
   Falkenhorsts kommt über `towerFactors`).
-- Fairness: neue Prüfung `needsTwoAnswers` – jeder Gegner einer Mission wird von mindestens
-  zwei Kampftürmen getroffen (Flieger: Wachturm und eine seiner Spezialisierungen zählen
-  als zwei Antworten).
+- Fairness: neue Prüfung `needsTwoAnswers` – jeder Bodengegner einer Welle wird von
+  mindestens zwei Kampftürmen getroffen; für Flieger gilt weiter `noAirDefense`.
 - Durchschlag: `SpecializationConfig.piercesArmor: Bool?` für den Falkenhorst; der Weg
   `strike(piercesArmor:)` besteht schon für den Steinregen.
 - `ConfigValidation`: Faktoren zwischen 0 und 3, Schlüssel nur bekannte Türme und

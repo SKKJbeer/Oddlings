@@ -72,6 +72,9 @@ Status: **gilt**, umgesetzt bis 0.12.0; Ende-zu-Ende-Tests **[ENTSCHIEDEN D-029]
 - Seit P2-11 (0.23.0): `BalanceTests.monocultureLosesOnEveryFirstPlay` prüft D-071 für
   jede Mission der Region mit jedem Volk und dem, was vor ihr erreichbar ist (`FirstPlay`
   aus dem Labor): Blitz und Sporen allein verlieren, die beste Mischung liegt über 1,1.
+- Seit T-1 (0.80.0): `MatchupTests` (Faktor stark/schwach/immun, Reihenfolge vor Rüstung,
+  keine Bremse bei Immunität, Durchschlag, Prüfungen, `TowerMatchups`, Fairness);
+  `LabTests` misst Masse (`maxAlive`) und Schadensanteile, der Laborbericht zeigt beides je Bauweise.
 - Seit P2-6b (0.21.1): `LabTests` (Konfiguration deckt jede Mission, Unsinn abgewiesen,
   Menschenbot gesät und langsamer, Bericht unabhängig von der Reihenfolge der Kerne,
   kaputte Balance wird rot, bekannte Befunde nur als Sperrklinke, Invarianten fangen

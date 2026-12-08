@@ -37,6 +37,20 @@ public struct BotRun: Sendable {
     public var built: [TowerKind: Int] = [:]
     /// Verlorene Leben je Welle, ab Welle 1 gezählt (A-6, Spitze).
     public var livesLostPerWave: [Int] = []
+    /// Höchstens so viele Gegner lebten gleichzeitig (Konzept T, `crowd`, D-444).
+    public var maxAlive = 0
+    /// Schaden je Turm-ID, auch von später verkauften Türmen (Konzept T, `damageShare`).
+    public var damageByTower: [Int: (kind: TowerKind, dealt: Double)] = [:]
+
+    /// Anteil am gesamten Turmschaden je Turmart; leer, wenn kein Turm traf.
+    public var damageShare: [TowerKind: Double] {
+        var sum: [TowerKind: Double] = [:]
+        for kind in TowerKind.allCases { sum[kind] = 0 }
+        for id in damageByTower.keys.sorted() { if let entry = damageByTower[id] { sum[entry.kind, default: 0] += entry.dealt } }
+        let total = sum.values.reduce(0, +)
+        guard total > 0 else { return [:] }
+        return sum.filter { $0.value > 0 }.mapValues { $0 / total }
+    }
 
     /// Gold in den Türmen, die am Ende stehen, je Bauinsel (A-6, D-234). Leer bei
     /// Missionen ohne Inseln; Türme außerhalb einer Insel gibt es dann nicht.
@@ -96,6 +110,10 @@ extension Simulation {
                     ended += 1
                 default: break
                 }
+            }
+            run.maxAlive = max(run.maxAlive, run.state.enemies.reduce(0) { $0 + ($1.hp > 0 ? 1 : 0) })
+            for tower in run.state.towers where tower.damageDealt > 0 {
+                run.damageByTower[tower.id] = (tower.kind, tower.damageDealt)
             }
             run.violations += Self.invariantViolations(in: run.state)
             if !run.violations.isEmpty { break }

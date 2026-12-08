@@ -108,6 +108,10 @@ public struct LabRecord: Equatable, Sendable {
     public var livesLostPerWave: [Int] = []
     /// Je Weg, ob am Ende ein Turm ihn sieht (A-9); ein Eintrag bei einem Weg.
     public var routeCover: [Bool] = []
+    /// Höchstens gleichzeitig lebende Gegner (Konzept T, D-444).
+    public var maxAlive = 0
+    /// Anteil am Turmschaden je Turmart (Konzept T, D-444).
+    public var damageShare: [TowerKind: Double] = [:]
 
     /// Feste Reihenfolge, unabhängig davon, welcher Kern zuerst fertig war.
     public var sortKey: String {
@@ -165,7 +169,8 @@ public enum Lab {
                   livesLeft: run.state.fortressLives, leaks: run.leaks, ticks: run.state.tick, goldLeft: run.state.gold,
                   reserve: reserve, built: run.built, violations: run.violations,
                   zoneGold: run.zoneGold(on: MissionMap(config: play.mission.map)), livesLostPerWave: run.livesLostPerWave,
-                  routeCover: run.routeCover(with: Simulation(config: play.mission)))
+                  routeCover: run.routeCover(with: Simulation(config: play.mission)),
+                  maxAlive: run.maxAlive, damageShare: run.damageShare)
     }
 
     static func greedy(_ play: FirstPlay, _ strategy: String, _ order: [StrategyStep], _ lab: LabConfig) -> LabRecord {
