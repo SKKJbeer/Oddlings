@@ -5,7 +5,7 @@ ergänzt, D-067). Reihenfolge, Pakete und alles, was auf dich wartet, stehen in 
 [Roadmap](roadmap.md); Einzelheiten im [Backlog](backlog.md), offene Fragen im
 [Register](offene-fragen.md).
 
-**Stand: 08.12.2026** · Ausgeliefert: Version 0.72.1 (Bau folgt): der **Stollen**. In Mission **2-5b „Tiefenhalle“** führt der Weg durch einen Felsrücken; im Berg ist kein Gegner zu sehen und nicht zu treffen, wer nur am Eingang baut, verliert die Hälfte der Strecke (D-420 bis D-429). Davor 0.72.0: die **Lawine**. In Mission **2-5a „Gletscherweg“** gabelt sich der Weg; zu Beginn von Welle 7 sperrt ein Schneebrett den kurzen Weg übers Eisfeld, ab dann laufen alle Bodengegner den Umweg unter dem Hang. Die Wellenvorschau warnt „Lawine!“ ([Konzept](../konzepte/r2-d-gabelung.md), D-410 bis D-419).
+**Stand: 08.12.2026** · Ausgeliefert: Version 0.72.2 (Bau folgt): Mission **2-6a „Eisbruch“** mit zwei Eingängen, Lawine in Welle 6 und Fliegern mit Schildträgern (D-430 bis D-434). Davor 0.72.1: der **Stollen**. In Mission **2-5b „Tiefenhalle“** führt der Weg durch einen Felsrücken; im Berg ist kein Gegner zu sehen und nicht zu treffen, wer nur am Eingang baut, verliert die Hälfte der Strecke (D-420 bis D-429). Davor 0.72.0: die **Lawine**. In Mission **2-5a „Gletscherweg“** gabelt sich der Weg; zu Beginn von Welle 7 sperrt ein Schneebrett den kurzen Weg übers Eisfeld, ab dann laufen alle Bodengegner den Umweg unter dem Hang. Die Wellenvorschau warnt „Lawine!“ ([Konzept](../konzepte/r2-d-gabelung.md), D-410 bis D-419).
 Davor 0.71.0 (Bau 103 VALID): der **Schildträger** mit Frontschild und Deckung, Mission **2-4 „Runentor“** ([Konzept](../konzepte/r2-c-schildtraeger.md), D-390 bis D-399).
 Davor 0.70.2 (Bau 102 VALID): **Mission 2-3 „Frostwehr“** mit **Schneewehe** und **Klippe** ([Konzept](../konzepte/r2-b-eisengipfel-teil-3.md), D-382 bis D-389).
 Davor 0.70.1 (Bau 101 VALID): **Mission 2-2 „Krähenschlucht“**. Eine Felsschlucht teilt den Kampfplatz, der Weg quert sie auf einer Seilbrücke, und ab Welle 3 ziehen die ersten **Schattenflieger** auf einer geraden Linie über die Schlucht zum Tor. Wach- und Blitzturm treffen sie, der Sporenturm nicht ([Konzept](../konzepte/r2-b-eisengipfel-teil-2.md), D-375 bis D-381).
@@ -13,7 +13,7 @@ Davor 0.70.0: **Region 2 Eisengipfel** ist betretbar, mit Regionskarte und Missi
 
 ## Als Nächstes geplant
 
-R2-D weiter: 0.72.2 und 0.72.3 die Missionen 2-6a und 2-6b. Danach der Frostwyrm als fliegender Boss (R2-E). [Konzept](../konzepte/region-2-und-weltkarte.md)
+R2-D weiter: 0.72.3 die Mission 2-6b „Schmiedeherz“. Danach der Frostwyrm als fliegender Boss (R2-E). [Konzept](../konzepte/region-2-und-weltkarte.md)
 
 ## Wartet auf dich
 

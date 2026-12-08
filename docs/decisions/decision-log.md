@@ -297,3 +297,8 @@ Eine Nummer doppelt bricht den CI-Schritt `regeln` (`scripts/links-pruefen.py`).
 | D-427 | 08.12.2026 | **Neuheit `tunnel`**: „Neu: Stollen“ auf Tafel und Knoten | gilt | [R2-D](../konzepte/r2-d-gabelung.md), D-418 |
 | D-428 | 08.12.2026 | **Labor 2-5b**: Zielreserve 1,22, Menschenbot 0,5, jede Monokultur verliert | gilt | [R2-D](../konzepte/r2-d-gabelung.md), D-146 |
 | D-429 | 08.12.2026 | **Kerntest**: Wachtürme, die nur den Berg sehen, erlegen in vier Wellen keinen Läufer; dieselben an Mundloch und Biegung schon | gilt | [R2-D](../konzepte/r2-d-gabelung.md) |
+| D-430 | 08.12.2026 | **Mission 2-6a Eisbruch**: Eingang West gabelt sich am Abbruch (kurzer Ast durch den Eisbruch nach Süden, Umweg oben am Grat), zwölf Wellen, sechs Inseln | gilt | [R2-D](../konzepte/r2-d-gabelung.md), D-346 |
+| D-431 | 08.12.2026 | **Zweiter Eingang** in 2-6a: ab Welle 3 Läufer aus der Schlucht im Süden, der Zettel nennt „von Süden“ | gilt | [R2-D](../konzepte/r2-d-gabelung.md), D-243 |
+| D-432 | 08.12.2026 | **Flieger und Schildträger zusammen** in mindestens drei Wellen von 2-6a | gilt | [R2-D](../konzepte/r2-d-gabelung.md), D-346 |
+| D-433 | 08.12.2026 | **Lawine als Bekanntes** in Welle 6 von 2-6a; der Südeingang bleibt offen, das Vorfeld sieht ihn nicht | gilt | [R2-D](../konzepte/r2-d-gabelung.md), D-410 |
+| D-434 | 08.12.2026 | **Labor 2-6a**: Zielreserve 1,20, Menschenbot 0,5, jede Monokultur verliert | gilt | [R2-D](../konzepte/r2-d-gabelung.md), D-146 |

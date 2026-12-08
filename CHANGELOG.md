@@ -11,6 +11,22 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - Ein Eintrag, der nichts an der App ändert (nur Dokumente), hebt die Version
   nicht und löst keinen Bau aus. Dort steht „Dokumente, kein Bau“ (D-023).
 
+## 0.72.2 – 08.12.2026 (R2-D Teil 3: Mission 2-6a „Eisbruch“)
+
+### Neu
+- **Mission 2-6a „Eisbruch“**: Der Weg aus dem Westen gabelt sich am Gletscherabbruch. Der kurze Ast
+  fällt durch den Eisbruch und läuft unten zum Tor, der Umweg bleibt oben am Grat. Ab Welle 3 kommen
+  Läufer zusätzlich aus einer Schlucht im Süden, der Zettel sagt „von Süden“. In Welle 6 sperrt die
+  Lawine den kurzen Ast, der Süden bleibt offen. Schattenflieger und Schildträger kommen mehrmals in
+  derselben Welle (D-430 bis D-433).
+
+### Technik
+- Keine neue Regel im Kern. `mission-2-6a.json`, Knoten 2-6a in `region-02.json`. Labor:
+  Zielreserve 1,20, Menschenbot 0,5, jede Monokultur verliert (D-434).
+- Kampfplatz `map_mission26a_ground`, Ort `tools/kampfplatz-3d/orte/mission-2-6a.json`, Licht.
+- Tests: `IceFallTests` (6), `IceFallAppTests` (3), E2E `IceFallE2ETests` (Zettel nennt den Süden,
+  danach die Lawine).
+
 ## 0.72.1 – 08.12.2026 (R2-D Teil 2: Mission 2-5b „Tiefenhalle“ mit Stollen)
 
 ### Neu

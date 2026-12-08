@@ -723,6 +723,24 @@ Ohne jeden Fortschritt (kein Stern, kein Talent, keine Ausrüstung) gewinnt die 
 Zufallslauf gewinnt, frühe Wellen kosten so viel wie der Höhepunkt (die beste Bauweise verliert dort
 kein Leben).
 
+### Mission 2-6a – Eisbruch, Ergebnis der Prüfung (0.72.2) [HYPOTHESE]
+
+Bekanntes in neuer Mischung (D-430 bis D-434): zwei Eingänge, Lawine in Welle 6, Flieger mit
+Schildträgern. Startgold 240. Erste Fassung aus den Wellen von 2-5a mit Südeingang ab Welle 3 bestand
+das Labor ohne Nachstellen.
+
+| Bauweise | Zwerge | Elfen |
+|---|---|---|
+| Nur Blitz | 0,92 (verliert) | 0,95 (verliert) |
+| Nur Wachtürme | 0,50 (verliert) | 0,52 (verliert) |
+| beste Mischung (Gewitterkronen mit Fäulnis) | 1,31 | 1,32 |
+| Mittel der besten Bauweise | 1,31 (Kurve 1,20, erlaubt ±0,15) | |
+| Menschenbot | 67 % (Ziel 50 %) | |
+
+Alle sechs Inseln werden in Siegen bebaut, jeder der vier Wege hat in Siegen einen Turm in Reichweite.
+Warnungen: nur der Eisbruch trägt Siege als Schwerpunkt (Ziel 2), weil er oben und unten sieht; kein
+Zufallslauf gewinnt (wie 2-1, 2-4, 2-5a, 2-5b).
+
 ### Mission 2-5b – Tiefenhalle, Ergebnis der Prüfung (0.72.1) [HYPOTHESE]
 
 Erste Mission mit dem Stollen (D-420 bis D-429). Der Weg liegt von Strecke 3 bis 11,5 im Berg; dort

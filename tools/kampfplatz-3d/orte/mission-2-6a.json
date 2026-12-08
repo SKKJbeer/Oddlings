@@ -1,0 +1,302 @@
+{
+  "boden": "schnee",
+  "_ort": "Mission 2-6a Eisbruch: Gletscherabbruch unter einem Grat; Eingang West teilt sich am Abbruch, der kurze Ast fällt durch den Eisbruch nach Süden, der Umweg bleibt oben am Grat; Eingang Süd kommt aus einer Schlucht. Die Lawine liegt als eigenes Bild (prop_avalanche). Licht = kampfplatzlicht.json mission-2-6a (D-430 bis D-434).",
+  "seed": 61,
+  "rand": [
+    4,
+    2
+  ],
+  "licht": [
+    228,
+    238,
+    255
+  ],
+  "himmel": [
+    150,
+    165,
+    190
+  ],
+  "inselhoehe": 0.16,
+  "texturen": {
+    "gras": "art/karten/region02/textur-schnee-rohbild.jpg",
+    "weg": "art/karten/region02/textur-pfad-rohbild.jpg"
+  },
+  "farben": {
+    "stamm": [
+      78,
+      58,
+      44
+    ],
+    "fels": [
+      [
+        132,
+        136,
+        144
+      ],
+      [
+        112,
+        118,
+        128
+      ],
+      [
+        150,
+        152,
+        158
+      ]
+    ],
+    "busch": [
+      [
+        44,
+        78,
+        70
+      ],
+      [
+        52,
+        88,
+        74
+      ],
+      [
+        38,
+        70,
+        66
+      ]
+    ],
+    "stumpf": [
+      [
+        110,
+        84,
+        62
+      ],
+      [
+        96,
+        74,
+        56
+      ],
+      [
+        124,
+        94,
+        68
+      ]
+    ],
+    "farn": [
+      [
+        168,
+        150,
+        108
+      ],
+      [
+        150,
+        134,
+        98
+      ],
+      [
+        180,
+        166,
+        124
+      ]
+    ],
+    "blumen": [
+      [
+        240,
+        244,
+        250
+      ],
+      [
+        220,
+        232,
+        246
+      ],
+      [
+        250,
+        250,
+        252
+      ]
+    ],
+    "kantenstein": [
+      [
+        146,
+        148,
+        152
+      ],
+      [
+        128,
+        132,
+        138
+      ],
+      [
+        162,
+        162,
+        166
+      ]
+    ],
+    "hoehle": [
+      92,
+      94,
+      100
+    ],
+    "ruine": [
+      [
+        120,
+        124,
+        132
+      ],
+      [
+        104,
+        110,
+        118
+      ],
+      [
+        136,
+        140,
+        148
+      ]
+    ],
+    "teich": [
+      150,
+      190,
+      214
+    ],
+    "schnee": [
+      [
+        240,
+        244,
+        252
+      ],
+      [
+        230,
+        238,
+        250
+      ],
+      [
+        246,
+        248,
+        252
+      ]
+    ],
+    "inselrand": [
+      110,
+      100,
+      92
+    ],
+    "mauer": [
+      124,
+      126,
+      132
+    ],
+    "dach": [
+      60,
+      82,
+      108
+    ],
+    "wehe": [
+      244,
+      247,
+      252
+    ],
+    "wehenschatten": [
+      176,
+      192,
+      220
+    ]
+  },
+  "wald": {
+    "art": "kiefer",
+    "versuche": 900,
+    "hoehe": [
+      1.6,
+      2.8
+    ],
+    "farben": [
+      [
+        34,
+        66,
+        58
+      ],
+      [
+        40,
+        74,
+        62
+      ],
+      [
+        30,
+        58,
+        56
+      ],
+      [
+        46,
+        80,
+        64
+      ]
+    ]
+  },
+  "landschaft": [
+    [
+      "busch",
+      10,
+      [
+        0.3,
+        0.5
+      ],
+      0.6
+    ],
+    [
+      "fels",
+      18,
+      [
+        0.2,
+        0.5
+      ],
+      0.8
+    ],
+    [
+      "stumpf",
+      4,
+      [
+        0.18,
+        0.26
+      ],
+      0.5
+    ],
+    [
+      "farn",
+      14,
+      [
+        0.12,
+        0.25
+      ],
+      0.7
+    ]
+  ],
+  "ortsteile": [
+    [
+      "fels",
+      14,
+      [
+        0.7,
+        1.4
+      ],
+      0.9,
+      "rand"
+    ],
+    [
+      "kiefer",
+      3,
+      [
+        0.9,
+        1.3
+      ],
+      0.45,
+      "feld"
+    ],
+    [
+      "fels",
+      7,
+      [
+        0.35,
+        0.7
+      ],
+      0.8,
+      "feld"
+    ]
+  ]
+}
