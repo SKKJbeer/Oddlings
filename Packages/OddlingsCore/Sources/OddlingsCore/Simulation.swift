@@ -380,7 +380,7 @@ public struct Simulation: Sendable {
     /// Es hält der eigene Schild oder, ohne eigenen, der des nächsten lebenden
     /// Schildträgers höchstens `coverRange` voraus auf demselben Weg; nie beide (kein
     /// Stapeln). Flieger und Treffer von oben (nil) gehen immer voll durch.
-    func shieldScale(for index: Int, in enemies: [Enemy], from source: Point?) -> Double {
+    public func shieldScale(for index: Int, in enemies: [Enemy], from source: Point?) -> Double {
         guard !shieldKinds.isEmpty, let source else { return 1 }
         let enemy = enemies[index]
         guard !isFlying(enemy) else { return 1 }
