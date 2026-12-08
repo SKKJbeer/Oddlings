@@ -11,6 +11,21 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - Ein Eintrag, der nichts an der App ändert (nur Dokumente), hebt die Version
   nicht und löst keinen Bau aus. Dort steht „Dokumente, kein Bau“ (D-023).
 
+## 0.80.2 – 08.12.2026 (R2-D Teil 4: Mission 2-6b „Schmiedeherz“)
+
+### Neu
+- **Mission 2-6b „Schmiedeherz“**: Der Weg steigt vor einer alten Zwergenschmiede zur Esse hinauf,
+  läuft im Mittelstück durch einen Stollen und fällt danach zum Tor. Moorhexen gehen dicht hinter
+  Schildträgern im selben Schritt: Wer von vorn schießt, trifft sie gedeckt. Schattenflieger ziehen
+  über den Berg (D-435 bis D-438).
+
+### Technik
+- Keine neue Regel im Kern. `mission-2-6b.json`, Knoten 2-6b in `region-02.json`. Labor:
+  Zielreserve 1,20, Menschenbot 0,5, jede Monokultur verliert (D-439).
+- Kampfplatz `map_mission26b_ground`, Ort `tools/kampfplatz-3d/orte/mission-2-6b.json`, Licht.
+- Tests: `ForgeHeartTests` (5), `ForgeHeartAppTests` (2), E2E `ForgeHeartE2ETests` (Zettel nennt
+  die Hexe, Gegner verschwinden im Stollen).
+
 ## 0.80.1 – 08.12.2026 (R2-D Teil 3: Mission 2-6a „Eisbruch“)
 
 ### Neu

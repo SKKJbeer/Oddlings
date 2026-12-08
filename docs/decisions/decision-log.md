@@ -302,6 +302,11 @@ Eine Nummer doppelt bricht den CI-Schritt `regeln` (`scripts/links-pruefen.py`).
 | D-432 | 08.12.2026 | **Flieger und Schildträger zusammen** in mindestens drei Wellen von 2-6a | gilt | [R2-D](../konzepte/r2-d-gabelung.md), D-346 |
 | D-433 | 08.12.2026 | **Lawine als Bekanntes** in Welle 6 von 2-6a; der Südeingang bleibt offen, das Vorfeld sieht ihn nicht | gilt | [R2-D](../konzepte/r2-d-gabelung.md), D-410 |
 | D-434 | 08.12.2026 | **Labor 2-6a**: Zielreserve 1,20, Menschenbot 0,5, jede Monokultur verliert | gilt | [R2-D](../konzepte/r2-d-gabelung.md), D-146 |
+| D-435 | 08.12.2026 | **Mission 2-6b Schmiedeherz**: Eingang West unten, Weg über die Esse durch den Stollen zum Tor, zwölf Wellen, fünf Inseln | gilt | [R2-D](../konzepte/r2-d-gabelung.md), D-346 |
+| D-436 | 08.12.2026 | **Hexe unter dem Schild**: Moorhexe läuft in 2-6b so schnell wie der Schildträger und 1,4 s hinter ihm | gilt | [R2-D](../konzepte/r2-d-gabelung.md), D-391 |
+| D-437 | 08.12.2026 | **Stollen als Bekanntes** im Mittelstück von 2-6b | gilt | [R2-D](../konzepte/r2-d-gabelung.md), D-420 |
+| D-438 | 08.12.2026 | **Flieger** in vier Wellen von 2-6b auf einer Linie über den Berg | gilt | [R2-D](../konzepte/r2-d-gabelung.md), D-360 |
+| D-439 | 08.12.2026 | **Labor 2-6b**: Zielreserve 1,20, Menschenbot 0,5, jede Monokultur verliert | gilt | [R2-D](../konzepte/r2-d-gabelung.md), D-146 |
 | D-440 | 08.12.2026 | **Weniger Gegner, Trupps statt Masse** (Steffen, Karte S50): etwa die Hälfte, Finale höchstens 40 (Region 2: 45), höchstens 25 gleichzeitig; Leben je Gegner und Belohnung gleichen aus | gilt | [Konzept T](../konzepte/t-taktik-statt-masse.md) |
 | D-441 | 08.12.2026 | **Konter hart** (Steffen, Karte S51, gegen die Empfehlung „deutlich“): stark ×1,5, schwach ×0,5, immun ×0 (z. B. Blitz gegen Panzerbestie); jeder Gegner hat mindestens zwei Türme, die ihn treffen | gilt | [Konzept T](../konzepte/t-taktik-statt-masse.md) |
 | D-442 | 08.12.2026 | **Flieger** (Steffen, Karte S52, gegen die Empfehlung): nur die Wachturm-Linie trifft Luft; Salve stark, Falkenhorst schwach | gilt | [Konzept T](../konzepte/t-taktik-statt-masse.md), D-362 |

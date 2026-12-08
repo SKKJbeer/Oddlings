@@ -141,10 +141,10 @@ jobs:
             -derivedDataPath build/DerivedDataRelease \
             CODE_SIGNING_ALLOWED=NO 2>&1 | tail -n 40
 
-      # Die 352 App-Unit-Tests bleiben auf diesem Simulator seriell.
+      # Die 354 App-Unit-Tests bleiben auf diesem Simulator seriell.
       # Die 58 UI-Tests laufen in zwei eigenen macOS-Jobs auf getrennten
       # Maschinen; zwei Simulator-Klone auf demselben Runner waren langsamer.
-      - name: App testen (352 Unit-Tests)
+      - name: App testen (354 Unit-Tests)
         run: |
           set -o pipefail
           status=0
@@ -156,8 +156,8 @@ jobs:
             CODE_SIGNING_ALLOWED=NO > build/app-test.log 2>&1 || status=$?
           grep -E "Test Case .*(passed|failed)|: error:|Executed [0-9]+ test" build/app-test.log || true
           tail -n 30 build/app-test.log
-          if [ "$status" -eq 0 ] && ! grep -Eq 'Executed 352 tests, with 0 failures' build/app-test.log; then
-            echo "::error::Die vollständige AppTests-Suite (352 Tests) wurde nicht mit null Fehlern bestätigt."
+          if [ "$status" -eq 0 ] && ! grep -Eq 'Executed 354 tests, with 0 failures' build/app-test.log; then
+            echo "::error::Die vollständige AppTests-Suite (354 Tests) wurde nicht mit null Fehlern bestätigt."
             status=1
           fi
           mkdir -p build/probe && cp build/app-test.log build/probe/
@@ -197,8 +197,8 @@ jobs:
             classes: "AvatarE2ETests GuideE2ETests NavigationE2ETests CampaignE2ETests AbilityE2ETests SoundE2ETests MissionE2ETests RegionIslandsE2ETests BossE2ETests WalkE2ETests WorldE2ETests ShieldBearerE2ETests IceFallE2ETests"
           # 32 Fälle (28 plus 1 Schattenflieger R2-B Teil 2, 1 Klippe R2-B Teil 3, 1 Lawine R2-D, 1 Stollen R2-D Teil 2), ca. 10:25 min kumulierte Testlaufzeit laut CI-Lauf #478 vor der Lawine.
           - shard: 2
-            expected_tests: 32
-            classes: "HUDE2ETests TablesE2ETests SpecializationE2ETests BuildAndSellE2ETests ResumeE2ETests BankE2ETests TowerAimE2ETests ArmorE2ETests UpgradeE2ETests EffectsE2ETests FlyerE2ETests FrostWeirE2ETests AvalancheE2ETests TunnelE2ETests"
+            expected_tests: 33
+            classes: "HUDE2ETests TablesE2ETests SpecializationE2ETests BuildAndSellE2ETests ResumeE2ETests BankE2ETests TowerAimE2ETests ArmorE2ETests UpgradeE2ETests EffectsE2ETests FlyerE2ETests FrostWeirE2ETests AvalancheE2ETests TunnelE2ETests ForgeHeartE2ETests"
     steps:
       - uses: actions/checkout@v4
 

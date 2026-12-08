@@ -723,6 +723,27 @@ Ohne jeden Fortschritt (kein Stern, kein Talent, keine Ausrüstung) gewinnt die 
 Zufallslauf gewinnt, frühe Wellen kosten so viel wie der Höhepunkt (die beste Bauweise verliert dort
 kein Leben).
 
+### Mission 2-6b – Schmiedeherz, Ergebnis der Prüfung (0.80.2) [HYPOTHESE]
+
+Bekanntes in neuer Mischung (D-435 bis D-439): Stollen im Mittelstück, Moorhexen im Schritt der
+Schildträger, Flieger. Die erste Fassung (Wellen aus 2-5b) war mit Hexen unter dem Schild zu schwer
+(beste Bauweise 0,81 bis 0,88); die Lebenspunkte wurden in drei Schritten gesenkt, im Finale ×1,95
+und ×2,05.
+
+| Bauweise | Zwerge | Elfen |
+|---|---|---|
+| Nur Blitz | 0,92 (verliert) | 0,94 (verliert) |
+| Nur Wachtürme | 0,00 (verliert) | 0,00 (verliert) |
+| beste Mischung (Fäulnis mit Falkenhorsten) | 1,20 | 1,31 |
+| Mittel der besten Bauweise | 1,26 (Kurve 1,20, erlaubt ±0,15) | |
+| Menschenbot | 67 % (Ziel 50 %) | |
+
+Alle fünf Inseln werden in Siegen bebaut, Eingang und Amboss tragen Siege als Schwerpunkt. Die Esse
+ist eine Zelle schmaler als zuerst geplant, damit sie den Amboss nicht berührt (`art-check`); der
+Menschenbot stieg dadurch von 42 auf 50 %, mit der Mischung „Fäulnis und Falkenhorste“ unter den
+Musterbauweisen auf 67 %. Das Rebalancing (0.80.0 ff.) stellt die Region-2-Missionen
+später um.
+
 ### Mission 2-6a – Eisbruch, Ergebnis der Prüfung (0.80.1) [HYPOTHESE]
 
 Bekanntes in neuer Mischung (D-430 bis D-434): zwei Eingänge, Lawine in Welle 6, Flieger mit
@@ -794,7 +815,7 @@ Plünderer und Flitzer in lockeren Reihen (Abstand ×1,3). Startgold 240.
 | Nur Wachtürme | 0,55 | 0,57 |
 | beste Mischung | 1,30 | 1,27 |
 | Mittel der besten Bauweise | 1,28 (Kurve 1,24, erlaubt ±0,15) | |
-| Menschenbot | 50 % (Ziel 50 %) | |
+| Menschenbot | 67 % (Ziel 50 %) | |
 
 Gemessen: Ob alle Türme frontal am Ende oder seitlich stehen, unterscheidet die Bots kaum, weil
 Türme mit Ziel „erster“ den Träger meist schon von hinten treffen. Der Kerntest prüft darum, dass

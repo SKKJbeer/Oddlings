@@ -71,7 +71,18 @@ Eingang (A-9).
 | D-433 | **Lawine als Bekanntes** in Welle 6: sperrt den kurzen Ast gleich hinter der Gabel; der Südeingang bleibt offen und nutzt den unteren Weg weiter. Das Vorfeld sieht den Südeingang nicht. | Bauen für jetzt und später, jetzt mit zwei Fronten. |
 | D-434 | **Labor 2-6a**: Zielreserve 1,20, Menschenbot 0,5; jede Monokultur verliert. | Wie jede Mission (D-073). |
 
-D-435 bis D-439 gelten für 2-6b; sie werden mit ihrem Teil hier eingetragen.
+## Regeln Teil 4: Mission 2-6b Schmiedeherz
+
+Keine neue Regel im Kern: 2-6b ist das Ende des unteren Asts und mischt Stollen, Schildträger und
+Moorhexe.
+
+| Nr. | Regel | Warum |
+|---|---|---|
+| D-435 | **Mission 2-6b Schmiedeherz**: Eingang West unten, der Weg steigt zur Esse, läuft oben durch den Stollen (10,5 bis 15,5 von 25 Feldern) und fällt nach dem Mundloch zum Tor. Zwölf Wellen. Inseln: Eingang, Esse, Amboss, Halde, Torweg (Esse und Amboss mit einer Zelle Abstand). | Region-2-Konzept 2.4: der untere Ast endet mit dem Bekannten in neuer Mischung. |
+| D-436 | **Hexe unter dem Schild**: Die Moorhexe läuft hier so schnell wie der Schildträger (0,7) und startet 1,4 s hinter ihm. Wer von vorn schießt, trifft sie gedeckt; sie heilt die Gruppe, solange sie lebt. | Schild und Heilung zusammen verlangen Schaden von der Seite oder von hinten. |
+| D-437 | **Stollen als Bekanntes** im Mittelstück: Inseln am Eingang und an der Esse sehen die erste Hälfte, Halde und Torweg die zweite. | Bauen vor und hinter dem Berg, wie in 2-5b gelernt. |
+| D-438 | **Flieger** auf einer Linie über den Berg zum Tor, in vier Wellen. | Region 2 hält die Luftabwehr wach. |
+| D-439 | **Labor 2-6b**: Zielreserve 1,20, Menschenbot 0,5; jede Monokultur verliert. Ergebnis 1,26, Menschenbot 67 %. Die Mission führt die Bauweise „Fäulnis mit Falkenhorsten“ auch als Mischung (`Mix mit Fäulnis und Falkenhorsten`), damit der Balancetest D-071 sie als beste Mischung findet. | Wie jede Mission (D-073). |
 
 ## Testplan Teil 3
 
@@ -82,6 +93,17 @@ D-435 bis D-439 gelten für 2-6b; sie werden mit ihrem Teil hier eingetragen.
 - App (`IceFallAppTests`): Zettel nennt „von Süden“ erst ab Welle 3, warnt in Welle 6 vor der Lawine,
   Bodenbild und Licht.
 - E2E (`IceFallE2ETests`): 2-6a ab Welle 5, der Zettel nennt „von Süden“, nach dem Rufen „Lawine“.
+
+## Testplan Teil 4
+
+- Kern (`ForgeHeartTests`): 2-6b lädt und ist gültig, Stollen im Mittelstück, Hexe so schnell wie
+  der Schildträger und hinter ihm in mindestens fünf Wellen, in den ersten sieben Wellen läuft eine
+  Hexe unter einem Schild (Treffer von vorn kleiner), Knoten nach 2-5b, Blitz allein verliert; einmal
+  rot gesehen (Hexen 30 s später: keine Deckung, Blitz gewinnt).
+- `RegionTwoTests`: 2-6b offen nach 2-5b, der Boss 2-7 steht „in Arbeit“.
+- App (`ForgeHeartAppTests`): Zettel nennt Moorhexe und Schildträger in derselben Welle, Bild, Licht.
+- E2E (`ForgeHeartE2ETests`): 2-6b ab Welle 4, der Zettel nennt die Hexe, nach dem Rufen
+  verschwinden Gegner im Stollen (`imbergbisher`).
 
 ## Architektur Teil 1
 
