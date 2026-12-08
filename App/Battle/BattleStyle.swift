@@ -60,6 +60,7 @@ enum BattleStyle {
         case .puffball: SKColor(red: 0.75, green: 0.60, blue: 0.40, alpha: 1)
         case .sporeling: SKColor(red: 0.95, green: 0.82, blue: 0.40, alpha: 1)
         case .shadowFlyer: SKColor(red: 0.24, green: 0.22, blue: 0.42, alpha: 1)
+        case .shieldBearer: SKColor(red: 0.55, green: 0.75, blue: 0.90, alpha: 1)
         }
     }
 
@@ -117,6 +118,8 @@ enum BattleStyle {
         case .sporeling: 0.6
         // Spannweite statt Höhe: Der Schattenflieger liest sich über die Flügel (D-366).
         case .shadowFlyer: 1.0
+        // Gedrungen, aber mit dem Schild breiter als ein Plünderer (D-390).
+        case .shieldBearer: 0.9
         }
     }
 

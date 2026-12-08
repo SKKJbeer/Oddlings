@@ -40,6 +40,21 @@ public struct PathGeometry: Equatable, Sendable {
         return Point(x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t)
     }
 
+    /// Laufrichtung nach `distance` Feldern als Einheitsvektor des Wegstücks
+    /// (R2-C, D-391). An einer Ecke gilt das folgende Stück, wie bei `position`;
+    /// außerhalb von 0…length das erste bzw. letzte.
+    public func direction(at distance: Double) -> Point {
+        var segment = startDistances.count - 1
+        for index in startDistances.indices.dropFirst() where distance < startDistances[index] {
+            segment = index - 1
+            break
+        }
+        let a = points[segment], b = points[segment + 1]
+        let length = a.distance(to: b)
+        guard length > 0 else { return Point(x: 0, y: 0) }
+        return Point(x: (b.x - a.x) / length, y: (b.y - a.y) / length)
+    }
+
     /// Weglänge innerhalb eines Kreises, exakt je Abschnitt aus dem Schnitt von
     /// Strecke und Kreis. Exakt statt abgetastet, damit keine Schrittweite als
     /// versteckte Zahl im Code steht.

@@ -85,6 +85,21 @@ man einfarbig erkennt), Farben, Bewegung in der Szene und was das Bild
 - **Darf nicht:** am Boden stehen, Füße zeigen, wie der Frostwyrm aussehen (der ist ein Drache).
 - **Bild:** bis zur 3D-Figur gemaltes Standbild (FLUX, wie der Sporling in 0.42.0).
 
+### Schildträger `enemy_shieldBearer` (Beschützer, Region 2, R2-C, D-399)
+- **Rolle:** Treffer von vorn prallen größtenteils am Schild ab, wer dicht hinter ihm läuft, ist
+  mitgeschützt; von der Seite und von hinten trifft alles.
+- **Persönlichkeit:** stur, gutmütig, ein Eiskobold, der seine Kolonne wie eine Glucke anführt.
+- **Silhouette:** gedrungen und breit, ein runder Eisschild vor Bauch und Brust ist die halbe Figur,
+  das Gesicht schaut über den Rand, kurze Beine darunter.
+- **Farben:** Gletscherblau mit weißem Pelz und Bart, Frostblumen im Schild; dunkler als der Schnee,
+  damit er auf dem Boden liest.
+- **Bewegung:** schweres Stapfen hinter dem Schild; bei jedem Abprall sprühen helle Funken vorn am
+  Schild.
+- **Darf nicht:** den Schild seitlich oder auf dem Rücken tragen (das Bild lügt sonst über die Regel),
+  Waffen schwingen, Schrift oder Rune auf dem Schild.
+- **Bild:** bis zur 3D-Figur gemaltes Standbild in Dreiviertelansicht von vorn, Schild mittig, damit
+  er in jede Laufrichtung vorn liegt.
+
 ## Festung `fortress`
 - Seit 0.11.1 eine Zwergenfeste mit zwei Ecktürmen, Fackeln und Bannern, im Stil
   der Türme ([Grafik 05](../konzepte/grafik-05-kampfplatz.md)); vorher ein Torhaus

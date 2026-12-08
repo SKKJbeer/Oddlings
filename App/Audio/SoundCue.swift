@@ -27,6 +27,8 @@ enum SoundMoment: Equatable, Sendable {
     case regionEntered, regionLocked, regionRevealed
     /// Ein Schattenflieger taucht auf (R2-A, D-366): Flügelschlag, damit man nach oben sieht.
     case flyerArrived
+    /// Ein Treffer prallt am Eisschild ab (R2-C, D-396).
+    case deflected
     case user(UserAction)
 }
 

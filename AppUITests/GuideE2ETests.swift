@@ -11,17 +11,17 @@ final class GuideE2ETests: XCTestCase {
     @MainActor
     func testHandThenArrowThenNothingAndNeverAgain() throws {
         let storage = "guide"
-        let e2e = try E2EApp(["--play", "--e2e-erste-welle", E2EApp.wavesOnHold], storage: storage)
+        let e2e = try E2EApp(["--play", "--e2e-erste-welle", E2EApp.wavesOnHold, "--e2e-zoegern", "3"], storage: storage)
         e2e.waitForBoard()
         XCTAssertTrue(e2e.guideState.waitForExistence(timeout: 5))
         XCTAssertEqual(e2e.guideState.label, "none", "gleich am Anfang noch keine Hand")
-        e2e.waitFor(e2e.guideState, label: "build", timeout: 20)
+        e2e.waitFor(e2e.guideState, label: "build", timeout: 45)
         e2e.screenshot("einstieg-hand", in: self)
 
         let cell = try XCTUnwrap(e2e.map.buildableCells.first)
         e2e.build(.watch, at: cell)
         e2e.waitFor(e2e.guideState, label: "none")
-        e2e.waitFor(e2e.guideState, label: "wave", timeout: 20)
+        e2e.waitFor(e2e.guideState, label: "wave", timeout: 45)
         XCTAssertTrue(e2e.nextWave.exists)
         e2e.screenshot("einstieg-pfeil", in: self)
         e2e.nextWave.tap()

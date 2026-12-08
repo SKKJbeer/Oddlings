@@ -11,6 +11,30 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - Ein Eintrag, der nichts an der App ändert (nur Dokumente), hebt die Version
   nicht und löst keinen Bau aus. Dort steht „Dokumente, kein Bau“ (D-023).
 
+## 0.71.0 – 08.12.2026 (R2-C: Schildträger und Mission 2-4 „Runentor“)
+
+### Neu
+- **Schildträger**: ein gedrungener Eiskobold mit einem Schild aus Gletschereis. Was ihn von vorn
+  trifft (bis 60° zur Laufrichtung), macht nur ein Viertel Schaden; von der Seite und von hinten
+  trifft es voll. Wer bis ein Feld dicht hinter ihm läuft, ist von vorn mitgeschützt, Flieger nie
+  (D-390 bis D-392). Der Kettenblitz springt hinter den Schild, der Steinregen kommt von oben
+  (D-393). Am Schild sprühen Funken, dazu ein heller Klang (D-396).
+- **Mission 2-4 „Runentor“**: Der Weg fällt in einen Kessel, läuft lang unter der Hangkante entlang
+  und biegt auf das Torfeld. Schildträger gehen ab Welle 3 vorn, Plünderer dicht dahinter; Flieger
+  und Schneewehe kennt man schon (D-395). Tafel und Knoten sagen „Neu: Schildträger“ (D-397).
+- Diorama „Runentor“ im Winterlicht.
+
+### Technik
+- Kern: `EnemyKind.shieldBearer`, `ShieldConfig { frontArc, frontScale, coverRange }`,
+  `PathGeometry.direction(at:)`, `Simulation.shieldScale(for:in:from:)` mit Quelle je Treffer,
+  Ereignis `shieldDeflected(id:)`, Prüfungen für Winkel, Anteil, Deckung und Schild an Fliegern.
+  Schild vor Rüstung vor Verwundbarkeit (D-394). `mission-2-4.json`, Labor: Zielreserve 1,24,
+  Menschenbot 0,5, jede Monokultur verliert (D-398).
+- App: Funken am Schild (gedrosselt, `FxDirector.deflect`), Klang `.deflected`, Texte, Licht 2-4,
+  Standbild `enemy_shieldBearer` (D-399).
+- Tests: `ShieldBearerTests` (13 Regeln), `RunegateTests`, `ShieldBearerAppTests` (4),
+  E2E `ShieldBearerE2ETests` (Wachtürme am Eingang, Effektzähler `deflects`).
+
 ## 0.70.2 – 08.12.2026 (R2-B Teil 3: Mission 2-3 „Frostwehr“)
 
 ### Neu
@@ -33,7 +57,7 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
   `FrostWeirE2ETests` (Wachturm auf die Klippe, Tafel nennt sie in Vorschau und nach dem Bau).
 - Werkzeug: `plan.py` und `diorama.py` kennen `cliff` und `snowdrifts` (D-389).
 
-## 0.70.1 – 07.12.2026 (R2-B Teil 2: Mission 2-2 „Krähenschlucht“)
+## 0.70.1 – 07.12.2026 (R2-B Teil 2: Mission 2-2 „Krähenschlucht“) · Bau 101 VALID
 
 ### Neu
 - **Mission 2-2 „Krähenschlucht“**: Eine tiefe Felsschlucht teilt den Kampfplatz. Der Weg läuft an

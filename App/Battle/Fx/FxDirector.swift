@@ -45,6 +45,8 @@ final class FxDirector {
         var shots = 0, motes = 0
         /// Treffer auf Flieger (R2-B Teil 2, D-379): Wach- und Blitzturm treffen in der Luft.
         var airHits = 0
+        /// Abpraller am Schild eines Schildträgers (R2-C, D-396).
+        var deflects = 0
 
         var summary: String {
             "arrows=\(arrows) bolts=\(bolts) combos=\(combos) spores=\(spores) hits=\(hits) deaths=\(deaths) "
@@ -55,7 +57,7 @@ final class FxDirector {
                 + " callouts=\(callouts) sentences=\(sentences) guides=\(guides) summons=\(summons)"
                 + " guards=\(guards) unguards=\(unguards) heals=\(heals) splits=\(splits) healHints=\(healHints)"
                 + " footfalls=\(footfalls) bends=\(bends) stacked=\(stacked) damped=\(damped) merged=\(merged)"
-                + " shots=\(shots) motes=\(motes) airHits=\(airHits)"
+                + " shots=\(shots) motes=\(motes) airHits=\(airHits) deflects=\(deflects)"
         }
     }
 
@@ -366,6 +368,23 @@ final class FxDirector {
         } else {
             sparks(at: at, count: 4, color: FxStyle.armorSpark, speed: 2.2, size: 0.18)
         }
+        return true
+    }
+
+    /// Abprall am Schild (D-396): kalte Funken vorn am Schild, in Laufrichtung.
+    /// Gedrosselt je Gegner wie der Panzerfunke; `false` heißt, es spielt nichts,
+    /// und dann auch kein Klang.
+    func deflect(_ enemy: EnemyNode) -> Bool {
+        let start = max(time, arrivals[enemy.enemyID] ?? time)
+        guard start - enemy.lastDeflect >= FxStyle.deflectSparkGap else { return false }
+        enemy.lastDeflect = start
+        stats.deflects += 1
+        let at = CGPoint(x: enemy.position.x + enemy.facing * enemy.height * FxStyle.shieldReach,
+                         y: enemy.position.y + enemy.lift + enemy.height * 0.5)
+        let play: () -> Void = { [weak self] in
+            self?.sparks(at: at, count: FxStyle.deflectSparks, color: FxStyle.deflectSpark, speed: 2.6, size: 0.16)
+        }
+        if start > time { after(start - time, play) } else { play() }
         return true
     }
 

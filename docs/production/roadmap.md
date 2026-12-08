@@ -63,7 +63,7 @@ Spieltest läuft parallel. Nach R-7a kommt Mission 3 mit Aufwertungen (D-085, 02
 | 12 | ~~P3-3 **Wahl zwischen zwei Spezialisierungen, Mission 6a und 6b**~~ ([Konzept](../konzepte/p3-3-wahl-zwischen-spezialisierungen.md), S15, S16, D-079); gemalte Kampfplätze M6 in 0.28.1 (Grafik 08) | Haupt-Thread | 11 | ✓ 0.27.0 |
 | 13 | ~~P3-4 **Mission 7, der Moorkönig**~~ ([Konzept](../konzepte/p3-4-mission-7-boss.md), S17, D-090): Schild und Ruf bei halbem Leben, Ende von Region 1; gemalter Boss und Kampfplatz folgen (Grafik-Thread), eigene Bossmusik (Ton-Thread) | Haupt-Thread | 12 | ✓ 0.28.0 |
 | 14 | ~~P3-5 **Nebenmissionen N1 und N2**~~ ([Konzept](../konzepte/p3-5-nebenmissionen.md), S21 bis S23 entschieden 06.12.2026: Empfehlungen, D-320 bis D-326) | Thread „Mehrere Wege in Region 1 bauen“ | 13 | ✓ 0.66.0 |
-| 15 | ~~**W-1 Weltkarte** (0.68.0, [Konzept](../konzepte/w-1-weltkarte.md))~~, danach **Region 2 „Eisengipfel“** in R2-A bis R2-F (0.69.0 bis 0.74.0): [Konzept](../konzepte/region-2-und-weltkarte.md), Karten S46 bis S49 entschieden (Frostwyrm, Schildträger, Wolkenflug, Weltkarte zuerst) | Region 2 und Weltkarte konzipieren | 13 | ✓ W-1 0.68.0, ✓ R2-A 0.69.0, ✓ R2-B Teil 1 0.70.0, Teil 2 0.70.1, Teil 3 0.70.2, R2-C als Nächstes |
+| 15 | ~~**W-1 Weltkarte** (0.68.0, [Konzept](../konzepte/w-1-weltkarte.md))~~, danach **Region 2 „Eisengipfel“** in R2-A bis R2-F (0.69.0 bis 0.74.0): [Konzept](../konzepte/region-2-und-weltkarte.md), Karten S46 bis S49 entschieden (Frostwyrm, Schildträger, Wolkenflug, Weltkarte zuerst) | Region 2 und Weltkarte konzipieren | 13 | ✓ W-1 0.68.0, ✓ R2-A 0.69.0, ✓ R2-B Teil 1 0.70.0, Teil 2 0.70.1, Teil 3 0.70.2, ✓ R2-C 0.71.0, R2-D als Nächstes |
 | 9 | ~~P2-10 **Mission 4 „Ruinenrand“**~~ ([Konzept](../konzepte/p2-10-mission-4-ruestung.md)): Panzerbestie mit Rüstung (K7, S8, D-087), Weg aus D-081 | Mission 3 mit Aufwertungen bauen | 7 | ✓ 0.20.0 |
 
 ## AAA-Schnitt (D-140 bis D-149)
@@ -154,8 +154,9 @@ Jede Zeile ist eine Version im [CHANGELOG](../../CHANGELOG.md).
 | R2-A Schattenflieger: Fluglinien, Luftabwehr mit `hitsAir`, Flieger schwebt über seinem Schatten (D-360 bis D-366) | 0.69.0 | 97 | [Konzept](../konzepte/r2-a-schattenflieger.md) |
 | Werkzeug: Bau mit Xcode 27 und iOS-27-SDK (ITMS-90725, D-400 bis D-404) | 0.69.1 | – | [Konzept](../konzepte/werkzeug-ios-27-sdk.md) |
 | R2-B Teil 1 Eisengipfel betreten, Regionskarte, Mission 2-1 „Passfuß“ mit Serpentine, Winter im Diorama (D-367 bis D-374) | 0.70.0 | 100 | [Konzept](../konzepte/r2-b-eisengipfel-teil-1.md) |
-| R2-B Teil 2 Mission 2-2 „Krähenschlucht“ mit Schlucht, Seilbrücke und den ersten Schattenfliegern (D-375 bis D-381) | 0.70.1 | – | [Konzept](../konzepte/r2-b-eisengipfel-teil-2.md) |
+| R2-B Teil 2 Mission 2-2 „Krähenschlucht“ mit Schlucht, Seilbrücke und den ersten Schattenfliegern (D-375 bis D-381) | 0.70.1 | 101 | [Konzept](../konzepte/r2-b-eisengipfel-teil-2.md) |
 | R2-B Teil 3 Mission 2-3 „Frostwehr“ mit Schneewehe und Klippe (D-382 bis D-389) | 0.70.2 | – | [Konzept](../konzepte/r2-b-eisengipfel-teil-3.md) |
+| R2-C Schildträger mit Frontschild und Deckung, Mission 2-4 „Runentor“ (D-390 bis D-399) | 0.71.0 | – | [Konzept](../konzepte/r2-c-schildtraeger.md) |
 
 ## Gilt für jedes Paket
 

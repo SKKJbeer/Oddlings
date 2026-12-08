@@ -29,6 +29,8 @@ enum FxStyle {
         case .sporeling: Gait(stride: 0.30, hop: 0.14, squash: 0.20, sway: 0.06, lean: 0.12)
         // Schattenflieger (D-366): kein Aufsetzen, langer Flügelschlag als sanftes Heben und Wiegen.
         case .shadowFlyer: Gait(stride: 0.9, hop: 0.10, squash: 0.06, sway: 0.14, lean: 0.10)
+        // Schildträger (D-390): stapfend hinter dem Schild, kaum Wiegen, damit der Schild ruhig vorn bleibt.
+        case .shieldBearer: Gait(stride: 0.45, hop: 0.03, squash: 0.12, sway: 0.04, lean: 0.06)
         }
     }
 
@@ -70,7 +72,7 @@ enum FxStyle {
     static func laneWidth(_ kind: EnemyKind) -> Double {
         switch kind {
         case .raider, .runner, .witch, .sporeling, .shadowFlyer: 0.18
-        case .brute, .puffball: 0.08
+        case .brute, .puffball, .shieldBearer: 0.08
         case .moorKing: 0
         }
     }
@@ -87,7 +89,7 @@ enum FxStyle {
         case .shadowFlyer: 0.08
         case .raider: 0.03
         case .witch: 0.02
-        case .brute, .puffball: 0.01
+        case .brute, .puffball, .shieldBearer: 0.01
         case .moorKing: 0.005
         }
     }
@@ -106,7 +108,7 @@ enum FxStyle {
         switch kind {
         case .runner, .sporeling: 1
         case .raider, .moorKing, .witch: 2
-        case .brute, .puffball: 3
+        case .brute, .puffball, .shieldBearer: 3
         // Flieger setzen nie auf; `dustSize` 0 lässt den Staub ganz weg.
         case .shadowFlyer: Int.max
         }
@@ -116,7 +118,7 @@ enum FxStyle {
         case .sporeling: 0.12
         case .runner: 0.16
         case .raider, .witch: 0.2
-        case .puffball: 0.28
+        case .puffball, .shieldBearer: 0.28
         case .brute: 0.32
         case .moorKing: 0.4
         case .shadowFlyer: 0
@@ -145,6 +147,13 @@ enum FxStyle {
     /// Sekunde, sonst knistert es bei Blitz und Sporen ununterbrochen.
     static let armorSparkGap: TimeInterval = 0.5
     static let armorSpark = SKColor(red: 0.92, green: 0.94, blue: 1.00, alpha: 1)
+    /// Abprall am Eisschild (D-396): kälter als der Panzerfunke und vorn am Schild,
+    /// damit man sieht, dass der Turm auf die falsche Seite schießt.
+    static let deflectSpark = SKColor(red: 0.62, green: 0.88, blue: 1.00, alpha: 1)
+    static let deflectSparkGap: TimeInterval = 0.4
+    static let deflectSparks = 6
+    /// So weit vor der Mitte der Figur sitzt der Schild, als Anteil ihrer Höhe.
+    static let shieldReach: CGFloat = 0.35
     static let slowTint = SKColor(red: 0.55, green: 0.95, blue: 0.45, alpha: 1)
     static let slowTintFactor: CGFloat = 0.35
     /// Wie schnell das helle Schadensstück im Lebensbalken nachläuft (Anteil je Sekunde).
@@ -180,6 +189,7 @@ enum FxStyle {
         case .puffball: SKColor(red: 0.80, green: 0.68, blue: 0.48, alpha: 1)
         case .sporeling: SKColor(red: 0.95, green: 0.85, blue: 0.45, alpha: 1)
         case .shadowFlyer: SKColor(red: 0.30, green: 0.26, blue: 0.50, alpha: 1)
+        case .shieldBearer: SKColor(red: 0.70, green: 0.85, blue: 0.98, alpha: 1)
         }
     }
 

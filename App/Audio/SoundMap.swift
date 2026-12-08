@@ -58,6 +58,8 @@ enum SoundMap {
         // Schattenflieger (R2-A): ein hoch gestimmter Sporenpuls klingt wie ein Flügelschlag,
         // ohne neue Datei (D-082).
         case .flyerArrived: [Request(cue: .sporePuff, semitones: AudioStyle.flyerSemitones)]
+        // Schildträger (R2-C): kein neuer Klang (D-082), der Treffer hell statt dumpf.
+        case .deflected: [Request(cue: .hit, semitones: AudioStyle.deflectSemitones)]
         case .user(let action): [Request(cue: cue(for: action))]
         }
     }

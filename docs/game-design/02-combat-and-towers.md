@@ -195,6 +195,7 @@ Säule 1 und 3.
 | Moorhexe | Heilerin: heilt Nachbarn im Takt, fordert Fokus „zuerst sie“. Ab M6a ([unten](#moorhexe-und-pilzbalg-wie-gebaut-0420)) | nein; ab Phase 3 |
 | Pilzbalg | Teiler: zerfällt beim Tod in drei schnelle Sporlinge, fordert Gruppenschaden hinter dem Todesort. Ab M6b | nein; ab Phase 3 |
 | Schattenflieger | Fliegt, umgeht etwas | nein, später |
+| Schildträger | Beschützer: Schild nach vorn, deckt den Gegner dicht hinter sich; fragt nach dem Ort der Türme. Ab 2-4 ([unten](#schildträger-wie-gebaut-r2-c-0710)) | nein; Region 2 |
 | Bosse | Taktische Herausforderung (Phasen, Schild, Beschwörung). Erster Boss: der Moorkönig in Mission 7 ([unten](#der-moorkönig-wie-gebaut-p3-4-0280)) | nein; ab Phase 3 |
 
 **[VORSCHLAG]** Gegner sind im MVP nicht anvisierbar durch den Spieler (kein
@@ -243,6 +244,21 @@ Eingesetzt zuerst in **Mission 2-2 „Krähenschlucht“** (0.70.1, D-375 bis D-
 [Konzept](../konzepte/r2-b-eisengipfel-teil-2.md)): Die Fluglinie geht gerade über eine Schlucht, in
 der nicht gebaut wird, und kreuzt den Weg dreimal, je neben einer Insel. Ab Welle 3 kommen
 Flieger, zuerst allein vor den Läufern.
+
+### Schildträger, wie gebaut (R2-C, 0.71.0)
+
+Der Beschützer aus dem [Region-2-Konzept](../konzepte/region-2-und-weltkarte.md) (Karte S47), Regeln
+D-390 bis D-399 ([Konzept](../konzepte/r2-c-schildtraeger.md)). Ein Treffer aus einer Quelle, die
+höchstens 60° neben seiner Laufrichtung liegt, macht nur ein Viertel; von der Seite und von hinten
+trifft es voll. Ein Bodengegner bis ein Feld dicht hinter ihm bekommt vorn denselben Schutz, Flieger
+nie, und zwei Träger stapeln nicht. Der Kettenblitz springt ab dem zweiten Ziel aus dem vorigen
+Gegner, kommt also oft von hinten; Steinregen und Mondmal fallen von oben und sind voll. Der Schild
+teilt vor der Rüstung. Antworten: Türme seitlich langer Geraden und hinter Kehren, Zielwahl
+„letzter“ nur wo der Turm von hinten schießt, Blitz in die Kolonne. Am Schild sprühen Funken mit
+hellem Klang, damit man sieht, warum ein Turm wenig macht.
+
+Eingesetzt zuerst in **Mission 2-4 „Runentor“** (0.71.0): Ab Welle 3 geht der Träger vorn, Plünderer
+dicht dahinter.
 
 ## Gelände mit Regel (A-6, 0.57.0; in Missionen ab A-7, 0.58.0) [ENTSCHIEDEN: D-230, Karte S39]
 

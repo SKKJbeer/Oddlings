@@ -78,6 +78,13 @@ struct EnemyConfig: Codable { var hp: Double; var speed: Double; var reward: Int
                               var armor: Double?; var armorMinShare: Double? }   // Rüstung, nur M4 (P2-10)
                               // ab 0.42.0 optional: heal: HealConfig? (radius, interval, share), Moorhexe, D-175
                               //                     split: SplitConfig? (into, count, spread), Pilzbalg, D-176
+                              // ab 0.71.0 optional: shield: ShieldConfig? (frontArc in Grad, frontScale 0…1,
+                              //   coverRange Felder), Schildträger, D-390 bis D-394. Treffer aus einer Quelle im
+                              //   Winkel ≤ frontArc zur Laufrichtung (PathGeometry.direction(at:)) × frontScale,
+                              //   Bodengegner bis coverRange dahinter mitgeschützt, kein Stapeln; Quelle nil
+                              //   (Fähigkeit) = voll. Schild vor Rüstung vor Verwundbarkeit. Ereignis
+                              //   shieldDeflected(id:) nach enemyDamaged. Prüfung: shieldArcOutOfRange,
+                              //   flyerCannotCarryShield.
 struct WaveConfig: Codable { var hpScale: Double; var groups: [SpawnGroup]
                              var role: WaveRole? }   // intro, probe, breather, peak, finale (A-6, D-233)
 // Rollen: an jeder Welle oder an keiner; erste intro, letzte finale, genau eine peak

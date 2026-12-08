@@ -108,6 +108,24 @@ FLUX.1-schnell Q4_0 (Apache 2.0), euler, 4 Schritte, cfg 1,0, 512 × 512, freige
   Bildrand abgeschnitten. Seed 22 verworfen: zwei Laternen, kurze Flügel, die Silhouette liest
   sich nicht als Flieger.
 
+## Schildträger, gemaltes Standbild (0.71.0, R2-C)
+
+Für die Gegnerrolle Beschützer aus Region 2 (D-399, [Konzept](../../docs/konzepte/r2-c-schildtraeger.md),
+Blatt in [figuren.md](../../docs/art/figuren.md)). Wie der Schattenflieger zuerst als gemaltes
+Standbild. FLUX.1-schnell Q4_0 (Apache 2.0), euler, 4 Schritte, cfg 1,0, 512 × 512, freigestellt mit
+`freistellen.py` (isnet-general-use, Kontur Standard), in den Atlas mit `atlas.py … 0.9 0.1`.
+
+- Schildträger `enemy_shieldBearer` (`enemy_shieldBearer-rohbild.png`, `enemy_shieldBearer-frei.png`): Seed 51.
+  Prompt: "a stout little ice kobold warrior walking towards the viewer, pale blue frosty skin, white
+  braided beard, fur cap, he holds a large round shield of clear glacier ice with frost patterns in
+  front of his body with both arms, the shield covers his belly and chest, his face peeks over the
+  top rim of the shield, short stubby legs mid-stride below the shield, stylized 3D cartoon character
+  render, hand-painted textures, chunky proportions, vibrant saturated colors, soft even studio light,
+  highly detailed, no outlines, full body, three-quarter front view, centered, on a plain flat light
+  grey background, no ground, no shadow, no text, no letters, no symbols". Verworfen: Seitenansichten
+  (Seeds 31, 41): FLUX legte den Schild beide Male auf den Rücken der Figur und Seed 31 schrieb ein
+  „R“ hinein. Die Vorderansicht hält den Schild in jeder Laufrichtung vorn.
+
 ## Grafik 11: Torburg (24.11.2026, 0.47.0; Sockel und Kontakt bis 0.47.0)
 
 Konzept: [Grafik 11](../../docs/konzepte/grafik-11-kampfplatz-in-der-welt.md), D-190, D-191,

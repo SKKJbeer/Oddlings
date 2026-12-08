@@ -50,6 +50,9 @@ struct StartView: View {
         // Spielstand: Ein frischer Test beginnt auch dort wie eine neue App.
         if arguments.contains("--e2e-frisch") { GuideMemory().reset() }
         if arguments.contains("--e2e-ohne-hinweise") { AppSettings.setGuide(false) }
+        // Langsame Simulatoren brauchen bis zum ersten Blick aufs Brett länger als das
+        // Zögern vor der Hand (Lauf 48056553595 sah sie schon); der Test dehnt die Wartezeit.
+        if let scale = SaveLocation.argument(after: "--e2e-zoegern").flatMap(Double.init), scale > 0 { BattleGuide.delayScale = scale }
         #endif
         watchNode = first
         _flow = State(initialValue: flow)
