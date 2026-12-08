@@ -61,6 +61,8 @@ enum AudioStyle {
     /// Abprall am Eisschild (D-396): der Treffer eine Oktave höher, hell und hart wie Eis,
     /// das Gegenstück zur tiefen Panzerung.
     static let deflectSemitones: Float = 12
+    /// Lawine (D-415): eine Oktave tiefer, damit es grollt statt prasselt.
+    static let avalancheSemitones: Float = -12
 
     /// Tonhöhenstufe je Kettenglied des Blitzes („Knistern, je Sprung höher").
     static let boltStepSemitones: Float = 1

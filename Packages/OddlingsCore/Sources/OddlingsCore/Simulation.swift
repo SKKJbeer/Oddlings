@@ -463,6 +463,25 @@ public struct Simulation: Sendable {
         let lastSpawn = planned.last?.spawn.tick ?? state.tick
         state.nextWaveTick = index + 1 < config.waves.count ? lastSpawn + ticks(config.mission.timeBetweenWaves) : nil
         events.append(.waveStarted(index: index))
+        dropAvalancheIfDue(waveIndex: index, &state, &events)
+    }
+
+    /// Lawine (D-411, D-412): geht in dem Takt ab, in dem ihre Welle beginnt. Wer auf dem
+    /// gesperrten Weg noch vor der Gabel läuft, nimmt den Umweg mit derselben Strecke;
+    /// bis zur Gabel sind beide Wege gleich, also springt niemand.
+    private func dropAvalancheIfDue(waveIndex: Int, _ state: inout GameState, _ events: inout [Event]) {
+        guard let avalanche = map.avalanche, waveIndex == avalanche.wave - 1 else { return }
+        var rerouted: [Int] = []
+        for index in state.enemies.indices where (state.enemies[index].route ?? 0) == avalanche.path
+            && !isFlying(state.enemies[index]) && state.enemies[index].distance <= map.avalancheFork {
+            state.enemies[index].route = avalanche.detour == 0 ? nil : avalanche.detour
+            rerouted.append(state.enemies[index].id)
+        }
+        // Wer aus einer früh gerufenen Welle noch erscheinen soll, kommt schon auf dem Umweg.
+        for index in state.pendingSpawns.indices where (state.pendingSpawns[index].route ?? 0) == avalanche.path {
+            state.pendingSpawns[index].route = avalanche.detour == 0 ? nil : avalanche.detour
+        }
+        events.append(.avalancheFell(rerouted: rerouted))
     }
 
     private func spawnDue(_ state: inout GameState, _ events: inout [Event]) {

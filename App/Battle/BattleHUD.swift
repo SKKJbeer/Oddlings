@@ -581,6 +581,20 @@ struct WaveForecastTag: View {
                     .strokeBorder(UITheme.heart, lineWidth: 2)
             }
         }
+        .overlay(alignment: .top) {
+            // Lawine (D-414): ein Schild über dem Zettel, die Größe des Zettels bleibt.
+            if forecast.avalanche {
+                Text(BattleTexts.avalancheWarning)
+                    .font(UITheme.display(11))
+                    .foregroundStyle(UITheme.cream)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 1)
+                    .background(Capsule().fill(UITheme.heart))
+                    .overlay(Capsule().strokeBorder(UITheme.outline, lineWidth: 1.5))
+                    .offset(y: -BattleStyle.forecastHeight * BattleStyle.avalancheTagLift)
+                    .accessibilityIdentifier("hud.forecast.avalanche")
+            }
+        }
         .allowsHitTesting(false)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(BattleTexts.forecast(forecast))

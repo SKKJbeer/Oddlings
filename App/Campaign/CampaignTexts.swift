@@ -117,6 +117,7 @@ enum CampaignTexts {
         case .flyers: "Neu: Schattenflieger"
         case .snowAndCliff: "Neu: Schneewehe und Klippe"
         case .shieldBearer: "Neu: Schildträger"
+        case .avalanche: "Neu: Lawine"
         case nil: nil
         }
     }

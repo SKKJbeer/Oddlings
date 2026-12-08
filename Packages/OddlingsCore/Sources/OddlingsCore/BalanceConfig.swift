@@ -462,10 +462,13 @@ public struct MapConfig: Codable, Equatable, Sendable {
     /// Gestalt der Torburg (R2-B, D-372), etwa `snow` für die verschneite. Nur Darstellung:
     /// Die App wählt damit das Bild `fortress_<gestalt>`; die Simulation liest es nie.
     public var fortressSkin: String?
+    /// Lawine (R2-D, D-410): sperrt ab einer Welle einen Bodenweg. Fehlt das Feld, gibt
+    /// es keine, und Stände wie Prüfsummen bleiben unverändert.
+    public var avalanche: AvalancheConfig?
 
     public init(width: Int, height: Int, minDistanceFromPath: Double, path: [Point], zones: [BuildZone]? = nil,
                 fords: [CellRect]? = nil, paths: [[Point]]? = nil, airPaths: [[Point]]? = nil,
-                fortressSkin: String? = nil, snowdrifts: [CellRect]? = nil) {
+                fortressSkin: String? = nil, snowdrifts: [CellRect]? = nil, avalanche: AvalancheConfig? = nil) {
         self.width = width
         self.height = height
         self.minDistanceFromPath = minDistanceFromPath
@@ -476,6 +479,7 @@ public struct MapConfig: Codable, Equatable, Sendable {
         self.airPaths = airPaths
         self.fortressSkin = fortressSkin
         self.snowdrifts = snowdrifts
+        self.avalanche = avalanche
     }
 
     /// Bodenwege in fester Reihenfolge, Weg 0 zuerst.
@@ -483,6 +487,23 @@ public struct MapConfig: Codable, Equatable, Sendable {
 
     /// Alle Wege: erst die Bodenwege, dann die Fluglinien (D-360).
     public var allPaths: [[Point]] { groundPaths + (airPaths ?? []) }
+}
+
+/// Lawine (R2-D, D-410 bis D-413): Zu Beginn der Welle `wave` (ab 1) verschüttet ein
+/// Schneebrett `rect` den Bodenweg `path` gleich hinter seiner Gabel mit `detour`.
+/// Welche Gruppe welchen Weg nimmt, sagen weiter die Wellen selbst (D-413).
+public struct AvalancheConfig: Codable, Equatable, Sendable {
+    public var path: Int
+    public var detour: Int
+    public var wave: Int
+    public var rect: CellRect
+
+    public init(path: Int, detour: Int, wave: Int, rect: CellRect) {
+        self.path = path
+        self.detour = detour
+        self.wave = wave
+        self.rect = rect
+    }
 }
 
 /// Wirkung des Geländes (A-6). Nur Faktoren; wo das Gelände liegt, sagt die Karte.
@@ -493,13 +514,24 @@ public struct TerrainConfig: Codable, Equatable, Sendable {
     public var snowdrift: SnowdriftConfig?
     /// Klippe (R2-B Teil 3, D-384).
     public var cliff: CliffConfig?
+    /// Lawine (R2-D, D-412).
+    public var avalanche: AvalancheRule?
 
     public init(height: HeightConfig? = nil, ford: FordConfig? = nil, snowdrift: SnowdriftConfig? = nil,
-                cliff: CliffConfig? = nil) {
+                cliff: CliffConfig? = nil, avalanche: AvalancheRule? = nil) {
         self.height = height
         self.ford = ford
         self.snowdrift = snowdrift
         self.cliff = cliff
+        self.avalanche = avalanche
+    }
+
+    /// Lawine (D-412): Wie weit hinter der Gabel das Schneebrett höchstens liegen darf,
+    /// in Feldern. Weiter hinten liefe, wer schon abgebogen ist, durch den Schnee.
+    public struct AvalancheRule: Codable, Equatable, Sendable {
+        public var forkSlack: Double
+
+        public init(forkSlack: Double) { self.forkSlack = forkSlack }
     }
 
     /// Schneewehe (D-383): Bodengegner darin laufen langsamer, Flieger nie.

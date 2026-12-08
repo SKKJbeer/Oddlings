@@ -276,6 +276,10 @@ Zwei Geländearten, beide nur als Vorteil, nie als Strafe (Säule 2: Kombination
   reicht am Boden 1,2-mal so weit wie auf der Anhöhe, gegen Flieger 1,56-mal so weit. Die Tafel nennt
   den Grund: „Reichweite · Klippe“. Erste Mission: 2-3 „Frostwehr“, wo die Wehe dort liegt, wo die
   Fluglinie den Weg nicht kreuzt: Bremsen hilft gegen Läufer, die Luft braucht die Klippe (D-385).
+- **Lawine** (Region 2, seit 0.72.0, D-410 bis D-413): An einer Weggabel sperrt zu Beginn einer
+  festen Welle ein Schneebrett den kurzen Ast. Bodengegner vor der Gabel und alle, die noch kommen,
+  laufen den Umweg; wer schon hinter der Gabel ist, läuft weiter. Flieger merken nichts. Die
+  Wellenvorschau sagt „Lawine!“ in genau dieser Welle. Erste Mission: 2-5a „Gletscherweg“, Welle 7.
 
 Die Werte stehen in `terrain` der Missionsdatei (D-232). Seit A-7 (0.58.0, D-237) steht
 Gelände mit seinem Bild im Diorama in drei Missionen: eine Anhöhe auf dem alten

@@ -89,6 +89,11 @@ enum BattleStyle {
     /// Pfeil am Eingang der wartenden Welle (A-9, D-243): Länge in Feldern, wie
     /// weit hinter dem Kartenrand er auf dem Weg steht, und wie er atmet.
     static let entranceArrowLength: CGFloat = 1.1
+    /// Schild „Lawine!“ über dem Zettel (D-414): so weit über seiner Oberkante, als Anteil der Höhe.
+    static let avalancheTagLift: CGFloat = 0.42
+    /// Schneebrett der Lawine (D-415): Kantenlänge als Vielfaches eines Felds; etwas größer als
+    /// das Rechteck, damit es den Weg sichtbar zuschüttet.
+    static let avalancheSide: CGFloat = 1.9
     static let entranceArrowInset = 0.9
     static let entranceArrowPeriod = 1.4
     static let entranceArrowDim: CGFloat = 0.55

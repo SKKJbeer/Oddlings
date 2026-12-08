@@ -71,6 +71,12 @@ public struct ConfigIssue: Hashable, Sendable, CustomStringConvertible {
         case snowdriftOffPath          // Schneewehe berührt keinen Bodenweg (D-383)
         case cliffTooLarge             // Klippe größer als `terrain.cliff.maxCells`
         case airRangeBelowGround       // Klippe trifft Flieger schwächer als den Boden (D-384)
+        case avalancheNeedsGround      // Lawine sperrt oder leitet auf einen Weg, der kein Bodenweg ist (D-410)
+        case avalancheNoFork           // gesperrter Weg und Umweg beginnen nicht gleich (D-412)
+        case avalancheOffFork          // Schneebrett liegt nicht gleich hinter der Gabel auf dem gesperrten Weg (D-412)
+        case avalancheBlocksDetour     // Schneebrett berührt auch den Umweg (D-412)
+        case avalancheWaveOutside      // Welle der Lawine gibt es nicht (D-411)
+        case groupOnBlockedPath        // Gruppe nimmt ab der Lawine den gesperrten Weg (D-413)
         case rolesIncomplete           // manche Wellen mit Rolle, manche ohne
         case roleOutOfPlace            // erste nicht Einführung, letzte nicht Finale, Einführung/Finale woanders
         case needsOnePeak              // nicht genau eine Spitze vor dem Finale
@@ -149,6 +155,12 @@ public struct ConfigIssue: Hashable, Sendable, CustomStringConvertible {
         case .snowdriftOffPath: "\(field) berührt keinen Bodenweg"
         case .cliffTooLarge: "\(field) ist größer als terrain.cliff.maxCells"
         case .airRangeBelowGround: "\(field) ist kleiner als terrain.cliff.rangeFactor"
+        case .avalancheNeedsGround: "\(field) muss ein Bodenweg sein"
+        case .avalancheNoFork: "\(field): gesperrter Weg und Umweg beginnen nicht gleich"
+        case .avalancheOffFork: "\(field) liegt nicht gleich hinter der Gabel auf dem gesperrten Weg"
+        case .avalancheBlocksDetour: "\(field) berührt auch den Umweg"
+        case .avalancheWaveOutside: "\(field) nennt eine Welle, die es nicht gibt"
+        case .groupOnBlockedPath: "\(field) nimmt nach der Lawine den verschütteten Weg"
         case .rolesIncomplete: "\(field) braucht eine Rolle, wenn eine andere Welle eine hat"
         case .roleOutOfPlace: "\(field) hat eine Rolle, die hier nicht stehen darf (erste intro, letzte finale)"
         case .pathsEndApart: "\(field) endet nicht an der Festung wie map.path"
@@ -594,6 +606,64 @@ extension BalanceConfig {
         let routes = map.allPaths.filter { $0.count >= 2 }.map { PathGeometry(points: $0) }
         found += rectsOnPath(fords, field: "map.fords", routes: routes, offPath: .fordOffPath)
         found += snowdriftAndCliffIssues()
+        found += avalancheIssues()
+        return found
+    }
+
+    /// Lawine (R2-D, D-410 bis D-413).
+    private func avalancheIssues() -> [ConfigIssue] {
+        guard let avalanche = map.avalanche else {
+            return terrain?.avalanche == nil ? [] : [.init(field: "terrain.avalanche", rule: .terrainUnused)]
+        }
+        var found: [ConfigIssue] = []
+        guard let rule = terrain?.avalanche else { return [.init(field: "map.avalanche", rule: .terrainMissing)] }
+        if !(rule.forkSlack > 0 && rule.forkSlack.isFinite) {
+            found.append(.init(field: "terrain.avalanche.forkSlack", rule: .mustBePositive))
+        }
+        let ground = map.groundPaths
+        for (name, route) in [("path", avalanche.path), ("detour", avalanche.detour)]
+        where route < 0 || route >= ground.count || ground[route].count < 2 {
+            found.append(.init(field: "map.avalanche.\(name)", rule: .avalancheNeedsGround))
+        }
+        if avalanche.path == avalanche.detour {
+            found.append(.init(field: "map.avalanche.detour", rule: .avalancheNeedsGround))
+        }
+        if avalanche.wave < 1 || avalanche.wave > waves.count {
+            found.append(.init(field: "map.avalanche.wave", rule: .avalancheWaveOutside))
+        } else {
+            for w in (avalanche.wave - 1)..<waves.count {
+                for (g, group) in waves[w].groups.enumerated() where (group.path ?? 0) == avalanche.path {
+                    found.append(.init(field: "waves[\(w)].groups[\(g)].path", rule: .groupOnBlockedPath))
+                }
+            }
+        }
+        guard found.isEmpty else { return found }
+        let blocked = ground[avalanche.path], detour = ground[avalanche.detour]
+        guard let fork = MissionMap.sharedStart(blocked, detour), fork > 0 else {
+            return [.init(field: "map.avalanche", rule: .avalancheNoFork)]
+        }
+        let rect = avalanche.rect
+        found += rectsOnPath([rect], field: "map.avalanche.rect", routes: [PathGeometry(points: blocked)],
+                             offPath: .avalancheOffFork)
+        guard found.isEmpty else { return found }
+        // Gleich hinter der Gabel: ein Punkt des gesperrten Wegs zwischen Gabel und Gabel plus Spiel.
+        let path = PathGeometry(points: blocked)
+        var d = fork + 0.25, near = false
+        while d <= min(path.length, fork + rule.forkSlack) && !near {
+            near = MissionMap.inside(path.position(at: d), [rect])
+            d += 0.25
+        }
+        if !near { found.append(.init(field: "map.avalanche.rect", rule: .avalancheOffFork)) }
+        // Der Umweg bleibt frei, sonst sperrte das Brett beide.
+        let other = PathGeometry(points: detour)
+        d = 0
+        while d <= other.length {
+            if MissionMap.inside(other.position(at: d), [rect]) {
+                found.append(.init(field: "map.avalanche.rect", rule: .avalancheBlocksDetour))
+                break
+            }
+            d += 0.25
+        }
         return found
     }
 

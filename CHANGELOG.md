@@ -37,7 +37,34 @@ weniger Gegner kommen mit T-2 (Region 1) und T-4 (Region 2).
 - App: Ereignis `matchup` angeschlossen (Bild und Klang folgen mit T-3).
 - Tests: `MatchupTests` (13), Labortest für Masse und Anteile.
 
-## 0.71.0 – 08.12.2026 (R2-C: Schildträger und Mission 2-4 „Runentor“)
+## 0.72.0 – 08.12.2026 (R2-D Teil 1: Mission 2-5a „Gletscherweg“ mit Lawine)
+
+### Neu
+- **Lawine**: Mission 2-5a hat eine Gabelung. Bis Welle 6 nehmen Bodengegner den kurzen Weg übers
+  Eisfeld, zu Beginn von Welle 7 geht ein Schneebrett nieder und sperrt ihn. Wer noch vor der Gabel
+  ist und alle, die noch kommen, nehmen den Umweg unter dem Hang; wer schon hinter der Gabel ist,
+  läuft weiter. Flieger merken nichts (D-410 bis D-413).
+- Der Zettel der Wellenvorschau sagt in Welle 7 „Lawine!“, über der Wellenleiste steht dazu ein
+  Schild (D-414). Das Schneebrett rutscht vom Hang auf den Weg, mit Staub, Beben, tiefem Grollen
+  und kräftigem Ruck (D-415).
+- **Mission 2-5a „Gletscherweg“**: Eisfeld mit Gletscherspalten, Weggabel nach dem Eingang, der
+  Umweg läuft lang unter dem Hang zum Tor. Tafel und Knoten sagen „Neu: Lawine“ (D-416, D-417).
+  Wer nur für den kurzen Weg baut, verliert nach der Lawine fast alle Treffer (D-419).
+
+### Technik
+- Kern: `MapConfig.avalanche` (`AvalancheConfig { path, detour, wave, rect }`),
+  `TerrainConfig.avalanche` (`forkSlack`), `MissionMap.avalancheFork` und
+  `avalancheHasFallen(waveIndex:)`, Ereignis `avalancheFell(rerouted:)` direkt nach `waveStarted`,
+  sechs neue Prüfungen (Gabel, Lage der Sperre, Umweg frei, Welle, keine Gruppe auf dem gesperrten
+  Weg). `mission-2-5a.json`, Labor: Zielreserve 1,22, Menschenbot 0,5, jede Monokultur verliert (D-418).
+- App: `FxDirector.avalanche` (Schneebrett, beim Laden ohne Animation), Klang `.avalanche`,
+  Ruck `.heavy`, Vorschau und Schild, `--e2e-ab-welle` verschiebt die Lawinenwelle mit.
+- Tests: `AvalancheTests` (12 Regeln), `GlacierPathTests` (5), `AvalancheAppTests` (4),
+  E2E `AvalancheE2ETests` (Vorschau nennt die Lawine, Effektzähler `avalanches`).
+- Auslieferung: `scripts/apple.py` sieht nach einem 409 beim Anlegen der Gruppe „Team“ noch einmal
+  nach, statt den Lauf rot zu machen. Bau 103 war VALID, der Lauf scheiterte nur daran.
+
+## 0.71.0 – 08.12.2026 (R2-C: Schildträger und Mission 2-4 „Runentor“) · Bau 103 VALID
 
 ### Neu
 - **Schildträger**: ein gedrungener Eiskobold mit einem Schild aus Gletschereis. Was ihn von vorn
@@ -61,7 +88,7 @@ weniger Gegner kommen mit T-2 (Region 1) und T-4 (Region 2).
 - Tests: `ShieldBearerTests` (13 Regeln), `RunegateTests`, `ShieldBearerAppTests` (4),
   E2E `ShieldBearerE2ETests` (Wachtürme am Eingang, Effektzähler `deflects`).
 
-## 0.70.2 – 08.12.2026 (R2-B Teil 3: Mission 2-3 „Frostwehr“)
+## 0.70.2 – 08.12.2026 (R2-B Teil 3: Mission 2-3 „Frostwehr“) · Bau 102 VALID
 
 ### Neu
 - **Mission 2-3 „Frostwehr“**: Der Weg kommt oben herein, biegt zweimal und läuft über einen

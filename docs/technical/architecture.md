@@ -262,6 +262,11 @@ Ergebnis oder „Zurück“ ──▶ AppFlow verwirft die gesicherte Mission
   Schild um `BattleStyle.flyAltitude`; der Schatten bleibt am Boden. Effekte rechnen mit
   `position + lift`, Schützen zielen auf `aimPoint`. Flieger liegen eine Tiefe über allen
   Läufern derselben Ebene.
+- **Lawine (R2-D, D-415):** Am Ereignis `avalancheFell` legt `FxDirector.avalanche` das
+  Schneebrett (`prop_avalanche`) mitten auf die Sperre von `map.avalanche`, animiert mit
+  Rutschen, Staub und Beben. Beim Laden eines Stands, in dem die Lawine schon fiel
+  (`MissionMap.avalancheHasFallen`), liegt es ohne Animation da; der Zustand selbst kennt
+  keine Lawine, er folgt aus der Wellennummer.
 
 ### Testschalter
 

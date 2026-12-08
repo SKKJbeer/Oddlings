@@ -298,4 +298,7 @@ public enum Event: Equatable, Sendable {
     /// Der Treffer eines Turms war stark (`strong`) oder schwach gegen diese Gegnerart
     /// (Konter, D-441, D-443); nur wenn der Faktor nicht 1 ist. Folgt auf `enemyDamaged`.
     case matchup(id: Int, strong: Bool)
+    /// Die Lawine ist abgegangen (D-411); `rerouted` liefen noch vor der Gabel und nehmen
+    /// jetzt den Umweg (Zustandsreihenfolge).
+    case avalancheFell(rerouted: [Int])
 }

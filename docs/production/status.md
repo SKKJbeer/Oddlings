@@ -6,14 +6,15 @@ ergänzt, D-067). Reihenfolge, Pakete und alles, was auf dich wartet, stehen in 
 [Register](offene-fragen.md).
 
 **Stand: 08.12.2026** · Ausgeliefert: Version 0.80.0 (Bau folgt): **T-1 „Taktik statt Masse“**. Gegner können jetzt gegen bestimmte Türme stark, schwach oder immun sein, und jeder Bodengegner braucht zwei Türme, die ihn treffen. Im Spiel ändert sich noch nichts; die Werte und halb so viele Gegner kommen mit T-2 ([Konzept](../konzepte/t-taktik-statt-masse.md), D-440 bis D-445, deine Karten S50 bis S52).
-Davor 0.71.0: der **Schildträger**. Treffer von vorn prallen größtenteils ab, wer dicht hinter ihm läuft, ist mitgeschützt, der Kettenblitz springt hinter den Schild. Erste Mission: **2-4 „Runentor“** ([Konzept](../konzepte/r2-c-schildtraeger.md), D-390 bis D-399).
-Davor 0.70.2: **Mission 2-3 „Frostwehr“** mit **Schneewehe** (Läufer langsamer, Flieger nicht) und **Klippe** (Turm reicht weiter, gegen Flieger noch weiter; die Tafel nennt „Reichweite · Klippe“) ([Konzept](../konzepte/r2-b-eisengipfel-teil-3.md), D-382 bis D-389).
+Davor 0.72.0: die **Lawine**. In Mission **2-5a „Gletscherweg“** gabelt sich der Weg; zu Beginn von Welle 7 sperrt ein Schneebrett den kurzen Weg übers Eisfeld, ab dann laufen alle Bodengegner den Umweg unter dem Hang. Die Wellenvorschau warnt „Lawine!“ ([Konzept](../konzepte/r2-d-gabelung.md), D-410 bis D-419).
+Davor 0.71.0 (Bau 103 VALID): der **Schildträger** mit Frontschild und Deckung, Mission **2-4 „Runentor“** ([Konzept](../konzepte/r2-c-schildtraeger.md), D-390 bis D-399).
+Davor 0.70.2 (Bau 102 VALID): **Mission 2-3 „Frostwehr“** mit **Schneewehe** und **Klippe** ([Konzept](../konzepte/r2-b-eisengipfel-teil-3.md), D-382 bis D-389).
 Davor 0.70.1 (Bau 101 VALID): **Mission 2-2 „Krähenschlucht“**. Eine Felsschlucht teilt den Kampfplatz, der Weg quert sie auf einer Seilbrücke, und ab Welle 3 ziehen die ersten **Schattenflieger** auf einer geraden Linie über die Schlucht zum Tor. Wach- und Blitzturm treffen sie, der Sporenturm nicht ([Konzept](../konzepte/r2-b-eisengipfel-teil-2.md), D-375 bis D-381).
 Davor 0.70.0: **Region 2 Eisengipfel** ist betretbar, mit Regionskarte und Mission 2-1 „Passfuß“ als Serpentine, Bau 100 VALID. 0.69.1: gebaut mit Xcode 27 und dem iOS-27-SDK (D-400 bis D-404). 0.69.0: der Schattenflieger, Bau 97 VALID.
 
 ## Als Nächstes geplant
 
-T-2 (0.81.0): Region 1 mit Trupps statt Masse und scharfen Kontern, danach T-3 Lesbarkeit. Parallel R2-D (0.72.0): Gabelung mit Lawine und Stollen. Danach der Frostwyrm als fliegender Boss (R2-E). [Konzept](../konzepte/region-2-und-weltkarte.md)
+T-2 (0.81.0): Region 1 mit Trupps statt Masse und scharfen Kontern, danach T-3 Lesbarkeit. R2-D weiter: 0.72.1 Mission 2-5b mit Stollen, 0.72.2 und 0.72.3 die Missionen 2-6a und 2-6b. Danach der Frostwyrm als fliegender Boss (R2-E). [Konzept](../konzepte/region-2-und-weltkarte.md)
 
 ## Wartet auf dich
 
