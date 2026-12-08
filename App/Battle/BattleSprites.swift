@@ -105,6 +105,9 @@ enum BattleSprites {
         return sprite
     }
 
+    /// Schneebrett der Lawine (R2-D, D-415).
+    static let avalancheName = "prop_avalanche"
+
     /// `mission-01` → `map_mission01_ground`.
     static func groundName(missionID: String) -> String {
         "map_\(missionID.replacingOccurrences(of: "-", with: ""))_ground"
@@ -147,6 +150,7 @@ enum BattleSprites {
     /// des Volks und die Torburg.
     static func textures(for config: BalanceConfig, guardFigure: GuardFigure) -> [SKTexture] {
         var names: [String] = [fortressName(skin: config.map.fortressSkin), fortressShadowName]
+        if config.map.avalanche != nil { names.append(avalancheName) }
         var textures: [SKTexture] = []
         for kind in enemyKinds(in: config).sorted(by: { $0.rawValue < $1.rawValue }) {
             names.append(enemyName(kind))

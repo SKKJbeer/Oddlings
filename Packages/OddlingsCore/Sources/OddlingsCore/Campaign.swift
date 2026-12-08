@@ -32,6 +32,8 @@ public enum CampaignNovelty: String, Codable, Equatable, Sendable {
     case snowAndCliff
     /// Region 2: erste Schildträger (D-397).
     case shieldBearer
+    /// Region 2: erste Lawine (D-418).
+    case avalanche
 }
 
 public struct CampaignNode: Codable, Equatable, Sendable {

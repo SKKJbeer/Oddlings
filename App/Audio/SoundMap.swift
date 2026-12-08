@@ -60,6 +60,10 @@ enum SoundMap {
         case .flyerArrived: [Request(cue: .sporePuff, semitones: AudioStyle.flyerSemitones)]
         // Schildträger (R2-C): kein neuer Klang (D-082), der Treffer hell statt dumpf.
         case .deflected: [Request(cue: .hit, semitones: AudioStyle.deflectSemitones)]
+        // Lawine (R2-D): kein neuer Klang (D-082). Der Steinregen tief gestimmt rollt wie
+        // Schnee, die versinkende Mauer darunter ist das Grollen.
+        case .avalanche: [Request(cue: .stoneImpact, semitones: AudioStyle.avalancheSemitones),
+                          Request(cue: .wallDown, semitones: AudioStyle.avalancheSemitones)]
         case .user(let action): [Request(cue: cue(for: action))]
         }
     }

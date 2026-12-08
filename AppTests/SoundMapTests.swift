@@ -14,7 +14,7 @@ final class SoundMapTests: XCTestCase {
             .wallRaised, .wallFell, .user(.selectCell), .user(.callWave), .user(.cannotAfford),
             .bankPaid, .earlyCallBonus, .upgraded, .armored,
             .bossArrived, .bossShield, .bossSummon, .bossShieldDown, .healed, .split,
-            .regionEntered, .regionLocked, .regionRevealed, .flyerArrived, .deflected,
+            .regionEntered, .regionLocked, .regionRevealed, .flyerArrived, .deflected, .avalanche,
         ]
         for moment in moments { XCTAssertFalse(cues(moment).isEmpty, "\(moment) klingt") }
         // Das Ende trägt die Musik, nicht ein Klang.

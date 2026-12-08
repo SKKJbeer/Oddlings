@@ -723,6 +723,25 @@ Ohne jeden Fortschritt (kein Stern, kein Talent, keine Ausrüstung) gewinnt die 
 Zufallslauf gewinnt, frühe Wellen kosten so viel wie der Höhepunkt (die beste Bauweise verliert dort
 kein Leben).
 
+### Mission 2-5a – Gletscherweg, Ergebnis der Prüfung (0.72.0) [HYPOTHESE]
+
+Erste Mission mit der Lawine (D-410 bis D-419). Bis Welle 6 laufen Bodengegner den kurzen Weg übers
+Eisfeld, ab Welle 7 den Umweg unter dem Hang. Startgold 240, Flieger auf eigener Linie.
+
+| Bauweise | Zwerge | Elfen |
+|---|---|---|
+| Nur Blitz | 0,81 (verliert) | 0,86 (verliert) |
+| Nur Wachtürme | verliert (Welle 6) | verliert (Welle 6) |
+| beste Mischung | 1,20 | 1,27 |
+| Mittel der besten Bauweise | 1,23 (Kurve 1,22, erlaubt ±0,15) | |
+| Menschenbot | 58 % (Ziel 50 %) | |
+
+Gemessen (D-419): Sechs Wachtürme nur am kurzen Weg treffen nach der Lawine 0 Bodengegner, dieselben
+Türme an Gabel und Tor 7. Die Warnung „vor der Spitze so teuer wie der Höhepunkt“ bleibt mit Absicht:
+Menschenbots, die nur für den kurzen Weg gebaut haben, verlieren direkt nach der Lawine in Welle 7
+und 8; das ist die Lektion der Mission, kein Fehler der Kurve. Weitere Warnungen: kein Zufallslauf
+gewinnt (wie 2-1 und 2-4), nur die Gabelinsel trägt Siege als Schwerpunkt, weil sie beide Äste sieht.
+
 ### Mission 2-4 – Runentor, Ergebnis der Prüfung (0.71.0) [HYPOTHESE]
 
 Erste Mission mit dem Schildträger (D-395, D-398). Der Träger geht ab Welle 3 vorn, Plünderer

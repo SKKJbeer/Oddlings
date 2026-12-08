@@ -1,5 +1,22 @@
 # Karten — Entstehung
 
+## `map_mission25a_ground` (Mission 2-5a Gletscherweg, 0.72.0, D-416)
+
+08.12.2026, [Konzept R2-D](../../docs/konzepte/r2-d-gabelung.md). Winter-Bausatz wie
+`map_mission24_ground`, Ort `tools/kampfplatz-3d/orte/mission-2-5a.json` (Zufall 55, Licht
+230,238,255 wie `kampfplatzlicht.json`). Der Weg gabelt sich gleich nach dem Eingang: der kurze Ast
+quert das Feld in der Mitte, der Umweg läuft oben unter dem Hang. Die Lawine ist nicht Teil des
+Bodens, sie liegt im Spiel als eigenes Bild `prop_avalanche` darüber.
+
+1. **Plan und Render:** `plan.py mission-2-5a.json orte/mission-2-5a.json <ordner> 64`,
+   `diorama.py <ordner> render.png 24` → `diorama/mission25a-render.jpg`.
+2. **Übermalen:** Render auf 1024 × 576, **Seed 5, Stärke 0,35**, Verschiebung 0,5, Prompt:
+   `hand-painted mobile strategy game battlefield seen from above at a 40 degree angle, stylized 3D, cool clear winter morning light, a frozen glacier ice field in the middle with pale turquoise ice and thin blue crevasses between the building plots, fresh white snow with soft blue shadows, a trodden grey-brown gravel mountain trail with pebbles that forks right after the entrance at the left, one branch crossing the ice field, the other branch running along the snowy hillside at the top to the gate, low snowy hills as building plots framed by dry stone walls of grey field stones, a cobbled forecourt at the end of the trail, short grey castle walls with round towers with snowy blue slate roofs leading into the forest at the right, snowy dark fir trees around the edge with soft shadows, grey granite boulders with snow caps, a cave entrance of snowy boulders at the left, rich painterly textures, high detail, even lighting, no glow, no light rays, no text, no characters`.
+   Ohne Retusche (keine Wehe). FLUX malt bei Stärke 0,35 kein Eis ins Feld; der Ort bleibt
+   verschneit wie 2-4, damit die Region einheitlich wirkt → `diorama/mission25a-rohbild.png`.
+3. **Hochrechnen und Atlas:** `hochskalieren.sh rohbild gross.png 3096x1677`,
+   `atlas.py gross.png map_mission25a_ground 24x13 voll _ App/Assets.xcassets/Maps`.
+
 ## `map_mission24_ground` (Mission 2-4 Runentor, 0.71.0, D-395)
 
 08.12.2026, [Konzept R2-C](../../docs/konzepte/r2-c-schildtraeger.md). Winter-Bausatz wie
