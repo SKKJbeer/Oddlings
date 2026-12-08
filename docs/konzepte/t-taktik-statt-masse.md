@@ -1,6 +1,6 @@
 # Konzept T: Taktik statt Masse (Rebalancing)
 
-Status: **[VORSCHLAG]**, wartet auf drei Entscheidungskarten an Steffen (D-440 bis D-442) ·
+Status: Grundsätze **[ENTSCHIEDEN]** (D-440 bis D-442, Steffen 08.12.2026, Karten S50 bis S52), Zahlen **[HYPOTHESE]** bis zum Labor ·
 Stand 08.12.2026, Version 0.71.0 · Thread „Spiel taktischer neu ausbalancieren“ ·
 D-Block D-440..469, Versionen ab 0.80.0.
 
@@ -91,20 +91,27 @@ dasselbe (Stufe nach D-441), damit der Spieler zwei Wörter lernt, nicht eine Ta
 | Turm | Rolle | stark gegen | schwach gegen |
 |---|---|---|---|
 | **Wachturm** (Geschoss) | Einzelziel, präzise, Luftabwehr | Flitzer, Schattenflieger, Moorhexe (Zielwahl „stärkster“) | Panzerbestie (Rüstung, bleibt), Schildträger von vorn (bleibt) |
-| **Blitzturm** (Kette) | Trupps und Schwärme | Sporlinge, Plünderer-Trupps, Moorhexe (die Kette erreicht sie hinter den anderen), hinter den Schild | **Panzerbestie** (leitet ab), **Flitzer** (zu schnell für die Kette) |
+| **Blitzturm** (Kette) | Trupps und Schwärme | Sporlinge, Plünderer-Trupps, Moorhexe (die Kette erreicht sie hinter den anderen), hinter den Schild | **immun:** Panzerbestie (leitet ab), Flieger; schwach: Flitzer |
 | **Sporenturm** (Bremse) | verlangsamt, macht verwundbar | Flitzer, Sporlinge | **Pilzbalg** (frisst Sporen: keine Bremse), Flieger (nie) |
 
-**Matrix [VORSCHLAG, Zahlen HYPOTHESE bis zum Labor]:** ++ stark, o neutral, − schwach, ✕ wirkungslos.
+**Stufen [ENTSCHIEDEN] (D-441, „hart“):** stark ×1,5, schwach ×0,5, **immun ×0**. Immunität ist
+eine echte Regel: Ein immuner Gegner nimmt von diesem Turm keinen Schaden, beim Sporenturm auch
+keine Bremse. Damit das fair bleibt (Säule 5), gelten zwei Schranken in der Prüfung der
+Missionsdateien: Jeder Gegner hat **mindestens zwei Türme, die ihn treffen** (Regel
+`needsTwoAnswers`), und eine Immunität ist immer **sichtbar**, bevor der Gegner zum ersten
+Mal kommt (Wellenzettel, §7).
+
+**Matrix [Zahlen HYPOTHESE bis zum Labor]:** ++ stark, o neutral, − schwach, ✕ immun.
 
 | Gegner | Wache | Blitz | Sporen | Konter in einem Wort |
 |---|---|---|---|---|
 | Plünderer | o | o | o | Grundgegner, alles geht |
 | Flitzer | ++ | − | ++ (Bremse) | Wache hinter Sporen |
-| Panzerbestie | o (Rüstung) | − | o | Falkenhorst, Fäulnis |
+| Panzerbestie | o (Rüstung) | ✕ (Eisenhaut leitet ab) | o | Wache gebündelt, Falkenhorst, Fäulnis |
 | Moorhexe | ++ | ++ | o | zuerst töten |
-| Pilzbalg | o | o | ✕ Bremse | Wache, dann Blitz für die Sporlinge |
+| Pilzbalg | o | o | ✕ (frisst Sporen) | Wache, dann Blitz für die Sporlinge |
 | Sporling | o | ++ | ++ | Blitz |
-| Schattenflieger | ++ (nur luftfähige, D-442) | nach D-442 | ✕ | Wache, Klippe |
+| Schattenflieger | ++ | ✕ (D-442) | ✕ | Wache, Salve, Klippe |
 | Schildträger | o (Schild vorn) | ++ (springt dahinter) | o | Blitz, Seitenschuss |
 | Moorkönig | o | o | halbe Bremse (bleibt) | Mischung |
 
@@ -113,7 +120,7 @@ dasselbe (Stufe nach D-441), damit der Spieler zwei Wörter lernt, nicht eine Ta
 | Turm | Spezialisierung A | Spezialisierung B |
 |---|---|---|
 | Wache | **Salve**: zwei Ziele, stark gegen Flieger und Flitzer | **Falkenhorst**: schwerer Bolzen, **durchschlägt Rüstung** (Panzerbestie, Boss), schwach gegen Flieger |
-| Blitz | **Gewitterkrone**: lange Kette gegen Trupps (nach D-442 auch Luft) | **Funkensäule**: kurze, harte Kette, neutral gegen Panzerbestie |
+| Blitz | **Gewitterkrone**: lange Kette gegen Trupps und Schwärme | **Funkensäule**: kurze, harte Kette gegen Einzelne (Hexe, Schildträger von hinten) |
 | Sporen | **Sumpfherz**: starke Bremse gegen Flitzer | **Fäulnis**: macht verwundbar, der Panzerknacker im Verbund |
 
 So entsteht die Entscheidung dort, wo sie schon im Spiel ist: bei der Wahl der Spezialisierung.
@@ -122,17 +129,17 @@ volkseigene Türme).
 
 ## 6 Baustein C: Flieger
 
-Heute treffen in Region 2 Wach- und Blitzturm Flieger, nur der Sporenturm nicht. Steffen will,
-dass nicht alle Türme greifen. Vorschlag (Karte D-442):
+**[ENTSCHIEDEN] (D-442, Steffen 08.12.2026): nur die Wachturm-Linie.** Wachturm, Salve und
+Falkenhorst treffen Flieger, Blitz- und Sporenturm nie, auch nicht spezialisiert. Innerhalb der
+Linie gibt es eine Wahl: die **Salve** ist stark gegen Luft (zwei Ziele, Faktor ×1,5), der
+**Falkenhorst** schwach (×0,5, der schwere Bolzen ist zu träge). Die Klippe (D-384) wird damit
+der wichtigste Bauplatz in Region 2.
 
-**Empfehlung: nur die Wach-Linie und die Gewitterkrone.** Der Grundblitz trifft keine Flieger
-mehr; wer Blitz gegen Luft will, muss ihn zur Gewitterkrone spezialisieren. Der Falkenhorst
-trifft Flieger, aber schwach. Damit ist Luft eine echte Frage mit zwei Antworten (Salve oder
-Krone), und die Klippe (D-384) wird wichtiger.
-
-Folge für den Frostwyrm (R2-E, Konzept Region 2 Phase 1 „nur Wach- und Blitzturm treffen“):
-Der Text wird auf „nur luftfähige Türme“ umgestellt. Das stimmt dieser Thread mit dem
-Region-2-Thread ab, bevor R2-E gebaut wird.
+Folge: Jede Mission mit Fliegern braucht Bauplätze für Wachtürme, von denen aus die Fluglinie
+erreichbar ist; die bestehende Prüfung `noAirDefense` (D-362) bleibt und das Labor misst die
+Fluglinie wie bisher. Folge für den Frostwyrm (R2-E, Konzept Region 2 Phase 1 „nur Wach- und
+Blitzturm treffen“): Text auf „nur die Wachturm-Linie“ umstellen; das stimmt dieser Thread mit
+dem Region-2-Thread ab, bevor R2-E gebaut wird.
 
 ## 7 Baustein D: Lesbarkeit (ohne die ist Schere-Stein-Papier Raten)
 
@@ -157,8 +164,12 @@ Region-2-Thread ab, bevor R2-E gebaut wird.
   Steinregen und Mauer bleiben neutral (kein Turm).
 - Bremse: `towerFactors["spore"] == 0` heißt keine Bremse; die bestehende `slowScale` bleibt
   für Bosse.
-- Flieger: `SpecializationConfig.hitsAir: Bool?` überschreibt `TowerConfig.hitsAir`
-  (Gewitterkrone in der Luft, Falkenhorst schwach über den Faktor).
+- Flieger: `TowerConfig.hitsAir` nur noch am Wachturm; `SpecializationConfig.hitsAir: Bool?`
+  kann es je Spezialisierung abweichend setzen (heute nicht genutzt, die Schwäche des
+  Falkenhorsts kommt über `towerFactors`).
+- Fairness: neue Prüfung `needsTwoAnswers` – jeder Gegner einer Mission wird von mindestens
+  zwei Kampftürmen getroffen (Flieger: Wachturm und eine seiner Spezialisierungen zählen
+  als zwei Antworten).
 - Durchschlag: `SpecializationConfig.piercesArmor: Bool?` für den Falkenhorst; der Weg
   `strike(piercesArmor:)` besteht schon für den Steinregen.
 - `ConfigValidation`: Faktoren zwischen 0 und 3, Schlüssel nur bekannte Türme und
@@ -213,7 +224,7 @@ erst nach R2-D. So gibt es keine gleichzeitigen Änderungen an derselben Mission
 |---|---|
 | Missionen fühlen sich leer an | Trupps mit Rolle statt gleichmäßiger Strom; Finale bleibt die Spitze (D-146); Kontaktabzug ansehen |
 | Konter wird Raten | Lesbarkeit (T-3) gehört zur Auslieferung, nicht dahinter |
-| Zu hart für Gelegenheitsspieler | Stufe „deutlich“ statt „hart“, keine Immunität außer Fliegern und Pilzbalg-Bremse; Menschenbot-Quoten aus D-073 bleiben |
+| Zu hart für Gelegenheitsspieler (Immunitäten) | jeder Gegner hat zwei Antworten (`needsTwoAnswers`), Immunität steht vor dem ersten Auftritt im Wellenzettel, Menschenbot-Quoten aus D-073 bleiben |
 | Blitz wird nutzlos | `damageShare` hat auch eine Untergrenze (jeder Turm ≥ 15 % in mindestens drei Missionen) |
 | Konflikte mit dem Region-2-Thread | Paketschnitt §9, T-4 erst nach R2-D |
 
@@ -221,9 +232,9 @@ erst nach R2-D. So gibt es keine gleichzeitigen Änderungen an derselben Mission
 
 | D | Frage | Stand |
 |---|---|---|
-| D-440 | Wie stark die Gegnerzahl sinkt | Karte an Steffen, Empfehlung „etwa die Hälfte, Finale ≤ 40“ |
-| D-441 | Wie stark Stärken und Schwächen wirken | Karte an Steffen, Empfehlung „deutlich: stark ×1,5, schwach ×0,5“ |
-| D-442 | Welche Türme Flieger treffen | Karte an Steffen, Empfehlung „Wach-Linie und Gewitterkrone“ |
+| D-440 | Wie stark die Gegnerzahl sinkt | [ENTSCHIEDEN] Steffen 08.12.2026 (S50): etwa die Hälfte, Finale ≤ 40 |
+| D-441 | Wie stark Stärken und Schwächen wirken | [ENTSCHIEDEN] Steffen 08.12.2026 (S51): hart, stark ×1,5, schwach ×0,5, immun ×0; dazu `needsTwoAnswers` |
+| D-442 | Welche Türme Flieger treffen | [ENTSCHIEDEN] Steffen 08.12.2026 (S52): nur die Wachturm-Linie |
 | D-443 | Architektur `towerFactors` je Gegner, Faktor vor Schild und Rüstung | [VORSCHLAG] |
 | D-444 | Labor-Prüfungen `crowd`, `damageShare`, `counterNeeded` | [VORSCHLAG] |
 | D-445 | Paketschnitt T-1 bis T-4, Region 2 erst nach R2-D | [VORSCHLAG] |

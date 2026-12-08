@@ -41,9 +41,6 @@ zusätzlich im Projektchat. Kurzstand: [status.md](status.md), Pakete im Einzeln
 | S24 | Wie viel Statistik die Tafel am Turm zeigt (Entscheidungskarte seit 08.11.) | Thread „Aufwertungen mit Werten und Vergleich zeigen“, [Konzept](../konzepte/ui-02-turmwerte.md) | nichts, gebaut ist die Empfehlung (D-130, D-131) | Werte, Vergleich und Kampfbilanz |
 | S33 | Wo Moorhexe und Pilzbalg auftreten (Entscheidungskarte seit 17.11.) | Thread „Moorhexe und Pilzbalg einbauen“, [Konzept](../konzepte/a-6-heiler-und-teiler.md) | nichts, gebaut ist die Empfehlung (0.42.0, D-177) | Hexe in M6a, Balg in M6b, M7 stellt beide früh vor |
 | S34 | **Urteil am Gerät: Mission 1 auf AAA-Niveau** (D-142) mit Bau 66 (0.45.0): Laufen, Bauen, Diorama, 3D-Gegner, Kopfleiste, Effekte | Thread „Kopfleiste und Effekte veredeln (A-5 Teil 2)“, [Review](../konzepte/aaa-review.md) | nichts mehr: Steffen hat am 30.11.2026 mit „mach weiter“ A-6 und A-7 freigegeben | Mission 1 einmal ganz spielen, einmal 2× schnell; auf Bauen, Lesbarkeit im Turmhaufen und Kopfleiste achten |
-| S50 | Wie stark die Gegnerzahl sinkt (Entscheidungskarte seit 08.12.) | Thread „Spiel taktischer neu ausbalancieren“, [Konzept T](../konzepte/t-taktik-statt-masse.md) | nichts, T-1 wird mit der Empfehlung gebaut | Etwa die Hälfte, Finale ≤ 40 |
-| S51 | Wie stark Stärken und Schwächen der Türme wirken (Entscheidungskarte seit 08.12.) | dito | nichts | Deutlich: stark ×1,5, schwach ×0,5 |
-| S52 | Welche Türme Flieger treffen (Entscheidungskarte seit 08.12.) | dito | nichts; berührt den Frostwyrm (R2-E) | Wachturm-Linie und Gewitterkrone |
 | S11 | Blitz allein gewinnt Mission 2 und 3 beim ersten Spielen: wann beheben (Entscheidungskarte seit 03.11.) | Haupt-Thread, [Labor](../konzepte/p2-6b-balance-labor.md#erster-lauf-03112026-stufe-pr-164-läufe-etwa-25-sekunden) | nichts, gebaut ist die Empfehlung (P2-11, D-075) | Jetzt, als eigenes Paket |
 
 ## Als Nächstes
@@ -68,7 +65,7 @@ Spieltest läuft parallel. Nach R-7a kommt Mission 3 mit Aufwertungen (D-085, 02
 | 14 | ~~P3-5 **Nebenmissionen N1 und N2**~~ ([Konzept](../konzepte/p3-5-nebenmissionen.md), S21 bis S23 entschieden 06.12.2026: Empfehlungen, D-320 bis D-326) | Thread „Mehrere Wege in Region 1 bauen“ | 13 | ✓ 0.66.0 |
 | 15 | ~~**W-1 Weltkarte** (0.68.0, [Konzept](../konzepte/w-1-weltkarte.md))~~, danach **Region 2 „Eisengipfel“** in R2-A bis R2-F (0.69.0 bis 0.74.0): [Konzept](../konzepte/region-2-und-weltkarte.md), Karten S46 bis S49 entschieden (Frostwyrm, Schildträger, Wolkenflug, Weltkarte zuerst) | Region 2 und Weltkarte konzipieren | 13 | ✓ W-1 0.68.0, ✓ R2-A 0.69.0, ✓ R2-B Teil 1 0.70.0, Teil 2 0.70.1, Teil 3 0.70.2, ✓ R2-C 0.71.0, R2-D als Nächstes |
 | 9 | ~~P2-10 **Mission 4 „Ruinenrand“**~~ ([Konzept](../konzepte/p2-10-mission-4-ruestung.md)): Panzerbestie mit Rüstung (K7, S8, D-087), Weg aus D-081 | Mission 3 mit Aufwertungen bauen | 7 | ✓ 0.20.0 |
-| 16 | **T Taktik statt Masse** (Rebalancing, [Konzept](../konzepte/t-taktik-statt-masse.md), D-440 bis D-445): T-1 Regel und Messung (0.80.0), T-2 Region 1 (0.81.0), T-3 Lesbarkeit (0.82.0), T-4 Region 2 nach R2-D (0.83.0) | Spiel taktischer neu ausbalancieren | S50–S52 | Konzept |
+| 16 | **T Taktik statt Masse** (Rebalancing, [Konzept](../konzepte/t-taktik-statt-masse.md), D-440 bis D-445): T-1 Regel und Messung (0.80.0), T-2 Region 1 (0.81.0), T-3 Lesbarkeit (0.82.0), T-4 Region 2 nach R2-D (0.83.0) | Spiel taktischer neu ausbalancieren | S50–S52 entschieden | T-1 in Arbeit |
 
 ## AAA-Schnitt (D-140 bis D-149)
 
