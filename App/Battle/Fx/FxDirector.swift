@@ -381,7 +381,7 @@ final class FxDirector {
         stats.deflects += 1
         let at = CGPoint(x: enemy.position.x + enemy.facing * enemy.height * FxStyle.shieldReach,
                          y: enemy.position.y + enemy.lift + enemy.height * 0.5)
-        let play = { [weak self] in
+        let play: () -> Void = { [weak self] in
             self?.sparks(at: at, count: FxStyle.deflectSparks, color: FxStyle.deflectSpark, speed: 2.6, size: 0.16)
         }
         if start > time { after(start - time, play) } else { play() }
