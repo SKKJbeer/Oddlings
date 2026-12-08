@@ -333,6 +333,14 @@ final class EnemyNode: SKNode {
     private(set) var view: EnemyView = .side
     /// Das letzte Bild der vorigen Folge, das über `FxStyle.viewBlend` ausblendet.
     let viewFade = SKSpriteNode()
+    /// Hülle um alle Teile der Figur (R2-D Teil 2, D-424): Im Stollen blendet sie Figur, Schatten
+    /// und Leiste gemeinsam aus, ohne das Erscheinen (`alpha` der Figur selbst) zu stören.
+    let veil = SKNode()
+    /// Wie sichtbar die Figur außerhalb des Bergs ist, 0 im Berg, 1 draußen.
+    var exposure: CGFloat {
+        get { veil.alpha }
+        set { veil.alpha = newValue }
+    }
     /// Spur quer zum Weg in Feldern (A-1), fest aus der Kennung.
     var lane: Double = 0
     /// Neigung in die Kurve, wie gezeigt (folgt ihrem Ziel weich).
@@ -422,6 +430,7 @@ final class EnemyNode: SKNode {
         }
         super.init()
         name = BattleSprites.enemyName(enemy.kind)
+        addChild(veil)
 
         shadow.texture = FxTextures.texture(.glow)
         shadow.color = .black
@@ -434,7 +443,7 @@ final class EnemyNode: SKNode {
         // alle Leisten darüber. So folgen in der Zeichenreihe gleiche Bilder
         // aufeinander, und SpriteKit zeichnet sie in einem Aufruf statt je Gegner.
         shadow.zPosition = FxStyle.enemyShadowZ
-        addChild(shadow)
+        veil.addChild(shadow)
         slowAura.texture = FxTextures.texture(.glow)
         slowAura.color = FxStyle.sporeColor
         slowAura.colorBlendFactor = 1
@@ -442,8 +451,8 @@ final class EnemyNode: SKNode {
         slowAura.size = CGSize(width: height * FxStyle.slowAuraWidth, height: height * FxStyle.slowAuraWidth * 0.36)
         slowAura.isHidden = true
         slowAura.zPosition = FxStyle.enemyAuraZ
-        addChild(slowAura)
-        addChild(motion)
+        veil.addChild(slowAura)
+        veil.addChild(motion)
         motion.addChild(reaction)
         reaction.addChild(body)
         if let sprite = body as? SKSpriteNode {
@@ -466,7 +475,7 @@ final class EnemyNode: SKNode {
         shieldDome.position = CGPoint(x: 0, y: lift + height * 0.5)
         shieldDome.isHidden = true
         shieldDome.name = "boss.shield"
-        addChild(shieldDome)
+        veil.addChild(shieldDome)
 
         let barHeight = BattleStyle.healthHeight * field
         health.color = BattleStyle.healthBack
@@ -481,7 +490,7 @@ final class EnemyNode: SKNode {
         }
         health.isHidden = true
         health.zPosition = FxStyle.enemyBarZ
-        addChild(health)
+        veil.addChild(health)
 
         // Das Schild steht immer, nicht nur bei Schaden wie die Leiste: Umriss
         // und Symbol sagen „gepanzert“, bevor der erste Schuss fällt (E3).
@@ -490,7 +499,7 @@ final class EnemyNode: SKNode {
             badge.zPosition = FxStyle.enemyBarZ
             badge.position = CGPoint(x: -healthWidth / 2 - field * BattleStyle.armorBadgeSize * 0.7, y: lift + height * 1.15)
             badge.name = "armor.badge"
-            addChild(badge)
+            veil.addChild(badge)
             armorBadge = badge
         }
 

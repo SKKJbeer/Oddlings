@@ -81,6 +81,10 @@ final class BattleScene: SKScene {
     private var shownKinds: Set<EnemyKind> = []
     /// Flieger, die bisher erschienen sind (für den E2E-Test, siehe `artSummary`).
     private var flyersShown = 0
+    /// Gegner, die gerade im Stollen verschwunden sind, und wie viele bisher (R2-D Teil 2, E2E).
+    var enemiesHidden: Int { enemyNodes.values.filter { $0.exposure == 0 }.count }
+    private var hiddenIDs: Set<Int> = []
+    private var hiddenShown: Int { hiddenIDs.count }
     #if DEBUG
     private var probe: FxProbe?
     private var contactSheet: ContactSheetProbe?
@@ -309,6 +313,7 @@ final class BattleScene: SKScene {
         // Beschriftung liest (Lauf 47996207942); die Summe verpasst keinen.
         let flying = enemyNodes.values.filter { $0.lift > 0 }.count
         return "towers=\(pictures.joined(separator: ",")) selection=\(selectionStyle) \(aimSummary) flieger=\(flying) fliegerbisher=\(flyersShown)"
+            + " imberg=\(enemiesHidden) imbergbisher=\(hiddenShown)"
     }
 
     /// `schuetzen=2 zielen=1 treffen=1 elfen=0 elfenbilder=1`: Schützen, davon mit Ziel, davon mit
@@ -651,6 +656,12 @@ final class BattleScene: SKScene {
                 if node.inBend { fx.noteBend() }
             }
             node.position = toScene(here.offset(by: node.lane))
+            // Stollen (D-424): Im Berg ist die Figur weg, am Mundloch blendet sie über eine halbe
+            // Feldlänge ein und aus. Aus derselben Strecke wie die Regel, also nie sichtbar, wo kein
+            // Turm sie trifft.
+            node.exposure = CGFloat(model.sim.map.visibility(route: enemy.route, distance: distance,
+                                                              fade: BattleStyle.tunnelFade))
+            if node.exposure == 0 { hiddenIDs.insert(enemy.id) }
             // Flieger über allen Läufern (D-366): sonst verdeckt ein Läufer weiter vorn die Figur in der Luft.
             node.zPosition = 1 - node.position.y / max(size.height, 1) + (node.lift > 0 ? 1 : 0)
             // Blickrichtung aus der Tangente. Links oder rechts nur, wenn sie

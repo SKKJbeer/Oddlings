@@ -59,6 +59,11 @@ public struct MissionMap: Equatable, Sendable {
     public let avalanche: AvalancheConfig?
     /// Strecke, bis zu der gesperrter Weg und Umweg gleich laufen (D-412); 0 ohne Lawine.
     public let avalancheFork: Double
+    /// Stollen (D-420) wie in der Karte; leer ohne.
+    public let tunnels: [TunnelConfig]
+    /// Sichtbare Stücke je Weg (D-423); ohne Stollen genau der Weg selbst, damit die
+    /// Abdeckung bitgleich bleibt.
+    private let visibleRoutes: [[PathGeometry]]
 
     /// `routeWeights` je Weg; fehlt es oder passt die Länge nicht, zählt jeder Weg gleich.
     public init(config: MapConfig, routeWeights: [Double]? = nil) {
@@ -84,6 +89,20 @@ public struct MissionMap: Equatable, Sendable {
             avalancheFork = Self.sharedStart(config.allPaths[avalanche.path], config.allPaths[avalanche.detour]) ?? 0
         } else {
             avalancheFork = 0
+        }
+        let tunnels = config.tunnels ?? []
+        self.tunnels = tunnels
+        visibleRoutes = routes.enumerated().map { index, route in
+            let inside = tunnels.filter { $0.path == index }.sorted { $0.from < $1.from }
+            guard !inside.isEmpty else { return [route] }
+            var pieces: [PathGeometry] = []
+            var start = 0.0
+            for tunnel in inside {
+                if let piece = route.slice(from: start, to: tunnel.from) { pieces.append(piece) }
+                start = max(start, tunnel.to)
+            }
+            if let piece = route.slice(from: start, to: route.length) { pieces.append(piece) }
+            return pieces
         }
         var index = [Int](repeating: -1, count: max(0, config.width * config.height))
         for (i, zone) in zones.enumerated() {
@@ -139,6 +158,26 @@ public struct MissionMap: Equatable, Sendable {
             index += 1
         }
         return shared
+    }
+
+    /// Ist ein Gegner auf diesem Weg an dieser Strecke im Berg (D-421)?
+    public func isHidden(route: Int?, distance: Double) -> Bool {
+        guard !tunnels.isEmpty else { return false }
+        let path = route ?? 0
+        return tunnels.contains { $0.path == path && $0.from <= distance && distance < $0.to }
+    }
+
+    /// Wie sichtbar ein Gegner ist (D-424): 0 im Berg, 1 draußen, am Mundloch über `fade`
+    /// Felder linear. Nur für das Bild; die Regel kennt nur `isHidden`.
+    public func visibility(route: Int?, distance: Double, fade: Double) -> Double {
+        let path = route ?? 0
+        var result = 1.0
+        for tunnel in tunnels where tunnel.path == path {
+            if tunnel.from <= distance && distance < tunnel.to { return 0 }
+            let gap = distance < tunnel.from ? tunnel.from - distance : distance - tunnel.to
+            if fade > 0 { result = min(result, min(1, gap / fade)) }
+        }
+        return result
     }
 
     /// Liegt die Lawine auf diesem Stand schon (D-416)? Folgt allein aus der Welle.
@@ -218,8 +257,11 @@ public struct MissionMap: Equatable, Sendable {
     /// Ohne Fluglinien ist das Ergebnis bitgleich zu vorher (D-365).
     public func coverage(around center: Point, radius: Double, includesAir: Bool = true) -> Double {
         var total = 0.0
-        for (index, route) in routes.enumerated() where includesAir || index < groundRouteCount {
-            total += routeWeights[index] * route.coverage(around: center, radius: radius)
+        for index in routes.indices where includesAir || index < groundRouteCount {
+            // Im Berg trifft niemand (D-423): nur sichtbare Stücke zählen.
+            var covered = 0.0
+            for piece in visibleRoutes[index] { covered += piece.coverage(around: center, radius: radius) }
+            total += routeWeights[index] * covered
         }
         return total
     }

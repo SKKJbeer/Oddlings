@@ -178,6 +178,52 @@ def verdeckt(flaeche, wege, inseln, festung):
     return False
 
 
+def strecke(pfad, x, y):
+    """Strecke entlang des Wegs bis zum nächsten Punkt auf ihm (für den Stollen, D-420)."""
+    best, gesamt, bei = None, 0.0, 0.0
+    for (ax, ay), (bx, by) in zip(pfad, pfad[1:]):
+        dx, dy = bx - ax, by - ay
+        lang = math.hypot(dx, dy)
+        t = 0.0 if lang < 1e-9 else max(0.0, min(1.0, ((x - ax) * dx + (y - ay) * dy) / (lang * lang)))
+        d = math.hypot(x - (ax + t * dx), y - (ay + t * dy))
+        if best is None or d < best:
+            best, bei = d, gesamt + t * lang
+        gesamt += lang
+    return bei
+
+
+def punkt_bei(pfad, s):
+    for (ax, ay), (bx, by) in zip(pfad, pfad[1:]):
+        lang = math.hypot(bx - ax, by - ay)
+        if s <= lang:
+            t = s / lang if lang else 0.0
+            return ax + (bx - ax) * t, ay + (by - ay) * t, (bx - ax) / lang, (by - ay) / lang
+        s -= lang
+    (ax, ay), (bx, by) = pfad[-2], pfad[-1]
+    lang = math.hypot(bx - ax, by - ay)
+    return bx, by, (bx - ax) / lang, (by - ay) / lang
+
+
+def ausser_stollen(linie, pfad, stollen):
+    """Die sichtbaren Stücke einer Weglinie: Im Berg liegt kein Weg im Bild (D-424)."""
+    dicht = []
+    for (ax, ay), (bx, by) in zip(linie, linie[1:]):
+        n = max(1, round(math.dist((ax, ay), (bx, by)) / 0.05))
+        dicht += [(ax + (bx - ax) * k / n, ay + (by - ay) * k / n) for k in range(n)]
+    dicht.append(linie[-1])
+    stuecke, jetzt = [], []
+    for x, y in dicht:
+        if any(a <= strecke(pfad, x, y) < b for a, b in stollen):
+            if len(jetzt) > 1:
+                stuecke.append(jetzt)
+            jetzt = []
+        else:
+            jetzt.append((x, y))
+    if len(jetzt) > 1:
+        stuecke.append(jetzt)
+    return stuecke
+
+
 def plane(mission, ort, ziel, C=96):
     kamera, sonne = lade_vertrag()
     karte = json.load(open(mission))["map"]
@@ -232,6 +278,32 @@ def plane(mission, ort, ziel, C=96):
     # Höhle am Eingang: steht vor dem Weg, darf ihn verdecken (Gegner kommen heraus)
     dinge.append({"art": "hoehle", "x": hoehle[0], "y": hoehle[1], "r": 1.0, "h": 1.0,
                   **({"dreh": dreh} if dreh else {})})
+    # Stollen (R2-D Teil 2, D-424): Über dem Weg im Berg liegt ein Felsrücken, der zum oberen
+    # Rand hin anwächst; an beiden Enden ein Mundloch mit Balkenrahmen. Der Weg selbst
+    # verschwindet darunter (`ausser_stollen`), damit man ihn nicht durch Lücken sieht.
+    stollen = [(t["from"], t["to"]) for t in karte.get("tunnels", []) if t["path"] == 0]
+    for a, b in stollen:
+        for s, rueck in ((a, -1), (b, 1)):
+            x, y, dx, dy = punkt_bei(pfad, s)
+            richtung = math.atan2(-dy * rueck, dx * rueck)  # wie `eingang`: Bildschirm-y zeigt nach unten
+            # Mitte der Höhle hinter dem Maul, das Maul zeigt aus dem Berg (dreh 0 = nach rechts).
+            links = math.cos(richtung) < -0.5  # Maul nach links: gespiegelt (diorama.py)
+            dinge.append({"art": "hoehle", "x": round(x - dx * rueck * 0.45, 3), "y": round(y - dy * rueck * 0.45, 3),
+                          "r": 1.0, "h": 1.0, "dreh": round(richtung - math.pi if links else richtung, 4),
+                          **({"spiegel": True} if links else {})})
+            dinge.append({"art": "mundloch", "x": round(x + dx * rueck * 0.08, 3), "y": round(y + dy * rueck * 0.08, 3),
+                          "r": 0.0, "h": 0.85, "dreh": round(richtung, 4)})
+        # Der Rücken setzt hinter den Höhlenbuckeln an, sonst deckt er die Mundlöcher zu.
+        s = a + 0.95
+        while s < b - 0.95:
+            x, y, dx, dy = punkt_bei(pfad, s)
+            for reihe, (quer, groesse) in enumerate(((0.0, 1.0), (-0.75, 1.25), (-1.5, 1.5), (-2.3, 1.7))):
+                h = rnd.uniform(0.85, 1.2) * groesse
+                dinge.append({"art": "fels", "x": round(x + rnd.uniform(-0.12, 0.12), 3),
+                              "y": round(y + quer + rnd.uniform(-0.15, 0.15), 3),
+                              "r": round(h * rnd.uniform(0.62, 0.75), 3), "h": round(h, 3), "farbe": rnd.randrange(3),
+                              "berg": True})
+            s += rnd.uniform(0.45, 0.6)
     # Ortsteile (Review 2, D-210): was den Ort einer Mission ausmacht (Pilze, Ruinen,
     # Schilf, Tümpel), vor dem Wald gesetzt, damit keine Krone sie verdeckt. "rand" liegt
     # im inneren Waldsaum, "feld" auf der Wiese zwischen Weg und Inseln.
@@ -351,7 +423,9 @@ def plane(mission, ort, ziel, C=96):
         "breite": W, "hoehe": H, "rand": [MX, MY], "px": C, "bild": [BB, HH],
         "inselhoehe": o["inselhoehe"], "anhoehe": o.get("anhoehe", ANHOEHE), "klippe": o.get("klippe", KLIPPE),
         "furten": karte.get("fords", []), "wehen": karte.get("snowdrifts", []), "weglinie": [[round(a, 4), round(b, 4)] for a, b in weglinie],
-        "weglinien": [[[round(a, 4), round(b, 4)] for a, b in w] for w in weglinien],
+        "weglinien": [[[round(a, 4), round(b, 4)] for a, b in w]
+                      for w in ([t for w in weglinien[:1] for t in ausser_stollen(w, pfad, stollen)] + weglinien[1:]
+                                if stollen else weglinien)],
         "inseln": karte.get("zones", []), "festung": list(fest), "dinge": dinge,
         "tor": list(lage["tor"]), "blick": list(lage["blick"]), "inselecke": INSEL_ECKE,
         "mauern": [[[round(a, 3), round(b, 3)] for a, b in gerundet(m, 0.3)] for m in lage["mauern"]], "farben": o["farben"],

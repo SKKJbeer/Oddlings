@@ -25,6 +25,7 @@ struct BalanceConfig: Codable {
                                              // airPaths: [[[x,y]]]? (Fluglinien hinter den Wegen, R2-A, D-360)
                                              // snowdrifts: [CellRect]? (Schneewehen auf dem Weg, R2-B Teil 3, D-383)
                                              // avalanche: AvalancheConfig? { path, detour, wave, rect } (Lawine, R2-D, D-410)
+                                             // tunnels: [TunnelConfig]? { path, from, to } (Stollen, R2-D Teil 2, D-420)
     var towers: [TowerKind: TowerConfig]     // nur Kampftürme (TowerKind.combat)
     var bank: BankConfig?                    // Zwergenbank, nur wo die Mission sie anbietet (P2-5, D-083)
     var upgrades: [TowerKind: UpgradeConfig]? // Stufe 2 je Kampfturm, ab Mission 3 (P2-6, D-084)
@@ -54,7 +55,13 @@ struct BalanceConfig: Codable {
 // ab der Welle auf path, Gabel > 0, rect auf path zwischen Gabel+0,25 und Gabel+forkSlack,
 // rect berührt den Umweg nicht. MissionMap.avalancheHasFallen(waveIndex:) für das Laden.
 struct TerrainConfig: Codable { var height: HeightConfig?; var ford: FordConfig?; var snowdrift: SnowdriftConfig?; var cliff: CliffConfig?
-                                var avalanche: AvalancheRule? }   // forkSlack (R2-D, D-412)
+                                var avalanche: AvalancheRule?     // forkSlack (R2-D, D-412)
+                                var tunnel: TunnelRule? }         // minLength, entrySpace, exitSpace (D-422)
+// Stollen (R2-D Teil 2, D-420 bis D-425): Gegner auf `path` mit from ≤ distance < to sind im Berg
+// (MissionMap.isHidden, Simulation.isHidden); canHit schließt sie aus, coverage zählt nur die
+// sichtbaren Stücke (PathGeometry.slice). visibility(route:distance:fade:) für das Bild. Kein Feld
+// im Spielstand. Prüfung: nur Bodenwege, Länge ≥ minLength, from ≥ entrySpace,
+// to ≤ Weglänge − exitSpace, keine Überlappung.
 
 // Bauinsel (A-4): id (Kennung wie bei Ausrüstung), kind (turn, longSide, outpost,
 // lastLine; nur Beschreibung, keine Regel; height = Anhöhe mit Regel, A-6; cliff = Klippe mit Regel, D-384), rects als [x, y, Breite, Höhe] in Zellen.

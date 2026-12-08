@@ -1,5 +1,5 @@
 {
-  "_status": "Region 2 „Eisengipfel“ nach dem Konzept region-2-und-weltkarte.md, Abschnitt 2.2 (Karten S46 bis S49). Alle neun Hauptknoten stehen auf der Karte (D-369); gebaut sind 2-1 (R2-B Teil 1, 0.70.0), 2-2 (Teil 2, 0.70.1), 2-3 (Teil 3, 0.70.2) 2-4 (R2-C, 0.71.0) und 2-5a (R2-D Teil 1, 0.72.0), der Rest kommt mit R2-B bis R2-F. Kennungen wie im Konzept (D-368).",
+  "_status": "Region 2 „Eisengipfel“ nach dem Konzept region-2-und-weltkarte.md, Abschnitt 2.2 (Karten S46 bis S49). Alle neun Hauptknoten stehen auf der Karte (D-369); gebaut sind 2-1 (R2-B Teil 1, 0.70.0), 2-2 (Teil 2, 0.70.1), 2-3 (Teil 3, 0.70.2) 2-4 (R2-C, 0.71.0), 2-5a (R2-D Teil 1, 0.72.0) und 2-5b (R2-D Teil 2, 0.72.1), der Rest kommt mit R2-B bis R2-F. Kennungen wie im Konzept (D-368).",
   "id": "region-02",
   "nodes": [
     { "id": "2-1",  "kind": "main", "mission": "mission-2-1", "position": [0.09, 0.78], "requires": [], "novelty": "serpentine" },
@@ -8,7 +8,7 @@
     { "id": "2-4",  "kind": "main", "mission": "mission-2-4", "position": [0.48, 0.48], "requires": ["2-3"], "novelty": "shieldBearer" },
     { "id": "2-5a", "kind": "main", "mission": "mission-2-5a", "position": [0.60, 0.24], "requires": ["2-4"], "novelty": "avalanche" },
     { "id": "2-6a", "kind": "main", "position": [0.75, 0.20], "requires": ["2-5a"] },
-    { "id": "2-5b", "kind": "main", "position": [0.60, 0.70], "requires": ["2-4"] },
+    { "id": "2-5b", "kind": "main", "position": [0.60, 0.70], "requires": ["2-4"], "mission": "mission-2-5b", "novelty": "tunnel" },
     { "id": "2-6b", "kind": "main", "position": [0.75, 0.74], "requires": ["2-5b"] },
     { "id": "2-7",  "kind": "boss", "position": [0.90, 0.44], "requires": ["2-6a", "2-6b"], "requiresAny": true }
   ]
