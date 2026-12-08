@@ -1,0 +1,229 @@
+# Konzept T: Taktik statt Masse (Rebalancing)
+
+Status: **[VORSCHLAG]**, wartet auf drei Entscheidungskarten an Steffen (D-440 bis D-442) ·
+Stand 08.12.2026, Version 0.71.0 · Thread „Spiel taktischer neu ausbalancieren“ ·
+D-Block D-440..469, Versionen ab 0.80.0.
+
+Grundlage: [02 Kampf und Türme](../game-design/02-combat-and-towers.md),
+[04 Balance](../game-design/04-economy-and-balance.md), [Gesamtbild](gamedesign-gesamtbild.md)
+(D-146 Kurve), [Balance-Labor](p2-6b-balance-labor.md), [Marktanalyse](../game-design/market-analysis.md)
+Abschnitt 7 und Positionierung („Oddlings lebt von Lesbarkeit und wenigen, klaren Türmen, BTD6 von Masse“).
+
+## 1 Anlass
+
+Steffen, 08.12.2026: Die Balance ist schon sehr gut. Aber in späten Wellen wird es eine Masse,
+die nur noch ein Klumpen aus Gegnern ist. Er will weniger Gegner, dafür mehr Taktik: Türme
+sollen spezieller sein und nach dem Schere-Stein-Papier-Prinzip gegen bestimmte Gegner stark
+oder schwach sein. Gegen Flieger sollen nicht alle Türme greifen.
+
+**Leitplanke:** gezielt umbauen, nicht alles umwerfen. Die Schwierigkeitskurve (D-146), die
+Missionstests als Untergrenze, die Regel „jede Monokultur verliert beim ersten Spielen“ (D-071)
+und das Gefühl einer Mission bleiben. Was sich ändert, ist *warum* man gewinnt.
+
+## 2 Befund (gemessen, nicht geschätzt)
+
+Messung am 08.12.2026 auf `main` (0.71.0): jede Mission mit ihrer Vorführ-Bauweise
+(`demoStrategy`), gieriger Bot, Zwerge, Seed 1. Schaden je Turm und Gegnerart aus den
+Treffern jedes Ticks. Werkzeug: Wegwerftest auf Basis von `LabBot` (kommt in T-1 ins Labor).
+
+| Mission | Gegner gesamt | Finale | höchstens gleichzeitig | im Mittel | Anteil Blitzturm am Schaden | Blitz gegen Panzerbestie |
+|---|---|---|---|---|---|---|
+| M1 | 218 | 53 | 43 | 12 | 42 % | 7 % |
+| M2 | 291 | 74 | 66 | 16 | 46 % | 11 % |
+| M3 | 321 | 81 | 61 | 13 | 61 % | 16 % |
+| M4 (Rüstung!) | 292 | 83 | 52 | 10 | 67 % | 27 % |
+| M5a | 369 | 80 | 65 | 19 | 60 % | 13 % |
+| M5b | 271 | 68 | 45 | 9 | 68 % | **40 %** |
+| M6a | 429 | 91 | 61 | 18 | 59 % | 21 % |
+| M6b | 367 | 45 | 39 | 18 | 57 % | 33 % |
+| M7 | 416 | 48 | 58 | 16 | 53 % | 28 % |
+| 2-1 | 389 | 71 | 41 | 14 | 71 % | 9 % |
+| 2-2 | 423 | 81 | 47 | 14 | 64 % | 7 % |
+| 2-3 | 487 | 79 | 46 | 11 | 56 % | 5 % |
+| 2-4 | 378 | 80 | 40 | 11 | 54 % | 2 % |
+
+Finale: 2,4 bis 3,5 Gegner je Sekunde aus dem Tor. Sporenturm: 1 bis 5 % des Schadens.
+
+**Drei Befunde:**
+
+1. **Masse.** Bis zu 66 Gegner gleichzeitig auf einem 12×12-Brett. Lesbar ist das nicht, und
+   Rollen (Heiler hinten, Schild vorn) gehen im Klumpen unter.
+2. **Der Blitz ist ein Alleskönner.** Er macht in fast jeder Mission mehr als die Hälfte des
+   Schadens, auch gegen die gepanzerte Panzerbestie, gegen die der Wachturm gedacht war. Der
+   Grund ist die Masse: Eine Kette mit vier Sprüngen lohnt sich immer, wenn alles dicht läuft.
+3. **Kein Konter ist nötig.** Die beste Mischung ist überall fast dieselbe (viel Wache, viel
+   Blitz, etwas Sporen). Welche Gegner kommen, ändert die Bauweise kaum.
+
+Daraus folgt: Weniger Gegner allein machen den Blitz schwächer, aber nicht taktischer. Es
+braucht beides, Trupps statt Masse **und** klare Stärken und Schwächen.
+
+## 3 Zielbild in einem Satz
+
+> Jede Welle ist eine kleine Aufgabe aus zwei bis vier Trupps, und wer liest, wer kommt, und
+> den passenden Turm stellt, gewinnt mit weniger Gold.
+
+## 4 Baustein A: Trupps statt Masse
+
+| Regel | heute | Ziel [VORSCHLAG] |
+|---|---|---|
+| Gegner im Finale | 45 bis 91 | **höchstens 40** (Region 2: 45) |
+| Gegner je Mission | 218 bis 487 | etwa die Hälfte |
+| gleichzeitig auf dem Brett | bis 66 | **höchstens 25** (Labor-Grenze) |
+| Takt aus dem Tor | bis 3,5 je s | höchstens 1,5 je s innerhalb eines Trupps |
+| Aufbau einer Welle | lange Ketten je Gegnerart | **2 bis 4 Trupps** mit Rolle (z. B. „Panzerzug, Hexe dahinter“, „Flitzerrudel“), dazwischen mindestens 4 s Luft |
+
+**Ausgleich, damit die Kurve hält:** Das Leben je Gegner steigt über `hpScale` der Welle, die
+Belohnung je Gegner steigt so, dass das Gold einer Mission gleich bleibt. Kein Gegner bekommt
+neue Grundwerte; nur Wellenzahlen und Belohnung ändern sich. Leichter wird es nicht: Die
+Reserven der besten Bauweise bleiben in der Spanne von D-146 (Labor-Prüfung `difficultyCurve`).
+
+Nebenwirkung, gewollt: Der Kettenblitz verliert mit weniger Gegnern von selbst an Wert, und
+die Leistung auf älteren iPhones (S4, L-1) wird besser.
+
+## 5 Baustein B: Konter (Schere, Stein, Papier)
+
+Jeder Turm bekommt eine klare Rolle. Stärke und Schwäche wirken als Faktor auf den Schaden
+gegen eine Gegnerart, vor Rüstung und Schild. „Stark“ und „schwach“ heißen dabei immer
+dasselbe (Stufe nach D-441), damit der Spieler zwei Wörter lernt, nicht eine Tabelle.
+
+**Rollen:**
+
+| Turm | Rolle | stark gegen | schwach gegen |
+|---|---|---|---|
+| **Wachturm** (Geschoss) | Einzelziel, präzise, Luftabwehr | Flitzer, Schattenflieger, Moorhexe (Zielwahl „stärkster“) | Panzerbestie (Rüstung, bleibt), Schildträger von vorn (bleibt) |
+| **Blitzturm** (Kette) | Trupps und Schwärme | Sporlinge, Plünderer-Trupps, Moorhexe (die Kette erreicht sie hinter den anderen), hinter den Schild | **Panzerbestie** (leitet ab), **Flitzer** (zu schnell für die Kette) |
+| **Sporenturm** (Bremse) | verlangsamt, macht verwundbar | Flitzer, Sporlinge | **Pilzbalg** (frisst Sporen: keine Bremse), Flieger (nie) |
+
+**Matrix [VORSCHLAG, Zahlen HYPOTHESE bis zum Labor]:** ++ stark, o neutral, − schwach, ✕ wirkungslos.
+
+| Gegner | Wache | Blitz | Sporen | Konter in einem Wort |
+|---|---|---|---|---|
+| Plünderer | o | o | o | Grundgegner, alles geht |
+| Flitzer | ++ | − | ++ (Bremse) | Wache hinter Sporen |
+| Panzerbestie | o (Rüstung) | − | o | Falkenhorst, Fäulnis |
+| Moorhexe | ++ | ++ | o | zuerst töten |
+| Pilzbalg | o | o | ✕ Bremse | Wache, dann Blitz für die Sporlinge |
+| Sporling | o | ++ | ++ | Blitz |
+| Schattenflieger | ++ (nur luftfähige, D-442) | nach D-442 | ✕ | Wache, Klippe |
+| Schildträger | o (Schild vorn) | ++ (springt dahinter) | o | Blitz, Seitenschuss |
+| Moorkönig | o | o | halbe Bremse (bleibt) | Mischung |
+
+**Spezialisierungen werden zu Kontern geschärft** (Stufe 3, eine Wahl je Turm):
+
+| Turm | Spezialisierung A | Spezialisierung B |
+|---|---|---|
+| Wache | **Salve**: zwei Ziele, stark gegen Flieger und Flitzer | **Falkenhorst**: schwerer Bolzen, **durchschlägt Rüstung** (Panzerbestie, Boss), schwach gegen Flieger |
+| Blitz | **Gewitterkrone**: lange Kette gegen Trupps (nach D-442 auch Luft) | **Funkensäule**: kurze, harte Kette, neutral gegen Panzerbestie |
+| Sporen | **Sumpfherz**: starke Bremse gegen Flitzer | **Fäulnis**: macht verwundbar, der Panzerknacker im Verbund |
+
+So entsteht die Entscheidung dort, wo sie schon im Spiel ist: bei der Wahl der Spezialisierung.
+Neue Türme kommen keine dazu (Gesamtbild §1: Türme wachsen über Spezialisierungen und später
+volkseigene Türme).
+
+## 6 Baustein C: Flieger
+
+Heute treffen in Region 2 Wach- und Blitzturm Flieger, nur der Sporenturm nicht. Steffen will,
+dass nicht alle Türme greifen. Vorschlag (Karte D-442):
+
+**Empfehlung: nur die Wach-Linie und die Gewitterkrone.** Der Grundblitz trifft keine Flieger
+mehr; wer Blitz gegen Luft will, muss ihn zur Gewitterkrone spezialisieren. Der Falkenhorst
+trifft Flieger, aber schwach. Damit ist Luft eine echte Frage mit zwei Antworten (Salve oder
+Krone), und die Klippe (D-384) wird wichtiger.
+
+Folge für den Frostwyrm (R2-E, Konzept Region 2 Phase 1 „nur Wach- und Blitzturm treffen“):
+Der Text wird auf „nur luftfähige Türme“ umgestellt. Das stimmt dieser Thread mit dem
+Region-2-Thread ab, bevor R2-E gebaut wird.
+
+## 7 Baustein D: Lesbarkeit (ohne die ist Schere-Stein-Papier Raten)
+
+| Ort | Was | Vorbild ohne Kopie |
+|---|---|---|
+| Wellenzettel (A-2) | Gegnersymbole der nächsten Welle in Trupps; unter jedem ein kleines Turmsymbol „stark“ | KR-Wellenvorschau |
+| Tafel am Turm (UI-02) | Zeile „stark gegen“ / „schwach gegen“ mit Gegnersymbolen; beim Spezialisieren der Vergleich | Steffens Wunsch nach Daten (D-130) |
+| Treffer | starker Treffer: heller Funke und kräftigerer Klang; schwacher: grauer Abprall wie beim Schild (D-396) | E1, E3 |
+| Kampfbilanz | Schaden je Gegnerart am Turm (die Messung aus §2 als Spielerdaten) | UI-02 |
+| Neuheit | beim ersten Auftritt eines Gegners zeigt der Zettel seinen Konter ohne Text, nur wenn man zögert (D-076) | P2-8 |
+
+## 8 Architektur
+
+**Regel bleibt in OddlingsCore, Zahlen nur in den Missionsdateien (Regeln 1, 7).**
+
+- `EnemyConfig.towerFactors: [String: Double]?` – Schlüssel ist ein Turm (`watch`,
+  `lightning`, `spore`) oder eine Spezialisierung (`volley`, `falconHold`, …); die
+  Spezialisierung schlägt den Turm. Fehlt der Eintrag, gilt 1. Nur Nachschlagen, keine
+  Iteration über das Wörterbuch in der Simulation (Regel 6).
+- Angewendet in `Simulation.strike`: Faktor auf den Treffer **vor** Schild und Rüstung, damit
+  „stark“ auch gegen Panzer hilft (Reihenfolge Faktor → Schild → Rüstung → Mal, ergänzt D-394).
+  Steinregen und Mauer bleiben neutral (kein Turm).
+- Bremse: `towerFactors["spore"] == 0` heißt keine Bremse; die bestehende `slowScale` bleibt
+  für Bosse.
+- Flieger: `SpecializationConfig.hitsAir: Bool?` überschreibt `TowerConfig.hitsAir`
+  (Gewitterkrone in der Luft, Falkenhorst schwach über den Faktor).
+- Durchschlag: `SpecializationConfig.piercesArmor: Bool?` für den Falkenhorst; der Weg
+  `strike(piercesArmor:)` besteht schon für den Steinregen.
+- `ConfigValidation`: Faktoren zwischen 0 und 3, Schlüssel nur bekannte Türme und
+  Spezialisierungen, Takt je Trupp nicht dichter als die Grenze aus dem Labor.
+- Ereignis `enemyDamaged` bekommt `effect: .strong / .weak / .normal` (Darstellung hängt am
+  Ereignis, Regel 3), damit Funke und Klang ohne Rechnung in der App kommen.
+- `TowerSheet` liefert „stark gegen / schwach gegen“ aus derselben Tabelle; die App rechnet
+  nichts selbst.
+- Spielstand: Eine angehaltene Mission aus einer älteren Fassung hat einen anderen
+  Fingerabdruck und wird wie heute verworfen (`SuspendedBattle.problems(for:)`, P2-2); kein
+  neues Schema.
+
+**Labor (`OddlingsLab`)** bekommt drei Prüfungen:
+
+| Prüfung | Regel [HYPOTHESE] |
+|---|---|
+| `crowd` | höchstens 25 Gegner gleichzeitig mit der besten Bauweise, höchstens 40 (Region 2: 45) im Finale |
+| `damageShare` | kein Turm macht in der besten Bauweise mehr als 55 % des Schadens |
+| `counterNeeded` | für das Thema jeder Mission (z. B. Panzerbestie in M4, Flieger in 2-2): die beste Mischung **ohne** den Konter verliert oder verliert mindestens 0,15 Reserve |
+
+Dazu schreibt der Bericht die Schadensmatrix je Mission (Tabelle aus §2), damit jede spätere
+Änderung sieht, ob ein Turm wieder zum Alleskönner wird.
+
+## 9 Pakete
+
+| Paket | Version | Inhalt | Abhängig |
+|---|---|---|---|
+| **T-1 Regel und Messung** | 0.80.0 | `towerFactors`, `hitsAir`/`piercesArmor` je Spezialisierung, Ereigniswirkung, Validierung, Labor-Messung und Prüfungen (erst als Bericht, noch keine Schranke). Alle Faktoren 1 → kein Spielunterschied | Karten D-440..442 |
+| **T-2 Region 1** | 0.81.0 | M1 bis M7, N1, N2: Trupps, Faktoren, Spezialisierungen geschärft, Labor-Schranken scharf, Kurve D-146 nachgemessen | T-1 |
+| **T-3 Lesbarkeit** | 0.82.0 | Wellenzettel mit Kontern, Tafel „stark/schwach“, Funke und Klang, Kampfbilanz je Gegnerart | T-1, mit T-2 ausgeliefert, wenn möglich |
+| **T-4 Region 2** | 0.83.0 | 2-1 bis 2-4 und was R2-D bis dahin gebaut hat: Trupps, Fliegerregel; Frostwyrm-Text angepasst | T-2, nach R2-D, abgestimmt mit dem Region-2-Thread |
+
+**Parallelität:** Der Region-2-Thread baut gerade 0.72.x (Lawine, Stollen) in den Dateien
+`mission-2-*.json`. T-1 berührt nur Code und keine Missionsdatei; T-2 nur Region 1; T-4 kommt
+erst nach R2-D. So gibt es keine gleichzeitigen Änderungen an derselben Missionsdatei.
+
+## 10 Tests
+
+- **Kern (Simulation):** Faktor 1,5 / 0,5 / 0 auf einen Treffer; Reihenfolge Faktor → Schild →
+  Rüstung → Mal; Spezialisierung schlägt Turm; `hitsAir` der Spezialisierung; Pilzbalg ohne
+  Bremse; Durchschlag des Falkenhorsts; Ereigniswirkung. Jeder Test einmal rot gesehen.
+- **Validierung:** unbekannter Schlüssel, Faktor außerhalb 0..3, zu dichter Trupp.
+- **Balance:** bestehende Missionstests (Untergrenze) und `monocultureLosesOnEveryFirstPlay`
+  bleiben grün; neu `counterNeededPerMission` und `crowdLimit` je Mission.
+- **Labor in der CI:** `damageShare`, `crowd`, `counterNeeded`, `difficultyCurve`.
+- **App (`AppTests`) und E2E (XCUITest):** Tafel zeigt „stark gegen“ für den Wachturm;
+  Wellenzettel zeigt Trupps; Kontaktabzug je Mission mit der neuen Dichte.
+
+## 11 Risiken
+
+| Risiko | Gegenmittel |
+|---|---|
+| Missionen fühlen sich leer an | Trupps mit Rolle statt gleichmäßiger Strom; Finale bleibt die Spitze (D-146); Kontaktabzug ansehen |
+| Konter wird Raten | Lesbarkeit (T-3) gehört zur Auslieferung, nicht dahinter |
+| Zu hart für Gelegenheitsspieler | Stufe „deutlich“ statt „hart“, keine Immunität außer Fliegern und Pilzbalg-Bremse; Menschenbot-Quoten aus D-073 bleiben |
+| Blitz wird nutzlos | `damageShare` hat auch eine Untergrenze (jeder Turm ≥ 15 % in mindestens drei Missionen) |
+| Konflikte mit dem Region-2-Thread | Paketschnitt §9, T-4 erst nach R2-D |
+
+## Entscheidungen
+
+| D | Frage | Stand |
+|---|---|---|
+| D-440 | Wie stark die Gegnerzahl sinkt | Karte an Steffen, Empfehlung „etwa die Hälfte, Finale ≤ 40“ |
+| D-441 | Wie stark Stärken und Schwächen wirken | Karte an Steffen, Empfehlung „deutlich: stark ×1,5, schwach ×0,5“ |
+| D-442 | Welche Türme Flieger treffen | Karte an Steffen, Empfehlung „Wach-Linie und Gewitterkrone“ |
+| D-443 | Architektur `towerFactors` je Gegner, Faktor vor Schild und Rüstung | [VORSCHLAG] |
+| D-444 | Labor-Prüfungen `crowd`, `damageShare`, `counterNeeded` | [VORSCHLAG] |
+| D-445 | Paketschnitt T-1 bis T-4, Region 2 erst nach R2-D | [VORSCHLAG] |
