@@ -204,7 +204,7 @@ Umgesetzt ab Version 0.5.1; Aufbau und Grundsätze: [e2e-tests.md](../konzepte/e
 | `TowerAimE2ETests` | 2 | Wachturm bauen: Schütze blickt aufs Ziel und drückt ab, verkauft ist er weg; mit `--e2e-elfen` steht der Elfenschütze da (A-5 Teil 3, D-185) |
 | `WorldE2ETests` | 3 | Weltkarte (W-1): in den Flüsterwald fliegen und zurück, gesperrte Region erklärt sich und bleibt zu, nach dem Moorkönig reißt der Eisengipfel genau einmal auf (auch nach Neustart nicht wieder) |
 | `FlyerE2ETests` | 1 | Mission 2-2 ab der ersten Fliegerwelle (`--e2e-ab-welle`): vier Wachtürme, Welle rufen; Schattenflieger erscheinen über der Schlucht (`flieger=` in `scene.art`) und werden getroffen (`airHits` in `fx.stats`, R2-B Teil 2) |
-| `ShieldBearerE2ETests` | 1 | Mission 2-4 ab der ersten Schildträgerwelle: drei Wachtürme am Wegende, Welle rufen; Treffer prallen am Schild ab (`deflects` in `fx.stats`, R2-C) |
+| `ShieldBearerE2ETests` | 1 | Mission 2-4 ab der ersten Schildträgerwelle: drei Wachtürme am Eingang, Welle rufen; Treffer prallen am Schild ab (`deflects` in `fx.stats`, R2-C) |
 | `FrostWeirE2ETests` | 1 | Mission 2-3: Wachturm auf die Klippe; die Kachel Reichweite nennt „Klippe“ in der Vorschau und nach dem Bau (R2-B Teil 3) |
 | `SoundE2ETests` | 2 | Menümusik, Vorführung spielt jede Klanggruppe mit Kampfmusik und ohne Bedientöne, Lautstärkeregler überstehen Neustart (P2-3) |
 

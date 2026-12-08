@@ -741,7 +741,7 @@ Plünderer und Flitzer in lockeren Reihen (Abstand ×1,3). Startgold 240.
 Gemessen: Ob alle Türme frontal am Ende oder seitlich stehen, unterscheidet die Bots kaum, weil
 Türme mit Ziel „erster“ den Träger meist schon von hinten treffen. Der Kerntest prüft darum, dass
 der Schild die Mission spürbar schwerer macht (Reserve ohne Schild mehr als 0,05 über der mit).
-Warnung wie in 2-1: kein Zufallslauf gewinnt.
+Die Plünderer (1,0 Felder je Sekunde) überholen den Träger (0,7) nach wenigen Feldern; am Torfeld gilt Ziel „erster“ dann ihnen, und der Schild bekommt dort nichts ab (Kernsimulation: 0 Abpraller mit drei Wachtürmen am Torfeld, 7 am Eingang). Warnung wie in 2-1: kein Zufallslauf gewinnt.
 
 ### Moorhexe und Pilzbalg in M6a, M6b und M7, Ergebnis der Prüfung (0.42.0) [HYPOTHESE]
 

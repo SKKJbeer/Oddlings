@@ -33,7 +33,7 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - App: Funken am Schild (gedrosselt, `FxDirector.deflect`), Klang `.deflected`, Texte, Licht 2-4,
   Standbild `enemy_shieldBearer` (D-399).
 - Tests: `ShieldBearerTests` (13 Regeln), `RunegateTests`, `ShieldBearerAppTests` (4),
-  E2E `ShieldBearerE2ETests` (Wachtürme am Wegende, Effektzähler `deflects`).
+  E2E `ShieldBearerE2ETests` (Wachtürme am Eingang, Effektzähler `deflects`).
 
 ## 0.70.2 – 08.12.2026 (R2-B Teil 3: Mission 2-3 „Frostwehr“)
 

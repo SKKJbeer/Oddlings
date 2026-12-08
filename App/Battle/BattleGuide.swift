@@ -103,6 +103,9 @@ final class BattleGuide {
         wave = on && !memory.seen(.wave) ? .waiting(0) : .done
     }
 
+    /// Dehnt das Zögern vor Hand und Pfeil, nur für den E2E-Test (`--e2e-zoegern`).
+    static var delayScale: Double = 1
+
     /// Ein Bild weiter.
     func update(_ now: Situation) {
         advanceBuild(now)
@@ -149,7 +152,7 @@ final class BattleGuide {
                 memory.markSeen(.build)
             } else if !now.halted {
                 let waited = seconds + now.dt
-                if waited >= BattleStyle.guideBuildDelay, let found = findCell() {
+                if waited >= BattleStyle.guideBuildDelay * Self.delayScale, let found = findCell() {
                     cell = found
                     build = .showing
                     // Gesehen, sobald es stand: Auch wer die App jetzt schließt, sieht es nicht noch mal.
@@ -178,7 +181,7 @@ final class BattleGuide {
                 // Erst mit einem Turm: Wer die Hand übersprungen hat, bekommt
                 // sonst den Pfeil, bevor er gebaut hat.
                 let waited = seconds + now.dt
-                if waited >= BattleStyle.guideWaveDelay {
+                if waited >= BattleStyle.guideWaveDelay * Self.delayScale {
                     wave = .showing
                     memory.markSeen(.wave)
                 } else {

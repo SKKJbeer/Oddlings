@@ -18,11 +18,12 @@ final class ShieldBearerE2ETests: XCTestCase {
                              mission: "mission-2-4")
         e2e.waitForBoard()
         XCTAssertNotNil(e2e.config.enemies[.shieldBearer]?.shield, "Schildträger trägt einen Schild")
-        // Türme, die dem Wegende am nächsten stehen: Dort läuft der Träger auf sie zu und
-        // zeigt ihnen den Schild (D-391).
-        let end = try XCTUnwrap(e2e.map.path.points.last)
+        // Türme am Eingang: Dort geht der Träger noch vorn und läuft auf sie zu (D-391).
+        // Am Wegende haben ihn die schnelleren Plünderer längst überholt, und Ziel
+        // „erster“ trifft dann sie (Kernsimulation: 0 Abpraller dort, 7 am Eingang).
+        let start = try XCTUnwrap(e2e.map.path.points.first)
         let cells = e2e.map.buildableCells.sorted {
-            hypot($0.center.x - end.x, $0.center.y - end.y) < hypot($1.center.x - end.x, $1.center.y - end.y)
+            hypot($0.center.x - start.x, $0.center.y - start.y) < hypot($1.center.x - start.x, $1.center.y - start.y)
         }.prefix(3)
         for cell in cells { e2e.build(.watch, at: cell) }
         e2e.nextWave.tap()
