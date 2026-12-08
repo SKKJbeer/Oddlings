@@ -254,6 +254,14 @@ Eine Nummer doppelt bricht den CI-Schritt `regeln` (`scripts/links-pruefen.py`).
 | D-379 | 07.12.2026 | **Wach- und Blitzturm treffen Flieger** in 2-2, Sporenturm nicht | gilt | [R2-B Teil 2](../konzepte/r2-b-eisengipfel-teil-2.md), D-362 |
 | D-380 | 07.12.2026 | **Labor 2-2**: Zielreserve 1,28, Menschenbot 0,5, jede Monokultur verliert | gilt | [R2-B Teil 2](../konzepte/r2-b-eisengipfel-teil-2.md), D-071 |
 | D-381 | 07.12.2026 | **Neuheit `flyers`**: „Neu: Schattenflieger“ auf Tafel und Knoten | gilt | [R2-B Teil 2](../konzepte/r2-b-eisengipfel-teil-2.md), D-370 |
+| D-382 | 08.12.2026 | **Mission 2-3 Frostwehr**: Weg von oben mit zwei Biegungen über einen Sattel, Fluglinie schräg zum Tor; elf Wellen, Flieger ab Welle 2 in jeder zweiten, kein Boss | gilt | [R2-B Teil 3](../konzepte/r2-b-eisengipfel-teil-3.md), D-370 |
+| D-383 | 08.12.2026 | **Schneewehe** (`map.snowdrifts`, `terrain.snowdrift.speedFactor` 0,85): bremst Bodengegner, nie Flieger, kein Kettenbonus | gilt | [R2-B Teil 3](../konzepte/r2-b-eisengipfel-teil-3.md), D-232 |
+| D-384 | 08.12.2026 | **Klippe** (Insel `cliff`, `terrain.cliff`): Reichweite am Boden × `rangeFactor`, gegen Flieger Grundreichweite × `airRangeFactor`, mindestens wie am Boden | gilt | [R2-B Teil 3](../konzepte/r2-b-eisengipfel-teil-3.md), D-231 |
+| D-385 | 08.12.2026 | **Eine Klippe, eine Wehe** in 2-3; die Wehe liegt nicht unter der Fluglinie | gilt | [R2-B Teil 3](../konzepte/r2-b-eisengipfel-teil-3.md) |
+| D-386 | 08.12.2026 | **Tafel** nennt „Reichweite · Klippe“ bzw. „· Anhöhe“ (`BattleController.terrainName`); keine eigene Luftzahl im Ring | gilt | [R2-B Teil 3](../konzepte/r2-b-eisengipfel-teil-3.md), D-231 |
+| D-387 | 08.12.2026 | **Neuheit `snowAndCliff`**: „Neu: Schneewehe und Klippe“ | gilt | [R2-B Teil 3](../konzepte/r2-b-eisengipfel-teil-3.md), D-381 |
+| D-388 | 08.12.2026 | **Labor 2-3**: Zielreserve 1,26, Menschenbot 0,5, jede Monokultur verliert; Wirkung der Klippe prüft der Kerntest | gilt | [R2-B Teil 3](../konzepte/r2-b-eisengipfel-teil-3.md), D-071 |
+| D-389 | 08.12.2026 | **Diorama**: `plan.py`/`diorama.py` kennen `cliff` (Felsstirn, höher als die Anhöhe) und `snowdrifts` (Wehe über dem Weg) | gilt | [R2-B Teil 3](../konzepte/r2-b-eisengipfel-teil-3.md), D-372 |
 | D-400 | 07.12.2026 | **Bau mit Xcode 27**: alle macOS-Jobs auf dem GitHub-Bild `xcode-27` (Anlass ITMS-90725 zu Bau 97); Label und SDK-Grenze werden gemeinsam gehoben | gilt | [Werkzeug iOS 27](../konzepte/werkzeug-ios-27-sdk.md) |
 | D-401 | 07.12.2026 | **SDK statt Xcode-Nummer prüfen**: `xcode-waehlen.sh` verlangt iOS-SDK ≥ `MIN_SDK` (27), CI und TestFlight nutzen dasselbe Skript | gilt | [Werkzeug iOS 27](../konzepte/werkzeug-ios-27-sdk.md) |
 | D-402 | 07.12.2026 | **Deployment-Target bleibt iOS 17.0**; eine Anhebung wäre Produktentscheidung und kommt als Karte an Steffen | gilt | [Werkzeug iOS 27](../konzepte/werkzeug-ios-27-sdk.md) |

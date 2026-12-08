@@ -115,6 +115,7 @@ enum CampaignTexts {
         case .specialRule: "Neu: Sonderregel"
         case .serpentine: "Neu: Kehren am Hang"
         case .flyers: "Neu: Schattenflieger"
+        case .snowAndCliff: "Neu: Schneewehe und Klippe"
         case nil: nil
         }
     }

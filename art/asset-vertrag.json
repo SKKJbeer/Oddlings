@@ -915,6 +915,20 @@
         2
       ],
       "mission": "Packages/OddlingsCore/Sources/OddlingsCore/Resources/Balance/mission-2-2.json"
+    },
+    "map_mission23_ground": {
+      "zellen": [
+        24,
+        13
+      ],
+      "alpha": false,
+      "ordner": "App/Assets.xcassets/Maps",
+      "format": "jpg",
+      "rand": [
+        4,
+        2
+      ],
+      "mission": "Packages/OddlingsCore/Sources/OddlingsCore/Resources/Balance/mission-2-3.json"
     }
   },
   "_festung": "Torburg (Grafik 11, D-191): Tor = Wegende am Kartenrand + tor Zellen nach rechts; Fuss = Tor minus torAbstand entlang der Blickrichtung des Tores. gier = Drehung um die Hochachse in Grad (0 = Tor zum Betrachter, negativ = Tor nach links unten). App (BattleStyle.fortress*) und tools/kampfplatz-3d lesen dieselben Werte, art-check haelt sie gleich.",

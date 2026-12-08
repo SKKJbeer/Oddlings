@@ -57,7 +57,9 @@ public struct BotRun: Sendable {
                 guard tower.kind != .bank, let stats = sim.stats(of: tower) else { return false }
                 // Eine Fluglinie sieht nur ein Turm, der Flieger trifft (D-362).
                 if sim.map.isAirRoute(index), stats.hitsAir != true { return false }
-                return route.coverage(around: tower.cell.center, radius: stats.range) > 0
+                // Auf der Klippe reicht der Turm in der Luft weiter (D-384).
+                let air = sim.map.isAirRoute(index) ? sim.airRange(of: tower) : nil
+                return route.coverage(around: tower.cell.center, radius: air ?? stats.range) > 0
             }
         }
     }

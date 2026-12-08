@@ -553,9 +553,14 @@ class Kampfplatzbild(unittest.TestCase):
                 in_furt = lambda x, y: any(fx <= x < fx + fb and fy <= y < fy + fh
                                            for fx, fy, fb, fh in karte.get("fords", []))
                 schnee = schneeboden(regel["mission"])
+                # D-389: In einer Schneewehe liegt frischer Schnee auf dem Weg.
+                in_wehe = lambda x, y: any(fx <= x <= fx + fb and fy <= y <= fy + fh
+                                           for fx, fy, fb, fh in karte.get("snowdrifts", []))
                 def weg(x, y):
                     p = px(x, y)
-                    if schnee:
+                    if in_wehe(x, y):
+                        self.assertGreater(sum(p) / 3, 200, ("Wehe ist Schnee", x, y))
+                    elif schnee:
                         # Kiesweg im Schnee: deutlich dunkler als Schnee, grau statt blau.
                         self.assertLess(sum(p) / 3, 170, ("Weg im Schnee", x, y))
                         self.assertLess(p[2] - p[0], 20, ("Weg ist Kies, nicht Eis", x, y))
@@ -884,10 +889,11 @@ class Diorama(unittest.TestCase):
             # Bäume: Laubbaum in Region 1, Kiefer mit Schnee im Eisengipfel (R2-B).
             self.assertTrue({"busch", "fels", "kantenstein", "hoehle"} <= arten and arten & {"baum", "kiefer"}, arten)
             for d in p["dinge"]:
-                if d["art"] in ("kantenstein", "hoehle", "halme"):
-                    # Kante der Insel, Höhle am Eingang (Gegner kommen heraus), Grasbüschel
-                    # am Wegrand (Grafik 11, D-194): flacher als ein Fuß, verdecken nichts.
-                    self.assertLess(d.get("h", 0), 0.2, d) if d["art"] == "halme" else None
+                if d["art"] in ("kantenstein", "zacke", "hoehle", "halme"):
+                    # Kante der Insel, Felszacken auf der Kante der Klippe (D-389), Höhle am
+                    # Eingang (Gegner kommen heraus), Grasbüschel am Wegrand (Grafik 11, D-194):
+                    # flacher als ein Fuß, verdecken nichts.
+                    self.assertLess(d.get("h", 0), 0.2, d) if d["art"] in ("halme", "zacke") else None
                     continue
                 x0, y0, x1, y1 = modul.bildflaeche(d, kos)
                 # Die Spitze ragt um h·cos nach oben; dort darf keine Inselzelle liegen …

@@ -28,6 +28,7 @@ WEG_FREI = 0.62       # so weit vom Weg darf nichts Hohes ins Bild ragen (halbe 
 INSEL_FREI = 0.08     # Luft um eine Insel für Dinge mit Höhe
 INSEL_ECKE = 0.32     # Halbmesser der gerundeten Inselecken (Grafik 11, D-192)
 ANHOEHE = 2.5         # so viel höher als eine Insel steht die Anhöhe (A-7, D-238)
+KLIPPE = 3.4          # die Klippe (D-389) ragt noch höher: nackter Fels über dem Weg
 HOEHLE_X = -0.95      # Mitte der Höhle am Wegeingang, wie kampfplatz.py
 TURM_ABSTAND = 0.825  # Turmmitte der Torburg von ihrem Fuß, quer zum Tor (bauten.py)
 MAUER_FREI = 0.55     # so weit von der Mauerlinie bleibt der Wald weg
@@ -280,7 +281,18 @@ def plane(mission, ort, ziel, C=96):
     # dem Rand, ihre Höhe ist klein, deshalb gilt die Prüfung oben nicht für sie.
     # Die Anhöhe (A-7, D-238) trägt dieselbe Mauer auf ihrer höheren Kuppe, geschlossen und
     # aus größeren Steinen: ein altes Fundament, kein Hügel wie die anderen.
+    # Die Klippe (D-389) trägt keine Mauer, sondern Felszacken auf ihrer Kante: gewachsener
+    # Stein, kein Bauwerk. So liest man sie anders als die Anhöhe.
     for z in karte.get("zones", []):
+        if z.get("kind") == "cliff":
+            for rx, ry, rb, rh in z["rects"]:
+                for sx, sy in rundrechteck(rx + 0.06, ry + 0.06, rb - 0.12, rh - 0.12, INSEL_ECKE, 0.3):
+                    h = rnd.uniform(0.1, 0.19)
+                    dinge.append({"art": "zacke", "x": round(sx + rnd.uniform(-0.03, 0.03), 3),
+                                  "y": round(sy + rnd.uniform(-0.03, 0.03), 3), "r": round(h * rnd.uniform(0.9, 1.3), 3),
+                                  "h": round(h, 3), "farbe": rnd.randrange(3), "insel": True,
+                                  "hoehe": o.get("klippe", KLIPPE)})
+            continue
         hoch = z.get("kind") == "height"
         for rx, ry, rb, rh in z["rects"]:
             kante = rundrechteck(rx + 0.04, ry + 0.04, rb - 0.08, rh - 0.08, INSEL_ECKE, 0.22)
@@ -337,8 +349,8 @@ def plane(mission, ort, ziel, C=96):
     plan = {
         "kamera": kamera, "sonne": sonne, "licht": o["licht"], "himmel": o["himmel"],
         "breite": W, "hoehe": H, "rand": [MX, MY], "px": C, "bild": [BB, HH],
-        "inselhoehe": o["inselhoehe"], "anhoehe": o.get("anhoehe", ANHOEHE),
-        "furten": karte.get("fords", []), "weglinie": [[round(a, 4), round(b, 4)] for a, b in weglinie],
+        "inselhoehe": o["inselhoehe"], "anhoehe": o.get("anhoehe", ANHOEHE), "klippe": o.get("klippe", KLIPPE),
+        "furten": karte.get("fords", []), "wehen": karte.get("snowdrifts", []), "weglinie": [[round(a, 4), round(b, 4)] for a, b in weglinie],
         "weglinien": [[[round(a, 4), round(b, 4)] for a, b in w] for w in weglinien],
         "inseln": karte.get("zones", []), "festung": list(fest), "dinge": dinge,
         "tor": list(lage["tor"]), "blick": list(lage["blick"]), "inselecke": INSEL_ECKE,
@@ -461,6 +473,21 @@ def boden(plan, o, ziel, rnd):
                 g = rnd.randint(132, 170)
                 steine.ellipse((*at(px - 0.09, py - 0.06), *at(px + 0.09, py + 0.06)), fill=(g, g - 4, g - 12))
         wasser.save(os.path.join(ziel, "maske-furt.png"))
+    # Schneewehe (D-389): frischer, weicher Schnee über dem Weg, so weit die Wehe reicht,
+    # mit hellen Kuppen und blauem Schatten in den Mulden. Die Spur ist zugeweht, der Weg
+    # bleibt an seinen Rändern zu ahnen.
+    if plan.get("wehen"):
+        wehe = Image.new("L", (BB, HH), 0)
+        for rx, ry, rb, rh in plan["wehen"]:
+            ImageDraw.Draw(wehe).rounded_rectangle((*at(rx - 0.15, ry - 0.2), *at(rx + rb + 0.15, ry + rh + 0.2)),
+                                                    radius=C * 0.5, fill=255)
+        wehe = ImageChops.multiply(wehe, wegmaske(C * (WEGBREITE + 0.7))).filter(ImageFilter.GaussianBlur(C * 0.14))
+        schatten = Image.new("RGB", (BB, HH), tuple(o["farben"].get("wehenschatten", (176, 192, 220))))
+        bild.paste(schatten, (0, 0), wehe.point(lambda v: int(v * 0.9)))
+        kuppen = Image.new("RGB", (BB, HH), tuple(o["farben"].get("wehe", (244, 247, 252))))
+        bild.paste(kuppen, (0, 0), ImageChops.multiply(wehe, rauschen.point(lambda v: min(255, max(0, (v - 70) * 3))))
+                   .filter(ImageFilter.GaussianBlur(C * 0.05)))
+        wehe.save(os.path.join(ziel, "maske-wehe.png"))
     wegmaske(C * WEGBREITE).save(os.path.join(ziel, "maske-weg.png"))
     # Schlucht (D-377): von den Kanten zur Mitte dunkler Fels, tief unten kalter Dunst.
     # Gemalt statt gebaut; das Übermalen macht daraus Felswände, die Kantenbrocken und die

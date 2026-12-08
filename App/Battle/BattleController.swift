@@ -345,9 +345,12 @@ final class BattleController {
         max(0, model.state.tick - tower.builtTick) / model.sim.config.simulation.ticksPerSecond
     }
 
-    /// Steht die Zelle auf einer Anhöhe (D-231)? Die Tafel nennt dann den Grund
-    /// der größeren Reichweite.
-    func isRaised(_ cell: Cell) -> Bool { model.sim.rangeFactor(at: cell) > 1 }
+    /// Gelände, das die Reichweite hebt (Anhöhe D-231, Klippe D-386); die Tafel
+    /// nennt es als Grund der größeren Reichweite. Sonst nil.
+    func terrainName(_ cell: Cell) -> String? {
+        guard model.sim.rangeFactor(at: cell) > 1 else { return nil }
+        return model.sim.map.isCliff(cell) ? BattleTexts.cliffName : BattleTexts.heightName
+    }
 
     private func previewStats(of tower: Tower) -> TowerConfig? {
         let sim = model.sim

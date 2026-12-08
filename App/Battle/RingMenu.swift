@@ -133,14 +133,14 @@ extension RingMenu {
     fileprivate func buildStats(_ kind: TowerKind, at cell: Cell) -> TowerStatBlock? {
         let changes = controller.statChanges(for: kind, at: cell)
         return changes.isEmpty ? nil
-            : TowerStatBlock(kind: kind, changes: changes, comparing: false, raised: controller.isRaised(cell))
+            : TowerStatBlock(kind: kind, changes: changes, comparing: false, terrain: controller.terrainName(cell))
     }
 
     /// Turmwerte am gebauten Turm, beim vorgemerkten Kauf als Vergleich (D-130).
     fileprivate func towerStats(_ tower: Tower, upgradeArmed: Bool) -> TowerStatBlock? {
         let changes = controller.statChanges(for: tower)
         return changes.isEmpty ? nil
-            : TowerStatBlock(kind: tower.kind, changes: changes, comparing: upgradeArmed, raised: controller.isRaised(tower.cell))
+            : TowerStatBlock(kind: tower.kind, changes: changes, comparing: upgradeArmed, terrain: controller.terrainName(tower.cell))
     }
 
     /// Beim Vergleich nennt der Titel das Ziel: „Wachturm → II“, „Wachturm → Salve“.

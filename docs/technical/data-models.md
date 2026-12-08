@@ -23,12 +23,13 @@ struct BalanceConfig: Codable {
                                              // fords: [CellRect]? (Furten auf dem Weg, A-6, D-231)
                                              // paths: [[[x,y]]]? (weitere Wege 1, 2 …, A-9, D-244)
                                              // airPaths: [[[x,y]]]? (Fluglinien hinter den Wegen, R2-A, D-360)
+                                             // snowdrifts: [CellRect]? (Schneewehen auf dem Weg, R2-B Teil 3, D-383)
     var towers: [TowerKind: TowerConfig]     // nur Kampftürme (TowerKind.combat)
     var bank: BankConfig?                    // Zwergenbank, nur wo die Mission sie anbietet (P2-5, D-083)
     var upgrades: [TowerKind: UpgradeConfig]? // Stufe 2 je Kampfturm, ab Mission 3 (P2-6, D-084)
     var enemies: [EnemyKind: EnemyConfig]
     var waves: [WaveConfig]
-    var terrain: TerrainConfig?              // Werte für Anhöhe und Furt (A-6, D-230 bis D-232)
+    var terrain: TerrainConfig?              // Werte für Anhöhe, Furt, Schneewehe, Klippe (A-6, D-230 bis D-232; D-383, D-384)
 }
 
 // Gelände (A-6): Eine Insel mit kind `height` ist eine Anhöhe, ein Turm dort hat
@@ -38,10 +39,16 @@ struct BalanceConfig: Codable {
 // der Furt steht. ConfigValidation: Gelände ohne Werte (terrainMissing), Werte ohne
 // Gelände (terrainUnused), zu große Anhöhe, Furt abseits des Wegs. Wirkung an genau
 // einer Stelle: Simulation.stats(of: tower) und stats(of:level:at:) für die Vorschau.
-struct TerrainConfig: Codable { var height: HeightConfig?; var ford: FordConfig? }
+// Schneewehe (R2-B Teil 3, D-383): map.snowdrifts liegt auf einem Bodenweg, Bodengegner
+// laufen dort × terrain.snowdrift.speedFactor, Flieger nie; kein Kettenbonus.
+// Klippe (D-384): Insel mit kind `cliff`, höchstens terrain.cliff.maxCells Zellen; Reichweite
+// am Boden × rangeFactor, gegen Flieger Grundreichweite × airRangeFactor (≥ rangeFactor),
+// gerechnet in Simulation.airRange(of:). Prüfung: Wehe ohne Weg, zu große Klippe,
+// Luftreichweite unter der Bodenreichweite.
+struct TerrainConfig: Codable { var height: HeightConfig?; var ford: FordConfig?; var snowdrift: SnowdriftConfig?; var cliff: CliffConfig? }
 
 // Bauinsel (A-4): id (Kennung wie bei Ausrüstung), kind (turn, longSide, outpost,
-// lastLine; nur Beschreibung, keine Regel; height = Anhöhe mit Regel, A-6), rects als [x, y, Breite, Höhe] in Zellen.
+// lastLine; nur Beschreibung, keine Regel; height = Anhöhe mit Regel, A-6; cliff = Klippe mit Regel, D-384), rects als [x, y, Breite, Höhe] in Zellen.
 // Fehlt `zones`, ist jede Zelle mit Abstand zum Weg Bauplatz (wie bis 0.29) und das
 // Feld wird nicht kodiert, Prüfsummen anderer Missionen bleiben gleich. Mit `zones`
 // ist Bauplatz nur, was in genau einer Insel liegt; sonst `Placement.outsideZone`,

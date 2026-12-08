@@ -204,6 +204,8 @@ enum BattleTexts {
     }
     /// Gelände (A-6, D-231): kurz genug für die Kachel der Reichweite.
     static let heightName = "Anhöhe"
+    /// Klippe (D-386): Reichweite am Boden und weiter in die Luft.
+    static let cliffName = "Klippe"
     /// Rolle der nächsten Welle für VoiceOver am Zettel (D-236); nur Spitze und Finale.
     static func waveRole(_ role: WaveRole?) -> String? {
         switch role {
