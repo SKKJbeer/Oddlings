@@ -536,6 +536,8 @@ final class BattleScene: SKScene {
         // Die Mauer kommt sonst nur mit `barrierRaised`. Nach neuer Größe und in
         // einer fortgesetzten Mission (P2-2) steht sie schon im Zustand.
         if let barrier = model.state.ability.barrier { raiseWall(at: barrier.distance, route: barrier.route) }
+        // Die Lawine liegt, sobald ihre Welle begonnen hat (D-416); ohne Auftritt.
+        if model.sim.map.avalancheHasFallen(waveIndex: model.state.waveIndex) { dropAvalanche(animated: false) }
         showSelection()
     }
 
@@ -916,7 +918,18 @@ final class BattleScene: SKScene {
             // Der Balg ist schon dem Director übergeben; die Wolke steht dort, wo der erste Sporling erscheint.
             guard let first = model.state.enemies.first(where: { into.contains($0.id) }) else { return }
             fx.split(at: toScene(model.sim.map.position(of: first)))
+        case .avalancheFell:
+            dropAvalanche(animated: true)
         }
+    }
+
+    /// Schneebrett mittig über seinem Rechteck (D-415).
+    private func dropAvalanche(animated: Bool) {
+        guard let rect = model.sim.map.avalanche?.rect else { return }
+        let center = Point(x: Double(rect.x) + Double(rect.width) / 2, y: Double(rect.y) + Double(rect.height) / 2)
+        let side = BattleStyle.avalancheSide * field * CGFloat(max(rect.width, rect.height))
+        fx.avalanche(texture: BattleSprites.texture(named: BattleSprites.avalancheName), at: toScene(center),
+                     side: side, animated: animated)
     }
 
     /// Was zu hören ist. Der Sporenfunke (E2) gilt wie im Bild, wenn ein Ziel der
@@ -950,6 +963,7 @@ final class BattleScene: SKScene {
         // Spielt `play` selbst, gedrosselt mit dem Ring.
         case .enemiesHealed: return nil
         case .enemySplit: return .split
+        case .avalancheFell: return .avalanche
         case .waveStarted(let index): return .waveStarted(index: index, count: model.sim.config.waves.count)
         case .missionEnded(let won): return .missionEnded(won: won)
         case .abilityCast:

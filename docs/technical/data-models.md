@@ -24,6 +24,7 @@ struct BalanceConfig: Codable {
                                              // paths: [[[x,y]]]? (weitere Wege 1, 2 …, A-9, D-244)
                                              // airPaths: [[[x,y]]]? (Fluglinien hinter den Wegen, R2-A, D-360)
                                              // snowdrifts: [CellRect]? (Schneewehen auf dem Weg, R2-B Teil 3, D-383)
+                                             // avalanche: AvalancheConfig? { path, detour, wave, rect } (Lawine, R2-D, D-410)
     var towers: [TowerKind: TowerConfig]     // nur Kampftürme (TowerKind.combat)
     var bank: BankConfig?                    // Zwergenbank, nur wo die Mission sie anbietet (P2-5, D-083)
     var upgrades: [TowerKind: UpgradeConfig]? // Stufe 2 je Kampfturm, ab Mission 3 (P2-6, D-084)
@@ -45,7 +46,15 @@ struct BalanceConfig: Codable {
 // am Boden × rangeFactor, gegen Flieger Grundreichweite × airRangeFactor (≥ rangeFactor),
 // gerechnet in Simulation.airRange(of:). Prüfung: Wehe ohne Weg, zu große Klippe,
 // Luftreichweite unter der Bodenreichweite.
-struct TerrainConfig: Codable { var height: HeightConfig?; var ford: FordConfig?; var snowdrift: SnowdriftConfig?; var cliff: CliffConfig? }
+// Lawine (R2-D, D-410 bis D-413): map.avalanche sperrt zu Beginn von Welle `wave` (1-basiert) den
+// Bodenweg `path`; Gabel = Länge des gemeinsamen Anfangs von path und detour
+// (MissionMap.avalancheFork). Bodengegner auf path mit distance ≤ Gabel und alle wartenden
+// Gruppen dieses Wegs wechseln auf detour; Ereignis avalancheFell(rerouted:) direkt nach
+// waveStarted. Prüfung: Weg und Umweg Bodenwege und verschieden, Welle im Bereich, keine Gruppe
+// ab der Welle auf path, Gabel > 0, rect auf path zwischen Gabel+0,25 und Gabel+forkSlack,
+// rect berührt den Umweg nicht. MissionMap.avalancheHasFallen(waveIndex:) für das Laden.
+struct TerrainConfig: Codable { var height: HeightConfig?; var ford: FordConfig?; var snowdrift: SnowdriftConfig?; var cliff: CliffConfig?
+                                var avalanche: AvalancheRule? }   // forkSlack (R2-D, D-412)
 
 // Bauinsel (A-4): id (Kennung wie bei Ausrüstung), kind (turn, longSide, outpost,
 // lastLine; nur Beschreibung, keine Regel; height = Anhöhe mit Regel, A-6; cliff = Klippe mit Regel, D-384), rects als [x, y, Breite, Höhe] in Zellen.

@@ -29,6 +29,8 @@ enum SoundMoment: Equatable, Sendable {
     case flyerArrived
     /// Ein Treffer prallt am Eisschild ab (R2-C, D-396).
     case deflected
+    /// Die Lawine geht ab (R2-D, D-415): Donner aus dem Hang.
+    case avalanche
     case user(UserAction)
 }
 

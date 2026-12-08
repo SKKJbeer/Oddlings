@@ -60,6 +60,8 @@ struct BattleView: View {
         // Wellen davor erst durchspielen muss.
         if let first = Self.testFirstWave, first > 1, first <= config.waves.count {
             config.waves = Array(config.waves.dropFirst(first - 1))
+            // Die Lawine zählt ihre Welle mit (D-411); liegt sie davor, geht sie mit der ersten ab.
+            if let wave = config.map.avalanche?.wave { config.map.avalanche?.wave = max(1, wave - (first - 1)) }
         }
         #endif
         self.config = config

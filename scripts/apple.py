@@ -175,8 +175,19 @@ def gruppe(app, name, attribute):
     for g in api("GET", f"/apps/{app}/betaGroups?limit=50")["data"]:
         if g["attributes"]["name"] == name:
             return g
-    return api("POST", "/betaGroups", {"data": {"type": "betaGroups", "attributes": {"name": name, **attribute},
-               "relationships": {"app": {"data": {"type": "apps", "id": app}}}}})["data"]
+    try:
+        return api("POST", "/betaGroups", {"data": {"type": "betaGroups", "attributes": {"name": name, **attribute},
+                   "relationships": {"app": {"data": {"type": "apps", "id": app}}}}})["data"]
+    except AppleFehler as e:
+        # Bau 103: Die Liste kam ohne „Team“ zurück, das Anlegen meldete 409, weil es die
+        # Gruppe doch gibt. Der Bau war VALID, nur der Lauf rot. Einmal neu nachsehen.
+        if e.code != 409:
+            raise
+        for g in api("GET", f"/apps/{app}/betaGroups?limit=200")["data"]:
+            if g["attributes"]["name"] == name:
+                return g
+        print(f"::warning::Gruppe „{name}“ weder gefunden noch anlegbar (409); der Bau ist trotzdem VALID.")
+        return None
 
 
 def testflight():
@@ -186,6 +197,8 @@ def testflight():
     # Interne Gruppe mit Zugriff auf alle Bauten: Jeder neue Bau erscheint dann
     # ohne weiteren Schritt und ohne Beta-Prüfung in TestFlight.
     intern = gruppe(app, "Team", {"isInternalGroup": True, "hasAccessToAllBuilds": True})
+    if intern is None:
+        return
     for u in api("GET", "/users?limit=50")["data"]:
         a = u["attributes"]
         mail = a.get("username") or a.get("email")

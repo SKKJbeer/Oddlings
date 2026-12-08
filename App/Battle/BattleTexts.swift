@@ -192,8 +192,11 @@ enum BattleTexts {
         let fresh = forecast.entries.filter(\.isNew).map { enemy($0.kind, count: $0.count) }
         let named = waveRole(forecast.role).map { "\(nextWaveShort(forecast.wave + 1)), \($0)" }
         let head = "\(named ?? nextWaveShort(forecast.wave + 1)): \(parts)"
-        return fresh.isEmpty ? head : "\(head), neu: \(fresh.joined(separator: ", "))"
+        let told = fresh.isEmpty ? head : "\(head), neu: \(fresh.joined(separator: ", "))"
+        return forecast.avalanche ? "\(told), \(avalancheWarning)" : told
     }
+    /// Lawine (R2-D, D-414): kurz genug für das Schild am Zettel.
+    static let avalancheWarning = "Lawine!"
     /// Eingang am Zettel für VoiceOver (A-9, D-243): „16 Flitzer von Süden“.
     static func from(_ entrance: Entrance) -> String {
         switch entrance {

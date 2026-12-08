@@ -295,4 +295,7 @@ public enum Event: Equatable, Sendable {
     case enemiesHealed(healerID: Int, healed: [Int], amount: Double)
     /// Ein Pilzbalg ist zerfallen; `into` sind die neuen Gegner (D-176).
     case enemySplit(id: Int, into: [Int])
+    /// Die Lawine ist abgegangen (D-411); `rerouted` liefen noch vor der Gabel und nehmen
+    /// jetzt den Umweg (Zustandsreihenfolge).
+    case avalancheFell(rerouted: [Int])
 }

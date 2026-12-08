@@ -47,6 +47,7 @@ final class FxDirector {
         var airHits = 0
         /// Abpraller am Schild eines Schildträgers (R2-C, D-396).
         var deflects = 0
+        var avalanches = 0
 
         var summary: String {
             "arrows=\(arrows) bolts=\(bolts) combos=\(combos) spores=\(spores) hits=\(hits) deaths=\(deaths) "
@@ -57,7 +58,7 @@ final class FxDirector {
                 + " callouts=\(callouts) sentences=\(sentences) guides=\(guides) summons=\(summons)"
                 + " guards=\(guards) unguards=\(unguards) heals=\(heals) splits=\(splits) healHints=\(healHints)"
                 + " footfalls=\(footfalls) bends=\(bends) stacked=\(stacked) damped=\(damped) merged=\(merged)"
-                + " shots=\(shots) motes=\(motes) airHits=\(airHits) deflects=\(deflects)"
+                + " shots=\(shots) motes=\(motes) airHits=\(airHits) deflects=\(deflects) avalanches=\(avalanches)"
         }
     }
 
@@ -1074,6 +1075,38 @@ final class FxDirector {
         }
         shake(FxStyle.shakeImpact)
     }
+
+    /// Lawine (R2-D, D-415): Das Schneebrett rutscht von oben auf den Weg, Staub
+    /// stiebt, das Bild ruckt. Es bleibt liegen; nach neuem Aufbau oder Laden steht
+    /// es ohne Auftritt da (`animated: false`).
+    func avalanche(texture: SKTexture?, at position: CGPoint, side: CGFloat, animated: Bool) {
+        layer.childNode(withName: Self.avalancheName)?.removeFromParent()
+        let slab = texture.map { SKSpriteNode(texture: $0) } ?? SKSpriteNode(color: FxStyle.avalancheFallback, size: .zero)
+        slab.name = Self.avalancheName
+        slab.size = CGSize(width: side, height: side * FxStyle.avalancheAspect)
+        slab.position = position
+        slab.zPosition = FxStyle.avalancheZ
+        layer.addChild(slab)
+        guard animated else { return }
+        stats.avalanches += 1
+        let drop = side * FxStyle.avalancheDrop
+        slab.position = CGPoint(x: position.x, y: position.y + drop)
+        slab.alpha = 0
+        animate(slab, key: "avalanche", duration: FxStyle.avalancheSlide) { node, t in
+            let s = Ease.cubicOut(t)
+            node.position = CGPoint(x: position.x, y: position.y + drop * (1 - CGFloat(s)))
+            node.alpha = CGFloat(min(1, t * 3))
+        }
+        after(FxStyle.avalancheSlide * 0.6) { [weak self] in
+            self?.dust(at: position, count: FxStyle.avalancheDust, radius: 1.4, size: 0.9)
+            self?.shake(FxStyle.shakeAvalanche)
+        }
+    }
+
+    static let avalancheName = "avalanche"
+
+    /// Ein Stück im Effektlayer, für Tests (Schneebrett, Mauer).
+    func layerChild(named name: String) -> SKNode? { layer.childNode(withName: name) }
 
     /// Bollwerk: Die Mauer schießt federnd aus dem Boden, mit Staub und einem
     /// Ruck im Bild. Sie bleibt, bis `lowerWall` sie versenkt.

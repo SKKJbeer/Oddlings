@@ -143,3 +143,18 @@ sind sie entfernt, ihre Quellen bleiben in `bauten/` als Beleg.
 | `fortress` | hand-painted mobile strategy game building asset, a small grey stone dwarf fortress gatehouse with two round towers with blue slate cone roofs and red flags, battlements, an arched wooden gate with two burning torches and a red banner above it, stone base with grass tufts, seen from above at a 40 degree angle, stylized 3D, warm afternoon light from the top left, rich painterly textures, high detail, plain flat light grey background, no text, no characters | **Seed 8**, Stärke 0,5; Rahmen 4,0 Zellen, Anker 0,34 = Mitte des Grundrisses. Erster Rahmen (3,6/0,2) schnitt die Sockelecke ab, neu gerendert; Seed 3 nicht fertig (Speicher) |
 | `fortress_shadow` | – | Schattenfänger desselben Renders, schwarz mit 80 % der Deckung, am Bildrand ausgeblendet, nur der am Bau hängende Teil |
 | `fortress_snow` | hand-painted mobile strategy game building asset, a small grey stone dwarf fortress gatehouse completely covered in thick white winter snow, two round towers whose blue slate cone roofs are capped with heavy white snow, red flags, snowy battlements, icicles, an arched wooden gate with two burning torches and a red banner above it, stone base with snow drifts, seen from above at a 40 degree angle, stylized 3D, cool clear winter light from the top left, rich painterly textures, high detail, plain flat light grey background, no text, no characters | Torburg im Schnee für den Eisengipfel (R2-B, 0.70.0, D-372; `map.fortressSkin: "snow"`). Gleicher Render `torburg-blender.png`, gleicher Schatten (`fortress_shadow`). **Seed 8, Stärke 0,6** → `bauten/fortress_snow-rohbild.png`; FLUX ließ die Dächer blaugrau. Danach von Hand nachgeschneit: Blautöne der Dächer (Sättigung > 0,12) zu 92 % und das Gras am Fuß zu 90 % durch kühles Weiß mit erhaltener Helligkeit ersetzt, dann `bau_freistellen.py` → `bauten/fortress_snow-frei.png`, `atlas.py … fortress_snow 4.0 rahmen`. **Verworfen:** Stärke 0,4 (kein Schnee zu sehen) |
+
+## Schneebrett der Lawine (0.72.0, R2-D)
+
+`prop_avalanche` (`prop_avalanche-rohbild.png`, `prop_avalanche-frei.png`): Am Ereignis
+`avalancheFell` rutscht es auf die Sperre des kurzen Wegs in Mission 2-5a (D-415,
+[Konzept](../../docs/konzepte/r2-d-gabelung.md)). FLUX.1-schnell Q4_0 (Apache 2.0), euler, 4 Schritte,
+cfg 1,0, 512 × 512, **Seed 61**. Prompt: "hand-painted mobile strategy game prop asset, a broken slab of an avalanche lying on the ground, a long heap of packed white snow chunks and blocky broken snow slabs with pale blue icy edges, a few grey rocks and splintered fir branches sticking out, soft blue shadows in the cracks, seen from above at a 40 degree angle, stylized 3D, cool clear winter light from the top left, rich painterly textures, high detail, centered, plain flat dark grey background, no ground, no text, no characters".
+Verworfen: Seed 62 (eine einzelne zerbrochene Platte, wirkt wie Eis auf einem See, nicht wie ein Haufen).
+
+Freistellen mit `prop_avalanche-schluessel.py` statt `freistellen.py`: isnet hielt die hellen Blöcke
+vor dem dunklen Grund für Hintergrund. Der Schlüssel nimmt den Abstand zur Randfarbe als Deckung und
+gibt dem Haufen einen eigenen weichen Schatten nach rechts unten (Licht von links oben wie
+`kampfplatzlicht.json` mission-2-5a 230,238,255), sonst verschwindet er im Schnee. Atlas:
+`atlas.py prop_avalanche-frei.png prop_avalanche 1.9 0.02` (Seite 1,9 Felder =
+`BattleStyle.avalancheSide`, quadratisch wie jede Figur).

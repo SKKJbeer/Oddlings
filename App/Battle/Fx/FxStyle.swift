@@ -393,6 +393,19 @@ enum FxStyle {
     static let shakeAmplitude: Double = 0.18
     static let shakeDecay: Double = 2.2
     static let shakeLeak: Double = 0.55
+    /// Lawine (D-415): der stärkste Ruck im Spiel, ein Weg geht verloren.
+    static let shakeAvalanche: Double = 0.9
+    /// Schneebrett: rutscht aus so vielen Kantenlängen über dem Ziel herab.
+    static let avalancheDrop: CGFloat = 0.9
+    static let avalancheSlide: Double = 0.7
+    static let avalancheDust = 14
+    /// Höhe zur Breite: Der Atlas setzt `prop_avalanche` wie jede Figur auf ein Quadrat
+    /// (Asset-Vertrag), ein anderes Verhältnis würde den Haufen stauchen.
+    static let avalancheAspect: CGFloat = 1.0
+    /// Über dem Boden und den Inseln, unter den Figuren wie die Mauer.
+    static let avalancheZ: CGFloat = 2
+    /// Ohne Bild im Katalog: eine Schneefläche statt nichts.
+    static let avalancheFallback = SKColor(red: 0.93, green: 0.95, blue: 1.0, alpha: 1)
 
     // MARK: Leistung
 

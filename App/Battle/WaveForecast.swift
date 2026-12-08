@@ -39,6 +39,9 @@ struct WaveForecast: Equatable {
     /// Wege, auf denen die Welle kommt, in fester Reihenfolge; dort leuchtet der
     /// Pfeil am Eingang, solange sie wartet (D-243). Leer bei nur einem Weg.
     let routes: [Int]
+    /// In dieser Welle geht die Lawine ab (R2-D, D-414): Der Zettel warnt, damit man
+    /// für den Umweg bauen kann, bevor er gilt.
+    let avalanche: Bool
 
     /// nil, wenn es die Welle nicht gibt oder sie leer ist. Ohne `map` oder mit
     /// nur einem Weg wie bis 0.59: je Art ein Eintrag, kein Eingang.
@@ -76,6 +79,7 @@ struct WaveForecast: Equatable {
             used.sort()
         }
         routes = used
+        avalanche = map?.avalanche.map { $0.wave - 1 == index } ?? false
     }
 
     var hasNew: Bool { entries.contains(where: \.isNew) }

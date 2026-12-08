@@ -55,6 +55,10 @@ public struct MissionMap: Equatable, Sendable {
     public let fords: [CellRect]
     /// Schneewehen (D-383), wie in der Karte.
     public let snowdrifts: [CellRect]
+    /// Lawine (D-410) wie in der Karte; nil ohne.
+    public let avalanche: AvalancheConfig?
+    /// Strecke, bis zu der gesperrter Weg und Umweg gleich laufen (D-412); 0 ohne Lawine.
+    public let avalancheFork: Double
 
     /// `routeWeights` je Weg; fehlt es oder passt die Länge nicht, zählt jeder Weg gleich.
     public init(config: MapConfig, routeWeights: [Double]? = nil) {
@@ -74,6 +78,13 @@ public struct MissionMap: Equatable, Sendable {
         zones = config.zones ?? []
         fords = config.fords ?? []
         snowdrifts = config.snowdrifts ?? []
+        avalanche = config.avalanche
+        if let avalanche = config.avalanche, config.allPaths.indices.contains(avalanche.path),
+           config.allPaths.indices.contains(avalanche.detour) {
+            avalancheFork = Self.sharedStart(config.allPaths[avalanche.path], config.allPaths[avalanche.detour]) ?? 0
+        } else {
+            avalancheFork = 0
+        }
         var index = [Int](repeating: -1, count: max(0, config.width * config.height))
         for (i, zone) in zones.enumerated() {
             for cell in zone.cells where cell.x >= 0 && cell.y >= 0 && cell.x < config.width && cell.y < config.height
@@ -116,6 +127,25 @@ public struct MissionMap: Equatable, Sendable {
 
     /// Liegt ein Punkt in einer Schneewehe (D-383)? Kanten zählen dazu wie bei der Furt.
     public func isSnowdrift(_ point: Point) -> Bool { Self.inside(point, snowdrifts) }
+
+    /// Strecke, auf der zwei Wege Punkt für Punkt gleich sind (Gabel, D-412); nil, wenn
+    /// schon der Anfang verschieden ist.
+    static func sharedStart(_ a: [Point], _ b: [Point]) -> Double? {
+        guard let first = a.first, first == b.first else { return nil }
+        var shared = 0.0
+        var index = 1
+        while index < a.count && index < b.count && a[index] == b[index] {
+            shared += a[index - 1].distance(to: a[index])
+            index += 1
+        }
+        return shared
+    }
+
+    /// Liegt die Lawine auf diesem Stand schon (D-416)? Folgt allein aus der Welle.
+    public func avalancheHasFallen(waveIndex: Int) -> Bool {
+        guard let avalanche else { return false }
+        return waveIndex >= avalanche.wave - 1
+    }
 
     static func inside(_ point: Point, _ rects: [CellRect]) -> Bool {
         for rect in rects where point.x >= Double(rect.x) && point.x <= Double(rect.x + rect.width)
