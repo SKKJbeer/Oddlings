@@ -1,6 +1,7 @@
 import OddlingsCore
 import SpriteKit
 import XCTest
+import UIKit
 @testable import Oddlings
 
 /// Darstellung des Schildträgers (R2-C, D-396, D-397): Abprall mit Funken und hellem
@@ -56,6 +57,8 @@ final class ShieldBearerAppTests: XCTestCase {
         XCTAssertEqual(BattleTexts.enemy(.shieldBearer, count: 4), "4 Schildträger")
         XCTAssertEqual(CampaignTexts.novelty(.shieldBearer), "Neu: Schildträger")
         XCTAssertNotNil(BattleSprites.texture(named: BattleSprites.enemyName(.shieldBearer)), "gemaltes Standbild im Atlas")
-        XCTAssertNotNil(BattleSprites.texture(named: "map_mission24_ground_0_0"), "Kampfplatz 2-4 im Atlas")
+        XCTAssertEqual(BattleSprites.groundName(missionID: "mission-2-4"), "map_mission24_ground")
+        XCTAssertNotNil(UIImage(named: "map_mission24_ground"), "Kampfplatz 2-4 im Bündel")
+        XCTAssertNotNil(BattlefieldLight.color(missionID: "mission-2-4"), "Licht 2-4")
     }
 }
