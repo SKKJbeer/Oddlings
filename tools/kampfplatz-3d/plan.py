@@ -200,12 +200,20 @@ def plane(mission, ort, ziel, C=96):
     weglinien = [weglinie] + [gerundet(zweig(w, pfad, W, H, MX, MY)) for w in alle[1:]]
     inseln = inselzellen(karte)
     rnd = random.Random(o.get("seed", 7))
+    # Schlucht (2-2, D-377): Tiefe statt Boden, als Rechteck in Feldern; sie reicht über
+    # den Rand hinaus in den Wald. Nichts steht darin, der Weg quert sie auf einer Brücke.
+    schluchten = o.get("schluchten", [])
+
+    def in_schlucht(x, y, rand=0.0):
+        return any(gx - rand < x < gx + gb + rand and gy - rand < y < gy + gh + rand for gx, gy, gb, gh in schluchten)
 
     # --- Dinge -----------------------------------------------------------------------
     dinge = []
 
     def frei(d):
         if verdeckt(bildflaeche(d, kos), weglinien, inseln, fest):
+            return False
+        if in_schlucht(d["x"], d["y"], d["r"] * 0.6):
             return False
         # Nichts steht auf der Mauer oder verdeckt sie mit der Krone.
         x0, y0, x1, y1 = bildflaeche(d, kos)
@@ -229,7 +237,7 @@ def plane(mission, ort, ziel, C=96):
     saum = [(x + 0.5, y + 0.5) for y in range(-MY, H + MY) for x in range(-MX, W + MX)
             if not im_feld(x + 0.5, y + 0.5) and -1.6 < x < W + 0.6 and -1.4 < y < H + 0.6]
     feld = [(x + 0.5, y + 0.5) for y in range(H) for x in range(W)
-            if (x, y) not in inseln and wegeabstand(alle, x + 0.5, y + 0.5) >= 0.9]
+            if (x, y) not in inseln and wegeabstand(alle, x + 0.5, y + 0.5) >= 0.9 and not in_schlucht(x + 0.5, y + 0.5)]
     for art, anzahl, (hmin, hmax), rf, wo in o.get("ortsteile", []):
         orte = saum if wo == "rand" else feld
         for _ in range(anzahl * 20):
@@ -255,7 +263,8 @@ def plane(mission, ort, ziel, C=96):
             dinge.append(d)
     # Landschaft zwischen den Inseln (G2): nur auf Zellen, die weder Weg noch Insel sind
     landschaft = [(x, y) for y in range(H) for x in range(W)
-                  if (x, y) not in inseln and wegeabstand(alle, x + 0.5, y + 0.5) >= 0.9]
+                  if (x, y) not in inseln and wegeabstand(alle, x + 0.5, y + 0.5) >= 0.9
+                  and not in_schlucht(x + 0.5, y + 0.5, 0.4)]
     for art, anzahl, (hmin, hmax), rf in o["landschaft"]:
         for _ in range(anzahl * 12):
             if sum(1 for d in dinge if d["art"] == art) >= anzahl:
@@ -307,6 +316,24 @@ def plane(mission, ort, ziel, C=96):
             dinge.append({"art": "halme", "x": round(x, 3), "y": round(y, 3), "r": 0.08,
                           "h": round(rnd.uniform(0.08, 0.14), 3), "farbe": rnd.randrange(3)})
 
+    # Schluchtkanten: Felsbrocken säumen beide Kanten bis in den Wald, ausgenommen dort,
+    # wo der Weg auf die Brücke geht. Die Brücke liegt über jedem Wegstück, das die
+    # Schlucht quer schneidet.
+    for gx, gy, gb, gh in schluchten:
+        for kante, innen in ((gx, 1), (gx + gb, -1)):
+            y = gy
+            while y < gy + gh:
+                y += rnd.uniform(0.22, 0.4)
+                if wegeabstand(alle, kante, y) < WEGBREITE * 0.75:
+                    continue
+                h = rnd.uniform(0.18, 0.42)
+                dinge.append({"art": "fels", "x": round(kante + innen * rnd.uniform(-0.05, 0.12), 3), "y": round(y, 3),
+                              "r": round(h * rnd.uniform(0.8, 1.1), 3), "h": round(h, 3), "farbe": rnd.randrange(3)})
+        for (ax, ay), (bx, by) in zip(pfad, pfad[1:]):
+            if ay == by and gy < ay < gy + gh and min(ax, bx) <= gx and max(ax, bx) >= gx + gb:
+                dinge.append({"art": "bruecke", "x": round(gx + gb / 2, 3), "y": ay, "r": 0.0, "h": 0.0,
+                              "laenge": round(gb + 0.5, 3)})
+
     plan = {
         "kamera": kamera, "sonne": sonne, "licht": o["licht"], "himmel": o["himmel"],
         "breite": W, "hoehe": H, "rand": [MX, MY], "px": C, "bild": [BB, HH],
@@ -316,7 +343,7 @@ def plane(mission, ort, ziel, C=96):
         "inseln": karte.get("zones", []), "festung": list(fest), "dinge": dinge,
         "tor": list(lage["tor"]), "blick": list(lage["blick"]), "inselecke": INSEL_ECKE,
         "mauern": [[[round(a, 3), round(b, 3)] for a, b in gerundet(m, 0.3)] for m in lage["mauern"]], "farben": o["farben"],
-        "waldfarben": o["wald"]["farben"],
+        "waldfarben": o["wald"]["farben"], "schluchten": schluchten,
     }
     os.makedirs(ziel, exist_ok=True)
     json.dump(plan, open(os.path.join(ziel, "plan.json"), "w"), indent=1)
@@ -435,6 +462,37 @@ def boden(plan, o, ziel, rnd):
                 steine.ellipse((*at(px - 0.09, py - 0.06), *at(px + 0.09, py + 0.06)), fill=(g, g - 4, g - 12))
         wasser.save(os.path.join(ziel, "maske-furt.png"))
     wegmaske(C * WEGBREITE).save(os.path.join(ziel, "maske-weg.png"))
+    # Schlucht (D-377): von den Kanten zur Mitte dunkler Fels, tief unten kalter Dunst.
+    # Gemalt statt gebaut; das Übermalen macht daraus Felswände, die Kantenbrocken und die
+    # Brücke stehen in 3D darüber.
+    for gx, gy, gb, gh in plan.get("schluchten", []):
+        x0, y0 = at(gx, gy)
+        x1, y1 = at(gx + gb, gy + gh)
+        x0, x1, y0, y1 = round(x0), round(x1), max(0, round(y0)), min(HH, round(y1))
+        breite = x1 - x0
+        verlauf = Image.new("RGB", (breite, 1))
+        fels, tief, dunst = (136, 140, 150), (14, 18, 28), (62, 76, 98)
+        for k in range(breite):
+            t = min(k, breite - 1 - k) / (breite / 2)  # 0 an der Kante, 1 in der Mitte
+            wand = min(1.0, t / 0.55) ** 0.8
+            farbe = [round(f + (q - f) * wand) for f, q in zip(fels, tief)]
+            nebel = max(0.0, (t - 0.7) / 0.3) * 0.3
+            verlauf.putpixel((k, 0), tuple(round(c + (n - c) * nebel) for c, n in zip(farbe, dunst)))
+        tiefe = verlauf.resize((breite, y1 - y0))
+        # Felsrippen: senkrecht gezogenes Rauschen, damit die Wände nach Stein und nicht
+        # nach Wasser aussehen.
+        rippen = Image.effect_noise((max(2, breite // (C // 6)), max(2, (y1 - y0) // C)), 90).resize((breite, y1 - y0), Image.BICUBIC)
+        tiefe = Image.composite(ImageEnhance.Brightness(tiefe).enhance(1.5), ImageEnhance.Brightness(tiefe).enhance(0.7),
+                                rippen.point(lambda v: max(0, min(255, (v - 128) * 3 + 128))))
+        maske = Image.new("L", (breite, y1 - y0), 0)
+        ImageDraw.Draw(maske).rectangle((C * 0.04, 0, breite - C * 0.04, y1 - y0), fill=255)
+        bild.paste(tiefe, (x0, y0), maske.filter(ImageFilter.GaussianBlur(C * 0.05)))
+        # Schneelippe an beiden Kanten: hell, damit die Kante sich vom Abgrund abhebt.
+        lippe = ImageDraw.Draw(bild)
+        for kx in (x0, x1):
+            for y in range(y0, y1, max(1, C // 12)):
+                w = rnd.uniform(0.04, 0.1) * C
+                lippe.ellipse((kx - w, y, kx + w, y + C // 8), fill=(214, 222, 234))
 
     # Inseln: festgetretene Erde, etwas heller und wärmer als der Weg, damit man sie als
     # Bauplatz liest und nicht als Wegstück. Die Oberseite deckt genau die Zellen.

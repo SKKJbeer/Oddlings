@@ -18,7 +18,7 @@ final class RegionTwoTests: XCTestCase {
         XCTAssertNoThrow(try WorldConfig.bundled(campaigns: campaigns))
     }
 
-    func testRegionTwoShowsAllNineMainNodesWithOnlyTwoOneBuilt() throws {
+    func testRegionTwoShowsAllNineMainNodesWithBuiltOnesOpen() throws {
         let region = try CampaignConfig.bundled(named: "region-02")
         XCTAssertEqual(region.nodes.map(\.id), ["2-1", "2-2", "2-3", "2-4", "2-5a", "2-6a", "2-5b", "2-6b", "2-7"])
         XCTAssertEqual(region.nodes.first { $0.kind == .boss }?.id, "2-7")
@@ -26,7 +26,10 @@ final class RegionTwoTests: XCTestCase {
         XCTAssertEqual(region.state(of: region.nodes[0], progress: fresh), .open)
         XCTAssertEqual(region.nodes[0].novelty, .serpentine)
         let won = progress([("2-1", 2)])
-        XCTAssertEqual(region.state(of: region.nodes[1], progress: won), .inPreparation, "ungebaut steht „in Arbeit“ (D-369)")
+        XCTAssertEqual(region.state(of: region.nodes[1], progress: won), .open, "2-2 ist gebaut (0.70.1)")
+        XCTAssertEqual(region.nodes[1].novelty, .flyers)
+        let wonTwo = progress([("2-1", 2), ("2-2", 1)])
+        XCTAssertEqual(region.state(of: region.nodes[2], progress: wonTwo), .inPreparation, "ungebaut steht „in Arbeit“ (D-369)")
     }
 
     func testRegionTwoOpensOnlyAfterTheMoorKing() throws {
@@ -111,7 +114,8 @@ final class RegionTwoTests: XCTestCase {
         for node in regionOne.nodes where node.kind != .side {
             XCTAssertEqual(two.progress.stars(for: node.id), StarRating.maximum, node.id)
         }
-        XCTAssertEqual(plays.firstIndex { $0.node == "2-1" }, plays.count - 1, "Region 2 nach Region 1")
+        let firstOfRegionTwo = try XCTUnwrap(plays.firstIndex { $0.node == "2-1" })
+        XCTAssertTrue(plays[..<firstOfRegionTwo].allSatisfy { !$0.node.hasPrefix("2-") }, "Region 2 nach Region 1")
         XCTAssertEqual(two.withoutProgress.progress, CampaignProgress())
         XCTAssertEqual(two.withoutProgress.unlockedRows, 0)
     }

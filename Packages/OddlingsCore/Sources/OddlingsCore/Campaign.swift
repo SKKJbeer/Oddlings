@@ -26,6 +26,8 @@ public enum CampaignNovelty: String, Codable, Equatable, Sendable {
     case basics, bank, upgrades, armor, specializations, boss, specialRule
     /// Region 2: Kehren am Hang (D-370).
     case serpentine
+    /// Region 2: erste Schattenflieger (D-381).
+    case flyers
 }
 
 public struct CampaignNode: Codable, Equatable, Sendable {

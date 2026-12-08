@@ -5,13 +5,12 @@ ergänzt, D-067). Reihenfolge, Pakete und alles, was auf dich wartet, stehen in 
 [Roadmap](roadmap.md); Einzelheiten im [Backlog](backlog.md), offene Fragen im
 [Register](offene-fragen.md).
 
-**Stand: 07.12.2026** · Ausgeliefert: Version 0.70.0 (Bau folgt): **Region 2 Eisengipfel** ist betretbar. Nach dem Moorkönig fliegt man von der Weltkarte hinein, landet auf der gemalten Regionskarte und spielt **Mission 2-1 „Passfuß“**: Der Weg quert den verschneiten Hang in vier Hangstücken mit drei Kehren. Die übrigen Knoten stehen „in Arbeit“ auf der Karte ([Konzept](../konzepte/r2-b-eisengipfel-teil-1.md), D-367 bis D-374).
-Davor 0.69.1: gebaut mit **Xcode 27 und dem iOS-27-SDK**, wie Apple es ab April 2027 verlangt (D-400 bis D-404). 0.69.0: der **Schattenflieger** mit eigener Fluglinie und Luftabwehr, Bau 97 VALID. 0.68.0: die Weltkarte, Bau 96 VALID.
+**Stand: 07.12.2026** · Ausgeliefert: Version 0.70.1 (Bau folgt): **Mission 2-2 „Krähenschlucht“**. Eine Felsschlucht teilt den Kampfplatz, der Weg quert sie auf einer Seilbrücke, und ab Welle 3 ziehen die ersten **Schattenflieger** auf einer geraden Linie über die Schlucht zum Tor. Wach- und Blitzturm treffen sie, der Sporenturm nicht ([Konzept](../konzepte/r2-b-eisengipfel-teil-2.md), D-375 bis D-381).
+Davor 0.70.0: **Region 2 Eisengipfel** ist betretbar, mit Regionskarte und Mission 2-1 „Passfuß“ als Serpentine, Bau 100 VALID. 0.69.1: gebaut mit Xcode 27 und dem iOS-27-SDK (D-400 bis D-404). 0.69.0: der Schattenflieger, Bau 97 VALID.
 
 ## Als Nächstes geplant
 
-R2-B Teil 2 (0.70.1): Mission 2-2 „Krähenschlucht“, dort kommt der Schattenflieger zum ersten Mal.
-Teil 3 (0.70.2): Mission 2-3 „Frostwehr“ mit Schneewehe und Klippe. Danach Schildträger (R2-C), Gabelung
+R2-B Teil 3 (0.70.2): Mission 2-3 „Frostwehr“ mit Schneewehe und Klippe. Danach Schildträger (R2-C), Gabelung
 (R2-D) und der Frostwyrm als fliegender Boss (R2-E). [Konzept](../konzepte/region-2-und-weltkarte.md)
 
 ## Wartet auf dich

@@ -79,6 +79,8 @@ final class BattleScene: SKScene {
     let meter = FrameMeter()
     /// Gegnerarten, die schon einmal in der Szene standen (Zuordnung von Rucklern).
     private var shownKinds: Set<EnemyKind> = []
+    /// Flieger, die bisher erschienen sind (für den E2E-Test, siehe `artSummary`).
+    private var flyersShown = 0
     #if DEBUG
     private var probe: FxProbe?
     private var contactSheet: ContactSheetProbe?
@@ -302,7 +304,11 @@ final class BattleScene: SKScene {
     /// Schützen (A-5 Teil 3): Zahl, davon mit Ziel, davon zum Ziel blickend.
     var artSummary: String {
         let pictures = towerNodes.keys.sorted().compactMap { towerNodes[$0]?.pictureName }
-        return "towers=\(pictures.joined(separator: ",")) selection=\(selectionStyle) \(aimSummary)"
+        // Flieger (R2-B Teil 2): wie viele gerade über dem Boden schweben, und wie viele bisher
+        // erschienen sind. Im Zeitraffer ist eine Welle Flieger schneller vorbei, als XCUITest die
+        // Beschriftung liest (Lauf 47996207942); die Summe verpasst keinen.
+        let flying = enemyNodes.values.filter { $0.lift > 0 }.count
+        return "towers=\(pictures.joined(separator: ",")) selection=\(selectionStyle) \(aimSummary) flieger=\(flying) fliegerbisher=\(flyersShown)"
     }
 
     /// `schuetzen=2 zielen=1 treffen=1 elfen=0 elfenbilder=1`: Schützen, davon mit Ziel, davon mit
@@ -789,6 +795,7 @@ final class BattleScene: SKScene {
         if shownKinds.insert(enemy.kind).inserted { profile.note(newKind: enemy.kind.rawValue) }
         let node = EnemyNode(enemy: enemy, field: field, armored: (stats?.armor ?? 0) > 0, boss: stats?.boss != nil,
                              flying: stats?.isFlying ?? false)
+        if node.lift > 0 { flyersShown += 1 }
         node.lane = FxMath.lane(forID: enemy.id) * FxStyle.laneWidth(enemy.kind)
         enemyLayer.addChild(node)
         enemyNodes[enemy.id] = node

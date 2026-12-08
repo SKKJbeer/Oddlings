@@ -55,6 +55,12 @@ struct BattleView: View {
         if ProcessInfo.processInfo.arguments.contains("--e2e-bosswelle"), let last = config.waves.last {
             config.waves = [last]
         }
+        // `--e2e-ab-welle N`: beginnt bei Welle N, damit ein Test eine späte Neuheit
+        // (Flieger ab Welle 3 in 2-2) sieht, ohne dass ein langsamer Simulator die
+        // Wellen davor erst durchspielen muss.
+        if let first = Self.testFirstWave, first > 1, first <= config.waves.count {
+            config.waves = Array(config.waves.dropFirst(first - 1))
+        }
         #endif
         self.config = config
         let model = BattleModel(config: config, seed: resume?.seed ?? 1, autoplay: autoplay, resume: resume?.state)
@@ -169,6 +175,9 @@ struct BattleView: View {
     /// schneller ist als die Wartezeit der Mission (Beute wäre Gold, ein Leck
     /// eine Niederlage).
     private static var testFirstWaveDelay: Double? { positiveArgument(after: "--e2e-erste-welle") }
+
+    /// `--e2e-ab-welle N` (siehe oben), als ganze Zahl.
+    private static var testFirstWave: Int? { positiveArgument(after: "--e2e-ab-welle").map { Int($0) } }
 
     /// `--e2e-abklingzeit N`: Der Zustand „lädt" dauert sonst nur die
     /// Abklingzeit lang. Wartet XCTest nach einem Tippen auf Ruhe in der App,

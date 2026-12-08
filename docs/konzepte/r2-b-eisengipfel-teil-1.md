@@ -15,7 +15,7 @@ R2-B kommt in drei Teilen, weil jede Mission ein eigenes Diorama braucht:
 | Teil | Version | Inhalt |
 |---|---|---|
 | 1 | 0.70.0 | mehrere Regionen im Ablauf, Regionskarte Eisengipfel, Mission 2-1 mit Serpentine, Winter-Bausatz im Diorama |
-| 2 | 0.70.1 | Mission 2-2 „Krähenschlucht“, erste Schattenflieger, E2E-Test mit Fliegern |
+| 2 | 0.70.1 | Mission 2-2 „Krähenschlucht“ ([Konzept](r2-b-eisengipfel-teil-2.md)), erste Schattenflieger, E2E-Test mit Fliegern |
 | 3 | 0.70.2 | Mission 2-3 „Frostwehr“, Gelände Schneewehe und Klippe |
 
 ## Umfang Teil 1

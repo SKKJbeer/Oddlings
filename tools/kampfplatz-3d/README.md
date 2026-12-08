@@ -43,6 +43,10 @@ Für den Eisengipfel (R2-B, 0.70.0) kamen zwei Dinge dazu:
 - **Eingang unten oder oben:** Beginnt der Weg am unteren (oder oberen) Rand statt links,
   steht die Höhle dort ebenso weit draußen (`HOEHLE_X`), die Spur beginnt hinter ihr und
   das Maul ist um `dreh` gedreht, damit es ins Feld zeigt (Mission 2-1 kommt von unten).
+- **Schlucht** (`schluchten` im Ort, je `[x, y, breite, hoehe]` in Feldern): kein Bauland,
+  keine Deko, Felsen auf beiden Kanten, im Boden Fels bis in die Nebeltiefe mit Schneelippe.
+  Jedes waagerechte Wegstück, das die Schlucht quert, bekommt eine `bruecke` (Planken mit
+  Durchhang, Pfosten, Seile) in `diorama.py`. Mission 2-2.
 
 ## Ablauf (Mission 1, alle anderen genauso)
 

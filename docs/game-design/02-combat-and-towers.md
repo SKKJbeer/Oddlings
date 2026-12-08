@@ -239,6 +239,11 @@ Kettenblitz springt zwischen Boden und Luft, also lohnt ein Blitzturm, wo Weg un
 nahe kommen. Unter der Fluglinie darf man bauen. Antworten: Wachtürme an der Fluglinie, Blitz an
 der Kreuzung, im Finale Falkenhorst.
 
+Eingesetzt zuerst in **Mission 2-2 „Krähenschlucht“** (0.70.1, D-375 bis D-381,
+[Konzept](../konzepte/r2-b-eisengipfel-teil-2.md)): Die Fluglinie geht gerade über eine Schlucht, in
+der nicht gebaut wird, und kreuzt den Weg dreimal, je neben einer Insel. Ab Welle 3 kommen
+Flieger, zuerst allein vor den Läufern.
+
 ## Gelände mit Regel (A-6, 0.57.0; in Missionen ab A-7, 0.58.0) [ENTSCHIEDEN: D-230, Karte S39]
 
 Zwei Geländearten, beide nur als Vorteil, nie als Strafe (Säule 2: Kombination statt Zahl):

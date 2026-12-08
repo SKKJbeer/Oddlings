@@ -11,7 +11,29 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - Ein Eintrag, der nichts an der App ändert (nur Dokumente), hebt die Version
   nicht und löst keinen Bau aus. Dort steht „Dokumente, kein Bau“ (D-023).
 
-## 0.70.0 – 07.12.2026 (R2-B Teil 1: Eisengipfel und Mission 2-1 „Passfuß“)
+## 0.70.1 – 07.12.2026 (R2-B Teil 2: Mission 2-2 „Krähenschlucht“)
+
+### Neu
+- **Mission 2-2 „Krähenschlucht“**: Eine tiefe Felsschlucht teilt den Kampfplatz. Der Weg läuft an
+  ihrer Westkante hinab, quert sie unten auf einer Seilbrücke und steigt an der Ostkante zum Tor.
+  In der Schlucht wird nicht gebaut (D-375, D-377).
+- **Erste Schattenflieger im Spiel**: Ab Welle 3 ziehen sie auf einer geraden Fluglinie über die
+  Schlucht zum Tor, erst allein, dann mit den Läufern. Die Fluglinie kreuzt den Weg dreimal, an
+  jeder Kreuzung liegt eine Insel. Wach- und Blitzturm treffen sie, der Sporenturm nicht
+  (D-376, D-378, D-379). Tafel und Knoten sagen „Neu: Schattenflieger“ (D-381).
+- Diorama mit Schlucht, Felskanten, Nebel in der Tiefe und Seilbrücke, kühles Winterlicht.
+
+### Technik
+- Kern: `mission-2-2.json` (eine Boden-, eine Fluglinie), `CampaignNovelty.flyers`, Region 2 öffnet
+  2-2 nach 2-1. Labor: Zielreserve 1,28, Menschenbot 0,5; jede Monokultur verliert (D-380).
+- Tests: `CrowGorgeTests` (Wege, Kreuzungen neben Inseln, keine Insel in der Schlucht, Flieger ab
+  Welle 3, Sporenturm allein verliert), App-Tests für das Öffnen von 2-2 und Bodenbild und Licht
+  jeder gebauten Mission, E2E `FlyerE2ETests`: Flieger erscheinen über der Schlucht und
+  Wachtürme treffen sie (Effektzähler `airHits`, Szene meldet `flieger=`).
+- Werkzeug: `plan.py` kennt `schluchten` (kein Bauland, Felsrand, Brücke über jedes Wegstück, das
+  die Schlucht quert), `diorama.py` baut die `bruecke` aus Planken, Pfosten und Seilen.
+
+## 0.70.0 – 07.12.2026 (R2-B Teil 1: Eisengipfel und Mission 2-1 „Passfuß“) · Bau 100 VALID
 
 ### Neu
 - **Region 2 Eisengipfel** ist betretbar: Nach dem Moorkönig fliegt man von der Weltkarte hinein und
