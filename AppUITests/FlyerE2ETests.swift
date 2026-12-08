@@ -46,7 +46,9 @@ final class FlyerE2ETests: XCTestCase {
         var seenFlying = 0, airHits = 0
         repeat {
             RunLoop.current.run(until: Date().addingTimeInterval(0.5))
-            seenFlying = max(seenFlying, EffectsE2ETests.parse(art.label)["flieger"] ?? 0)
+            // Summe statt Momentaufnahme: Im Zeitraffer ist die Fliegerwelle schneller vorbei,
+            // als XCUITest liest (Lauf 47996207942 sah flieger=0, obwohl sie flogen).
+            seenFlying = EffectsE2ETests.parse(art.label)["fliegerbisher"] ?? 0
             airHits = EffectsE2ETests.parse(stats.label)["airHits"] ?? 0
             if seenFlying > 0, airHits == 0 { e2e.screenshot("r2-b-schattenflieger", in: self) }
         } while (seenFlying == 0 || airHits == 0) && Date() < end
