@@ -116,10 +116,11 @@ final class BattleSceneTests: XCTestCase {
                               armored: (config.enemies[.brute]?.armor ?? 0) > 0)
         let raider = EnemyNode(enemy: Enemy(id: 2, kind: .raider, hp: 10, maxHP: 10, distance: 2), field: 40,
                                armored: (config.enemies[.raider]?.armor ?? 0) > 0)
+        // Seit 0.72.1 hängt das Abzeichen unter dem Schleier (`veil`), daher die Suche im ganzen Ast.
         XCTAssertTrue(brute.isArmored)
-        XCTAssertNotNil(brute.childNode(withName: "armor.badge"))
+        XCTAssertNotNil(brute.childNode(withName: ".//armor.badge"))
         XCTAssertFalse(raider.isArmored)
-        XCTAssertNil(raider.childNode(withName: "armor.badge"))
+        XCTAssertNil(raider.childNode(withName: ".//armor.badge"))
     }
 
     // MARK: Bauen (A-2)
