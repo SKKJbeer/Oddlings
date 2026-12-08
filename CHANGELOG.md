@@ -11,6 +11,25 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - Ein Eintrag, der nichts an der App ändert (nur Dokumente), hebt die Version
   nicht und löst keinen Bau aus. Dort steht „Dokumente, kein Bau“ (D-023).
 
+## 0.81.0 – 08.12.2026 (T-2: Region 1 taktisch statt Masse)
+
+Zweiter Schritt des Rebalancings ([Konzept T §9a](docs/konzepte/t-taktik-statt-masse.md)). Bau folgt.
+
+- **Weniger Gegner, dichtere Trupps:** M1 bis M7, N1 und N2 schicken 109 bis 173 statt 218
+  bis 429 Gegner; Leben je Welle und Gold gleichen aus. Plünderer laufen im Trupp (D-440, D-448).
+- **Konter in allen Missionen von Region 1:** Blitz stark gegen Plünderer, Wache gegen Flitzer
+  und Moorhexe, Panzerbestie immun gegen Blitz, Pilzbalg immun gegen Sporen, Sporlinge immun
+  gegen Bolzen; der Falkenhorst durchschlägt Rüstung (D-441, D-448, D-449).
+- **Zielregel:** Ein Turm zielt nie auf einen Gegner, gegen den er immun ist; der Kettenblitz
+  springt über ihn hinweg (D-446).
+- **Mission 1** beginnt mit zwei leichten Wellen; Mission 7 bringt mehr Pilzbälge.
+- Neue Bauweisen „Mix nach Kontern“ für Labor und Vorführung in M4 bis M7 und N1.
+- Labor: Warnungen für Masse (`masse`) und einseitigen Schaden (`schaden`), die alten bekannten
+  Befunde aus M1 sind behoben (D-450).
+- Tests: Missions- und Balancetests sagen das neue Design (keine Monokultur gewinnt, auch der
+  Wachturm nicht), Grenzen für Fähigkeit und Volk 0,2 (D-447), neue `MatchupTests` und
+  `LabTests` zur Zielregel und den Warnungen.
+
 ## 0.80.0 – 08.12.2026 (T-1: Konter als Regel, Labor misst Masse)
 
 Erster Schritt des Rebalancings „Taktik statt Masse“ ([Konzept T](docs/konzepte/t-taktik-statt-masse.md)).

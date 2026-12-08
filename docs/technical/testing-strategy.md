@@ -72,6 +72,13 @@ Status: **gilt**, umgesetzt bis 0.12.0; Ende-zu-Ende-Tests **[ENTSCHIEDEN D-029]
 - Seit P2-11 (0.23.0): `BalanceTests.monocultureLosesOnEveryFirstPlay` prüft D-071 für
   jede Mission der Region mit jedem Volk und dem, was vor ihr erreichbar ist (`FirstPlay`
   aus dem Labor): Blitz und Sporen allein verlieren, die beste Mischung liegt über 1,1.
+- Seit T-2 (0.81.0): `MatchupTests` (ein Turm zielt über einen immunen Gegner hinweg, die Kette
+  springt über ihn, Sporen pulsieren nicht nur für Immune; D-446). Missions- und Balancetests
+  sagen das neue Design: Mischungen nach Kontern gewinnen, jede Monokultur verliert, auch der
+  Wachturm in M1; Gewitterkrone und Funkensäule gemessen am Schaden, wo reiner Blitz immer
+  verliert; Grenzen für Fähigkeit und Volk aus `raceAndAbilityBound` und `reserveNoise`
+  (`TestConfig.swift`, D-447). `LabTests.crowdAndDamageShareWarn` (Warnungen `masse` und
+  `schaden`, D-450).
 - Seit T-1 (0.80.0): `MatchupTests` (Faktor stark/schwach/immun, Reihenfolge vor Rüstung,
   keine Bremse bei Immunität, Durchschlag, Prüfungen, `TowerMatchups`, Fairness);
   `LabTests` misst Masse (`maxAlive`) und Schadensanteile, der Laborbericht zeigt beides je Bauweise.

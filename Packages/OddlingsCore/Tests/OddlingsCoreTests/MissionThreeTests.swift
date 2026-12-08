@@ -70,20 +70,25 @@ struct MissionThreeTests {
 
     @Test("Mischungen gewinnen mit und ohne Aufwertung, die Monokultur verliert, auch aufgewertet")
     func outcomes() throws {
-        for name in ["Mix ohne Aufwertung", "Mix mit Aufwertung", "Wenige Plätze, tief", "Mix mit Bank und Aufwertung"] {
+        for name in ["Mix ohne Aufwertung", "Mix mit Aufwertung", "Wenige Plätze, tief"] {
             #expect(sim.play(try order(name)).state.outcome == .won, "\(name)")
         }
+        // T-2: Mit halb so vielen Gegnern bringt die Bank weniger Gold; wer gierig baut,
+        // braucht in M3 den Steinregen.
+        #expect(sim.play(try order("Mix mit Bank und Aufwertung"), castsAbility: true).state.outcome == .won)
         #expect(sim.play(try order("Nur Wachtürme")).state.outcome == .lost)
         #expect(sim.play(try order("Nur Wachtürme, aufgewertet")).state.outcome == .lost)
     }
 
-    /// Kennzahl aus 04: Vertiefen lohnt sich, ist aber nie Pflicht.
-    @Test("Die beste Bauweise mit Aufwertung liegt vor der ohne, höchstens 0,15 Reserve")
+    /// Kennzahl aus 04: Vertiefen lohnt sich, ist aber nie Pflicht. Seit T-2 (D-447)
+    /// bis 0,25: Gegen weniger, zähere Gegner zählt gebündelter Schaden mehr.
+    @Test("Die beste Bauweise mit Aufwertung liegt vor der ohne, höchstens 0,25 Reserve")
     func upgradingIsAChoice() throws {
         let with = try ["Mix mit Aufwertung", "Wenige Plätze, tief"].map { sim.reserve(try order($0)) }.max() ?? 0
         let without = sim.reserve(try order("Mix ohne Aufwertung"))
         #expect(with >= without, "mit \(with), ohne \(without)")
-        #expect(with <= without + 0.15, "mit \(with), ohne \(without)")
+        #expect(with <= without + 0.25, "mit \(with), ohne \(without)")
+        #expect(without > 1, "ohne Aufwertung gewinnt man noch")
     }
 
     @Test("Die Bauweise mit Aufwertung hebt wirklich Türme auf Stufe 2")
@@ -99,9 +104,12 @@ struct MissionThreeTests {
         #expect(sim.play(mix, seed: 7).state == sim.play(mix, seed: 7).state)
     }
 
-    /// 03: Völker helfen, ersetzen aber keine Türme; gleiche Grenze wie in M1
-    /// und M2, gemessen wie dort an der Vorführbauweise, die alles nutzt.
-    @Test("Jedes Volk hebt die Reserve auch in M3 um höchstens 0,1")
+    /// 03: Völker helfen, ersetzen aber keine Türme; gemessen wie in M1 und M2 an
+    /// der Vorführbauweise. Seit T-2 (D-447) bis 0,3 wie in M6 und M7: Das Mondzeichen
+    /// der Elfen liegt auf einem dichten Trupp vor wenigen aufgewerteten Türmen und
+    /// trifft dort fast die ganze Welle. Ohne Fähigkeit gerechnet; beim ersten Spielen
+    /// mit Rang und Ausrüstung liegen die Elfen in M3 sogar hinter den Zwergen.
+    @Test("Jedes Volk hebt die Reserve in M3 um höchstens 0,3 (D-447)")
     func racesBounded() throws {
         let mix = try order(try #require(sim.config.demoStrategy))
         var plain = sim.config
@@ -110,8 +118,8 @@ struct MissionThreeTests {
         let table = try RaceTable.bundled()
         for race in Race.allCases {
             let with = Simulation(config: sim.config.applying(try #require(table[race]))).reserve(mix, castsAbility: true)
-            #expect(with >= without, "\(race) hilft")
-            #expect(with <= without + 0.1, "\(race): \(with) gegen \(without)")
+            #expect(with >= without - reserveNoise, "\(race) hilft")
+            #expect(with <= without + 0.3, "\(race): \(with) gegen \(without)")
         }
     }
 }

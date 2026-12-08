@@ -108,191 +108,194 @@
     "raider": {
       "hp": 70,
       "speed": 1.0,
-      "reward": 5,
-      "leakDamage": 1
+      "reward": 12,
+      "leakDamage": 1,
+      "towerFactors": { "lightning": 1.5, "watch": 0.5 }
     },
     "runner": {
       "hp": 52,
       "speed": 2.2,
-      "reward": 4,
-      "leakDamage": 1
+      "reward": 9,
+      "leakDamage": 1,
+      "towerFactors": { "watch": 1.5, "lightning": 0.5 }
     },
     "brute": {
       "hp": 330,
       "speed": 0.6,
-      "reward": 20,
+      "reward": 47,
       "leakDamage": 3,
       "armor": 8,
-      "armorMinShare": 0.25
+      "armorMinShare": 0.25,
+      "towerFactors": { "lightning": 0 }
     }
   },
   "waves": [
     {
       "role": "intro",
-      "hpScale": 0.81,
+      "hpScale": 1.044,
       "groups": [
         {
           "enemy": "raider",
-          "count": 12,
-          "interval": 1.4
+          "count": 5,
+          "interval": 0.45
         }
       ]
     },
     {
       "role": "probe",
-      "hpScale": 0.87,
+      "hpScale": 0.804,
       "groups": [
         {
           "enemy": "raider",
-          "count": 12,
-          "interval": 1.2
+          "count": 5,
+          "interval": 0.45
         },
         {
           "enemy": "brute",
           "count": 1,
           "interval": 4.0,
-          "delay": 8
+          "delay": 10.4
         }
       ]
     },
     {
       "role": "probe",
-      "hpScale": 0.93,
+      "hpScale": 1.08,
       "groups": [
         {
           "enemy": "runner",
-          "count": 14,
-          "interval": 0.9
+          "count": 6,
+          "interval": 2.1
         },
         {
           "enemy": "brute",
-          "count": 2,
+          "count": 1,
           "interval": 4.0,
-          "delay": 6
+          "delay": 7.8
         }
       ]
     },
     {
       "role": "probe",
-      "hpScale": 1.02,
+      "hpScale": 1.268,
       "groups": [
         {
           "enemy": "raider",
-          "count": 20,
-          "interval": 0.85
-        },
-        {
-          "enemy": "brute",
-          "count": 2,
-          "interval": 3.0,
-          "delay": 10
-        }
-      ]
-    },
-    {
-      "role": "probe",
-      "hpScale": 1.11,
-      "groups": [
-        {
-          "enemy": "runner",
-          "count": 26,
-          "interval": 0.55
-        },
-        {
-          "enemy": "brute",
-          "count": 3,
-          "interval": 3.0,
-          "delay": 4
-        }
-      ]
-    },
-    {
-      "role": "probe",
-      "hpScale": 1.2,
-      "groups": [
-        {
-          "enemy": "brute",
           "count": 8,
-          "interval": 2.2
-        }
-      ]
-    },
-    {
-      "role": "probe",
-      "hpScale": 1.52,
-      "groups": [
-        {
-          "enemy": "raider",
-          "count": 32,
-          "interval": 0.6
-        },
-        {
-          "enemy": "brute",
-          "count": 4,
-          "interval": 2.5,
-          "delay": 6
-        }
-      ]
-    },
-    {
-      "role": "probe",
-      "hpScale": 1.69,
-      "groups": [
-        {
-          "enemy": "runner",
-          "count": 30,
           "interval": 0.45
         },
         {
           "enemy": "brute",
-          "count": 5,
-          "interval": 2.2,
-          "delay": 4
+          "count": 1,
+          "interval": 3.0,
+          "delay": 13.0
+        }
+      ]
+    },
+    {
+      "role": "probe",
+      "hpScale": 1.548,
+      "groups": [
+        {
+          "enemy": "runner",
+          "count": 11,
+          "interval": 1.3
+        },
+        {
+          "enemy": "brute",
+          "count": 1,
+          "interval": 3.0,
+          "delay": 5.2
+        }
+      ]
+    },
+    {
+      "role": "probe",
+      "hpScale": 1.718,
+      "groups": [
+        {
+          "enemy": "brute",
+          "count": 3,
+          "interval": 5.87
+        }
+      ]
+    },
+    {
+      "role": "probe",
+      "hpScale": 1.851,
+      "groups": [
+        {
+          "enemy": "raider",
+          "count": 13,
+          "interval": 0.45
+        },
+        {
+          "enemy": "brute",
+          "count": 2,
+          "interval": 5.0,
+          "delay": 7.8
+        }
+      ]
+    },
+    {
+      "role": "probe",
+      "hpScale": 2.181,
+      "groups": [
+        {
+          "enemy": "runner",
+          "count": 13,
+          "interval": 1.04
+        },
+        {
+          "enemy": "brute",
+          "count": 2,
+          "interval": 5.5,
+          "delay": 5.2
         }
       ]
     },
     {
       "role": "peak",
-      "hpScale": 1.86,
+      "hpScale": 2.492,
       "groups": [
         {
           "enemy": "brute",
-          "count": 8,
-          "interval": 1.8
+          "count": 3,
+          "interval": 4.8
         },
         {
           "enemy": "raider",
-          "count": 30,
-          "interval": 0.5,
-          "delay": 6
+          "count": 13,
+          "interval": 0.45,
+          "delay": 7.8
         }
       ]
     },
     {
       "role": "finale",
-      "hpScale": 2.07,
+      "hpScale": 2.727,
       "groups": [
         {
           "enemy": "raider",
-          "count": 45,
+          "count": 19,
           "interval": 0.38
         },
         {
           "enemy": "runner",
-          "count": 30,
-          "interval": 0.4,
-          "delay": 8
+          "count": 13,
+          "interval": 0.92,
+          "delay": 10.4
         },
         {
           "enemy": "brute",
-          "count": 8,
-          "interval": 1.6,
-          "delay": 12
+          "count": 3,
+          "interval": 4.27,
+          "delay": 15.6
         }
       ]
     }
   ],
-  "demoStrategy": "Mix mit Bank und Aufwertung",
+  "demoStrategy": "Mix nach Kontern",
   "simStrategies": {
     "Mix mit Aufwertung": [
       "watch",
@@ -619,6 +622,162 @@
       "lightning+",
       "lightning",
       "lightning+"
+    ],
+    "Mix nach Kontern": [
+      "watch",
+      "spore",
+      "lightning",
+      "watch",
+      "watch+",
+      "watch",
+      "spore",
+      "lightning",
+      "watch",
+      "watch+",
+      "watch",
+      "spore",
+      "lightning",
+      "watch",
+      "watch+",
+      "watch",
+      "spore",
+      "lightning",
+      "watch",
+      "watch+",
+      "watch",
+      "spore",
+      "lightning",
+      "watch",
+      "watch+",
+      "watch",
+      "spore",
+      "lightning",
+      "watch",
+      "watch+",
+      "watch",
+      "spore",
+      "lightning",
+      "watch",
+      "watch+",
+      "watch",
+      "spore",
+      "lightning",
+      "watch",
+      "watch+",
+      "watch",
+      "spore",
+      "lightning",
+      "watch",
+      "watch+",
+      "watch",
+      "spore",
+      "lightning",
+      "watch",
+      "watch+"
+    ],
+    "Mix nach Kontern, Blitz früh": [
+      "watch",
+      "lightning",
+      "watch",
+      "spore",
+      "watch",
+      "watch+",
+      "lightning",
+      "watch",
+      "spore",
+      "watch",
+      "lightning",
+      "lightning+",
+      "watch",
+      "spore",
+      "watch",
+      "lightning",
+      "watch",
+      "watch+",
+      "spore",
+      "watch",
+      "lightning",
+      "watch",
+      "spore",
+      "spore+",
+      "watch",
+      "lightning",
+      "watch",
+      "spore",
+      "watch",
+      "watch+",
+      "lightning",
+      "watch",
+      "spore",
+      "watch",
+      "lightning",
+      "lightning+",
+      "watch",
+      "spore",
+      "watch",
+      "lightning",
+      "watch",
+      "watch+",
+      "spore",
+      "watch",
+      "lightning",
+      "watch",
+      "spore",
+      "spore+",
+      "watch",
+      "lightning"
+    ],
+    "Mix nach Kontern, Sporen spät": [
+      "watch",
+      "lightning",
+      "watch",
+      "watch",
+      "watch+",
+      "spore",
+      "watch",
+      "lightning",
+      "watch",
+      "watch+",
+      "watch",
+      "spore",
+      "watch",
+      "lightning",
+      "lightning+",
+      "watch",
+      "watch",
+      "spore",
+      "watch",
+      "watch+",
+      "lightning",
+      "watch",
+      "watch",
+      "spore",
+      "spore+",
+      "watch",
+      "lightning",
+      "watch",
+      "watch",
+      "watch+",
+      "spore",
+      "watch",
+      "lightning",
+      "watch",
+      "watch+",
+      "watch",
+      "spore",
+      "watch",
+      "lightning",
+      "lightning+",
+      "watch",
+      "watch",
+      "spore",
+      "watch",
+      "watch+",
+      "lightning",
+      "watch",
+      "watch",
+      "spore",
+      "spore+"
     ]
   },
   "_veteran": "A-10 (D-148, D-260): Veteran-Stufe nach dem ersten Sieg; im Labor abgestimmt, beste Mischung mit Ausrüstung nach drei Sternen hält etwa 1,08.",

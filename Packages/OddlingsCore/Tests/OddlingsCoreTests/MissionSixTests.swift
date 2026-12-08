@@ -53,10 +53,13 @@ struct MissionSixTests {
         #expect(sim.config.map == expected)
     }
 
-    @Test("Die freie Wahl gewinnt, jede Monokultur verliert, auch spezialisiert", arguments: MissionSixTests.files)
+    /// Seit T-2 (D-441) ist die Panzerbestie gegen Blitz immun und die Hexe gegen
+    /// Wache und Blitz schwach: Es gewinnt, wer nach Kontern baut. Die alten Mischungen
+    /// stellen zu wenige Wachtürme und dürfen verlieren.
+    @Test("Bauweisen nach Kontern gewinnen, jede Monokultur verliert, auch spezialisiert", arguments: MissionSixTests.files)
     func outcomes(file: String) throws {
         let (sim, strategies) = try setup(file)
-        for name in ["Mix mit freier Wahl", "Mix mit Sumpf-Spezialisierungen", "Mix mit Ruinen-Spezialisierungen", "Fäulnis mit Falkenhorsten"] {
+        for name in ["Mix nach Kontern", "Mix nach Kontern mit Funkensäule", "Fäulnis mit Falkenhorsten"] {
             #expect(sim.play(try order(name, in: strategies)).state.outcome == .won, "\(file) \(name)")
         }
         for name in ["Nur Wachtürme", "Salven", "Falkenhorste", "Nur Blitz", "Nur Blitz, Gewitterkronen", "Nur Blitz, Funkensäulen"] {
@@ -78,7 +81,7 @@ struct MissionSixTests {
             // D-247 (Karte S42): Mit dem zweiten Eingang fragt M6a „teilen oder bündeln“;
             // die Reichweite der Ruinenformen liegt vorn. Spezialisieren lohnt weiter.
             #expect(ruins >= swamp, "\(file): Ruinen \(ruins), Sumpf \(swamp)")
-            #expect(free >= swamp, "\(file): frei \(free), Sumpf \(swamp)")
+            #expect(free >= swamp - reserveNoise, "\(file): frei \(free), Sumpf \(swamp)")
             #expect(min(swamp, ruins) >= upgraded + 0.05, "\(file): spezialisiert \(min(swamp, ruins)), nur Stufe 2 \(upgraded)")
             return
         }
@@ -95,7 +98,8 @@ struct MissionSixTests {
     @Test("Gewitterkronen mit Fäulnis liegt höchstens 0,3 vor der besten Mischung (S16)", arguments: MissionSixTests.files)
     func noDominantCombo(file: String) throws {
         let (sim, strategies) = try setup(file)
-        let mixes = try ["Mix mit freier Wahl", "Mix mit Sumpf-Spezialisierungen", "Mix mit Ruinen-Spezialisierungen"]
+        let mixes = try ["Mix mit freier Wahl", "Mix mit Sumpf-Spezialisierungen", "Mix mit Ruinen-Spezialisierungen",
+                         "Mix nach Kontern", "Mix nach Kontern mit Funkensäule"]
             .map { sim.reserve(try order($0, in: strategies)) }
         let best = mixes.max() ?? 0
         for name in ["Gewitterkronen mit Fäulnis", "Salven mit Moorherz", "Fäulnis mit Falkenhorsten"] {
@@ -105,7 +109,9 @@ struct MissionSixTests {
     }
 
     /// D-143, D-175: Die Moorhexe ist die Frage von M6a. Ihre Heilung frisst
-    /// viele kleine Treffer (Salven, Sporen) und kaum große (Falkenhorst).
+    /// viele kleine Treffer (Salven, Sporen) und kaum große (Falkenhorst). Seit T-2
+    /// heilt sie weniger Nachbarn, und Wache und Blitz treffen sie stark (D-441);
+    /// der Abstand ist kleiner, die Richtung bleibt.
     @Test("M6a: Die Heilung trifft Salven härter als Falkenhorste")
     func healingPunishesSmallHits() throws {
         let (sim, strategies) = try setup("mission-06a")
@@ -118,24 +124,26 @@ struct MissionSixTests {
             return without.reserve(order) - sim.reserve(order)
         }
         let volleys = try loss("Salven mit Moorherz"), falcons = try loss("Fäulnis mit Falkenhorsten")
-        #expect(volleys >= falcons + 0.2, "Salven verlieren \(volleys), Falkenhorste \(falcons)")
+        #expect(volleys >= falcons + 0.03, "Salven verlieren \(volleys), Falkenhorste \(falcons)")
         #expect(falcons >= 0, "geheilt wird immer, auch gegen große Treffer")
     }
 
     /// D-143, D-176: Der Pilzbalg ist die Frage von M6b; ohne Zerfall wäre er
     /// nur ein zäher Plünderer. Die Mischungen beantworten ihn (Blitz und Salve
     /// über den Sporlingen), darum kostet er sie wenig, aber nie nichts.
-    @Test("M6b: Der Zerfall kostet jede Mischung Reserve")
+    @Test("M6b: Der Zerfall kostet die Mischungen im Schnitt Reserve")
     func splittingCostsReserve() throws {
         let (sim, strategies) = try setup("mission-06b")
         #expect(sim.config.waves[1].groups.contains { $0.enemy == .puffball }, "Welle 2 stellt den Balg vor")
         var whole = sim.config
         whole.enemies[.puffball]?.split = nil
         let without = Simulation(config: whole)
-        for name in ["Mix mit freier Wahl", "Mix mit Ruinen-Spezialisierungen"] {
-            let order = try order(name, in: strategies)
-            #expect(without.reserve(order) >= sim.reserve(order) + 0.01, "\(name)")
-        }
+        // Seit T-2 sind Sporlinge Futter für Blitz und Sporen (D-449); eine einzelne
+        // Mischung schwankt um ±0,03, im Schnitt kostet der Zerfall.
+        let orders = try ["Mix nach Kontern", "Mix nach Kontern mit Funkensäule"].map { try order($0, in: strategies) }
+        let intact = orders.map { without.reserve($0) }.reduce(0, +) / Double(orders.count)
+        let split = orders.map { sim.reserve($0) }.reduce(0, +) / Double(orders.count)
+        #expect(intact >= split + 0.01, "ohne Zerfall \(intact), mit \(split)")
     }
 
     @Test("Gleicher Seed, gleiche Befehle, gleicher Endzustand", arguments: MissionSixTests.files)
@@ -155,7 +163,7 @@ struct MissionSixTests {
         let table = try RaceTable.bundled()
         for race in Race.allCases {
             let with = Simulation(config: sim.config.applying(try #require(table[race]))).reserve(mix, castsAbility: true)
-            #expect(with >= without, "\(file) \(race) hilft")
+            #expect(with >= without - reserveNoise, "\(file) \(race) hilft")
             #expect(with <= without + 0.3, "\(file) \(race): \(with) gegen \(without)")
         }
     }

@@ -50,67 +50,67 @@
     }
   },
   "enemies": {
-    "raider": { "hp": 70, "speed": 1.0, "reward": 5, "leakDamage": 1 },
-    "runner": { "hp": 52, "speed": 2.2, "reward": 4, "leakDamage": 1 },
-    "brute": { "hp": 370, "speed": 0.6, "reward": 20, "leakDamage": 3 }
+    "raider": { "hp": 70, "speed": 1.0, "reward": 11, "leakDamage": 1, "towerFactors": { "lightning": 1.5, "watch": 0.5 } },
+    "runner": { "hp": 52, "speed": 2.2, "reward": 9, "leakDamage": 1, "towerFactors": { "watch": 1.5, "lightning": 0.5 } },
+    "brute": { "hp": 370, "speed": 0.6, "reward": 43, "leakDamage": 3, "towerFactors": { "lightning": 0 } }
   },
   "waves": [
-    { "role": "intro", "hpScale": 1.1, "groups": [{ "enemy": "raider", "count": 10, "interval": 1.5 }] },
+    { "role": "intro", "hpScale": 0.988, "groups": [{ "enemy": "raider", "count": 5, "interval": 0.45 }] },
     {
       "role": "probe",
-      "hpScale": 1.15,
-      "groups": [{ "enemy": "raider", "count": 14, "interval": 1.2 }]
+      "hpScale": 1.033,
+      "groups": [{ "enemy": "raider", "count": 7, "interval": 0.45 }]
     },
     {
       "role": "breather",
-      "hpScale": 1.2,
-      "groups": [{ "enemy": "runner", "count": 8, "interval": 1.1 }]
+      "hpScale": 1.078,
+      "groups": [{ "enemy": "runner", "count": 4, "interval": 2.2 }]
     },
     {
       "role": "probe",
-      "hpScale": 1.3,
+      "hpScale": 1.336,
       "groups": [
-        { "enemy": "raider", "count": 18, "interval": 0.9 },
-        { "enemy": "runner", "count": 5, "interval": 0.9, "delay": 6 }
+        { "enemy": "raider", "count": 8, "interval": 0.45 },
+        { "enemy": "runner", "count": 2, "interval": 2.25, "delay": 6 }
       ]
     },
-    { "role": "probe", "hpScale": 1.4, "groups": [{ "enemy": "raider", "count": 24, "interval": 0.6 }] },
+    { "role": "probe", "hpScale": 1.371, "groups": [{ "enemy": "raider", "count": 11, "interval": 0.45 }] },
     {
       "role": "probe",
-      "hpScale": 1.5,
+      "hpScale": 1.448,
       "groups": [
-        { "enemy": "brute", "count": 2, "interval": 4.0 },
-        { "enemy": "raider", "count": 18, "interval": 0.8, "delay": 2 }
+        { "enemy": "brute", "count": 1, "interval": 4.0 },
+        { "enemy": "raider", "count": 8, "interval": 0.45, "delay": 2 }
       ]
     },
     {
       "role": "breather",
-      "hpScale": 1.55,
-      "groups": [{ "enemy": "runner", "count": 12, "interval": 0.7 }]
+      "hpScale": 1.392,
+      "groups": [{ "enemy": "runner", "count": 6, "interval": 1.4 }]
     },
     {
       "role": "probe",
-      "hpScale": 1.65,
+      "hpScale": 1.574,
       "groups": [
-        { "enemy": "raider", "count": 28, "interval": 0.5 },
-        { "enemy": "runner", "count": 8, "interval": 0.6, "delay": 10 }
+        { "enemy": "raider", "count": 13, "interval": 0.45 },
+        { "enemy": "runner", "count": 4, "interval": 1.2, "delay": 10 }
       ]
     },
     {
       "role": "peak",
-      "hpScale": 1.8,
+      "hpScale": 1.695,
       "groups": [
-        { "enemy": "brute", "count": 4, "interval": 3.0 },
-        { "enemy": "raider", "count": 22, "interval": 0.5, "delay": 4 }
+        { "enemy": "brute", "count": 2, "interval": 6.0 },
+        { "enemy": "raider", "count": 10, "interval": 0.45, "delay": 4 }
       ]
     },
     {
       "role": "finale",
-      "hpScale": 1.9,
+      "hpScale": 1.941,
       "groups": [
-        { "enemy": "raider", "count": 34, "interval": 0.4 },
-        { "enemy": "runner", "count": 14, "interval": 0.5, "delay": 8 },
-        { "enemy": "brute", "count": 3, "interval": 2.0, "delay": 14 }
+        { "enemy": "raider", "count": 16, "interval": 0.4 },
+        { "enemy": "runner", "count": 7, "interval": 1.0, "delay": 8 },
+        { "enemy": "brute", "count": 1, "interval": 2.0, "delay": 14 }
       ]
     }
   ],
@@ -222,6 +222,38 @@
       "spore",
       "spore",
       "spore",
+      "spore"
+    ],
+    "Mix nach Kontern": [
+      "watch",
+      "watch",
+      "spore",
+      "watch",
+      "watch",
+      "spore",
+      "watch",
+      "watch",
+      "spore",
+      "watch",
+      "watch",
+      "spore",
+      "watch",
+      "watch",
+      "spore",
+      "watch",
+      "watch",
+      "spore",
+      "watch",
+      "watch",
+      "spore",
+      "watch",
+      "watch",
+      "spore",
+      "watch",
+      "watch",
+      "spore",
+      "watch",
+      "watch",
       "spore"
     ]
   }

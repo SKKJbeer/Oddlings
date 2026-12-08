@@ -81,8 +81,8 @@ struct VictoryTests {
         for _ in 0..<100 { sim.step(&state) }
         let events = sim.step(&state, commands: [.callNextWave])
         #expect(events.contains(.waveStarted(index: 0)))
-        // Welle 1: 8 Plünderer im Abstand 1,6 s, danach 15 s Takt.
-        #expect(state.nextWaveTick == 100 + 7 * 48 + 450)
+        // Welle 1: 4 Plünderer im Abstand 3,2 s, danach 15 s Takt.
+        #expect(state.nextWaveTick == 100 + 3 * 96 + 450)
     }
 
     @Test("„Nächste Welle“ mitten in einer Welle: Wellen überlappen")
