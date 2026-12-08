@@ -23,7 +23,8 @@ final class AvalancheE2ETests: XCTestCase {
         let warned = expectation(for: NSPredicate(format: "label CONTAINS %@", "Lawine"), evaluatedWith: forecast)
         wait(for: [warned], timeout: 45)
         e2e.screenshot("r2-d-lawine-warnung", in: self)
-        e2e.nextWave.tap()
+        // Kein zweiter Tipp: Im Zeitraffer läuft der Countdown oft ab, bevor der Knopf getroffen
+        // wird, und die Lawinenwelle beginnt ohnehin von selbst (Lauf 48101204768).
 
         let stats = e2e.app.staticTexts["fx.stats"]
         XCTAssertTrue(stats.waitForExistence(timeout: 10), "Effektzähler da")
