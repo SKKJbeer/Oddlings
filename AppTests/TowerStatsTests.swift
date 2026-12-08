@@ -64,7 +64,7 @@ final class TowerStatsTests: XCTestCase {
         let controller = BattleController(model: model, interactive: true)
         let base = try XCTUnwrap(lifted.towers[.watch]).range
 
-        XCTAssertTrue(controller.isRaised(cell))
+        XCTAssertEqual(controller.terrainName(cell), "Anhöhe")
         let preview = controller.statChanges(for: .watch, at: cell).first { $0.figure == .range }
         XCTAssertEqual(try XCTUnwrap(preview?.after), base * 1.2, accuracy: 1e-9)
         controller.tap(cell)
@@ -75,8 +75,24 @@ final class TowerStatsTests: XCTestCase {
         let tower = try XCTUnwrap(model.state.towers.last)
         let built = controller.statChanges(for: tower).first { $0.figure == .range }
         XCTAssertEqual(try XCTUnwrap(built?.after), base * 1.2, accuracy: 1e-9, "gebaut wird, was die Vorschau zeigte")
-        XCTAssertEqual(TowerStatTexts.label(.range, kind: .watch, raised: true), "Reichweite · Anhöhe")
-        XCTAssertEqual(TowerStatTexts.label(.damage, kind: .watch, raised: true), "Schaden", "nur die Reichweite nennt den Grund")
+        XCTAssertEqual(TowerStatTexts.label(.range, kind: .watch, terrain: "Anhöhe"), "Reichweite · Anhöhe")
+        XCTAssertEqual(TowerStatTexts.label(.damage, kind: .watch, terrain: "Anhöhe"), "Schaden", "nur die Reichweite nennt den Grund")
+    }
+
+    /// Klippe (D-386): Die Tafel nennt die Klippe als Grund der Reichweite, nicht die Anhöhe.
+    func testCliffNamesItselfOnTheSheet() throws {
+        var lifted = config
+        var zones = try XCTUnwrap(lifted.map.zones)
+        let cell = zones[0].cells[0]
+        zones[0] = BuildZone(id: zones[0].id, kind: .cliff, rects: [CellRect(x: cell.x, y: cell.y, width: 1, height: 1)])
+        lifted.map.zones = zones
+        lifted.terrain = TerrainConfig(cliff: .init(rangeFactor: 1.2, airRangeFactor: 1.56, maxCells: 2))
+        let controller = BattleController(model: BattleModel(config: lifted, seed: 1, autoplay: false), interactive: true)
+        XCTAssertEqual(controller.terrainName(cell), "Klippe")
+        let base = try XCTUnwrap(lifted.towers[.watch]).range
+        let preview = controller.statChanges(for: .watch, at: cell).first { $0.figure == .range }
+        XCTAssertEqual(try XCTUnwrap(preview?.after), base * 1.2, accuracy: 1e-9)
+        XCTAssertNil(controller.terrainName(zones[1].cells[0]), "flaches Bauland nennt nichts")
     }
 
     func testTallyCountsSecondsSinceBuilding() throws {

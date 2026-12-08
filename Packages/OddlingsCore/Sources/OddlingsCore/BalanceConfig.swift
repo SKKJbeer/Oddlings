@@ -440,6 +440,9 @@ public struct MapConfig: Codable, Equatable, Sendable {
     /// Furten (A-6, D-232): Rechtecke, in denen ein Gegner nass ist. Die Wirkung
     /// steht in `BalanceConfig.terrain.ford`.
     public var fords: [CellRect]?
+    /// Schneewehen (R2-B Teil 3, D-383): Rechtecke auf dem Weg, in denen Bodengegner
+    /// langsamer laufen. Die Wirkung steht in `BalanceConfig.terrain.snowdrift`.
+    public var snowdrifts: [CellRect]?
     /// Weitere Wege (A-9, D-244): `path` ist Weg 0, dies sind Weg 1, 2 …; alle enden in
     /// derselben Festung. Fehlt das Feld, gibt es nur einen Weg wie bis 0.59 und die
     /// Prüfsummen bleiben unverändert.
@@ -453,7 +456,7 @@ public struct MapConfig: Codable, Equatable, Sendable {
 
     public init(width: Int, height: Int, minDistanceFromPath: Double, path: [Point], zones: [BuildZone]? = nil,
                 fords: [CellRect]? = nil, paths: [[Point]]? = nil, airPaths: [[Point]]? = nil,
-                fortressSkin: String? = nil) {
+                fortressSkin: String? = nil, snowdrifts: [CellRect]? = nil) {
         self.width = width
         self.height = height
         self.minDistanceFromPath = minDistanceFromPath
@@ -463,6 +466,7 @@ public struct MapConfig: Codable, Equatable, Sendable {
         self.paths = paths
         self.airPaths = airPaths
         self.fortressSkin = fortressSkin
+        self.snowdrifts = snowdrifts
     }
 
     /// Bodenwege in fester Reihenfolge, Weg 0 zuerst.
@@ -476,10 +480,41 @@ public struct MapConfig: Codable, Equatable, Sendable {
 public struct TerrainConfig: Codable, Equatable, Sendable {
     public var height: HeightConfig?
     public var ford: FordConfig?
+    /// Schneewehe (R2-B Teil 3, D-383).
+    public var snowdrift: SnowdriftConfig?
+    /// Klippe (R2-B Teil 3, D-384).
+    public var cliff: CliffConfig?
 
-    public init(height: HeightConfig? = nil, ford: FordConfig? = nil) {
+    public init(height: HeightConfig? = nil, ford: FordConfig? = nil, snowdrift: SnowdriftConfig? = nil,
+                cliff: CliffConfig? = nil) {
         self.height = height
         self.ford = ford
+        self.snowdrift = snowdrift
+        self.cliff = cliff
+    }
+
+    /// Schneewehe (D-383): Bodengegner darin laufen langsamer, Flieger nie.
+    public struct SnowdriftConfig: Codable, Equatable, Sendable {
+        /// Tempo eines Bodengegners in der Wehe mal diesen Faktor, in (0, 1].
+        public var speedFactor: Double
+
+        public init(speedFactor: Double) { self.speedFactor = speedFactor }
+    }
+
+    /// Klippe (D-384): wie die Anhöhe, dazu trifft ein Turm darauf Flieger weiter.
+    public struct CliffConfig: Codable, Equatable, Sendable {
+        /// Reichweite am Boden mal diesen Faktor, mindestens 1 (wie `HeightConfig`).
+        public var rangeFactor: Double
+        /// Reichweite gegen Flieger: Grundreichweite mal diesen Faktor, mindestens `rangeFactor`.
+        public var airRangeFactor: Double
+        /// So viele Felder hat eine Klippe höchstens.
+        public var maxCells: Int
+
+        public init(rangeFactor: Double, airRangeFactor: Double, maxCells: Int) {
+            self.rangeFactor = rangeFactor
+            self.airRangeFactor = airRangeFactor
+            self.maxCells = maxCells
+        }
     }
 
     /// Anhöhe (D-231): eine kleine Insel, von der ein Turm weiter sieht.
@@ -528,8 +563,11 @@ public struct BuildZone: Codable, Equatable, Sendable {
         /// Vor der Festung: Sicherheit, wenn vorn etwas durchbricht.
         case lastLine
         /// Anhöhe (D-231): klein und erhöht, ein Turm darauf sieht weiter. Die
-        /// einzige Art mit Regel; der Faktor steht in `terrain.height`.
+        /// Art mit Regel; der Faktor steht in `terrain.height`.
         case height
+        /// Klippe (R2-B Teil 3, D-384): wie die Anhöhe, dazu trifft ein Turm darauf
+        /// Flieger weiter. Die Faktoren stehen in `terrain.cliff`.
+        case cliff
     }
 
     public init(id: String, kind: Kind, rects: [CellRect]) {

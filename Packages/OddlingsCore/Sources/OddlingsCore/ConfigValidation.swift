@@ -66,6 +66,9 @@ public struct ConfigIssue: Hashable, Sendable, CustomStringConvertible {
         case terrainUnused             // Werte in `terrain` ohne Anhöhe oder Furt in der Karte
         case heightTooLarge            // Anhöhe größer als `terrain.height.maxCells`
         case fordOffPath               // Furt berührt den Weg nicht, wirkt also nie
+        case snowdriftOffPath          // Schneewehe berührt keinen Bodenweg (D-383)
+        case cliffTooLarge             // Klippe größer als `terrain.cliff.maxCells`
+        case airRangeBelowGround       // Klippe trifft Flieger schwächer als den Boden (D-384)
         case rolesIncomplete           // manche Wellen mit Rolle, manche ohne
         case roleOutOfPlace            // erste nicht Einführung, letzte nicht Finale, Einführung/Finale woanders
         case needsOnePeak              // nicht genau eine Spitze vor dem Finale
@@ -133,9 +136,12 @@ public struct ConfigIssue: Hashable, Sendable, CustomStringConvertible {
         case .zonesOverlap: "\(field) überschneidet eine andere Insel"
         case .mustBeAtLeastOne: "\(field) muss mindestens 1 sein"
         case .terrainMissing: "\(field) braucht Werte in terrain"
-        case .terrainUnused: "\(field) hat keine Anhöhe bzw. Furt in der Karte"
+        case .terrainUnused: "\(field) hat kein Gelände dieser Art in der Karte"
         case .heightTooLarge: "\(field) ist größer als terrain.height.maxCells"
         case .fordOffPath: "\(field) berührt den Weg nicht"
+        case .snowdriftOffPath: "\(field) berührt keinen Bodenweg"
+        case .cliffTooLarge: "\(field) ist größer als terrain.cliff.maxCells"
+        case .airRangeBelowGround: "\(field) ist kleiner als terrain.cliff.rangeFactor"
         case .rolesIncomplete: "\(field) braucht eine Rolle, wenn eine andere Welle eine hat"
         case .roleOutOfPlace: "\(field) hat eine Rolle, die hier nicht stehen darf (erste intro, letzte finale)"
         case .pathsEndApart: "\(field) endet nicht an der Festung wie map.path"
@@ -540,8 +546,51 @@ extension BalanceConfig {
             found.append(.init(field: "map.fords", rule: .terrainMissing))
         }
         let routes = map.allPaths.filter { $0.count >= 2 }.map { PathGeometry(points: $0) }
-        for (f, rect) in fords.enumerated() {
-            let field = "map.fords[\(f)]"
+        found += rectsOnPath(fords, field: "map.fords", routes: routes, offPath: .fordOffPath)
+        found += snowdriftAndCliffIssues()
+        return found
+    }
+
+    /// Schneewehe und Klippe (R2-B Teil 3, D-383, D-384): dieselben Regeln wie Furt und Anhöhe.
+    private func snowdriftAndCliffIssues() -> [ConfigIssue] {
+        var found: [ConfigIssue] = []
+        let drifts = map.snowdrifts ?? []
+        if let drift = terrain?.snowdrift {
+            if !(drift.speedFactor > 0 && drift.speedFactor <= 1) {
+                found.append(.init(field: "terrain.snowdrift.speedFactor", rule: .mustBeFraction))
+            }
+            if drifts.isEmpty { found.append(.init(field: "terrain.snowdrift", rule: .terrainUnused)) }
+        } else if !drifts.isEmpty {
+            found.append(.init(field: "map.snowdrifts", rule: .terrainMissing))
+        }
+        // Flieger kümmert die Wehe nicht (D-363); sie muss einen Bodenweg berühren.
+        let ground = map.groundPaths.filter { $0.count >= 2 }.map { PathGeometry(points: $0) }
+        found += rectsOnPath(drifts, field: "map.snowdrifts", routes: ground, offPath: .snowdriftOffPath)
+        let cliffs = (map.zones ?? []).enumerated().filter { $0.element.kind == .cliff }
+        if let cliff = terrain?.cliff {
+            if !(cliff.rangeFactor >= 1 && cliff.rangeFactor.isFinite) {
+                found.append(.init(field: "terrain.cliff.rangeFactor", rule: .mustBeAtLeastOne))
+            }
+            if !(cliff.airRangeFactor >= cliff.rangeFactor && cliff.airRangeFactor.isFinite) {
+                found.append(.init(field: "terrain.cliff.airRangeFactor", rule: .airRangeBelowGround))
+            }
+            if cliff.maxCells < 1 { found.append(.init(field: "terrain.cliff.maxCells", rule: .mustBePositive)) }
+            if cliffs.isEmpty { found.append(.init(field: "terrain.cliff", rule: .terrainUnused)) }
+            for (z, zone) in cliffs where cliff.maxCells >= 1 && zone.cells.count > cliff.maxCells {
+                found.append(.init(field: "map.zones[\(z)]", rule: .cliffTooLarge))
+            }
+        } else {
+            for (z, _) in cliffs { found.append(.init(field: "map.zones[\(z)]", rule: .terrainMissing)) }
+        }
+        return found
+    }
+
+    /// Rechtecke, die auf einem Weg liegen müssen (Furt, Wehe): positiv, in der Karte, berührt.
+    private func rectsOnPath(_ rects: [CellRect], field name: String, routes: [PathGeometry],
+                             offPath: ConfigIssue.Rule) -> [ConfigIssue] {
+        var found: [ConfigIssue] = []
+        for (f, rect) in rects.enumerated() {
+            let field = "\(name)[\(f)]"
             if rect.width < 1 || rect.height < 1 {
                 found.append(.init(field: field, rule: .mustBePositive))
                 continue
@@ -556,13 +605,11 @@ extension BalanceConfig {
                 for path in routes where !touches {
                     var d = 0.0
                     while d <= path.length && !touches {
-                        let p = path.position(at: d)
-                        touches = p.x >= Double(rect.x) && p.x <= Double(rect.x + rect.width)
-                            && p.y >= Double(rect.y) && p.y <= Double(rect.y + rect.height)
+                        touches = MissionMap.inside(path.position(at: d), [rect])
                         d += 0.25
                     }
                 }
-                if !touches { found.append(.init(field: field, rule: .fordOffPath)) }
+                if !touches { found.append(.init(field: field, rule: offPath)) }
             }
         }
         return found

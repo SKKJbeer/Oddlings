@@ -254,6 +254,12 @@ Zwei Geländearten, beide nur als Vorteil, nie als Strafe (Säule 2: Kombination
 - **Furt**: ein Stück Weg im Wasser. Gegner laufen dort 0,9-mal so schnell (D-239, multipliziert
   mit den Sporen), und der Blitz springt von einem Gegner in der Furt 1,3-mal so weit.
   Sporen vor der Furt und Blitz an der Furt sind damit eine Ortslektion der Kernsynergie.
+- **Schneewehe** (Region 2, seit 0.70.2, D-383): frischer Schnee über dem Weg. Bodengegner laufen
+  0,85-mal so schnell, multipliziert mit Sporen und Furt; Flieger merkt sie nicht; kein Kettenbonus.
+- **Klippe** (Region 2, seit 0.70.2, D-384): eine kleine, hohe Bauinsel aus Fels. Ein Turm darauf
+  reicht am Boden 1,2-mal so weit wie auf der Anhöhe, gegen Flieger 1,56-mal so weit. Die Tafel nennt
+  den Grund: „Reichweite · Klippe“. Erste Mission: 2-3 „Frostwehr“, wo die Wehe dort liegt, wo die
+  Fluglinie den Weg nicht kreuzt: Bremsen hilft gegen Läufer, die Luft braucht die Klippe (D-385).
 
 Die Werte stehen in `terrain` der Missionsdatei (D-232). Seit A-7 (0.58.0, D-237) steht
 Gelände mit seinem Bild im Diorama in drei Missionen: eine Anhöhe auf dem alten

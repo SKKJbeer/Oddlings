@@ -1,5 +1,26 @@
 # Karten — Entstehung
 
+## `map_mission23_ground` (Mission 2-3 Frostwehr, 0.70.2, D-385, D-389)
+
+08.12.2026, [Konzept R2-B Teil 3](../../docs/konzepte/r2-b-eisengipfel-teil-3.md). Winter-Bausatz wie
+`map_mission22_ground` ohne Schlucht, Ort `tools/kampfplatz-3d/orte/mission-2-3.json` (Zufall 53, Licht
+236,238,255 wie `kampfplatzlicht.json`). Neu im Plan: die **Klippe** (Insel `cliff`, 3,4 Inselhöhen,
+Stirn aus nacktem Fels, Felszacken statt Trockenmauer) und die **Schneewehe** (`snowdrifts`, weicher
+Schnee über dem Weg).
+
+1. **Plan und Render:** `plan.py mission-2-3.json orte/mission-2-3.json <ordner> 64`,
+   `diorama.py <ordner> render.png 24` → `diorama/mission23-render.jpg`.
+2. **Übermalen:** Render auf 1024 × 576, **Seed 5, Stärke 0,35**, Verschiebung 0,5, Prompt:
+   `hand-painted mobile strategy game battlefield seen from above at a 40 degree angle, stylized 3D, cool clear winter morning light, fresh white snow with soft blue shadows, a deep soft snow drift lying across the trail in the middle, a tall rocky granite cliff outcrop with a flat snowy top in the middle of the field, a winding trodden grey-brown gravel mountain trail with pebbles, low snowy hills as building plots framed by dry stone walls of grey field stones, a cobbled forecourt at the end of the trail, short grey castle walls with round towers with snowy blue slate roofs leading into the forest at the right, snowy dark fir trees around the edge with soft shadows, grey granite boulders with snow caps, a cave entrance of snowy boulders at the top left, rich painterly textures, high detail, even lighting, no glow, no light rays, no text, no characters`.
+   **Retusche:** FLUX malte die Wehe als hellblauen Stern, der über den Weg hinausstrahlte. Die
+   Stelle (1024 × 576, 452,178 bis 636,310) ist mit Schnee aus demselben Bild (640,120 bis
+   700,160, gemittelt, mit leichtem Rauschen) gefüllt, der Weg mit dem sauberen Stück links davon
+   (362 bis 452) fortgesetzt und die Wehe neu gesetzt: neun überlappende Ellipsen auf den Feldern
+   7 bis 10, Licht von links oben, Schatten nach rechts unten; die Insel `mauerkrone` samt Vorderkante
+   bleibt unberührt. Skript: `diorama/mission23-wehe.py` → `diorama/mission23-rohbild.png`.
+3. **Hochrechnen und Atlas:** `hochskalieren.sh rohbild gross.png 3096x1677`,
+   `atlas.py gross.png map_mission23_ground 24x13 voll _ App/Assets.xcassets/Maps`.
+
 ## `map_mission22_ground` (Mission 2-2 Krähenschlucht, 0.70.1, D-375, D-377)
 
 07.12.2026, [Konzept R2-B Teil 2](../../docs/konzepte/r2-b-eisengipfel-teil-2.md). Winter-Bausatz wie

@@ -8,9 +8,9 @@ struct TowerStatBlock {
     let changes: [TowerChange]
     /// Alt → neu zeigen; sonst nur der heutige Wert.
     let comparing: Bool
-    /// Der Turm steht (oder stünde) auf einer Anhöhe (D-231): Die Kachel der
-    /// Reichweite nennt den Grund, damit der Faktor keine unsichtbare Zahl ist.
-    var raised = false
+    /// Der Turm steht (oder stünde) auf Anhöhe oder Klippe (D-231, D-386): Die
+    /// Kachel der Reichweite nennt den Grund, damit der Faktor keine unsichtbare Zahl ist.
+    var terrain: String?
 }
 
 /// Vier Kacheln im Holz der Infotafel. Die erste ist die Leitzahl und trägt
@@ -27,7 +27,7 @@ struct TowerStatGrid: View {
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 5), count: columns), spacing: 5) {
             ForEach(shown.indices, id: \.self) { index in
                 StatTile(change: shown[index], kind: block.kind, comparing: block.comparing, lead: index == 0,
-                         raised: block.raised && shown[index].figure == .range)
+                         terrain: shown[index].figure == .range ? block.terrain : nil)
             }
         }
     }
@@ -38,13 +38,13 @@ private struct StatTile: View {
     let kind: TowerKind
     let comparing: Bool
     let lead: Bool
-    var raised = false
+    var terrain: String?
 
     var body: some View {
         let figure = change.figure
         let changed = comparing && !change.isUnchanged
         VStack(alignment: .leading, spacing: 1) {
-            Text(TowerStatTexts.label(figure, kind: kind, raised: raised).uppercased())
+            Text(TowerStatTexts.label(figure, kind: kind, terrain: terrain).uppercased())
                 .font(UITheme.bodyHeavy(8.5))
                 .tracking(0.8)
                 .foregroundStyle(UITheme.parchment.opacity(0.85))
@@ -80,7 +80,7 @@ private struct StatTile: View {
         .overlay(RoundedRectangle(cornerRadius: 9)
             .strokeBorder(lead ? UITheme.coin.opacity(0.35) : Color.black.opacity(0.3), lineWidth: 1))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(TowerStatTexts.spoken(change, kind: kind, comparing: comparing, raised: raised))
+        .accessibilityLabel(TowerStatTexts.spoken(change, kind: kind, comparing: comparing, terrain: terrain))
         .accessibilityValue(comparing ? (TowerStatTexts.delta(change) ?? "") : "")
         .accessibilityIdentifier("stat.\(change.figure.rawValue)")
     }

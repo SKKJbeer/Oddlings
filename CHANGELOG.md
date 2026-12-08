@@ -11,6 +11,28 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - Ein Eintrag, der nichts an der App ändert (nur Dokumente), hebt die Version
   nicht und löst keinen Bau aus. Dort steht „Dokumente, kein Bau“ (D-023).
 
+## 0.70.2 – 08.12.2026 (R2-B Teil 3: Mission 2-3 „Frostwehr“)
+
+### Neu
+- **Mission 2-3 „Frostwehr“**: Der Weg kommt oben herein, biegt zweimal und läuft über einen
+  verschneiten Sattel zum Tor. Schattenflieger kommen ab Welle 2 in jeder zweiten Welle (D-382).
+- **Schneewehe**: Wo frischer Schnee über dem Weg liegt, laufen Bodengegner langsamer (× 0,85).
+  Flieger merken nichts davon (D-383).
+- **Klippe**: Ein Turm auf der Klippe reicht am Boden weiter wie auf der Anhöhe und gegen Flieger
+  noch weiter. Die Tafel sagt „Reichweite · Klippe“ (D-384, D-386). Tafel und Knoten sagen
+  „Neu: Schneewehe und Klippe“ (D-387).
+- Diorama mit Felsklippe, Felszacken auf ihrer Kante und einer Schneewehe über dem Weg.
+
+### Technik
+- Kern: `MapConfig.snowdrifts`, `TerrainConfig.snowdrift` und `.cliff`, Inselart `cliff`,
+  `Simulation.airRange(of:)` (Luftreichweite auf der Klippe), Prüfungen für Wehe ohne Weg, zu große
+  Klippe und Luftreichweite unter der Bodenreichweite. `mission-2-3.json`, Labor: Zielreserve 1,26,
+  Menschenbot 0,5, jede Monokultur verliert (D-388).
+- App: `BattleController.terrainName(_:)` ersetzt `isRaised` und nennt Anhöhe oder Klippe.
+- Tests: `SnowAndCliffTests`, `FrostWeirTests`, App-Test für die Tafel auf der Klippe, E2E
+  `FrostWeirE2ETests` (Wachturm auf die Klippe, Tafel nennt sie in Vorschau und nach dem Bau).
+- Werkzeug: `plan.py` und `diorama.py` kennen `cliff` und `snowdrifts` (D-389).
+
 ## 0.70.1 – 07.12.2026 (R2-B Teil 2: Mission 2-2 „Krähenschlucht“)
 
 ### Neu

@@ -47,6 +47,10 @@ Für den Eisengipfel (R2-B, 0.70.0) kamen zwei Dinge dazu:
   keine Deko, Felsen auf beiden Kanten, im Boden Fels bis in die Nebeltiefe mit Schneelippe.
   Jedes waagerechte Wegstück, das die Schlucht quert, bekommt eine `bruecke` (Planken mit
   Durchhang, Pfosten, Seile) in `diorama.py`. Mission 2-2.
+- **Klippe** (Insel `cliff` in der Missionsdatei, D-389): `diorama.py` hebt sie um `klippe`
+  (3,4 Inselhöhen) mit einer Stirn aus nacktem Fels; `plan.py` setzt Felszacken statt
+  Trockenmauer auf ihre Kante. **Schneewehe** (`snowdrifts` der Missionsdatei): `plan.py` malt
+  weichen Schnee mit blauen Mulden über den Weg (`maske-wehe.png`). Mission 2-3.
 
 ## Ablauf (Mission 1, alle anderen genauso)
 

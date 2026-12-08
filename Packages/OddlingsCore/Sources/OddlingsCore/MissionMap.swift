@@ -53,6 +53,8 @@ public struct MissionMap: Equatable, Sendable {
     private let zoneIndex: [Int]
     /// Furten (D-232) wie in der Datei; leer ohne Furt.
     public let fords: [CellRect]
+    /// Schneewehen (D-383), wie in der Karte.
+    public let snowdrifts: [CellRect]
 
     /// `routeWeights` je Weg; fehlt es oder passt die Länge nicht, zählt jeder Weg gleich.
     public init(config: MapConfig, routeWeights: [Double]? = nil) {
@@ -71,6 +73,7 @@ public struct MissionMap: Equatable, Sendable {
         }
         zones = config.zones ?? []
         fords = config.fords ?? []
+        snowdrifts = config.snowdrifts ?? []
         var index = [Int](repeating: -1, count: max(0, config.width * config.height))
         for (i, zone) in zones.enumerated() {
             for cell in zone.cells where cell.x >= 0 && cell.y >= 0 && cell.x < config.width && cell.y < config.height
@@ -107,6 +110,20 @@ public struct MissionMap: Equatable, Sendable {
 
     /// Liegt die Zelle auf einer Anhöhe (D-231)? Nur Inseln der Art `height`.
     public func isHeight(_ cell: Cell) -> Bool { zone(of: cell)?.kind == .height }
+
+    /// Liegt die Zelle auf einer Klippe (D-384)? Nur Inseln der Art `cliff`.
+    public func isCliff(_ cell: Cell) -> Bool { zone(of: cell)?.kind == .cliff }
+
+    /// Liegt ein Punkt in einer Schneewehe (D-383)? Kanten zählen dazu wie bei der Furt.
+    public func isSnowdrift(_ point: Point) -> Bool { Self.inside(point, snowdrifts) }
+
+    static func inside(_ point: Point, _ rects: [CellRect]) -> Bool {
+        for rect in rects where point.x >= Double(rect.x) && point.x <= Double(rect.x + rect.width)
+            && point.y >= Double(rect.y) && point.y <= Double(rect.y + rect.height) {
+            return true
+        }
+        return false
+    }
 
     /// Ist ein Punkt nass (D-232)? Ein Punkt auf der Kante zählt zur Furt, damit
     /// eine Furt über zwei Rechtecke keine trockene Naht hat.

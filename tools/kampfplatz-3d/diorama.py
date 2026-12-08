@@ -144,9 +144,16 @@ def rundrechteck(x, y, b, h, r, n=8):
 HOCH = plan.get("anhoehe", 2.5)
 hoch_oben = bildmaterial("insel_hoch", "insel.png", dy=dy * HOCH)
 hoch_seite = farbmaterial("anhoehe", F.get("fundament", (122, 116, 106)), streuung=0.3)
+# Klippe (D-389): noch höher, die Stirnseite ist nackter Fels; oben liegt Schnee wie auf
+# den Inseln, damit der Turm darauf steht wie überall.
+KLIPPE = plan.get("klippe", 3.4)
+klippe_oben = bildmaterial("klippe_oben", "insel.png", dy=dy * KLIPPE)
+klippe_seite = farbmaterial("klippe", tuple(F.get("fels", [(112, 118, 128)])[1]), streuung=0.35)
+STUFE = {"height": (HOCH, hoch_oben, hoch_seite), "cliff": (KLIPPE, klippe_oben, klippe_seite)}
 
 for z in plan["inseln"]:
-    hz, dz = (hi * HOCH, dy * HOCH) if z.get("kind") == "height" else (hi, dy)
+    faktor, mat_oben, mat_seite = STUFE.get(z.get("kind"), (1, oben, seite))
+    hz, dz = hi * faktor, dy * faktor
     for rx, ry, rb, rh in z["rects"]:
         # Gerundeter Grundriss, um die Höhe nach unten gezogen; Oberseite deckt die Zellen.
         bm = bmesh.new()
@@ -162,10 +169,7 @@ for z in plan["inseln"]:
         ob = bpy.data.objects.new("insel", me)
         sc.collection.objects.link(ob)
         bev = ob.modifiers.new("kante", "BEVEL"); bev.width = 0.05; bev.segments = 3
-        if z.get("kind") == "height":
-            ob.data.materials.append(hoch_oben); ob.data.materials.append(hoch_seite)
-        else:
-            ob.data.materials.append(oben); ob.data.materials.append(seite)
+        ob.data.materials.append(mat_oben); ob.data.materials.append(mat_seite)
         for p in ob.data.polygons:
             p.material_index = 0 if p.normal.z > 0.9 else 1
 
@@ -232,7 +236,7 @@ for i, d in enumerate(plan["dinge"]):
             off = Vector((rnd.uniform(-r, r) * 0.5, rnd.uniform(-r, r) * 0.4, h * 0.45))
             s = r * rnd.uniform(0.55, 0.8)
             klumpen(p + off, (s, s, h * 0.55), mat("busch", d["farbe"] + k), saat=i * 7 + k)
-    elif art == "fels":
+    elif art in ("fels", "zacke"):
         klumpen(p + Vector((0, 0, h * 0.3)), (r, r * 0.8, h * 0.75), mat("fels", d["farbe"]), 1, 0.25, i)
     elif art == "kantenstein":
         klumpen(p + Vector((0, 0, h * 0.2)), (r, r * 0.85, h * 0.7), mat("kantenstein", d["farbe"]), 2, 0.06, i)
