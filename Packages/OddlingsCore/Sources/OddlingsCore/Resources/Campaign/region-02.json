@@ -7,7 +7,7 @@
     { "id": "2-3",  "kind": "main", "mission": "mission-2-3", "position": [0.36, 0.70], "requires": ["2-2"], "novelty": "snowAndCliff" },
     { "id": "2-4",  "kind": "main", "mission": "mission-2-4", "position": [0.48, 0.48], "requires": ["2-3"], "novelty": "shieldBearer" },
     { "id": "2-5a", "kind": "main", "mission": "mission-2-5a", "position": [0.60, 0.24], "requires": ["2-4"], "novelty": "avalanche" },
-    { "id": "2-6a", "kind": "main", "position": [0.75, 0.20], "requires": ["2-5a"] },
+    { "id": "2-6a", "kind": "main", "position": [0.75, 0.20], "requires": ["2-5a"], "mission": "mission-2-6a" },
     { "id": "2-5b", "kind": "main", "position": [0.60, 0.70], "requires": ["2-4"], "mission": "mission-2-5b", "novelty": "tunnel" },
     { "id": "2-6b", "kind": "main", "position": [0.75, 0.74], "requires": ["2-5b"] },
     { "id": "2-7",  "kind": "boss", "position": [0.90, 0.44], "requires": ["2-6a", "2-6b"], "requiresAny": true }

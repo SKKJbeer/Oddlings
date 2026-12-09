@@ -84,6 +84,22 @@ Zweiter Schritt des Rebalancings ([Konzept T §9a](docs/konzepte/t-taktik-statt-
   Wachturm nicht), Grenzen für Fähigkeit und Volk 0,2 (D-447), neue `MatchupTests` und
   `LabTests` zur Zielregel und den Warnungen.
 
+## 0.80.1 – 08.12.2026 (R2-D Teil 3: Mission 2-6a „Eisbruch“)
+
+### Neu
+- **Mission 2-6a „Eisbruch“**: Der Weg aus dem Westen gabelt sich am Gletscherabbruch. Der kurze Ast
+  fällt durch den Eisbruch und läuft unten zum Tor, der Umweg bleibt oben am Grat. Ab Welle 3 kommen
+  Läufer zusätzlich aus einer Schlucht im Süden, der Zettel sagt „von Süden“. In Welle 6 sperrt die
+  Lawine den kurzen Ast, der Süden bleibt offen. Schattenflieger und Schildträger kommen mehrmals in
+  derselben Welle (D-430 bis D-433).
+
+### Technik
+- Keine neue Regel im Kern. `mission-2-6a.json`, Knoten 2-6a in `region-02.json`. Labor:
+  Zielreserve 1,20, Menschenbot 0,5, jede Monokultur verliert (D-434).
+- Kampfplatz `map_mission26a_ground`, Ort `tools/kampfplatz-3d/orte/mission-2-6a.json`, Licht.
+- Tests: `IceFallTests` (6), `IceFallAppTests` (3), E2E `IceFallE2ETests` (Zettel nennt den Süden,
+  danach die Lawine).
+
 ## 0.80.0 – 08.12.2026 (T-1: Konter als Regel, Labor misst Masse)
 
 Erster Schritt des Rebalancings „Taktik statt Masse“ ([Konzept T](docs/konzepte/t-taktik-statt-masse.md)).
@@ -140,7 +156,7 @@ weniger Gegner kommen mit T-2 (Region 1) und T-4 (Region 2).
 - Tests: `TunnelTests` (13 Regeln), `DeepHallTests` (5), `TunnelAppTests` (4),
   E2E `TunnelE2ETests` (Läufer verschwinden im Berg).
 
-## 0.72.0 – 08.12.2026 (R2-D Teil 1: Mission 2-5a „Gletscherweg“ mit Lawine)
+## 0.72.0 – 08.12.2026 (R2-D Teil 1: Mission 2-5a „Gletscherweg“ mit Lawine) · Bau 104 VALID
 
 ### Neu
 - **Lawine**: Mission 2-5a hat eine Gabelung. Bis Welle 6 nehmen Bodengegner den kurzen Weg übers
