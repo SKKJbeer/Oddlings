@@ -150,7 +150,7 @@ struct E2EApp {
     /// Fläche der Regionskarte, die nicht unter der Tafel liegt.
     var freeMapArea: CGRect {
         let window = app.windows.firstMatch.frame
-        let panel = app.otherElements["map.panel"]
+        let panel = app.descendants(matching: .any)["map.panel"].firstMatch
         let right = panel.exists ? panel.frame.minX : window.maxX
         return CGRect(x: window.minX, y: window.minY, width: right - window.minX, height: window.height)
     }
@@ -231,8 +231,6 @@ struct E2EApp {
         XCTAssertEqual(element.label, expected, file: file, line: line)
     }
 
-    /// Bildschirmfoto als Anhang und, wenn die CI einen Ordner nennt
-    /// (`ODDLINGS_BILDER`), als Datei zum Vergleich mit dem Entwurf.
     /// Wie stark sich die Helligkeit entlang jeder Schirmkante ändert (D-473), als
     /// Standardabweichung in Stufen von 0 bis 255. Ein Balken oder Streifen in einer
     /// Fläche ist eine Farbe, also 0; gemaltes Bild, Meer mit Verlauf und Holz ändern
@@ -277,6 +275,8 @@ struct E2EApp {
         }
     }
 
+    /// Bildschirmfoto als Anhang und, wenn die CI einen Ordner nennt
+    /// (`ODDLINGS_BILDER`), als Datei zum Vergleich mit dem Entwurf.
     func screenshot(_ name: String, in test: XCTestCase) {
         let shot = XCUIScreen.main.screenshot()
         let attachment = XCTAttachment(screenshot: shot)

@@ -24,7 +24,7 @@ final class FullScreenE2ETests: XCTestCase {
         // Kopfleiste ohne Titel (D-471): Zurück links, Sterne rechts, beide ganz im
         // Fenster und ohne Überlappung mit einem Regionsschild.
         let window = e2e.app.windows.firstMatch.frame
-        let back = e2e.worldBack.frame, stars = e2e.app.otherElements["world.stars"].frame
+        let back = e2e.worldBack.frame, stars = e2e.app.descendants(matching: .any)["world.stars"].firstMatch.frame
         XCTAssertTrue(window.contains(back) && window.contains(stars), "\(back) \(stars) in \(window)")
         XCTAssertLessThan(back.maxX, stars.minX)
         XCTAssertGreaterThan(stars.minX, window.midX, "Sterne rechts")
@@ -37,7 +37,7 @@ final class FullScreenE2ETests: XCTestCase {
         RunLoop.current.run(until: Date().addingTimeInterval(1.5))
         e2e.screenshot("vollbild-3-region", in: self)
         e2e.assertNoBars("Regionskarte")
-        let panel = e2e.app.otherElements["map.panel"].frame
+        let panel = e2e.app.descendants(matching: .any)["map.panel"].firstMatch.frame
         XCTAssertEqual(panel.maxX, window.maxX, accuracy: 1, "die Tafel reicht bis an den rechten Rand")
         XCTAssertEqual(panel.height, window.height, accuracy: 1, "und über die ganze Höhe")
         XCTAssertTrue(e2e.isFree(e2e.node("m1")), "der gewählte Knoten liegt beim Öffnen frei")

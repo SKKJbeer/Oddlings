@@ -107,8 +107,9 @@ final class FullScreenTests: XCTestCase {
         XCTAssertFalse(missions.isEmpty)
         for name in missions.sorted() {
             let config = try BalanceConfig.bundledMission(named: name)
+            let map = BattleModel(config: config, seed: 1, autoplay: false).sim.map
             for format in Self.formats {
-                let layout = BoardLayout.battle(size: format.size, map: config.map)
+                let layout = BoardLayout.battle(size: format.size, map: map)
                 let ground = try XCTUnwrap(BattleSprites.ground(missionID: config.mission.id, layout: layout), name)
                 XCTAssertLessThanOrEqual(ground.frame.minX, 0.5, "\(name) \(format.name)")
                 XCTAssertLessThanOrEqual(ground.frame.minY, 0.5, "\(name) \(format.name)")
