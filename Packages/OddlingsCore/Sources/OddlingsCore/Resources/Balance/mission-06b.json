@@ -48,18 +48,120 @@
       ]
     ],
     "paths": [
-      [[7, -1], [7, 7.5], [17, 7.5]]
+      [
+        [
+          7,
+          -1
+        ],
+        [
+          7,
+          7.5
+        ],
+        [
+          17,
+          7.5
+        ]
+      ]
     ],
     "zones": [
-      { "id": "obere-gasse", "kind": "longSide","rects": [[1, 2, 5, 2]] },
-      { "id": "obere-kehre", "kind": "turn",    "rects": [[8, 2, 4, 2]] },
-      { "id": "untere-gasse","kind": "longSide","rects": [[4, 5, 2, 2]] },
-      { "id": "kreuz-sued",  "kind": "longSide","rects": [[8, 5, 2, 2]] },
-      { "id": "untere-kehre","kind": "turn",    "rects": [[0, 5, 3, 3]] },
-      { "id": "letzte-linie","kind": "lastLine","rects": [[11, 5, 4, 2]] },
-      { "id": "nord",        "kind": "outpost", "rects": [[8, 0, 3, 1]] },
-      { "id": "sued",        "kind": "longSide","rects": [[5, 8, 6, 1]] }
-    ]  },
+      {
+        "id": "obere-gasse",
+        "kind": "longSide",
+        "rects": [
+          [
+            1,
+            2,
+            5,
+            2
+          ]
+        ]
+      },
+      {
+        "id": "obere-kehre",
+        "kind": "turn",
+        "rects": [
+          [
+            8,
+            2,
+            4,
+            2
+          ]
+        ]
+      },
+      {
+        "id": "untere-gasse",
+        "kind": "longSide",
+        "rects": [
+          [
+            4,
+            5,
+            2,
+            2
+          ]
+        ]
+      },
+      {
+        "id": "kreuz-sued",
+        "kind": "longSide",
+        "rects": [
+          [
+            8,
+            5,
+            2,
+            2
+          ]
+        ]
+      },
+      {
+        "id": "untere-kehre",
+        "kind": "turn",
+        "rects": [
+          [
+            0,
+            5,
+            3,
+            3
+          ]
+        ]
+      },
+      {
+        "id": "letzte-linie",
+        "kind": "lastLine",
+        "rects": [
+          [
+            11,
+            5,
+            4,
+            2
+          ]
+        ]
+      },
+      {
+        "id": "nord",
+        "kind": "outpost",
+        "rects": [
+          [
+            8,
+            0,
+            3,
+            1
+          ]
+        ]
+      },
+      {
+        "id": "sued",
+        "kind": "longSide",
+        "rects": [
+          [
+            5,
+            8,
+            6,
+            1
+          ]
+        ]
+      }
+    ]
+  },
   "_ability": "Fähigkeit wie in Mission 1; in der App setzt das Volk des Avatars sie.",
   "ability": {
     "radius": 1.2,
@@ -127,7 +229,8 @@
         "range": 1.3,
         "damage": 2.5,
         "attackInterval": 1.5
-      }
+      },
+      "piercesArmor": true
     },
     "sparkColumn": {
       "cost": 50,
@@ -173,272 +276,351 @@
   "_enemies": "Die Panzerbestie trägt die Rüstung aus Mission 4; Flitzer laufen 2,6 Felder je Sekunde wie in Mission 2 und 3 (D-075). Neu: der Pilzbalg (D-143, D-176) zerfällt beim Tod in drei Sporlinge, schnell und schwach, mit der Stärke seiner Welle.",
   "enemies": {
     "raider": {
-      "hp": 70,
+      "hp": 180,
       "speed": 1.0,
-      "reward": 5,
-      "leakDamage": 1
+      "reward": 26,
+      "leakDamage": 1,
+      "towerFactors": {
+        "lightning": 1.5,
+        "watch": 0.5
+      }
     },
     "runner": {
       "hp": 52,
       "speed": 2.6,
-      "reward": 4,
-      "leakDamage": 1
+      "reward": 8,
+      "leakDamage": 1,
+      "towerFactors": {
+        "watch": 1.5,
+        "lightning": 0.5
+      }
     },
     "brute": {
       "hp": 330,
       "speed": 0.6,
-      "reward": 20,
+      "reward": 40,
       "leakDamage": 3,
       "armor": 8,
-      "armorMinShare": 0.25
+      "armorMinShare": 0.25,
+      "towerFactors": {
+        "lightning": 0
+      }
     },
     "puffball": {
       "hp": 150,
       "speed": 0.7,
-      "reward": 4,
+      "reward": 8,
       "leakDamage": 2,
       "split": {
         "into": "sporeling",
         "count": 3,
         "spread": 0.35
+      },
+      "towerFactors": {
+        "spore": 0
       }
     },
     "sporeling": {
       "hp": 34,
       "speed": 2.0,
-      "reward": 2,
-      "leakDamage": 1
+      "reward": 1,
+      "leakDamage": 1,
+      "towerFactors": {
+        "lightning": 1.5,
+        "spore": 1.5,
+        "watch": 0
+      }
     }
   },
   "waves": [
     {
       "role": "intro",
-      "hpScale": 0.82,
+      "hpScale": 0.947,
       "groups": [
         {
           "enemy": "raider",
-          "count": 10,
-          "interval": 1.1
-        },
-        {
-          "enemy": "brute",
-          "count": 3,
-          "interval": 2.6,
-          "delay": 6
-        }
-      ]
-    },
-    {
-      "role": "probe",
-      "hpScale": 0.77,
-      "groups": [
-        {
-          "enemy": "brute",
-          "count": 4,
-          "interval": 2.2
-        },
-        {
-          "enemy": "runner",
-          "path": 1,
-          "count": 8,
-          "interval": 0.8,
-          "delay": 4
-        },
-        {
-          "enemy": "puffball",
-          "count": 3,
-          "interval": 2.5,
-          "delay": 6
-        }
-      ]
-    },
-    {
-      "role": "probe",
-      "hpScale": 0.83,
-      "groups": [
-        {
-          "enemy": "raider",
-          "path": 1,
-          "count": 12,
-          "interval": 0.9
-        },
-        {
-          "enemy": "brute",
-          "count": 6,
-          "interval": 2.0,
-          "delay": 5
-        }
-      ]
-    },
-    {
-      "role": "probe",
-      "hpScale": 0.83,
-      "groups": [
-        {
-          "enemy": "runner",
-          "count": 14,
-          "interval": 0.6
-        },
-        {
-          "enemy": "brute",
-          "count": 6,
-          "interval": 2.0,
-          "delay": 4
-        },
-        {
-          "enemy": "puffball",
-          "path": 1,
-          "count": 3,
-          "interval": 2.0,
-          "delay": 2
-        }
-      ]
-    },
-    {
-      "role": "probe",
-      "hpScale": 0.92,
-      "groups": [
-        {
-          "enemy": "brute",
-          "count": 9,
-          "interval": 1.6
-        },
-        {
-          "enemy": "puffball",
-          "path": 1,
-          "count": 5,
-          "interval": 1.8,
-          "delay": 4
-        }
-      ]
-    },
-    {
-      "role": "probe",
-      "hpScale": 1.02,
-      "groups": [
-        {
-          "enemy": "raider",
-          "count": 16,
-          "interval": 0.6
-        },
-        {
-          "enemy": "brute",
-          "path": 1,
-          "count": 10,
-          "interval": 1.6,
-          "delay": 5
-        },
-        {
-          "enemy": "runner",
-          "path": 1,
-          "count": 10,
-          "interval": 0.55,
-          "delay": 9
-        }
-      ]
-    },
-    {
-      "role": "probe",
-      "hpScale": 1.25,
-      "groups": [
-        {
-          "enemy": "brute",
-          "count": 12,
-          "interval": 1.4
-        },
-        {
-          "enemy": "runner",
-          "path": 1,
-          "count": 12,
-          "interval": 0.5,
-          "delay": 6
-        },
-        {
-          "enemy": "puffball",
-          "path": 1,
-          "count": 5,
-          "interval": 1.6,
-          "delay": 3
-        }
-      ]
-    },
-    {
-      "role": "probe",
-      "hpScale": 1.62,
-      "groups": [
-        {
-          "enemy": "runner",
-          "count": 18,
+          "count": 2,
           "interval": 0.45
         },
         {
           "enemy": "brute",
-          "count": 11,
-          "interval": 1.4,
+          "count": 1,
+          "interval": 3.9,
+          "delay": 6
+        },
+        {
+          "enemy": "raider",
+          "count": 2,
+          "interval": 0.9,
+          "delay": 7.5
+        }
+      ]
+    },
+    {
+      "role": "probe",
+      "hpScale": 0.994,
+      "groups": [
+        {
+          "enemy": "brute",
+          "count": 1,
+          "interval": 4.4
+        },
+        {
+          "enemy": "runner",
+          "path": 1,
+          "count": 4,
+          "interval": 1.6,
+          "delay": 4
+        },
+        {
+          "enemy": "puffball",
+          "count": 2,
+          "interval": 3.75,
+          "delay": 6
+        },
+        {
+          "enemy": "raider",
+          "count": 2,
+          "interval": 0.9,
+          "delay": 1.5
+        }
+      ]
+    },
+    {
+      "role": "probe",
+      "hpScale": 1.144,
+      "groups": [
+        {
+          "enemy": "raider",
+          "path": 1,
+          "count": 2,
+          "interval": 0.45
+        },
+        {
+          "enemy": "brute",
+          "count": 2,
+          "interval": 4.0,
+          "delay": 5
+        },
+        {
+          "enemy": "raider",
+          "count": 2,
+          "interval": 0.9,
+          "delay": 6.5
+        }
+      ]
+    },
+    {
+      "role": "probe",
+      "hpScale": 1.093,
+      "groups": [
+        {
+          "enemy": "runner",
+          "count": 7,
+          "interval": 1.2
+        },
+        {
+          "enemy": "brute",
+          "count": 2,
+          "interval": 4.0,
           "delay": 4
         },
         {
           "enemy": "puffball",
           "path": 1,
+          "count": 2,
+          "interval": 3.0,
+          "delay": 2
+        },
+        {
+          "enemy": "raider",
+          "count": 2,
+          "interval": 0.9,
+          "delay": 5.5
+        }
+      ]
+    },
+    {
+      "role": "probe",
+      "hpScale": 1.457,
+      "groups": [
+        {
+          "enemy": "brute",
+          "count": 2,
+          "interval": 3.6
+        },
+        {
+          "enemy": "puffball",
+          "path": 1,
+          "count": 2,
+          "interval": 4.5,
+          "delay": 4
+        },
+        {
+          "enemy": "raider",
+          "count": 4,
+          "interval": 0.9,
+          "delay": 1.5
+        }
+      ]
+    },
+    {
+      "role": "probe",
+      "hpScale": 1.408,
+      "groups": [
+        {
+          "enemy": "raider",
+          "count": 3,
+          "interval": 0.45
+        },
+        {
+          "enemy": "brute",
+          "path": 1,
+          "count": 3,
+          "interval": 3.2,
+          "delay": 5
+        },
+        {
+          "enemy": "runner",
+          "path": 1,
           "count": 5,
-          "interval": 1.6,
+          "interval": 1.1,
+          "delay": 9
+        },
+        {
+          "enemy": "raider",
+          "count": 4,
+          "interval": 0.9,
+          "path": 1,
+          "delay": 6.5
+        }
+      ]
+    },
+    {
+      "role": "probe",
+      "hpScale": 1.774,
+      "groups": [
+        {
+          "enemy": "brute",
+          "count": 4,
+          "interval": 2.8
+        },
+        {
+          "enemy": "runner",
+          "path": 1,
+          "count": 6,
+          "interval": 1.0,
+          "delay": 6
+        },
+        {
+          "enemy": "puffball",
+          "path": 1,
+          "count": 2,
+          "interval": 4.0,
+          "delay": 3
+        },
+        {
+          "enemy": "raider",
+          "count": 4,
+          "interval": 0.9,
+          "delay": 1.5
+        }
+      ]
+    },
+    {
+      "role": "probe",
+      "hpScale": 2.161,
+      "groups": [
+        {
+          "enemy": "runner",
+          "count": 9,
+          "interval": 0.9
+        },
+        {
+          "enemy": "brute",
+          "count": 4,
+          "interval": 2.57,
+          "delay": 4
+        },
+        {
+          "enemy": "puffball",
+          "path": 1,
+          "count": 2,
+          "interval": 4.0,
           "delay": 8
+        },
+        {
+          "enemy": "raider",
+          "count": 4,
+          "interval": 0.9,
+          "delay": 5.5
         }
       ]
     },
     {
       "role": "peak",
-      "hpScale": 1.75,
+      "hpScale": 2.414,
       "groups": [
         {
           "enemy": "brute",
-          "count": 16,
-          "interval": 1.2
+          "count": 5,
+          "interval": 2.4
         },
         {
           "enemy": "runner",
           "path": 1,
-          "count": 16,
-          "interval": 0.45,
+          "count": 8,
+          "interval": 0.9,
           "delay": 8
         },
         {
           "enemy": "puffball",
           "path": 1,
-          "count": 6,
-          "interval": 1.5,
+          "count": 3,
+          "interval": 3.0,
           "delay": 3
+        },
+        {
+          "enemy": "raider",
+          "count": 6,
+          "interval": 0.9,
+          "delay": 1.5
         }
       ]
     },
     {
       "role": "finale",
-      "hpScale": 1.73,
+      "hpScale": 2.344,
       "groups": [
         {
           "enemy": "raider",
           "path": 1,
-          "count": 20,
-          "interval": 0.5
+          "count": 4,
+          "interval": 0.45
         },
         {
           "enemy": "brute",
-          "count": 18,
-          "interval": 1.1,
+          "count": 5,
+          "interval": 2.2,
           "delay": 6
         },
-        
         {
           "enemy": "puffball",
           "path": 1,
-          "count": 7,
-          "interval": 1.4,
+          "count": 4,
+          "interval": 2.45,
           "delay": 4
+        },
+        {
+          "enemy": "raider",
+          "count": 7,
+          "interval": 0.9,
+          "delay": 7.5
         }
       ]
     }
   ],
-  "demoStrategy": "Mix mit freier Wahl",
+  "demoStrategy": "Mix nach Kontern",
   "simStrategies": {
     "Mix mit freier Wahl": [
       "watch",
@@ -1082,8 +1264,138 @@
       "lightning",
       "lightning+",
       "sparkColumn"
+    ],
+    "Mix nach Kontern": [
+      "watch",
+      "watch+",
+      "falconHold",
+      "lightning",
+      "lightning+",
+      "stormCrown",
+      "watch",
+      "watch+",
+      "falconHold",
+      "spore",
+      "spore+",
+      "rot",
+      "watch",
+      "watch+",
+      "falconHold",
+      "lightning",
+      "lightning+",
+      "stormCrown",
+      "watch",
+      "watch+",
+      "falconHold",
+      "spore",
+      "spore+",
+      "rot",
+      "watch",
+      "watch+",
+      "falconHold",
+      "lightning",
+      "lightning+",
+      "stormCrown",
+      "watch",
+      "watch+",
+      "falconHold",
+      "spore",
+      "spore+",
+      "rot",
+      "watch",
+      "watch+",
+      "falconHold",
+      "lightning"
+    ],
+    "Mix nach Kontern mit Funkensäule": [
+      "watch",
+      "watch+",
+      "falconHold",
+      "lightning",
+      "lightning+",
+      "sparkColumn",
+      "watch",
+      "watch+",
+      "falconHold",
+      "spore",
+      "spore+",
+      "rot",
+      "watch",
+      "watch+",
+      "falconHold",
+      "lightning",
+      "lightning+",
+      "sparkColumn",
+      "watch",
+      "watch+",
+      "falconHold",
+      "spore",
+      "spore+",
+      "rot",
+      "watch",
+      "watch+",
+      "falconHold",
+      "lightning",
+      "lightning+",
+      "sparkColumn",
+      "watch",
+      "watch+",
+      "falconHold",
+      "spore",
+      "spore+",
+      "rot",
+      "watch",
+      "watch+",
+      "falconHold",
+      "lightning"
+    ],
+    "Mix nach Kontern, Blitz vorn": [
+      "lightning",
+      "lightning+",
+      "stormCrown",
+      "watch",
+      "watch+",
+      "falconHold",
+      "spore",
+      "spore+",
+      "rot",
+      "watch",
+      "watch+",
+      "falconHold",
+      "lightning",
+      "lightning+",
+      "stormCrown",
+      "watch",
+      "watch+",
+      "falconHold",
+      "spore",
+      "spore+",
+      "rot",
+      "watch",
+      "watch+",
+      "falconHold",
+      "lightning",
+      "lightning+",
+      "stormCrown",
+      "watch",
+      "watch+",
+      "falconHold",
+      "spore",
+      "spore+",
+      "rot",
+      "watch",
+      "watch+",
+      "falconHold",
+      "lightning",
+      "lightning+",
+      "stormCrown",
+      "watch"
     ]
   },
   "_veteran": "A-10 (D-148, D-260): Veteran-Stufe nach dem ersten Sieg; im Labor abgestimmt, beste Mischung mit Ausrüstung nach drei Sternen hält etwa 1,08.",
-  "veteran": { "hpScale": 1.21, "countScale": 1.1, "startGold": 1 }
+  "veteran": {
+    "hpScale": 1.21,
+    "countScale": 1.1,
+    "startGold": 1
+  }
 }

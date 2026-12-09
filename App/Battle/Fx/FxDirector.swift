@@ -48,6 +48,8 @@ final class FxDirector {
         /// Abpraller am Schild eines Schildträgers (R2-C, D-396).
         var deflects = 0
         var avalanches = 0
+        /// Konterfunken (T-3, D-453): starke und schwache Treffer.
+        var strongHits = 0, weakHits = 0
 
         var summary: String {
             "arrows=\(arrows) bolts=\(bolts) combos=\(combos) spores=\(spores) hits=\(hits) deaths=\(deaths) "
@@ -59,6 +61,7 @@ final class FxDirector {
                 + " guards=\(guards) unguards=\(unguards) heals=\(heals) splits=\(splits) healHints=\(healHints)"
                 + " footfalls=\(footfalls) bends=\(bends) stacked=\(stacked) damped=\(damped) merged=\(merged)"
                 + " shots=\(shots) motes=\(motes) airHits=\(airHits) deflects=\(deflects) avalanches=\(avalanches)"
+                + " strongHits=\(strongHits) weakHits=\(weakHits)"
         }
     }
 
@@ -384,6 +387,22 @@ final class FxDirector {
                          y: enemy.position.y + enemy.lift + enemy.height * 0.5)
         let play: () -> Void = { [weak self] in
             self?.sparks(at: at, count: FxStyle.deflectSparks, color: FxStyle.deflectSpark, speed: 2.6, size: 0.16)
+        }
+        if start > time { after(start - time, play) } else { play() }
+        return true
+    }
+
+    /// Konter (T-3, D-453): goldene Funken, wenn der Turm stark trifft, graue, wenn er
+    /// schwach trifft. `false` heißt, es spielt nichts, und dann auch kein Klang.
+    func matchup(_ enemy: EnemyNode, strong: Bool) -> Bool {
+        let start = max(time, arrivals[enemy.enemyID] ?? time)
+        guard start - enemy.lastMatchup >= FxStyle.matchupSparkGap else { return false }
+        enemy.lastMatchup = start
+        if strong { stats.strongHits += 1 } else { stats.weakHits += 1 }
+        let at = CGPoint(x: enemy.position.x, y: enemy.position.y + enemy.lift + enemy.height * 0.7)
+        let color = strong ? FxStyle.strongSpark : FxStyle.weakSpark
+        let play: () -> Void = { [weak self] in
+            self?.sparks(at: at, count: FxStyle.matchupSparks, color: color, speed: strong ? 2.8 : 1.4, size: strong ? 0.2 : 0.14)
         }
         if start > time { after(start - time, play) } else { play() }
         return true

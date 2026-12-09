@@ -66,7 +66,12 @@ struct DeterminismTests {
         let order = try #require(Strategies.missionOne().first { $0.name.hasPrefix("Mix") }).order
         let original = sim.play(order)
         var state = sim.newGame(seed: 1)
+        // Seit T-2 kommen die Gegner in Trupps; gespeichert wird im ersten Takt nach
+        // Takt 5000, in dem ein Gegner verlangsamt ist.
         replay(original.log, on: &state, with: sim, until: 5_000)
+        while !state.isOver && !state.enemies.contains(where: { $0.slow != nil }) {
+            replay(original.log, on: &state, with: sim, until: state.tick + 1)
+        }
         #expect(state.enemies.contains { $0.slow != nil })
         #expect(state.towers.count > 5)
         var loaded = try JSONDecoder().decode(GameState.self, from: JSONEncoder().encode(state))

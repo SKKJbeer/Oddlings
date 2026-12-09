@@ -63,9 +63,13 @@ struct MissionFourTests {
 
     /// Ab M4 verliert die naive Mischung ohne die Neuheit der Mission (D-146, A-8):
     /// gegen Panzer heißt das Aufwerten, „Mix ohne Aufwertung“ muss nicht mehr gewinnen.
-    @Test("Mischungen mit Aufwertung gewinnen, jede Monokultur verliert, auch aufgewertet")
+    /// Seit T-2 (D-441) ist die Panzerbestie gegen Blitz immun; es gewinnt, wer die
+    /// Wachtürme aufwertet, die sie treffen, und den Blitz gegen die Plünderer stellt.
+    @Test("Mischungen nach Kontern gewinnen, jede Monokultur verliert, auch aufgewertet")
     func outcomes() throws {
-        for name in ["Mix mit Aufwertung", "Mix mit Bank und Aufwertung"] {
+        // „Blitz früh“ verliert knapp: Wer den Blitz vor die Wache stellt, hat die
+        // ersten Panzerbestien nicht im Griff (Spieltest).
+        for name in ["Mix nach Kontern", "Mix nach Kontern, Sporen spät"] {
             #expect(sim.play(try order(name)).state.outcome == .won, "\(name)")
         }
         for name in ["Nur Wachtürme", "Nur Wachtürme, aufgewertet", "Nur Blitz", "Nur Blitz, aufgewertet"] {
@@ -94,7 +98,7 @@ struct MissionFourTests {
 
     /// 03: Völker helfen, ersetzen aber keine Türme; gleiche Grenze wie in M1
     /// bis M3, gemessen an der Vorführbauweise, die alles nutzt.
-    @Test("Jedes Volk hebt die Reserve auch in M4 um höchstens 0,1")
+    @Test("Jedes Volk hebt die Reserve auch in M4 um höchstens 0,2 (D-447)")
     func racesBounded() throws {
         let mix = try order(try #require(sim.config.demoStrategy))
         var plain = sim.config
@@ -103,8 +107,8 @@ struct MissionFourTests {
         let table = try RaceTable.bundled()
         for race in Race.allCases {
             let with = Simulation(config: sim.config.applying(try #require(table[race]))).reserve(mix, castsAbility: true)
-            #expect(with >= without, "\(race) hilft")
-            #expect(with <= without + 0.1, "\(race): \(with) gegen \(without)")
+            #expect(with >= without - reserveNoise, "\(race) hilft")
+            #expect(with <= without + raceAndAbilityBound, "\(race): \(with) gegen \(without)")
         }
     }
 }

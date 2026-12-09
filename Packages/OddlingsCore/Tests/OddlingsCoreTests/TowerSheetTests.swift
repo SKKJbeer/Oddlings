@@ -134,6 +134,27 @@ struct TowerTallyTests {
         let tower = state.towers[0]
         #expect(tower.kills == 1)
         #expect(tower.damageDealt == 15, "10 + 5, der Überschuss des zweiten Schusses zählt nicht")
+        #expect(tower.damageByKind == [KindDamage(kind: .raider, amount: 15)])
+    }
+
+    @Test("Bilanz je Gegnerart: Summe gleich dem Schaden, Hauptziel mit Anteil (D-455)")
+    func tallyByKind() {
+        var config = TestConfig.make()
+        config.mission.firstWaveDelay = 600
+        let sim = Simulation(config: config)
+        var state = sim.newGame(seed: 1)
+        sim.step(&state, commands: [.build(.lightning, Cell(x: 2, y: 1))])
+        var runner = TestConfig.enemy(91, at: 2)
+        runner.kind = .runner
+        state.enemies = [TestConfig.enemy(90, at: 2.5), runner]
+        sim.step(&state, commands: [])
+        let tower = state.towers[0]
+        #expect(tower.damageByKind.map(\.kind) == [.raider, .runner], "Reihenfolge des ersten Treffers")
+        #expect(abs(tower.damageByKind.map(\.amount).reduce(0, +) - tower.damageDealt) < 1e-9)
+        let main = try? #require(tower.mainTarget)
+        #expect(main?.kind == .raider)
+        #expect(abs((main?.share ?? 0) - 18 / (18 + 18 * 0.8)) < 1e-9)
+        #expect(Tower(id: 2, kind: .watch, cell: Cell(x: 0, y: 0), cooldownTicks: 0, spent: 0).mainTarget == nil)
     }
 
     @Test("Blitzturm: jeder Kettentreffer zählt für den Turm")
@@ -173,6 +194,7 @@ struct TowerTallyTests {
         var tower = Tower(id: 1, kind: .watch, cell: Cell(x: 1, y: 1), cooldownTicks: 0, spent: 10)
         tower.damageDealt = 123.5
         tower.kills = 4
+        tower.damageByKind = [KindDamage(kind: .brute, amount: 100), KindDamage(kind: .raider, amount: 23.5)]
         let copy = try JSONDecoder().decode(Tower.self, from: JSONEncoder().encode(tower))
         #expect(copy == tower)
     }

@@ -22,6 +22,8 @@ struct WaveForecast: Equatable {
         /// Eingang, nur wenn die Mission mehr als einen Weg hat; sonst steht am
         /// Zettel nichts Neues.
         var entrance: Entrance?
+        /// Turm, gegen den diese Art stark ist (T-3, D-451); nil ohne Faktor über 1.
+        var counter: TowerKind?
     }
 
     /// Mehr Einträge passen nicht auf den Zettel; in Region 1 hat keine Welle
@@ -45,7 +47,7 @@ struct WaveForecast: Equatable {
 
     /// nil, wenn es die Welle nicht gibt oder sie leer ist. Ohne `map` oder mit
     /// nur einem Weg wie bis 0.59: je Art ein Eintrag, kein Eingang.
-    init?(waves: [WaveConfig], index: Int, map: MapConfig? = nil) {
+    init?(waves: [WaveConfig], index: Int, map: MapConfig? = nil, enemies: [EnemyKind: EnemyConfig]? = nil) {
         guard waves.indices.contains(index) else { return nil }
         var seen: [EnemyKind] = []
         for wave in waves[..<index] {
@@ -71,7 +73,8 @@ struct WaveForecast: Equatable {
             let entrance = several && paths.indices.contains(key.route)
                 ? Entrance(path: paths[key.route], width: map?.width ?? 0, height: map?.height ?? 0) : nil
             return Entry(kind: key.kind, count: count, isNew: index > 0 && !seen.contains(key.kind),
-                         route: key.route, entrance: entrance)
+                         route: key.route, entrance: entrance,
+                         counter: enemies?[key.kind]?.strongestCounter())
         }
         var used: [Int] = []
         if several {

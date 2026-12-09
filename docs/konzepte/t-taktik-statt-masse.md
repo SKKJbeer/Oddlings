@@ -101,16 +101,16 @@ Missionsdateien: Jeder Bodengegner hat **mindestens zwei Kampftürme, die ihn tr
 `needsTwoAnswers`; Flieger haben nach D-442 mit Absicht nur die Wachturm-Linie), und eine Immunität ist immer **sichtbar**, bevor der Gegner zum ersten
 Mal kommt (Wellenzettel, §7).
 
-**Matrix [Zahlen HYPOTHESE bis zum Labor]:** ++ stark, o neutral, − schwach, ✕ immun.
+**Matrix [HYPOTHESE bis zum Spieltest, in Region 1 gebaut mit 0.81.0]:** ++ stark, o neutral, − schwach, ✕ immun.
 
 | Gegner | Wache | Blitz | Sporen | Konter in einem Wort |
 |---|---|---|---|---|
-| Plünderer | o | o | o | Grundgegner, alles geht |
+| Plünderer | − | ++ | o | Blitz gegen den dichten Trupp (seit T-2, D-448) |
 | Flitzer | ++ | − | ++ (Bremse) | Wache hinter Sporen |
 | Panzerbestie | o (Rüstung) | ✕ (Eisenhaut leitet ab) | o | Wache gebündelt, Falkenhorst, Fäulnis |
 | Moorhexe | ++ | ++ | o | zuerst töten |
 | Pilzbalg | o | o | ✕ (frisst Sporen) | Wache, dann Blitz für die Sporlinge |
-| Sporling | o | ++ | ++ | Blitz |
+| Sporling | ✕ (seit T-2, D-449) | ++ | ++ | Blitz und Sporen |
 | Schattenflieger | ++ | ✕ (D-442) | ✕ | Wache, Salve, Klippe |
 | Schildträger | o (Schild vorn) | ++ (springt dahinter) | o | Blitz, Seitenschuss |
 | Moorkönig | o | o | halbe Bremse (bleibt) | Mischung |
@@ -205,6 +205,63 @@ Dazu schreibt der Bericht die Schadensmatrix je Mission (Tabelle aus §2), damit
 `mission-2-*.json`. T-1 berührt nur Code und keine Missionsdatei; T-2 nur Region 1; T-4 kommt
 erst nach R2-D. So gibt es keine gleichzeitigen Änderungen an derselben Missionsdatei.
 
+## 9a Stand nach T-2 (0.81.0, gemessen)
+
+Region 1 (M1 bis M7, N1, N2) spielt mit den Konter-Werten. Gemessen mit dem Balance-Labor
+(`--stufe pr`, Zwerge und Elfen, erstes Spielen mit Rang und Ausrüstung):
+
+| | vorher (0.72.0) | nachher (0.81.0) |
+|---|---|---|
+| Gegner je Mission (M1 bis M7) | 218 bis 429 | 109 bis 173 |
+| höchstens gleichzeitig (beste Bauweise) | bis 66 | 19 bis 28, M7-Finale bis 46 (Ruf des Königs) |
+| Monokultur gewinnt | Wache in M1, M2, M4, N1 | keine |
+| rote Labor-Befunde | 2 bekannte (M1 Elfen) | keine |
+| Schwierigkeitskurve D-146 | | alle Missionen innerhalb 0,15 |
+
+Was dafür nötig war, über das Konzept hinaus:
+
+- **Zielregel (D-446):** Ohne sie schossen Blitztürme auf immune Panzerbestien und ließen die
+  Plünderer durch; die harte Immunität kostete dadurch mehr als gewollt.
+- **Dichte Plünderer-Trupps (D-448):** Plünderer laufen im Abstand 0,45 s. Erst dadurch lohnt
+  der Blitz gegen sie, und die reine Wache verliert.
+- **Bauweisen „Mix nach Kontern“ (D-448)** in M4 bis M7 und N1. Die alten Mischungen stellen zu
+  wenige Wachtürme gegen die Panzerbestie und verlieren jetzt; das ist gewollt.
+- **Sporlinge immun gegen Bolzen, mehr Pilzbälge in M7 (D-449):** Sonst gewann reiner Falkenhorst
+  Mission 7.
+- **Fähigkeit und Volk (D-447):** Ein Wurf in den dichten Trupp bringt mehr als früher; die
+  Grenze steigt von 0,1 auf 0,2.
+
+**Offen für den Spieltest und T-3:**
+
+- Der Wachturm trägt in M5b bis M7 70 bis 86 % des Schadens (Grenze 55 %, D-450). Er ist der
+  einzige Konter gegen Panzerbestie und Flitzer zugleich. Ob der Blitz dort genug zu tun hat,
+  zeigt T-3 mit dem Wellenzettel und das Spiel am Gerät.
+- Der Menschenbot gewinnt M4, M6a, M6b und M7 seltener als gewünscht (8 bis 25 %); er baut
+  ohne Blick auf die Konter. Genau das soll T-3 lesbar machen.
+- Reiner Einzelschaden gewinnt M7 mit Elfen knapp (Reserve 1,01), weit hinter der Mischung.
+
+## 9b Wache entlasten über die Gegner (0.82.1, Karte S53)
+
+Steffen (09.12.2026): Die Werte der Türme bleiben; wenn ein Turm zu stark ist, sollen Gegner und
+Umfeld ihn ausbremsen. Ursache der Dominanz war die Mischung der Wellen: In M5b bis M7 stellten
+Panzerbestien 37 bis 71 % der Lebenspunkte, und gegen sie ist der Blitz immun.
+
+Umsetzung (D-454): In jeder Welle ab M5b, die nicht nur aus Panzerbestien besteht, wird ein Teil
+von ihnen (M5b 30 %, M6a und M6b 40 %, M7 65 %, dort auch die Hälfte der Flitzer) zu
+Plünderer-Trupps mit gleichen Lebenspunkten, 1,5 s hinter der Gruppe. Damit es nicht mehr Gegner
+werden, sind die Plünderer dort zäher (140 bzw. 180 Leben) und bestehende Trupps entsprechend
+kleiner, Beute je Leben gleich. Die Lebenspunkte der Wellen ×0,9 bis ×1,0, damit die Missionen auf
+der Kurve D-146 bleiben.
+
+| | 0.81.0 | 0.82.1 |
+|---|---|---|
+| Anteil Panzerbestie an den Lebenspunkten | M5b 67, M6a 37, M6b 71, M7 51 % | 47, 23, 43, 17 % |
+| Schaden der Wache, beste Bauweise | 72 bis 86 % | 56 bis 63 % (M6a Elfen 77 %) |
+| Menschenbot M6a, M6b | 25 % | 67 % |
+| Menschenbot M7 | 8 % | 0 % (offen, Spieltest) |
+
+Das Umfeld (Gelände, das andere Türme stärkt) bleibt als zweiter Hebel für T-4 und den Spieltest.
+
 ## 10 Tests
 
 - **Kern (Simulation):** Faktor 1,5 / 0,5 / 0 auf einen Treffer; Reihenfolge Faktor → Schild →
@@ -235,5 +292,10 @@ erst nach R2-D. So gibt es keine gleichzeitigen Änderungen an derselben Mission
 | D-441 | Wie stark Stärken und Schwächen wirken | [ENTSCHIEDEN] Steffen 08.12.2026 (S51): hart, stark ×1,5, schwach ×0,5, immun ×0; dazu `needsTwoAnswers` |
 | D-442 | Welche Türme Flieger treffen | [ENTSCHIEDEN] Steffen 08.12.2026 (S52): nur die Wachturm-Linie |
 | D-443 | Architektur `towerFactors` je Gegner, Faktor vor Schild und Rüstung | [VORSCHLAG] |
-| D-444 | Labor-Prüfungen `crowd`, `damageShare`, `counterNeeded` | [VORSCHLAG] |
+| D-444 | Labor-Prüfungen `crowd`, `damageShare`, `counterNeeded` | [VORSCHLAG], seit 0.81.0 als Warnung (D-450) |
+| D-446 | Ein Turm zielt nie auf einen Gegner, gegen den er immun ist | [VORSCHLAG], gebaut 0.81.0 |
+| D-447 | Grenze für Fähigkeit und Volk 0,2 (M3, M6, M7: 0,3) | [VORSCHLAG], gebaut 0.81.0 |
+| D-448 | Werte Region 1: Trupps, Belohnung, „Mix nach Kontern“, Falkenhorst durchschlägt Rüstung | [VORSCHLAG], gebaut 0.81.0 |
+| D-449 | Sporlinge immun gegen Bolzen, mehr Pilzbälge in M7 | [VORSCHLAG], gebaut 0.81.0 |
+| D-450 | `crowd` und `damageShare` als Warnung | [VORSCHLAG], gebaut 0.81.0 |
 | D-445 | Paketschnitt T-1 bis T-4, Region 2 erst nach R2-D | [VORSCHLAG] |

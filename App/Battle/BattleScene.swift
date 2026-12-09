@@ -929,9 +929,9 @@ final class BattleScene: SKScene {
             // Der Balg ist schon dem Director übergeben; die Wolke steht dort, wo der erste Sporling erscheint.
             guard let first = model.state.enemies.first(where: { into.contains($0.id) }) else { return }
             fx.split(at: toScene(model.sim.map.position(of: first)))
-        // Funke und Klang für starke und schwache Treffer kommen mit T-3 (Konzept T §7).
-        case .matchup:
-            break
+        case .matchup(let id, let strong):
+            // Klang nur, wenn auch die Funken spielen: dieselbe Grenze je Gegner (D-453).
+            if let node = enemyNodes[id], fx.matchup(node, strong: strong) { audio?.play(strong ? .strongHit : .weakHit) }
         case .avalancheFell:
             dropAvalanche(animated: true)
         }
@@ -977,6 +977,7 @@ final class BattleScene: SKScene {
         // Spielt `play` selbst, gedrosselt mit dem Ring.
         case .enemiesHealed: return nil
         case .enemySplit: return .split
+        // Spielt `play` selbst, gedrosselt mit den Konterfunken.
         case .matchup: return nil
         case .avalancheFell: return .avalanche
         case .waveStarted(let index): return .waveStarted(index: index, count: model.sim.config.waves.count)

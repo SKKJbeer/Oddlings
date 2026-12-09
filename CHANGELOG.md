@@ -37,6 +37,79 @@ D-470 bis D-473).
   Ziehen bis zum Moorkönig; alle Knoten-Taps laufen über `E2EApp.tapNode`.
 - art-check: Meer ohne Naht und ohne Wolke.
 
+## 0.82.2 – 09.12.2026 (Hauptziel in der Kampfbilanz)
+
+Letzter Teil von T-3 ([Nachtrag](docs/konzepte/t-3-lesbarkeit.md)). Bau folgt.
+
+### Neu
+- **Turmtafel**: Hinter der Kampfbilanz steht die Gegnerart, die der Turm am meisten getroffen
+  hat, mit ihrem Anteil am Schaden. Grüner Ring: Der Turm ist gegen sie stark, grauer Ring:
+  schwach. VoiceOver: „62 % des Schadens gegen Plünderer, stark“ (D-455).
+
+### Technik
+- Kern: `Tower.damageByKind` (`[KindDamage]`, alte Spielstände lesbar), `Tower.mainTarget`.
+- App: `MainTargetChip`, `BattleController.mainTarget(of:)`, `TowerStatTexts.mainTarget`/`percent`.
+- Tests: `TowerTallyTests.tallyByKind`, Rundreise mit Bilanz je Art, `MatchupAppTests.testTallyNamesTheMainTarget`; AppTests 356.
+
+## 0.82.1 – 09.12.2026 (Wache entlasten über die Gegner, Karte S53)
+
+Steffens Antwort auf Karte S53: Die Werte des Wachturms bleiben, die Gegner und das Umfeld sollen
+ihn ausbremsen. Bau folgt.
+
+### Geändert
+- **M5b bis M7**: Ein Teil der Panzerbestien wird zu Plünderer-Trupps. Gegen Plünderer ist die
+  Wache schwach (×0,5) und der Blitz stark, also muss der Blitz mitarbeiten. Reine Panzerwellen
+  bleiben. In M7 werden auch Flitzer zu Plünderern (D-454).
+- **Plünderer sind dort zäher** (140 Leben in M5b und M6a, 180 in M6b und M7, statt 70) und kommen
+  dafür seltener, mit derselben Beute je Leben. Das hält die Zahl der Gegner unter der Grenze
+  aus S50: M5b 101 statt 114, M6a 159 statt 173, M7 131 statt 150, M6b bleibt bei 133.
+- Gemessen im Labor: Die Wache macht in der besten Bauweise 56 bis 63 % des Schadens statt
+  72 bis 86 % (M6a mit Elfen 77 % statt 80 %). Der Menschenbot gewinnt M6a und M6b zu 67 % statt 25 %.
+- „Mix mit freier Wahl“ nimmt in M6a das Moorherz statt der Fäulnis. Gegen die Plünderer-Trupps
+  bremst es mehr, als die Fäulnis an Schaden bringt.
+
+### Tests
+- `MissionSixTests`: In M6b muss „Mix nach Kontern, Blitz vorn“ gewinnen, die wachlastige
+  Kombination darf verlieren. `MissionFiveBTests`: Falkenhorst vor reiner Wache um 0,1 statt 0,2.
+
+## 0.82.0 – 09.12.2026 (T-3: Konter lesbar)
+
+Dritter Schritt des Rebalancings ([Konzept T-3](docs/konzepte/t-3-lesbarkeit.md)). Bau folgt.
+
+### Neu
+- **Wellenzettel**: Am Bild jeder Gegnerart steht der Turm, der gegen sie stark ist, klein im
+  goldenen Ring. VoiceOver liest „8 Plünderer (Blitzturm stark)“ (D-451).
+- **Turmtafel**: In der Titelzeile stehen die Gegner der Mission, gegen die der Turm stark ist
+  (grün gerahmt), und die, gegen die er nichts ausrichtet (grau, durchgestrichen) (D-452).
+- **Treffer**: Ein starker Treffer funkelt golden und klingt hell, ein schwacher grau und dumpf,
+  gedrosselt je Gegner wie Panzerung und Schild (D-453).
+
+### Technik
+- Kern: `EnemyConfig.strongestCounter(among:)`.
+- App: `WaveForecast.Entry.counter`, `CounterBadge`, `MatchupStrip`, `BattleController.matchups(for:specialization:)`,
+  `FxDirector.matchup(_:strong:)` mit Zählern `strongHits`/`weakHits`, `SoundMoment.strongHit`/`weakHit`.
+- Tests: `MatchupTests.strongestCounter`, `MatchupAppTests` (6), E2E in `HUDE2ETests` und
+  `TablesE2ETests`. AppTests 349 → 355.
+
+## 0.81.0 – 08.12.2026 (T-2: Region 1 taktisch statt Masse)
+
+Zweiter Schritt des Rebalancings ([Konzept T §9a](docs/konzepte/t-taktik-statt-masse.md)). Bau folgt.
+
+- **Weniger Gegner, dichtere Trupps:** M1 bis M7, N1 und N2 schicken 109 bis 173 statt 218
+  bis 429 Gegner; Leben je Welle und Gold gleichen aus. Plünderer laufen im Trupp (D-440, D-448).
+- **Konter in allen Missionen von Region 1:** Blitz stark gegen Plünderer, Wache gegen Flitzer
+  und Moorhexe, Panzerbestie immun gegen Blitz, Pilzbalg immun gegen Sporen, Sporlinge immun
+  gegen Bolzen; der Falkenhorst durchschlägt Rüstung (D-441, D-448, D-449).
+- **Zielregel:** Ein Turm zielt nie auf einen Gegner, gegen den er immun ist; der Kettenblitz
+  springt über ihn hinweg (D-446).
+- **Mission 1** beginnt mit zwei leichten Wellen; Mission 7 bringt mehr Pilzbälge.
+- Neue Bauweisen „Mix nach Kontern“ für Labor und Vorführung in M4 bis M7 und N1.
+- Labor: Warnungen für Masse (`masse`) und einseitigen Schaden (`schaden`), die alten bekannten
+  Befunde aus M1 sind behoben (D-450).
+- Tests: Missions- und Balancetests sagen das neue Design (keine Monokultur gewinnt, auch der
+  Wachturm nicht), Grenzen für Fähigkeit und Volk 0,2 (D-447), neue `MatchupTests` und
+  `LabTests` zur Zielregel und den Warnungen.
+
 ## 0.80.1 – 08.12.2026 (R2-D Teil 3: Mission 2-6a „Eisbruch“)
 
 ### Neu

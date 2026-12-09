@@ -78,6 +78,8 @@ final class HUDE2ETests: XCTestCase {
         let raiders = e2e.config.waves[0].groups.filter { $0.enemy == .raider }.reduce(0) { $0 + $1.count }
         XCTAssertTrue(tag.label.hasPrefix("Welle 1: "), tag.label)
         XCTAssertTrue(tag.label.contains("\(raiders) Plünderer"), tag.label)
+        // Konter (T-3, D-451): der Zettel nennt den Turm, der gegen Plünderer stark ist.
+        XCTAssertTrue(tag.label.contains("\(raiders) Plünderer (Blitzturm stark)"), tag.label)
         XCTAssertFalse(tag.label.contains("neu"), "in der ersten Welle ist nichts neu: \(tag.label)")
         // Wellenbogen (D-236): Welle 1 ist die Einführung, der Zettel nennt keine Rolle.
         XCTAssertEqual(e2e.config.waves[0].role, .intro)

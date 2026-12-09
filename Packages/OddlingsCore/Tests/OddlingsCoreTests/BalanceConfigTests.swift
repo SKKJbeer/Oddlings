@@ -123,7 +123,8 @@ struct ValidationTests {
         config.map.zones?[1].id = first
     } }
     @Test func zoneInvalidID() { expectOnly("map.zones[0].id", .invalidID) { $0.map.zones?[0].id = "Kehre West" } }
-    @Test func missingTower() { expectOnly("towers.spore", .missingTower) { $0.towers[.spore] = nil } }
+    // Seit T-1 trifft nur Wache und Sporen die Panzerbestie; fehlt der Blitz, bleiben zwei (D-445).
+    @Test func missingTower() { expectOnly("towers.lightning", .missingTower) { $0.towers[.lightning] = nil } }
     // P3-5 (D-320, D-321): Abweichungen nur mit Sonderregel, zwei Kampftürme immer.
     @Test func twoTowersMayMissOne() {
         var config = valid
