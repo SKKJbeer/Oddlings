@@ -41,10 +41,13 @@ public enum LabReport {
         lines.append("")
         lines.append("## Reserve der Bauweisen (gieriger Bot, erstes Spielen)")
         lines.append("")
-        lines.append("| Mission | Volk | Bauweise | Reserve |")
-        lines.append("|---|---|---|---|")
+        // Masse und Schadensanteile (Konzept T, D-444): Wird ein Turm wieder Alleskönner
+        // oder läuft das Brett wieder voll, steht es hier, bevor es jemand spielt.
+        lines.append("| Mission | Volk | Bauweise | Reserve | höchstens gleichzeitig | Wache | Blitz | Sporen |")
+        lines.append("|---|---|---|---|---|---|---|---|")
         for record in result.records where record.bot == .greedy {
-            lines.append("| \(record.node) | \(record.race.rawValue) | \(record.variant) | \(record.reserve.map(Lab.format) ?? "–") |")
+            let shares = TowerKind.combat.map { record.damageShare[$0].map(Lab.percent) ?? "–" }.joined(separator: " | ")
+            lines.append("| \(record.node) | \(record.race.rawValue) | \(record.variant) | \(record.reserve.map(Lab.format) ?? "–") | \(record.maxAlive) | \(shares) |")
         }
         lines.append("")
         return lines.joined(separator: "\n")

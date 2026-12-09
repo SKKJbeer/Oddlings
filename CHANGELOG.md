@@ -11,7 +11,7 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - Ein Eintrag, der nichts an der App ändert (nur Dokumente), hebt die Version
   nicht und löst keinen Bau aus. Dort steht „Dokumente, kein Bau“ (D-023).
 
-## 0.72.2 – 08.12.2026 (R2-D Teil 3: Mission 2-6a „Eisbruch“)
+## 0.80.1 – 08.12.2026 (R2-D Teil 3: Mission 2-6a „Eisbruch“)
 
 ### Neu
 - **Mission 2-6a „Eisbruch“**: Der Weg aus dem Westen gabelt sich am Gletscherabbruch. Der kurze Ast
@@ -26,6 +26,35 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - Kampfplatz `map_mission26a_ground`, Ort `tools/kampfplatz-3d/orte/mission-2-6a.json`, Licht.
 - Tests: `IceFallTests` (6), `IceFallAppTests` (3), E2E `IceFallE2ETests` (Zettel nennt den Süden,
   danach die Lawine).
+
+## 0.80.0 – 08.12.2026 (T-1: Konter als Regel, Labor misst Masse)
+
+Erster Schritt des Rebalancings „Taktik statt Masse“ ([Konzept T](docs/konzepte/t-taktik-statt-masse.md)).
+Im Spiel ändert sich noch nichts: Keine Missionsdatei setzt einen Konterfaktor. Die Werte und
+weniger Gegner kommen mit T-2 (Region 1) und T-4 (Region 2).
+
+### Neu
+- **Konter (Schere, Stein, Papier)**: Jeder Gegner kann je Turm oder Spezialisierung einen Faktor
+  tragen, stark ×1,5, schwach ×0,5, **immun ×0** (D-441). Der Faktor wirkt vor Schild und Rüstung,
+  ein immuner Gegner nimmt keinen Schaden und, beim Sporenturm, keine Bremse.
+- **Fairness**: Jeder Bodengegner einer Welle muss von mindestens zwei Kampftürmen getroffen
+  werden, sonst lädt die Mission nicht (`needsTwoAnswers`). Flieger haben mit Absicht nur die
+  Wachturm-Linie (D-442).
+- **Labor**: Der Bericht zeigt je Bauweise, wie viele Gegner höchstens gleichzeitig lebten und
+  welchen Anteil am Schaden Wach-, Blitz- und Sporenturm hatten (D-444).
+
+### Technik
+- Kern: `EnemyConfig.towerFactors` und `factor(against:specialization:)`,
+  `TowerConfig.piercesArmor`, `SpecializationConfig.hitsAir`/`piercesArmor`,
+  `Simulation.matchup(of:against:)`, Ereignis `matchup(id:strong:)` nach `enemyDamaged`,
+  `TowerMatchups` (stark, schwach, immun je Turm für Tafel und Wellenzettel),
+  Prüfungen `unknownMatchup`, `matchupOutOfRange`, `needsTwoAnswers`.
+- Labor: `BotRun.maxAlive`, `damageShare`; Spalten im Bericht.
+- App: Ereignis `matchup` angeschlossen (Bild und Klang folgen mit T-3).
+- Tests: `MatchupTests` (13), Labortest für Masse und Anteile.
+- E2E: `E2EApp` wartet vor jedem Start, bis eine alte Instanz beendet ist, und nach dem Start
+  auf den Prozess; Neustarts im Test über `quit()`. Behebt die Simulator-Aussetzer „Failed to
+  terminate“ und „does not have a process ID“ in UI-Shard 1, die auch `main` trafen.
 
 ## 0.72.1 – 08.12.2026 (R2-D Teil 2: Mission 2-5b „Tiefenhalle“ mit Stollen)
 

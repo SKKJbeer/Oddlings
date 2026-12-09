@@ -26,7 +26,7 @@ final class GuideE2ETests: XCTestCase {
         e2e.screenshot("einstieg-pfeil", in: self)
         e2e.nextWave.tap()
         e2e.waitFor(e2e.guideState, label: "none")
-        e2e.app.terminate()
+        e2e.quit()
 
         // Derselbe Stand, keine Mission gewonnen: Gesehen ist gesehen.
         let again = try E2EApp(["--play", "--e2e-erste-welle", E2EApp.wavesOnHold], storage: storage, fresh: false)

@@ -296,7 +296,13 @@ Blitz, spezialisiert“ (gegen D-075); deshalb 0,9.
 
 ## Schaden
 
-**[VORSCHLAG]** Ein Schadenstyp, keine Rüstung, keine Resistenzen im MVP.
+**Ab 0.80.0 gilt Konter (T-1, [Konzept T](../konzepte/t-taktik-statt-masse.md)) [ENTSCHIEDEN: D-441, D-442]:**
+Jede Gegnerart kann je Turm oder Spezialisierung stark (×1,5), schwach (×0,5) oder immun (×0)
+sein; der Faktor wirkt vor Schild und Rüstung, Immunität beim Sporenturm heißt auch keine
+Bremse. Jeder Bodengegner hat mindestens zwei Türme, die ihn treffen; Flieger trifft nur die
+Wachturm-Linie. Die Matrix steht im Konzept, die Zahlen nur in den Missionsdateien (ab T-2).
+
+**[historisch, bis 0.71.0]** Ein Schadenstyp, keine Rüstung, keine Resistenzen im MVP.
 Rüstung gegen bestimmte Türme ist ein naheliegender späterer Hebel für die
 Panzerbestie, macht aber jede Balancerechnung zweidimensional. Erst wenn der
 Grundloop trägt.

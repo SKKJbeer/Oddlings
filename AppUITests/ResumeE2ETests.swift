@@ -38,7 +38,7 @@ final class ResumeE2ETests: XCTestCase {
         XCTAssertNotEqual(e2e.app.state, .runningForeground, "App ist im Hintergrund")
         // Das Sichern läuft beim Wechsel in den Hintergrund; einen Moment Luft.
         RunLoop.current.run(until: Date().addingTimeInterval(1))
-        e2e.app.terminate()
+        e2e.quit()
 
         let again = try E2EApp(hold, storage: "fortsetzen", fresh: false)
         again.waitForBoard()
@@ -61,7 +61,7 @@ final class ResumeE2ETests: XCTestCase {
         XCTAssertTrue(e2e.app.buttons["hud.back"].waitForExistence(timeout: 10))
         e2e.app.buttons["hud.back"].tap()
         XCTAssertTrue(e2e.mapStart.waitForExistence(timeout: 5), "Zurück führt zur Karte")
-        e2e.app.terminate()
+        e2e.quit()
 
         let again = try E2EApp(hold, storage: "verlassen", fresh: false)
         XCTAssertTrue(again.app.buttons["menu.continue"].waitForExistence(timeout: 15),

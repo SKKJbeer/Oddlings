@@ -723,7 +723,7 @@ Ohne jeden Fortschritt (kein Stern, kein Talent, keine Ausrüstung) gewinnt die 
 Zufallslauf gewinnt, frühe Wellen kosten so viel wie der Höhepunkt (die beste Bauweise verliert dort
 kein Leben).
 
-### Mission 2-6a – Eisbruch, Ergebnis der Prüfung (0.72.2) [HYPOTHESE]
+### Mission 2-6a – Eisbruch, Ergebnis der Prüfung (0.80.1) [HYPOTHESE]
 
 Bekanntes in neuer Mischung (D-430 bis D-434): zwei Eingänge, Lawine in Welle 6, Flieger mit
 Schildträgern. Startgold 240. Erste Fassung aus den Wellen von 2-5a mit Südeingang ab Welle 3 bestand

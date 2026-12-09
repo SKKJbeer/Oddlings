@@ -1,5 +1,5 @@
 {
-  "_status": "Mission 2-6a Eisbruch (R2-D Teil 3, D-430 bis D-434): zwei Eingänge, Flieger und Schildträger zusammen, Lawine als Bekanntes. Werte [HYPOTHESE], Labor 0.72.2.",
+  "_status": "Mission 2-6a Eisbruch (R2-D Teil 3, D-430 bis D-434): zwei Eingänge, Flieger und Schildträger zusammen, Lawine als Bekanntes. Werte [HYPOTHESE], Labor 0.80.1.",
   "_einheiten": "Strecken in Feldern (1 Feld = 1 Bauraster-Zelle), Zeiten in Sekunden, Geschwindigkeit in Feldern/Sekunde; earlyCallBonus in Gold je eingesparter Sekunde",
   "simulation": {
     "ticksPerSecond": 30

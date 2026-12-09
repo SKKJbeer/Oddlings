@@ -1,6 +1,6 @@
 # Karten — Entstehung
 
-## `map_mission26a_ground` (Mission 2-6a Eisbruch, 0.72.2, D-430)
+## `map_mission26a_ground` (Mission 2-6a Eisbruch, 0.80.1, D-430)
 
 08.12.2026, [Konzept R2-D](../../docs/konzepte/r2-d-gabelung.md). Winter-Bausatz wie
 `map_mission25a_ground`, Ort `tools/kampfplatz-3d/orte/mission-2-6a.json` (Zufall 61, Licht

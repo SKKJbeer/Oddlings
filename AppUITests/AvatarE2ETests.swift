@@ -64,7 +64,7 @@ final class AvatarE2ETests: XCTestCase {
         e2e.waitForBoard()
         XCTAssertEqual(e2e.ability.label, "Mondpfeil")
 
-        e2e.app.terminate()
+        e2e.quit()
         let again = try E2EApp(storage: "helden-start", fresh: false)
         let badge = again.app.buttons["menu.avatar"]
         XCTAssertTrue(badge.waitForExistence(timeout: 15))
@@ -137,7 +137,7 @@ final class AvatarE2ETests: XCTestCase {
         e2e.app.buttons["avatar.tab.heroes"].tap()
         waitSelected(thora)
 
-        e2e.app.terminate()
+        e2e.quit()
         let again = try E2EApp(storage: "helden-freischalten", fresh: false)
         let againBadge = again.app.buttons["menu.avatar"]
         XCTAssertTrue(againBadge.waitForExistence(timeout: 15))
@@ -175,7 +175,7 @@ final class AvatarE2ETests: XCTestCase {
         waitForExpectations(timeout: 5)
         XCTAssertEqual(element("hero.mastery.points", in: e2e).label, "38 Meisterschaftsfunken")
 
-        e2e.app.terminate()
+        e2e.quit()
         let again = try E2EApp(storage: "brokk-meisterschaft", fresh: false)
         let againBadge = again.app.buttons["menu.avatar"]
         XCTAssertTrue(againBadge.waitForExistence(timeout: 15))
