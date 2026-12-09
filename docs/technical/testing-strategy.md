@@ -10,7 +10,7 @@ Status: **gilt**, umgesetzt bis 0.12.0; Ende-zu-Ende-Tests **[ENTSCHIEDEN D-029]
 | Konfigurationstests | JSON lädt, Validierung greift, ungültige Werte werden abgewiesen | Paket | bei jeder Änderung |
 | Determinismus | Gleiche Befehlsfolge → gleiche Prüfsumme des Endzustands; 1× = 2×; Speichern/Laden mitten in der Welle ändert das Ergebnis nicht | Paket | bei jeder Änderung |
 | Balancetests | Bot-Bauweisen aus der Konfiguration: „Mischung gewinnt", „nur Sporen verliert", Reserve-Grenzen | Paket | bei jeder Änderung an Werten |
-| Balance-Labor | Gierige, zufällige und menschenähnliche Bots spielen jede Mission beim ersten Spielen; rot bei Dominanz, siegreicher Monokultur, ungenutztem Turm, verletzter Invariante, Reserve fern der Schwierigkeitskurve (A-8); Bericht als Artefakt ([P2-6b](../konzepte/p2-6b-balance-labor.md)) | `oddlings-balance --stufe pr` im Job `core-linux` | bei jedem PR |
+| Balance-Labor | Gierige, zufällige und menschenähnliche Bots spielen jede Mission beim ersten Spielen; rot bei Dominanz, siegreicher Monokultur (auch Wache), siegreicher Masse ab M2 (T-5), ungenutztem Turm, verletzter Invariante, Reserve fern der Schwierigkeitskurve (A-8); Warnungen für Denkprämie, Frühreserve, Zufallsdecke, Siegquote im Band und mit vollem Helden (T-5); Bericht als Artefakt ([P2-6b](../konzepte/p2-6b-balance-labor.md)) | `oddlings-balance --stufe pr` im Job `core-linux` | bei jedem PR |
 | Architekturtest | `OddlingsCore` importiert kein SpriteKit/SwiftUI/UIKit | Paket | bei jeder Änderung |
 | Darstellung | Szene startet, Knotenzahl folgt dem Zustand | XCTest in der App | im CI auf macOS |
 | Oberfläche | Mission starten, Turm bauen, Mission zu Ende spielen (2× Tempo, Bot-Befehle) | XCUITest | im CI, vor TestFlight |
@@ -86,6 +86,7 @@ Status: **gilt**, umgesetzt bis 0.12.0; Ende-zu-Ende-Tests **[ENTSCHIEDEN D-029]
 - Seit T-1 (0.80.0): `MatchupTests` (Faktor stark/schwach/immun, Reihenfolge vor Rüstung,
   keine Bremse bei Immunität, Durchschlag, Prüfungen, `TowerMatchups`, Fairness);
   `LabTests` misst Masse (`maxAlive`) und Schadensanteile, der Laborbericht zeigt beides je Bauweise.
+- Seit T-5 (0.84.1): `TacticsLabTests` prüft, dass App und Labor dieselbe Kampfkonfiguration bauen (`BattleSetup`), den erfahrenen Helden (Meisterschaft V), die Bauordnung des Masse-Bots, die Kennzahlen `masse-bot`, `denken`, `frueh`, `mensch` (Band), `erfahren`, `zufall-sieg` und den Lauf bis zu einer Welle (`play(untilWave:)`).
 - Seit P2-6b (0.21.1): `LabTests` (Konfiguration deckt jede Mission, Unsinn abgewiesen,
   Menschenbot gesät und langsamer, Bericht unabhängig von der Reihenfolge der Kerne,
   kaputte Balance wird rot, bekannte Befunde nur als Sperrklinke, Invarianten fangen

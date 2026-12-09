@@ -11,6 +11,38 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - Ein Eintrag, der nichts an der App ändert (nur Dokumente), hebt die Version
   nicht und löst keinen Bau aus. Dort steht „Dokumente, kein Bau“ (D-023).
 
+## 0.84.1 – 09.12.2026 (T-5: Labor misst Taktik, Mission 2 und 3 schwerer)
+
+Steffen nach Bau 108: Mission 2 zu leicht (Karte S55 „Anfang und Ganzes schwerer“), das Spiel soll
+schwierig und taktisch sein, und das Labor soll genau das in jeder CI prüfen
+([Konzept T-5](docs/konzepte/t-5-schwer-und-taktisch.md), D-456 bis D-463). Bau folgt.
+
+### Geändert
+- **Mission 2** schwerer: mehr Plünderer in den Wellen 1 bis 3 (6, 8, 6 statt 4, 6, 5), alle
+  Gegner ×1,08 Leben. **Mission 3**: Wellen 1 und 2 zäher (×1,12 und ×1,05).
+- **Ziele der Siegquote** nach Karte S56 „etwa jedes zweite Mal“: M2 60 %, M3 55 %, M4 bis M6
+  45 %, M7 35 %, N1 50 %; mit vollem Helden höchstens 85 % (D-460).
+
+### Neu (Balance-Labor)
+- Das Labor spielt **wie die App**: Volksbonus und Heldenfähigkeit mit Meisterschaft über
+  `BattleSetup`, keine Talente und keine Ausrüstung mehr, die seit der Heldenliste im Kampf
+  nicht wirken (D-456).
+- **Bots**: „Masse“ baut von allem etwas reihum; der Menschenbot spielt zusätzlich mit vollem
+  Helden (alle Fertigkeiten V); Monokultur jetzt auch mit der Wache (D-457).
+- **Kennzahlen**: Masse verliert ab M2 (rot), Denkprämie bester Mix gegen Masse, Frühreserve der
+  Wellen 1 bis 3, Decke für den Zufallsbot, Menschenbot im Band statt nur Untergrenze, Decke für
+  den erfahrenen Spieler (Warnungen bis zum Spieltest, D-458 bis D-462).
+- **Befund**: In M2, M3 und N1 gewinnt „von allem etwas“ noch (M2: Masse 1,64 gegen bester Mix
+  1,20); ab M4 liegt überlegtes Bauen 0,5 bis 1,4 Reserve vorn. Die sechs Masse-Befunde stehen
+  als bekannt in `labor.json`, 0.84.2 stimmt Region 1 danach ab.
+
+### Technik
+- Kern: `BattleSetup` (neu), `HeroDefinition.mastered`, `HeroTable.unlocked(race:stars:)`.
+- App: `AppFlow.battleMission` ruft `BattleSetup`.
+- Labor: `FirstPlay.Profile`, `Lab.massOrder`, `Simulation.earlyReserve(_:waves:)`, `play(untilWave:)`,
+  `targets.tactics`, Bericht mit Spalten „mit vollem Helden“, „Masse“ und „Frühreserve“.
+- Tests: `TacticsLabTests` (7 neu), `LabTests.runIsDeterministic` mit den neuen Bots; 558 Kerntests.
+
 ## 0.82.2 – 09.12.2026 (Hauptziel in der Kampfbilanz) · Bau 108 VALID
 
 Letzter Teil von T-3 ([Nachtrag](docs/konzepte/t-3-lesbarkeit.md)). Bau folgt.
