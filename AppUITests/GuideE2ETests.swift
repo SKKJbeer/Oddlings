@@ -5,9 +5,7 @@ import XCTest
 /// nach dem ersten Turm der Pfeil, nach dem Rufen nichts mehr, und nach einem
 /// Neustart der App kommt keins wieder. Hand und Pfeil zeigt der Zähler
 /// `guide.state` (Debug-Bau); ob man sie sieht, prüft das Bildschirmfoto.
-final class GuideE2ETests: XCTestCase {
-    override func setUp() { continueAfterFailure = false }
-
+final class GuideE2ETests: E2ETestCase {
     @MainActor
     func testHandThenArrowThenNothingAndNeverAgain() throws {
         let storage = "guide"

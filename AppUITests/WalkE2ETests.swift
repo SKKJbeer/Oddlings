@@ -3,9 +3,7 @@ import XCTest
 /// Laufen in der echten App (A-1, D-029): In der Vorführung laufen Gegner durch
 /// die Eckbögen und setzen mit Staub auf. Die Figuren sind SpriteKit und für
 /// XCUITest unsichtbar; der Zähler `fx.stats` (nur Debug-Bau) zeigt, was die Szene getan hat.
-final class WalkE2ETests: XCTestCase {
-    override func setUp() { continueAfterFailure = false }
-
+final class WalkE2ETests: E2ETestCase {
     @MainActor
     func testDemoWalksThroughBendsWithFootfalls() throws {
         let e2e = try E2EApp(["--demo", "--e2e-zeitraffer", E2EApp.readableFastForward, "--e2e-fx"])

@@ -3,9 +3,7 @@ import XCTest
 
 /// Helden-Sammlung AV-3: feste Figuren, Stern-Freischaltungen und individuelle
 /// Meisterschaft. Keine veränderbaren Namen, Völker, Porträts oder Ausrüstung.
-final class AvatarE2ETests: XCTestCase {
-    override func setUp() { continueAfterFailure = false }
-
+final class AvatarE2ETests: E2ETestCase {
     @MainActor
     private func tapPlay(_ e2e: E2EApp) {
         let play = e2e.app.buttons["menu.play"]
@@ -32,25 +30,11 @@ final class AvatarE2ETests: XCTestCase {
         e2e.app.staticTexts["hero.skill.\(id).level"]
     }
 
-    /// Ein Tipp während der Einblendung geht auf langsamen Läufern ins Leere
-    /// (main c436f18: Stufe blieb bei I). Erst tippen, wenn der Knopf bereit ist.
-    @MainActor
-    private func tapWhenReady(_ button: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
-        XCTAssertTrue(button.waitForExistence(timeout: Self.patience), button.identifier, file: file, line: line)
-        expectation(for: NSPredicate(format: "isHittable == true AND isEnabled == true"), evaluatedWith: button)
-        waitForExpectations(timeout: Self.patience)
-        button.tap()
-    }
-
     @MainActor
     private func waitLabel(_ element: XCUIElement, _ label: String) {
         expectation(for: NSPredicate(format: "label == %@", label), evaluatedWith: element)
         waitForExpectations(timeout: Self.patience)
     }
-
-    /// Großzügig, weil der Simulator im Shard unter Last steht; im Normalfall
-    /// kehrt jede Wartebedingung sofort zurück.
-    private static let patience: TimeInterval = 15
 
     @MainActor
     private func waitSelected(_ element: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {

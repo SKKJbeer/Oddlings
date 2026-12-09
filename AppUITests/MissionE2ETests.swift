@@ -2,9 +2,7 @@ import XCTest
 
 /// Ganze Missionen im Zeitraffer (WP-14): Niederlage ohne Türme, Sieg mit
 /// dem Mitspieler, Nochmal und Zurück.
-final class MissionE2ETests: XCTestCase {
-    override func setUp() { continueAfterFailure = false }
-
+final class MissionE2ETests: E2ETestCase {
     @MainActor
     func testLossWithoutTowersThenRetryResetsEverything() throws {
         let e2e = try E2EApp(["--play", "--e2e-zeitraffer", E2EApp.readableFastForward,

@@ -268,3 +268,4 @@ ein Mensch mit Fingern durch die fertige App kommt:
 **Wer baut sie.** Der Code-Thread legt die Grundlage mit XCUITest in der CI an
 (Stand: Tabelle oben). Die Abdeckungsliste oben ist die Messlatte; jedes Paket
 mit Bedienung ergänzt die Tabelle im selben PR (D-067).
+- Seit 0.86.0 (UI-Tests stabil, D-510 bis D-515): Jede UI-Testklasse erbt von `E2ETestCase` (App endet in `tearDown`, `tapWhenReady`), geprüft in `regeln-pruefen.sh`; kein Wiederholen roter Tests. App `AudioDirectorTests.testEngineBuildsOffTheMainThreadAndPlaysOnceReady` (AppTests 363). CI-Bericht je Shard aus `scripts/ui-test-bericht.py` (Tests `scripts/tests/test_ui_test_bericht.py`) mit langsamsten Fällen, Ausfallart und Lastprobe.

@@ -3,9 +3,7 @@ import XCTest
 
 /// P2-2: Eine laufende Mission übersteht das Beenden der App (D-074, Karte S12).
 /// Wie ein Spieler: bauen, Home drücken, App wird beendet, wieder öffnen.
-final class ResumeE2ETests: XCTestCase {
-    override func setUp() { continueAfterFailure = false }
-
+final class ResumeE2ETests: E2ETestCase {
     /// Hält die erste Welle zurück: Gold ändert sich dann nur durch den Bau, und
     /// der Vergleich nach dem Neustart bleibt genau.
     @MainActor private var hold: [String] { ["--e2e-erste-welle", E2EApp.wavesOnHold] }

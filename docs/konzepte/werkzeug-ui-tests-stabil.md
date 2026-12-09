@@ -1,0 +1,88 @@
+# Werkzeug: UI-Tests ohne Zufallsausfälle
+
+**Stand:** 10.12.2026 · **Version:** 0.86.0 · **Entscheidungen:** D-510 bis D-515
+
+## Anlass
+
+Seit dem Wechsel auf Xcode 27 und den iOS-27-Simulator (0.69.1) fällt in fast jedem
+CI-Lauf ein anderer Oberflächentest aus; ein Neuanstoß ist danach meist grün. Steffen
+und die Threads verlieren damit Stunden je Paket.
+
+## Befund (D-510)
+
+Ausgewertet: alle roten CI-Läufe vom 06. bis 09.12.2026 (24 Läufe, Protokolle und das
+Protokoll von Shard 2 aus Lauf 48420522611).
+
+| Meldung | Fälle | Art |
+|---|---:|---|
+| `Failed to terminate` (beim Neustart im Test oder vor dem nächsten) | 3 | Infrastruktur |
+| `Failed to launch`, `has not loaded accessibility` | 3 Tests, einmal eine ganze Klasse | Infrastruktur |
+| `Timed out while evaluating UI query`, `Failed to get matching snapshots`, `failed to scroll to visible` | 4 | Infrastruktur |
+| Testläufer abgestürzt (`XCTWaiter handleStalledWait`) | 1 | Infrastruktur |
+| Zusicherung im Zeitfenster verpasst (Bossleiste, Schildfunken, Einstieg, Avatarstufe) | 5 | Prüfung |
+
+Was alle gemeinsam haben, zeigt der Ablauf eines einzelnen Falls
+(`BuildAndSellE2ETests.testBuildChargesGoldAndSellRefunds`, 282 s statt sonst ~70 s):
+
+- Der Fall beginnt mit **10 s Warten** auf das Ende der App aus dem **vorigen** Test, die
+  noch mitten in einer Mission im Zeitraffer läuft, dann einem harten Beenden.
+- **Start bis bedienbar: 24 s.** Dazwischen meldet iOS 27 für die App auf dem Hauptfaden
+  „This method can lead to UI unresponsiveness … use the asynchronous activate/deactivate
+  API“: `AVAudioSession.setActive(true)` beim Aufbau der Tonmaschine. In Shard 2 stand die
+  Warnung in **31 von 32** Fällen.
+- **Jede Abfrage 4 bis 37 s** (`Find the "build.watch" Button`, zweimal wiederholt, dann
+  Zeitüberschreitung). Eine Abfrage braucht den Hauptfaden der App; ist er belegt, wartet
+  XCUITest, und irgendwann gibt es auf.
+- Im Mittel brauchte ein Fall 67 s; Shard 2 lief 35 von 50 erlaubten Minuten.
+
+Die Ausfälle der Art „Prüfung“ sind dieselbe Ursache von der anderen Seite: Ein Test
+wartet 5 bis 15 s auf ein Ereignis, und die langsame Abfrage frisst das Fenster.
+
+**Schluss:** Kein einzelner Test ist kaputt. Die App ist im Test zu oft nicht ansprechbar,
+und der Simulator räumt zwischen den Tests nicht auf. Abhilfe gehört an die Ursachen, nicht
+an jeden Test einzeln, und nicht in längere Zeitgrenzen.
+
+## Abhilfe
+
+| D | Teil | Änderung |
+|---|---|---|
+| D-511 | Tonmaschine (`AudioEngine`) | Sitzung aktivieren, Klänge entpacken und Engine starten laufen auf einer eigenen Warteschlange (`AudioGraph`); der Hauptfaden übernimmt die fertige Maschine. Bis dahin scheitert ein Klang still (wie ohne Ausgabe, schon immer der Vertrag von `SoundOutput`); bestellte Musik beginnt, sobald die Maschine steht. Gilt auch für Spieler: Der Start wird auf jedem Gerät um diese Zeit schneller |
+| D-512 | Testbasis `E2ETestCase` | Jede UI-Testklasse erbt davon. `tearDown` beendet die App sofort, `continueAfterFailure = false` an einer Stelle, `tapWhenReady` (da, sichtbar, bedienbar, dann tippen) für alle statt nur für die Avatar-Tests. Gedreht wird nur noch, wenn das Gerät nicht schon quer liegt. `regeln-pruefen.sh` weist eine Klasse direkt auf `XCTestCase` ab |
+| D-513 | CI, Simulator | Vor den Tests hochfahren und auf `bootstatus` warten, statt den Start in den ersten Fall fallen zu lassen |
+| D-514 | CI, Messung | Während der Tests alle 10 s Systemlast und CPU der App, minütlich die größten Verbraucher (`build/probe/last.txt`, `verbraucher.txt`). `scripts/ui-test-bericht.py` schreibt in die Zusammenfassung jedes Laufs die langsamsten Fälle, jeden Ausfall mit Art (Infrastruktur/Prüfung) und die Last. Tests in `scripts/tests` |
+| D-515 | Regel | **Kein Wiederholen roter Tests** (`-retry-tests-on-failure`, `-test-iterations`): Es macht Zufallsausfälle unsichtbar statt sie zu beheben. `regeln-pruefen.sh` hält das fest |
+
+### Bewusst nicht
+
+- **Längere Zeitgrenzen** in den Tests: verschiebt das Problem, macht rote Läufe länger.
+- **Animationen im Testmodus abschalten** oder „Bewegung reduzieren“ setzen: Dann prüfen
+  die Tests eine App, die kein Spieler sieht; mehrere Tests prüfen gerade die Bewegung.
+- **Bildtakt im Test senken** (SpriteKit 30 statt 60 Bilder): erst, wenn die Lastprobe
+  zeigt, dass die App den Läufer auch nach D-511 auslastet. Dann als eigener Schritt mit
+  Messung davor und danach.
+
+## Architektur
+
+- `AudioEngine` bleibt `@MainActor`. Neu ist `AudioGraph` (`@unchecked Sendable`), das
+  einmal auf einer globalen Warteschlange gebaut und per Aufgabe auf dem Hauptakteur
+  übergeben wird; danach fasst nur der Hauptfaden es an. Über die Grenze geht die
+  Bündeladresse (URL), nicht das Bündel.
+- `AudioEngine.isReady`, `whenReady(_:)` für Tests; die Spiellogik braucht beides nicht.
+- `E2ETestCase` liegt in `AppUITests/`, `E2EApp.shutDown` daneben in `E2EApp`.
+
+## Sicherheit
+
+Keine neuen Rechte, keine neuen Abhängigkeiten. Die Lastprobe liest nur Prozessliste und
+Systemlast des Läufers.
+
+## Testplan
+
+- App-Test `AudioDirectorTests.testEngineBuildsOffTheMainThreadAndPlaysOnceReady`: `init`
+  kehrt vor dem Aufbau zurück, davor scheitert ein Klang still, danach ruft `whenReady`
+  sofort. `testAudioSessionIgnoresTheHardwareSilentSwitch` wartet auf den Aufbau.
+- `scripts/tests/test_ui_test_bericht.py`: Einlesen, Einordnen, Reihenfolge, Lastprobe
+  (einmal rot gesehen mit „alles ist Infrastruktur“).
+- `regeln-pruefen.sh` einmal rot gesehen mit einer Klasse auf `XCTestCase`.
+- **Abnahme:** drei volle CI-Läufe desselben Stands hintereinander grün ohne Neuanstoß, und
+  die mittlere Falldauer sinkt deutlich unter die 67 s von Lauf 48420522611 (Zahlen im
+  Bericht jedes Laufs).
