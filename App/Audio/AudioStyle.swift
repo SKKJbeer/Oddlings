@@ -61,6 +61,10 @@ enum AudioStyle {
     /// Abprall am Eisschild (D-396): der Treffer eine Oktave höher, hell und hart wie Eis,
     /// das Gegenstück zur tiefen Panzerung.
     static let deflectSemitones: Float = 12
+    /// Konter (T-3, D-453): stark eine Quarte höher mit Quinte darüber, schwach tiefer als
+    /// die Panzerung, damit man „sitzt“ und „prallt ab“ ohne Hinsehen unterscheidet.
+    static let strongHitSemitones: Float = 5
+    static let weakHitSemitones: Float = -9
     /// Lawine (D-415): eine Oktave tiefer, damit es grollt statt prasselt.
     static let avalancheSemitones: Float = -12
 

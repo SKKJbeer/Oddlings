@@ -324,6 +324,22 @@ final class BattleController {
     /// oder einen Stern alt → neu, sonst jede Zeile unverändert. Dieselben
     /// Werte wie der Kreis (`previewStats`), damit Tafel und Kreis nie
     /// Verschiedenes zeigen.
+    /// Konter an der Tafel (T-3, D-452): nur Gegner, die in dieser Mission vorkommen,
+    /// sonst stünde in M1 der Moorkönig an der Wache.
+    func matchups(for kind: TowerKind, specialization: Specialization? = nil) -> (strong: [EnemyKind], useless: [EnemyKind]) {
+        let config = model.sim.config
+        let present = Set(config.waves.flatMap { $0.groups.map(\.enemy) })
+        let all = TowerMatchups(kind: kind, specialization: specialization, config: config)
+        return (all.strong.filter(present.contains), all.useless.filter(present.contains))
+    }
+
+    /// Hauptziel der Kampfbilanz (D-455) mit dem Konterfaktor des Turms dagegen.
+    func mainTarget(of tower: Tower) -> MainTarget? {
+        guard let main = tower.mainTarget else { return nil }
+        let factor = model.sim.config.enemies[main.kind]?.factor(against: tower.kind, specialization: tower.specialization) ?? 1
+        return MainTarget(kind: main.kind, share: main.share, factor: factor)
+    }
+
     func statChanges(for tower: Tower) -> [TowerChange] {
         guard let now = model.sim.stats(of: tower) else { return [] }
         let sheet = TowerSheet(kind: tower.kind, stats: now)
@@ -600,7 +616,8 @@ final class BattleController {
             return (ticks + perSecond - 1) / perSecond
         }
         let next = seconds == nil ? nil : WaveForecast(waves: model.sim.config.waves, index: state.waveIndex + 1,
-                                                           map: model.sim.config.map)
+                                                           map: model.sim.config.map,
+                                                           enemies: model.sim.config.enemies)
         if forecast != next { forecast = next }
         if secondsToNextWave != seconds {
             // Ein Countdown beginnt, wo die Restzeit springt statt sinkt.

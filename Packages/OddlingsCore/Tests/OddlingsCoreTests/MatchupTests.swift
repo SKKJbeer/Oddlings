@@ -27,6 +27,18 @@ struct MatchupTests {
         return (state, events)
     }
 
+    @Test("Stärkster Konter für den Wellenzettel (T-3, D-451)")
+    func strongestCounter() throws {
+        let raider = try #require(Self.config(factors: ["lightning": 1.5, "watch": 0.5]).enemies[.raider])
+        #expect(raider.strongestCounter() == .lightning)
+        let tie = try #require(Self.config(factors: ["spore": 1.5, "watch": 1.5]).enemies[.raider])
+        #expect(tie.strongestCounter() == .watch, "Gleichstand: Reihenfolge von TowerKind.combat")
+        let none = try #require(Self.config(factors: ["lightning": 0, "watch": 1]).enemies[.raider])
+        #expect(none.strongestCounter() == nil, "ohne Faktor über 1 kein Zeichen")
+        let m1 = try BalanceConfig.missionOne()
+        #expect(m1.enemies[.raider]?.strongestCounter() == .lightning, "Plünderer-Trupp gegen den Blitz (D-448)")
+    }
+
     @Test("Die Testkarten sind gültig")
     func configsAreValid() {
         #expect(Self.config(factors: ["watch": 1.5, "volley": 0.5, "spore": 0]).issues().isEmpty)
@@ -75,13 +87,46 @@ struct MatchupTests {
         #expect(state.enemies.first?.hp == 389)
     }
 
-    @Test("Sporen wirkungslos: kein Schaden, keine Verlangsamung (Pilzbalg, D-441)")
+    @Test("Sporen wirkungslos: kein Puls, kein Schaden, keine Verlangsamung (Pilzbalg, D-441, D-446)")
     func uselessSporesDoNotSlow() {
         let (state, events) = shoot(.spore, config: Self.config(factors: ["spore": 0]))
         #expect(state.enemies.first?.hp == 100)
         #expect(state.enemies.first?.slow == nil)
         #expect(!events.contains(.enemySlowed(id: 1)))
-        #expect(events.contains(.matchup(id: 1, strong: false)))
+        #expect(!events.contains { if case .towerFired = $0 { true } else { false } })
+    }
+
+    @Test("Ein Turm zielt über einen immunen Gegner hinweg auf den nächsten (D-446)")
+    func skipsImmuneTarget() {
+        let config = Self.config(factors: ["watch": 0], kind: .brute)
+        let sim = Simulation(config: config)
+        var state = sim.newGame(seed: 1)
+        state.pendingSpawns = []
+        state.nextWaveTick = nil
+        // Die Panzerbestie läuft vorn, der Plünderer dahinter: „erster“ nähme sonst sie.
+        state.enemies = [TestConfig.enemy(1, at: 10.5, hp: 400, kind: .brute), TestConfig.enemy(2, at: 9.5)]
+        let tower = Tower(id: 1, kind: .watch, cell: Cell(x: 10, y: 1), cooldownTicks: 0, spent: 0)
+        #expect(sim.aim(of: tower, in: state) == [2])
+        _ = sim.step(&state, commands: [.build(.watch, Cell(x: 10, y: 1))])
+        var events: [Event] = []
+        for _ in 0..<60 where !events.contains(where: { if case .towerFired = $0 { true } else { false } }) {
+            events = sim.step(&state)
+        }
+        #expect(events.contains(.towerFired(towerID: 1, targets: [2])))
+        #expect(state.enemies.first { $0.id == 1 }?.hp == 400)
+    }
+
+    @Test("Der Kettenblitz springt über einen immunen Gegner hinweg (D-446)")
+    func chainSkipsImmune() {
+        let config = Self.config(factors: ["lightning": 0], kind: .brute)
+        let sim = Simulation(config: config)
+        let enemies = [TestConfig.enemy(1, at: 10), TestConfig.enemy(2, at: 10.5, hp: 400, kind: .brute),
+                       TestConfig.enemy(3, at: 11)]
+        let tower = Tower(id: 1, kind: .lightning, cell: Cell(x: 10, y: 1), cooldownTicks: 0, spent: 0)
+        guard let stats = sim.stats(of: tower) else { Issue.record("keine Werte"); return }
+        let chain = sim.chainTargets(in: enemies, from: 0, stats: stats, for: tower)
+        #expect(!chain.contains { $0.index == 1 })
+        #expect(sim.chainTargets(in: enemies, from: 0, stats: stats).contains { $0.index == 1 })
     }
 
     @Test("Durchschlag aus der Spezialisierung umgeht die Rüstung (Falkenhorst, D-443)")

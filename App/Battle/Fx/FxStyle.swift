@@ -152,6 +152,12 @@ enum FxStyle {
     static let deflectSpark = SKColor(red: 0.62, green: 0.88, blue: 1.00, alpha: 1)
     static let deflectSparkGap: TimeInterval = 0.4
     static let deflectSparks = 6
+    /// Konter (T-3, D-453): Gold für „sitzt“, Grau für „prallt ab“. Gedrosselt je Gegner, sonst
+    /// funkelt ein Trupp unter der Kette ununterbrochen.
+    static let strongSpark = SKColor(red: 1.00, green: 0.82, blue: 0.30, alpha: 1)
+    static let weakSpark = SKColor(red: 0.62, green: 0.62, blue: 0.64, alpha: 1)
+    static let matchupSparkGap: TimeInterval = 0.45
+    static let matchupSparks = 5
     /// So weit vor der Mitte der Figur sitzt der Schild, als Anteil ihrer Höhe.
     static let shieldReach: CGFloat = 0.35
     static let slowTint = SKColor(red: 0.55, green: 0.95, blue: 0.45, alpha: 1)

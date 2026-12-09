@@ -183,7 +183,8 @@ final class PerformanceTests: XCTestCase {
             print("Last \(name) Veteran 2×: \(times.count) Bilder, Mittel \(String(format: "%.2f", mean)) ms, "
                   + "p99 \(String(format: "%.2f", p99)) ms, höchstens \(String(format: "%.1f", sorted.last ?? 0)) ms, "
                   + "\(peakEnemies) Gegner")
-            XCTAssertGreaterThan(peakEnemies, 20, "\(name): Last kam wirklich")
+            // Seit T-2 (D-440) höchstens 25 gleichzeitig; 15 heißt: die Last kam wirklich.
+            XCTAssertGreaterThan(peakEnemies, 15, "\(name): Last kam wirklich")
             XCTAssertLessThan(mean, FxStyle.frameBudgetMS, name)
             // Der Simulator der CI rechnet Debug und schwankt; ein Ruckler über 50 ms wäre echt.
             XCTAssertLessThan(p99, FxStyle.hitchMS, name)

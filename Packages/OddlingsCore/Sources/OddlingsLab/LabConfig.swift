@@ -88,6 +88,12 @@ public struct LabConfig: Codable, Equatable, Sendable {
         public var difficultyCurve: [String: Double]
         /// So weit darf die gemittelte Reserve von der Kurve abweichen, sonst rot.
         public var curveTolerance: Double
+        /// Höchstens so viele Gegner leben gleichzeitig mit der besten Bauweise, je
+        /// Missionsknoten (Konzept T, `crowd`, D-444). Warnung bis zum Spieltest (D-450).
+        public var crowdLimit: [String: Int]? = nil
+        /// Kein Turm macht in der besten Bauweise mehr als diesen Anteil des Schadens
+        /// (Konzept T, `damageShare`, D-444). Warnung bis zum Spieltest (D-450).
+        public var maxDamageShare: Double? = nil
     }
 
     /// Was an der Datei nicht stimmt, je Feld ein Satz.
@@ -127,6 +133,8 @@ public struct LabConfig: Codable, Equatable, Sendable {
         positive(targets.curveTolerance, "targets.curveTolerance")
         for node in targets.difficultyCurve.keys.sorted() { positive(targets.difficultyCurve[node]!, "targets.difficultyCurve.\(node)") }
         for node in targets.humanWinRate.keys.sorted() { rate(targets.humanWinRate[node]!, "targets.humanWinRate.\(node)") }
+        for node in (targets.crowdLimit ?? [:]).keys.sorted() { positive(targets.crowdLimit![node]!, "targets.crowdLimit.\(node)") }
+        if let share = targets.maxDamageShare { rate(share, "targets.maxDamageShare") }
         for (index, entry) in known.enumerated() {
             if entry.reason.trimmingCharacters(in: .whitespaces).isEmpty { found.append("known.\(entry.id) braucht einen Grund") }
             if known[..<index].contains(where: { $0.id == entry.id }) { found.append("known.\(entry.id) doppelt") }

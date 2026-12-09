@@ -13,10 +13,44 @@ final class AvatarE2ETests: XCTestCase {
         play.tap()
     }
 
+    /// Skillkarten und ihre Stufe gezielt nach Art abfragen. Die frühere Abfrage
+    /// über `descendants(matching: .any)` musste den ganzen Baum der Heldenansicht
+    /// (Porträts, Holzkarten) aufnehmen und lief auf ausgelasteten Läufern in
+    /// „Timed out while evaluating UI query“ (CI 09.12.2026, PR #171).
     @MainActor
     private func element(_ id: String, in e2e: E2EApp) -> XCUIElement {
         e2e.app.descendants(matching: .any).matching(identifier: id).firstMatch
     }
+
+    @MainActor
+    private func skillCard(_ id: String, in e2e: E2EApp) -> XCUIElement {
+        e2e.app.otherElements[id]
+    }
+
+    @MainActor
+    private func skillLevel(_ id: String, in e2e: E2EApp) -> XCUIElement {
+        e2e.app.staticTexts["hero.skill.\(id).level"]
+    }
+
+    /// Ein Tipp während der Einblendung geht auf langsamen Läufern ins Leere
+    /// (main c436f18: Stufe blieb bei I). Erst tippen, wenn der Knopf bereit ist.
+    @MainActor
+    private func tapWhenReady(_ button: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertTrue(button.waitForExistence(timeout: Self.patience), button.identifier, file: file, line: line)
+        expectation(for: NSPredicate(format: "isHittable == true AND isEnabled == true"), evaluatedWith: button)
+        waitForExpectations(timeout: Self.patience)
+        button.tap()
+    }
+
+    @MainActor
+    private func waitLabel(_ element: XCUIElement, _ label: String) {
+        expectation(for: NSPredicate(format: "label == %@", label), evaluatedWith: element)
+        waitForExpectations(timeout: Self.patience)
+    }
+
+    /// Großzügig, weil der Simulator im Shard unter Last steht; im Normalfall
+    /// kehrt jede Wartebedingung sofort zurück.
+    private static let patience: TimeInterval = 15
 
     @MainActor
     private func waitSelected(_ element: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
@@ -163,16 +197,12 @@ final class AvatarE2ETests: XCTestCase {
         skillsTab.tap()
         XCTAssertTrue(skillsTab.isSelected)
 
-        let level = element("hero.skill.brokk-wall.level", in: e2e)
+        let level = skillLevel("brokk-wall", in: e2e)
         let upgrade = e2e.app.buttons["hero.skill.brokk-wall.upgrade"]
-        XCTAssertTrue(level.waitForExistence(timeout: 5))
+        XCTAssertTrue(level.waitForExistence(timeout: Self.patience))
         XCTAssertEqual(level.label, "Stufe I")
-        XCTAssertTrue(upgrade.waitForExistence(timeout: 5))
-        XCTAssertTrue(upgrade.isEnabled)
-        upgrade.tap()
-        let levelTwo = NSPredicate(format: "label == %@", "Stufe II")
-        expectation(for: levelTwo, evaluatedWith: level)
-        waitForExpectations(timeout: 5)
+        tapWhenReady(upgrade)
+        waitLabel(level, "Stufe II")
         XCTAssertEqual(element("hero.mastery.points", in: e2e).label, "38 Meisterschaftsfunken")
 
         e2e.quit()
@@ -181,8 +211,8 @@ final class AvatarE2ETests: XCTestCase {
         XCTAssertTrue(againBadge.waitForExistence(timeout: 15))
         againBadge.tap()
         again.app.buttons["avatar.tab.skills"].tap()
-        let persisted = element("hero.skill.brokk-wall.level", in: again)
-        XCTAssertTrue(persisted.waitForExistence(timeout: 5))
+        let persisted = skillLevel("brokk-wall", in: again)
+        XCTAssertTrue(persisted.waitForExistence(timeout: Self.patience))
         XCTAssertEqual(persisted.label, "Stufe II")
         XCTAssertEqual(element("hero.mastery.points", in: again).label, "38 Meisterschaftsfunken")
     }
@@ -203,22 +233,23 @@ final class AvatarE2ETests: XCTestCase {
         XCTAssertTrue(e2e.app.staticTexts["hero.ability.name"].waitForExistence(timeout: 5))
         XCTAssertEqual(e2e.app.staticTexts["hero.ability.name"].label, "Ambossregen")
 
-        let thoraLevel = element("hero.skill.thora-impact.level", in: e2e)
-        XCTAssertTrue(thoraLevel.waitForExistence(timeout: 5))
+        let thoraLevel = skillLevel("thora-impact", in: e2e)
+        XCTAssertTrue(thoraLevel.waitForExistence(timeout: Self.patience))
         XCTAssertEqual(thoraLevel.label, "Stufe I")
-        e2e.app.buttons["hero.skill.thora-impact.upgrade"].tap()
-        expectation(for: NSPredicate(format: "label == %@", "Stufe II"), evaluatedWith: thoraLevel)
-        waitForExpectations(timeout: 5)
+        tapWhenReady(e2e.app.buttons["hero.skill.thora-impact.upgrade"])
+        waitLabel(thoraLevel, "Stufe II")
 
         e2e.app.buttons["avatar.tab.heroes"].tap()
         let brokk = e2e.app.buttons["hero.card.brokk"]
-        brokk.tap()
-        XCTAssertEqual(e2e.app.staticTexts["hero.ability.name"].label, "Bollwerk der Ahnen")
-        XCTAssertEqual(element("hero.skill.brokk-wall.level", in: e2e).label, "Stufe I")
+        tapWhenReady(brokk)
+        waitLabel(e2e.app.staticTexts["hero.ability.name"], "Bollwerk der Ahnen")
+        let brokkLevel = skillLevel("brokk-wall", in: e2e)
+        XCTAssertTrue(brokkLevel.waitForExistence(timeout: Self.patience))
+        XCTAssertEqual(brokkLevel.label, "Stufe I")
 
         e2e.app.buttons["avatar.tab.heroes"].tap()
-        thora.tap()
-        XCTAssertEqual(element("hero.skill.thora-impact.level", in: e2e).label, "Stufe II")
+        tapWhenReady(thora)
+        waitLabel(thoraLevel, "Stufe II")
     }
 
     /// Die Heldenansicht bietet drei individuelle Fertigkeiten und keine
@@ -236,10 +267,10 @@ final class AvatarE2ETests: XCTestCase {
         XCTAssertFalse(e2e.app.buttons["avatar.tab.talents"].exists)
         XCTAssertFalse(e2e.app.buttons["avatar.tab.equipment"].exists)
         XCTAssertFalse(e2e.app.buttons["avatar.tab.forge"].exists)
-        XCTAssertTrue(element("hero.skill.brokk-wall", in: e2e).exists)
-        XCTAssertTrue(element("hero.skill.brokk-reach", in: e2e).exists)
-        XCTAssertTrue(element("hero.skill.brokk-rhythm", in: e2e).exists)
-        XCTAssertFalse(element("appearance.cosmetic.copper-braid", in: e2e).exists)
+        XCTAssertTrue(skillCard("hero.skill.brokk-wall", in: e2e).waitForExistence(timeout: Self.patience))
+        XCTAssertTrue(skillCard("hero.skill.brokk-reach", in: e2e).exists)
+        XCTAssertTrue(skillCard("hero.skill.brokk-rhythm", in: e2e).exists)
+        XCTAssertFalse(e2e.app.descendants(matching: .any)["appearance.cosmetic.copper-braid"].exists)
         XCTAssertFalse(e2e.app.buttons["equip.watch-banner"].exists)
         XCTAssertFalse(e2e.app.buttons["forge.watch-banner"].exists)
     }
@@ -271,10 +302,10 @@ final class AvatarE2ETests: XCTestCase {
         let skillsTab = e2e.app.buttons["avatar.tab.skills"]
         assertFits([e2e.app.buttons["avatar.back"], heroTab, skillsTab], in: e2e, hittable: false)
         skillsTab.tap()
-        let first = element("hero.skill.brokk-wall", in: e2e)
-        let second = element("hero.skill.brokk-reach", in: e2e)
-        let third = element("hero.skill.brokk-rhythm", in: e2e)
-        XCTAssertTrue(first.waitForExistence(timeout: 5))
+        let first = skillCard("hero.skill.brokk-wall", in: e2e)
+        let second = skillCard("hero.skill.brokk-reach", in: e2e)
+        let third = skillCard("hero.skill.brokk-rhythm", in: e2e)
+        XCTAssertTrue(first.waitForExistence(timeout: Self.patience))
         XCTAssertTrue(second.exists)
         XCTAssertTrue(third.exists)
         assertFits([e2e.app.buttons["avatar.back"], heroTab, skillsTab], in: e2e, hittable: false)

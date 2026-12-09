@@ -18,43 +18,56 @@ struct BalanceTests {
         try #require(strategies.first { $0.name.hasPrefix(prefix) }).order
     }
 
-    @Test("Jede Mischung gewinnt, jede Monokultur außer Wachtürmen verliert")
+    /// T-2 (D-440, D-441): Ohne Wachturm fehlt der Konter gegen den Flitzer, ohne Blitz
+    /// der gegen die dichten Plünderer-Trupps. Wache mit Sporen allein hält nur mit dem
+    /// Steinregen; jede Monokultur hat einen Gegner, gegen den sie schwach ist. Bis
+    /// 0.80.0 gewannen auch reine Wachtürme und Blitz mit Sporen.
+    @Test("Wache mit Blitz gewinnt, mit Sporen nur mit Steinregen; jede Monokultur verliert")
     func outcomes() throws {
-        for name in ["Mix", "Wach + Blitz", "Wach + Sporen", "Blitz + Sporen", "Nur Wachtürme"] {
+        for name in ["Mix", "Wach + Blitz"] {
             #expect(sim.play(try order(name)).state.outcome == .won, "\(name)")
         }
-        for name in ["Nur Blitztürme", "Nur Sporentürme"] {
+        #expect(sim.play(try order("Wach + Sporen")).state.outcome == .lost)
+        #expect(sim.play(try order("Wach + Sporen"), castsAbility: true).state.outcome == .won)
+        for name in ["Blitz + Sporen", "Nur Wachtürme", "Nur Blitztürme", "Nur Sporentürme"] {
             #expect(sim.play(try order(name)).state.outcome == .lost, "\(name)")
         }
     }
 
-    @Test("Die Kernsynergie trägt: Blitz mit Sporen weit vor Blitz allein, Mischung vor Monokultur")
+    /// Die Kernsynergie (Sporen halten, Blitz springt) zeigt sich seit T-2 in der
+    /// Mischung: Sporen heben Wache mit Blitz, Blitz hebt Wache mit Sporen weit.
+    @Test("Die Kernsynergie trägt: Sporen und Blitz heben die Wache, die Mischung weit vor jeder Monokultur")
     func synergy() throws {
-        let lightningSpore = sim.reserve(try order("Blitz + Sporen"))
-        let lightningOnly = sim.reserve(try order("Nur Blitztürme"))
         let mix = sim.reserve(try order("Mix"))
+        let watchLightning = sim.reserve(try order("Wach + Blitz"))
+        let watchSpore = sim.reserve(try order("Wach + Sporen"))
         let watchOnly = sim.reserve(try order("Nur Wachtürme"))
-        #expect(lightningSpore > lightningOnly + 0.3)
-        #expect(mix > watchOnly + 0.1)
-        // Mission 1 soll leicht bleiben: Selbst Monokultur hat etwas Luft.
-        #expect(watchOnly > 1.0)
+        let lightningSpore = sim.reserve(try order("Blitz + Sporen"))
+        #expect(mix > watchLightning, "Sporen helfen: \(mix) gegen \(watchLightning)")
+        #expect(mix > watchSpore + 0.3, "Blitz hilft: \(mix) gegen \(watchSpore)")
+        #expect(mix > watchOnly + 0.3)
+        #expect(mix > lightningSpore + 0.3)
+        // D-071 gilt seit T-2 auch für den Wachturm: Allein verliert er schon Mission 1.
+        #expect(watchOnly < 1.0)
     }
 
     /// 03: Die Fähigkeit hilft, ersetzt aber keine Türme. Gemessen an der
-    /// Mischung, der Bauweise, die ein Spieler am ehesten wählt.
-    @Test("Steinregen hebt die Reserve, aber um höchstens 0,1")
+    /// Mischung, der Bauweise, die ein Spieler am ehesten wählt. Seit T-2 (D-447)
+    /// höchstens 0,2: Ein Wurf in einen dichten Trupp trifft mehr Leben als früher
+    /// in der langen Kette, und genau das soll sich lohnen.
+    @Test("Steinregen hebt die Reserve, aber um höchstens 0,2")
     func abilityBounded() throws {
         let mix = try order("Mix")
         let without = sim.reserve(mix)
         let with = sim.reserve(mix, castsAbility: true)
         #expect(with > without)
-        #expect(with <= without + 0.1)
+        #expect(with <= without + raceAndAbilityBound)
     }
 
     /// 03: Völker verändern den Spielstil, sind aber nie Voraussetzung. Je Volk
     /// gilt dieselbe Grenze wie für den Steinregen, gemessen gegen dieselbe
     /// Mission ohne Fähigkeit; und keins darf dem anderen davonlaufen.
-    @Test("Jedes Volk hebt die Reserve um höchstens 0,1, Zwerge und Elfen liegen nah beieinander")
+    @Test("Jedes Volk hebt die Reserve um höchstens 0,2, Zwerge und Elfen liegen nah beieinander")
     func racesBounded() throws {
         let mix = try order("Mix")
         var plain = sim.config
@@ -66,7 +79,7 @@ struct BalanceTests {
             let config = sim.config.applying(try #require(table[race]))
             let with = Simulation(config: config).reserve(mix, castsAbility: true)
             #expect(with > without, "\(race) hilft")
-            #expect(with <= without + 0.1, "\(race) ersetzt keine Türme")
+            #expect(with <= without + raceAndAbilityBound, "\(race) ersetzt keine Türme")
             reserves[race] = with
         }
         let dwarves = try #require(reserves[.dwarves]), elves = try #require(reserves[.elves])

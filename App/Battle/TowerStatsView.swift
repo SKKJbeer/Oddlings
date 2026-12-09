@@ -11,6 +11,9 @@ struct TowerStatBlock {
     /// Der Turm steht (oder stünde) auf Anhöhe oder Klippe (D-231, D-386): Die
     /// Kachel der Reichweite nennt den Grund, damit der Faktor keine unsichtbare Zahl ist.
     var terrain: String?
+    /// Gegner der Mission, gegen die der Turm stark bzw. wirkungslos ist (T-3, D-452).
+    var strong: [EnemyKind] = []
+    var useless: [EnemyKind] = []
 }
 
 /// Vier Kacheln im Holz der Infotafel. Die erste ist die Leitzahl und trägt

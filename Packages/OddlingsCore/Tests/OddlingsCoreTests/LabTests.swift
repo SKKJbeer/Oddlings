@@ -113,6 +113,27 @@ struct LabTests {
         #expect(!red.contains("nutzung|m1|watch"))
     }
 
+    @Test("Zu viele Gegner gleichzeitig und ein Turm, der fast allen Schaden macht, sind Warnungen (D-450)")
+    func crowdAndDamageShareWarn() throws {
+        let play = try #require(try FirstPlay.all(races: [.dwarves]).first)
+        var crowded = record(.greedy, "Masse", won: true, reserve: 1.4)
+        crowded.maxAlive = 60
+        crowded.damageShare = [.watch: 0.9, .lightning: 0.1]
+        var calm = record(.greedy, "Ruhig", won: true, reserve: 1.2)
+        calm.maxAlive = 10
+        var targets = lab
+        targets.known = []
+        let findings = Lab.evaluate([crowded, calm], plays: [play], lab: targets)
+        func level(_ id: String) -> LabFinding.Level? { findings.first { $0.id == id }?.level }
+        #expect(level("masse|m1|dwarves") == .warning, "gemessen wird die beste Bauweise")
+        #expect(level("schaden|m1|dwarves") == .warning)
+        crowded.maxAlive = 12
+        crowded.damageShare = [.watch: 0.5, .lightning: 0.4, .spore: 0.1]
+        let fine = Lab.evaluate([crowded, calm], plays: [play], lab: targets)
+        #expect(fine.first { $0.id == "masse|m1|dwarves" }?.level == .ok)
+        #expect(fine.first { $0.id == "schaden|m1|dwarves" }?.level == .ok)
+    }
+
     @Test("Leveldesign: ungenutzte Inseln, ein einziger Schwerpunkt und eine Welle härter als die Spitze sind Warnungen, nie rot")
     func levelDesignWarns() throws {
         let play = try #require(try FirstPlay.all(races: [.dwarves]).first)
@@ -204,7 +225,8 @@ struct LabTests {
     func runMeasuresZonesAndWaves() throws {
         let config = try BalanceConfig.missionOne()
         let sim = Simulation(config: config)
-        let order = try #require(Strategies.of(config).first).order
+        // Eine Bauweise, die gewinnt: Wer verliert, verliert oft mehr Leben, als die Festung hat.
+        let order = try #require(Strategies.of(config).first { $0.name.hasPrefix("Mix") }).order
         let run = sim.play(order, castsAbility: true, lab: lab)
         let gold = run.zoneGold(on: sim.map)
         #expect(gold.values.reduce(0, +) == run.state.towers.map(\.spent).reduce(0, +), "jeder Turm steht auf einer Insel")

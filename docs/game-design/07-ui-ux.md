@@ -156,6 +156,14 @@ Ausrufezeichen. VoiceOver: „Welle 2: 8 Plünderer, 4 Flitzer, neu: 4 Flitzer".
 Ab 0.57.0 (D-236) hat der Zettel vor der Spitze und vor dem Finale einen roten Rand, die
 Größe bleibt; VoiceOver: „Welle 9, Spitze: …“. Auf der Tafel am Turm heißt die Kachel eines
 Turms auf einer Anhöhe „Reichweite · Anhöhe“.
+Ab 0.82.0 (T-3, D-451) trägt jedes Gegnerbild unten rechts ein kleines Turmbild im goldenen
+Ring: der Turm, gegen den diese Art stark ist. Keiner stark, kein Zeichen. VoiceOver:
+„8 Plünderer (Blitzturm stark)“. In der Titelzeile der Turmtafel stehen die Gegner der
+Mission, gegen die der Turm stark ist (grün gerahmt), und die, gegen die er nichts
+ausrichtet (grau, durchgestrichen), höchstens drei je Seite (D-452). Im Kampf funkeln starke
+Treffer golden und klingen hell, schwache grau und dumpf (D-453). Hinter der Kampfbilanz steht
+ab 0.82.2 das Hauptziel des Turms: Bild der meistgetroffenen Gegnerart mit ihrem Anteil am
+Schaden, grüner Ring bei stark, grauer bei schwach (D-455).
 
 ### Turm antippen, verkaufen
 Reichweite, Infotafel auf der freien Bildschirmseite (Name, eine Zeile Rolle,

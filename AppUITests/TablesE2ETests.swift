@@ -73,6 +73,10 @@ final class TablesE2ETests: XCTestCase {
         XCTAssertTrue(e2e.build(.lightning).waitForExistence(timeout: 5))
         assertFits([e2e.build(.lightning)], in: e2e)
         e2e.build(.lightning).tap()
+        // Konter (T-3, D-452): die Tafel nennt, gegen wen der Blitz stark ist.
+        let matchups = e2e.app.descendants(matching: .any)["panel.matchups"]
+        XCTAssertTrue(matchups.waitForExistence(timeout: 5), "Konterreihe an der Tafel")
+        XCTAssertTrue(matchups.label.hasPrefix("stark gegen Plünderer"), matchups.label)
         e2e.screenshot("1-kreismenue", in: self)
         e2e.build(.lightning).tap()
         e2e.tap(cell)

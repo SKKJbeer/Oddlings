@@ -66,7 +66,7 @@ final class BuildAidsTests: XCTestCase {
         XCTAssertEqual(forecast.entries.map(\.kind), [.raider, .runner, .brute, .witch])
         XCTAssertEqual(forecast.entries.map(\.entrance), [.west, .south, .west, .south])
         XCTAssertEqual(forecast.routes, [0, 1])
-        XCTAssertTrue(BattleTexts.forecast(forecast).contains("20 Flitzer von Süden"), BattleTexts.forecast(forecast))
+        XCTAssertTrue(BattleTexts.forecast(forecast).contains("8 Flitzer von Süden"), BattleTexts.forecast(forecast))
         let early = try XCTUnwrap(WaveForecast(waves: config.waves, index: 0, map: config.map))
         XCTAssertEqual(early.routes, [0], "die ersten Wellen kommen nur von Westen")
         XCTAssertEqual(early.entries.map(\.entrance), [.west, .west])
@@ -135,7 +135,8 @@ final class BuildAidsTests: XCTestCase {
         let controller = BattleController(model: model, interactive: true)
         controller.afterFrame(events: model.step())
         XCTAssertTrue(controller.canCallNextWave)
-        XCTAssertEqual(controller.forecast, WaveForecast(waves: config.waves, index: 0))
+        XCTAssertEqual(controller.forecast, WaveForecast(waves: config.waves, index: 0, enemies: config.enemies))
+        XCTAssertEqual(controller.forecast?.entries.first?.counter, .lightning, "der Zettel nennt den Konter (T-3)")
     }
 
     // MARK: Bauplätze um den Finger

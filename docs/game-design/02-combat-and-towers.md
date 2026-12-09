@@ -302,6 +302,14 @@ sein; der Faktor wirkt vor Schild und Rüstung, Immunität beim Sporenturm heiß
 Bremse. Jeder Bodengegner hat mindestens zwei Türme, die ihn treffen; Flieger trifft nur die
 Wachturm-Linie. Die Matrix steht im Konzept, die Zahlen nur in den Missionsdateien (ab T-2).
 
+**Seit 0.81.0 in Region 1 (T-2) [VORSCHLAG: D-446 bis D-449]:** Ein Turm zielt nie auf einen
+Gegner, gegen den er immun ist; der Kettenblitz springt über ihn hinweg, der Sporenturm pulsiert
+nicht, wenn nur Immune in Reichweite sind (D-446). Plünderer kommen als dichter Trupp und sind
+die Beute des Blitzes (Wache schwach), Flitzer und Moorhexe die der Wache, die Panzerbestie ist
+gegen Blitz immun, der Falkenhorst durchschlägt ihre Rüstung. Sporlinge sind gegen die
+Wachturm-Linie immun (D-449). Ohne Wachturm verliert man schon Mission 1, ohne Blitz braucht
+man dort den Steinregen.
+
 **[historisch, bis 0.71.0]** Ein Schadenstyp, keine Rüstung, keine Resistenzen im MVP.
 Rüstung gegen bestimmte Türme ist ein naheliegender späterer Hebel für die
 Panzerbestie, macht aber jede Balancerechnung zweidimensional. Erst wenn der

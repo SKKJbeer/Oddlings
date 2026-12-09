@@ -44,3 +44,12 @@ extension BalanceConfig {
         return config
     }
 }
+
+/// D-447 (T-2): Höchstens so viel Reserve bringt eine Fähigkeit oder ein Volk in
+/// Region 1. Bis 0.80.0 war es 0,1; mit halb so vielen Gegnern in dichten Trupps
+/// trifft ein Wurf, eine Mauer oder ein Zeichen einen größeren Teil der Welle.
+let raceAndAbilityBound = 0.2
+
+/// D-447: Ein Gegner mehr oder weniger durch, etwa weil ein Wurf eine Welle früher fällt,
+/// verschiebt die Reserve seit T-2 um bis zu 0,02. So weit darf „hilft“ schwanken.
+let reserveNoise = 0.02

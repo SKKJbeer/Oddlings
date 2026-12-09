@@ -132,15 +132,19 @@ extension RingMenu {
     /// Turmwerte vor dem Bau (D-130); die Bank hat keine.
     fileprivate func buildStats(_ kind: TowerKind, at cell: Cell) -> TowerStatBlock? {
         let changes = controller.statChanges(for: kind, at: cell)
-        return changes.isEmpty ? nil
-            : TowerStatBlock(kind: kind, changes: changes, comparing: false, terrain: controller.terrainName(cell))
+        guard !changes.isEmpty else { return nil }
+        let matchups = controller.matchups(for: kind)
+        return TowerStatBlock(kind: kind, changes: changes, comparing: false, terrain: controller.terrainName(cell),
+                              strong: matchups.strong, useless: matchups.useless)
     }
 
     /// Turmwerte am gebauten Turm, beim vorgemerkten Kauf als Vergleich (D-130).
     fileprivate func towerStats(_ tower: Tower, upgradeArmed: Bool) -> TowerStatBlock? {
         let changes = controller.statChanges(for: tower)
-        return changes.isEmpty ? nil
-            : TowerStatBlock(kind: tower.kind, changes: changes, comparing: upgradeArmed, terrain: controller.terrainName(tower.cell))
+        guard !changes.isEmpty else { return nil }
+        let matchups = controller.matchups(for: tower.kind, specialization: tower.specialization)
+        return TowerStatBlock(kind: tower.kind, changes: changes, comparing: upgradeArmed, terrain: controller.terrainName(tower.cell),
+                              strong: matchups.strong, useless: matchups.useless)
     }
 
     /// Beim Vergleich nennt der Titel das Ziel: „Wachturm → II“, „Wachturm → Salve“.
@@ -167,7 +171,7 @@ extension RingMenu {
             return InfoLines(first: BattleTexts.chooseSpecialization, second: "", tone: .gain)
         }
         return InfoLines(first: TowerStatTexts.tally(tower, seconds: controller.secondsInBattle(tower)), second: "",
-                         firstID: "panel.tally")
+                         firstID: "panel.tally", target: controller.mainTarget(of: tower))
     }
 
     /// Zweite und dritte Zeile der Infotafel vor dem Bau. Bei der Bank steht
@@ -233,6 +237,16 @@ fileprivate struct InfoLines {
     var tone = Tone.plain
     /// Kennung der ersten Zeile, wo ein Test sie liest (Kampfbilanz).
     var firstID = "panel.first"
+    /// Hauptziel der Bilanz (D-455) als Bild mit Anteil hinter der Zeile.
+    var target: MainTarget?
+}
+
+/// Wen der Turm am meisten trifft, und ob er gegen ihn stark oder schwach ist.
+struct MainTarget {
+    let kind: EnemyKind
+    let share: Double
+    /// Konterfaktor des Turms gegen diese Art (T-1): über 1 stark, unter 1 schwach.
+    let factor: Double
 }
 
 /// Ein Turmknopf im Bogen: Bild des Turms, darunter das Preisschild.
@@ -394,15 +408,20 @@ private struct InfoPanel: View {
         VStack(alignment: .leading, spacing: wide ? 3 : 4) {
             if wide {
                 // Leiste: Titel und nächstes Tippen in einer Zeile, Kacheln nebeneinander.
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                HStack(alignment: .center, spacing: 8) {
                     titleText
+                    matchupStrip(stats)
                     Spacer(minLength: 0)
                     actionLine.lineLimit(1).minimumScaleFactor(0.7)
                 }
                 TowerStatGrid(block: stats, columns: 4)
                 statNote
             } else {
-                titleText
+                HStack(alignment: .center, spacing: 6) {
+                    titleText
+                    Spacer(minLength: 0)
+                    matchupStrip(stats)
+                }
                 TowerStatGrid(block: stats, columns: 2)
                 statNote
                 actionLine
@@ -415,6 +434,12 @@ private struct InfoPanel: View {
         .allowsHitTesting(false)
     }
 
+    @ViewBuilder private func matchupStrip(_ stats: TowerStatBlock) -> some View {
+        if !stats.strong.isEmpty || !stats.useless.isEmpty {
+            MatchupStrip(strong: stats.strong, useless: stats.useless).fixedSize()
+        }
+    }
+
     private var titleText: some View {
         Text(title).font(UITheme.display(18))
             .lineLimit(1)
@@ -423,12 +448,18 @@ private struct InfoPanel: View {
     }
 
     private var statNote: some View {
-        Text(lines.first)
-            .font(lines.warn ? UITheme.bodyHeavy(12) : UITheme.body(12))
-            .foregroundStyle(lines.warn ? UITheme.danger : lines.tone == .gain ? UITheme.fresh : UITheme.parchment)
-            .lineLimit(1)
-            .minimumScaleFactor(0.7)
-            .accessibilityIdentifier(lines.firstID)
+        HStack(spacing: 4) {
+            Text(lines.first)
+                .font(lines.warn ? UITheme.bodyHeavy(12) : UITheme.body(12))
+                .foregroundStyle(lines.warn ? UITheme.danger : lines.tone == .gain ? UITheme.fresh : UITheme.parchment)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .accessibilityIdentifier(lines.firstID)
+            if let target = lines.target {
+                Spacer(minLength: 0)
+                MainTargetChip(target: target).fixedSize()
+            }
+        }
     }
 
     private var plainBody: some View {

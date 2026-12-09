@@ -62,6 +62,18 @@ public struct Tower: Codable, Equatable, Sendable {
     public var kills: Int = 0
     /// Treffer, die einen Gegner verlangsamt haben (Sporenturm).
     public var slowHits: Int = 0
+    /// Kampfbilanz je Gegnerart (T-3, D-455), in der Reihenfolge des ersten Treffers.
+    /// Eine Liste statt eines Wörterbuchs, damit Kodieren und Vergleich festliegen
+    /// (Regel 6). Nur zum Anzeigen, nicht in der Prüfsumme.
+    public var damageByKind: [KindDamage] = []
+
+    /// Die Gegnerart, die dieser Turm am meisten getroffen hat, mit ihrem Anteil.
+    /// Bei Gleichstand die zuerst getroffene.
+    public var mainTarget: (kind: EnemyKind, share: Double)? {
+        guard damageDealt > 0, let top = damageByKind.max(by: { $0.amount < $1.amount }) else { return nil }
+        let first = damageByKind.first { $0.amount == top.amount } ?? top
+        return (first.kind, first.amount / damageDealt)
+    }
 
     public init(id: Int, kind: TowerKind, cell: Cell, cooldownTicks: Int, spent: Int,
                 builtTick: Int = 0, paid: Int = 0, level: Int = 1, targetMode: TargetMode = .first,
@@ -80,7 +92,7 @@ public struct Tower: Codable, Equatable, Sendable {
 
     private enum CodingKeys: String, CodingKey {
         case id, kind, cell, cooldownTicks, spent, builtTick, paid, level, targetMode, specialization
-        case damageDealt, kills, slowHits
+        case damageDealt, kills, slowHits, damageByKind
     }
 
     /// Zustände ohne Bankfelder (vor 0.16.0), ohne Stufe (vor 0.18.0) und ohne
@@ -100,6 +112,18 @@ public struct Tower: Codable, Equatable, Sendable {
         damageDealt = try c.decodeIfPresent(Double.self, forKey: .damageDealt) ?? 0
         kills = try c.decodeIfPresent(Int.self, forKey: .kills) ?? 0
         slowHits = try c.decodeIfPresent(Int.self, forKey: .slowHits) ?? 0
+        damageByKind = try c.decodeIfPresent([KindDamage].self, forKey: .damageByKind) ?? []
+    }
+}
+
+/// Schaden eines Turms an einer Gegnerart (D-455).
+public struct KindDamage: Codable, Equatable, Sendable {
+    public var kind: EnemyKind
+    public var amount: Double
+
+    public init(kind: EnemyKind, amount: Double) {
+        self.kind = kind
+        self.amount = amount
     }
 }
 
