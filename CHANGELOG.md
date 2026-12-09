@@ -54,7 +54,7 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - Tests: `TunnelTests` (13 Regeln), `DeepHallTests` (5), `TunnelAppTests` (4),
   E2E `TunnelE2ETests` (Läufer verschwinden im Berg).
 
-## 0.72.0 – 08.12.2026 (R2-D Teil 1: Mission 2-5a „Gletscherweg“ mit Lawine)
+## 0.72.0 – 08.12.2026 (R2-D Teil 1: Mission 2-5a „Gletscherweg“ mit Lawine) · Bau 104 VALID
 
 ### Neu
 - **Lawine**: Mission 2-5a hat eine Gabelung. Bis Welle 6 nehmen Bodengegner den kurzen Weg übers

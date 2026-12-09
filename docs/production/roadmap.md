@@ -157,7 +157,7 @@ Jede Zeile ist eine Version im [CHANGELOG](../../CHANGELOG.md).
 | R2-B Teil 2 Mission 2-2 „Krähenschlucht“ mit Schlucht, Seilbrücke und den ersten Schattenfliegern (D-375 bis D-381) | 0.70.1 | 101 | [Konzept](../konzepte/r2-b-eisengipfel-teil-2.md) |
 | R2-B Teil 3 Mission 2-3 „Frostwehr“ mit Schneewehe und Klippe (D-382 bis D-389) | 0.70.2 | 102 | [Konzept](../konzepte/r2-b-eisengipfel-teil-3.md) |
 | R2-C Schildträger mit Frontschild und Deckung, Mission 2-4 „Runentor“ (D-390 bis D-399) | 0.71.0 | 103 | [Konzept](../konzepte/r2-c-schildtraeger.md) |
-| R2-D Teil 1 Gabelung mit Lawine, Mission 2-5a „Gletscherweg“ (D-410 bis D-419) | 0.72.0 | – | [Konzept](../konzepte/r2-d-gabelung.md) |
+| R2-D Teil 1 Gabelung mit Lawine, Mission 2-5a „Gletscherweg“ (D-410 bis D-419) | 0.72.0 | 104 | [Konzept](../konzepte/r2-d-gabelung.md) |
 | R2-D Teil 2 Stollen, Mission 2-5b „Tiefenhalle“ (D-420 bis D-429) | 0.72.1 | – | [Konzept](../konzepte/r2-d-gabelung.md) |
 | R2-D Teil 3 Mission 2-6a „Eisbruch“ (D-430 bis D-434) | 0.72.2 | – | [Konzept](../konzepte/r2-d-gabelung.md) |
 
