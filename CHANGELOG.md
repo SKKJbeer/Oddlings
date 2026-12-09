@@ -28,7 +28,7 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - `scripts/apple.py` wiederholt lesende Abfragen auch bei einer Zeitüberschreitung: Der Lauf für
   0.72.1 scheiterte daran beim Warten auf Bau 105, hochgeladen war der Bau.
 
-## 0.82.2 – 09.12.2026 (Hauptziel in der Kampfbilanz)
+## 0.82.2 – 09.12.2026 (Hauptziel in der Kampfbilanz) · Bau 108 VALID
 
 Letzter Teil von T-3 ([Nachtrag](docs/konzepte/t-3-lesbarkeit.md)). Bau folgt.
 
@@ -42,7 +42,7 @@ Letzter Teil von T-3 ([Nachtrag](docs/konzepte/t-3-lesbarkeit.md)). Bau folgt.
 - App: `MainTargetChip`, `BattleController.mainTarget(of:)`, `TowerStatTexts.mainTarget`/`percent`.
 - Tests: `TowerTallyTests.tallyByKind`, Rundreise mit Bilanz je Art, `MatchupAppTests.testTallyNamesTheMainTarget`; AppTests 356.
 
-## 0.82.1 – 09.12.2026 (Wache entlasten über die Gegner, Karte S53)
+## 0.82.1 – 09.12.2026 (Wache entlasten über die Gegner, Karte S53) · Bau 108 VALID
 
 Steffens Antwort auf Karte S53: Die Werte des Wachturms bleiben, die Gegner und das Umfeld sollen
 ihn ausbremsen. Bau folgt.
@@ -63,7 +63,7 @@ ihn ausbremsen. Bau folgt.
 - `MissionSixTests`: In M6b muss „Mix nach Kontern, Blitz vorn“ gewinnen, die wachlastige
   Kombination darf verlieren. `MissionFiveBTests`: Falkenhorst vor reiner Wache um 0,1 statt 0,2.
 
-## 0.82.0 – 09.12.2026 (T-3: Konter lesbar)
+## 0.82.0 – 09.12.2026 (T-3: Konter lesbar) · Bau 108 VALID
 
 Dritter Schritt des Rebalancings ([Konzept T-3](docs/konzepte/t-3-lesbarkeit.md)). Bau folgt.
 
@@ -82,7 +82,7 @@ Dritter Schritt des Rebalancings ([Konzept T-3](docs/konzepte/t-3-lesbarkeit.md)
 - Tests: `MatchupTests.strongestCounter`, `MatchupAppTests` (6), E2E in `HUDE2ETests` und
   `TablesE2ETests`. AppTests 349 → 355.
 
-## 0.81.0 – 08.12.2026 (T-2: Region 1 taktisch statt Masse)
+## 0.81.0 – 08.12.2026 (T-2: Region 1 taktisch statt Masse) · Bau 108 VALID
 
 Zweiter Schritt des Rebalancings ([Konzept T §9a](docs/konzepte/t-taktik-statt-masse.md)). Bau folgt.
 

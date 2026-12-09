@@ -65,7 +65,7 @@ Spieltest läuft parallel. Nach R-7a kommt Mission 3 mit Aufwertungen (D-085, 02
 | 14 | ~~P3-5 **Nebenmissionen N1 und N2**~~ ([Konzept](../konzepte/p3-5-nebenmissionen.md), S21 bis S23 entschieden 06.12.2026: Empfehlungen, D-320 bis D-326) | Thread „Mehrere Wege in Region 1 bauen“ | 13 | ✓ 0.66.0 |
 | 15 | ~~**W-1 Weltkarte** (0.68.0, [Konzept](../konzepte/w-1-weltkarte.md))~~, danach **Region 2 „Eisengipfel“** in R2-A bis R2-F (0.69.0 bis 0.74.0): [Konzept](../konzepte/region-2-und-weltkarte.md), Karten S46 bis S49 entschieden (Frostwyrm, Schildträger, Wolkenflug, Weltkarte zuerst) | Region 2 und Weltkarte konzipieren | 13 | ✓ W-1 0.68.0, ✓ R2-A 0.69.0, ✓ R2-B Teil 1 0.70.0, Teil 2 0.70.1, Teil 3 0.70.2, ✓ R2-C 0.71.0, ✓ R2-D Teil 1 0.72.0, ✓ Stollen 0.72.1, ✓ 2-6a 0.80.1, ✓ 2-6b 0.82.3, R2-E Frostwyrm als Nächstes |
 | 9 | ~~P2-10 **Mission 4 „Ruinenrand“**~~ ([Konzept](../konzepte/p2-10-mission-4-ruestung.md)): Panzerbestie mit Rüstung (K7, S8, D-087), Weg aus D-081 | Mission 3 mit Aufwertungen bauen | 7 | ✓ 0.20.0 |
-| 16 | **T Taktik statt Masse** (Rebalancing, [Konzept](../konzepte/t-taktik-statt-masse.md), D-440 bis D-445): T-1 Regel und Messung (0.80.0), T-2 Region 1 (0.81.0), T-3 Lesbarkeit (0.82.0), T-4 Region 2 nach R2-D (0.83.0) | Spiel taktischer neu ausbalancieren | S50–S52 entschieden | T-1 ✓ 0.80.0, T-2 ✓ 0.81.0, T-3 ✓ 0.82.0 ([Konzept](../konzepte/t-3-lesbarkeit.md)), S53 ✓ 0.82.1, Kampfbilanz ✓ 0.82.2, dann T-4 |
+| 16 | **T Taktik statt Masse** (Rebalancing, [Konzept](../konzepte/t-taktik-statt-masse.md), D-440 bis D-445): T-1 Regel und Messung (0.80.0), T-2 Region 1 (0.81.0), T-3 Lesbarkeit (0.82.0), T-4 Region 2 nach R2-D (0.84.0) | Spiel taktischer neu ausbalancieren | S50–S52 entschieden | T-1 ✓ 0.80.0, T-2 ✓ 0.81.0, T-3 ✓ 0.82.0 ([Konzept](../konzepte/t-3-lesbarkeit.md)), S53 ✓ 0.82.1, Kampfbilanz ✓ 0.82.2, dann T-4 |
 
 ## AAA-Schnitt (D-140 bis D-149)
 
@@ -263,8 +263,11 @@ bei großen Arbeiten (z. B. Ton und Musik, P2-3).
 
 | Avatarporträts: zehn hochauflösende 3D-Renderings | 0.64.2 | 92 VALID | [Artpaket](../../art/avatar/hero-portrait-refresh/README.md) |
 | P3-5: Nebenmissionen N1 „Zwei Türme“ und N2 „Leere Kasse“, Banner beim ersten Sieg (D-320 bis D-326) | 0.66.0 | 94 VALID | [Konzept](../konzepte/p3-5-nebenmissionen.md) |
-| T-1: Konter als Regel (stark, schwach, immun), Fairness-Prüfung, Labor misst Masse und Schadensanteile (D-440 bis D-445) | 0.80.0 | 106 | [Konzept](../konzepte/t-taktik-statt-masse.md) |
-| T-2: Region 1 mit Kontern, halb so viele Gegner in Trupps, Zielregel, Labor warnt bei Masse und einseitigem Schaden (D-446 bis D-450) | 0.81.0 | folgt | [Konzept §9a](../konzepte/t-taktik-statt-masse.md) |
+| T-1: Konter als Regel (stark, schwach, immun), Fairness-Prüfung, Labor misst Masse und Schadensanteile (D-440 bis D-445) | 0.80.0 | 106 VALID | [Konzept](../konzepte/t-taktik-statt-masse.md) |
+| T-2: Region 1 mit Kontern, halb so viele Gegner in Trupps, Zielregel, Labor warnt bei Masse und einseitigem Schaden (D-446 bis D-450) | 0.81.0 | 108 VALID | [Konzept §9a](../konzepte/t-taktik-statt-masse.md) |
+| T-3: Konter lesbar, Wellenzettel, Konterreihe, Funken und Klang (D-451 bis D-453) | 0.82.0 | 108 VALID | [Konzept](../konzepte/t-3-lesbarkeit.md) |
+| S53: Wache über die Gegner entlasten, M5b bis M7 (D-454) | 0.82.1 | 108 VALID | [Konzept §9b](../konzepte/t-taktik-statt-masse.md) |
+| Hauptziel in der Kampfbilanz (D-455) | 0.82.2 | 108 VALID | [Konzept T-3](../konzepte/t-3-lesbarkeit.md) |
 ## Kandidaten aus der Marktanalyse [VORSCHLAG]
 
 Aus [market-analysis.md](../game-design/market-analysis.md), Abschnitt 7. Nichts
