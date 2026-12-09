@@ -20,7 +20,17 @@ Treffer sitzt oder abprallt.
 | VoiceOver | Zettel: „8 Plünderer, Blitz stark“. Tafel: „stark gegen Plünderer, wirkungslos gegen Panzerbestie“ | D-451, D-452 |
 
 **Nicht in 0.82.0:** Kampfbilanz je Gegnerart an der Tafel (braucht ein neues Feld am Turm im
-Zustand, Regel 4) kommt als 0.82.1. Der Hinweis beim ersten Auftritt „nur wenn man zögert“
+Zustand, Regel 4) kommt als 0.82.2 (0.82.1 wurde Karte S53).
+
+### Nachtrag 0.82.2: Hauptziel in der Kampfbilanz (D-455)
+
+Der Turm zählt seinen Schaden je Gegnerart (`Tower.damageByKind`, eine Liste in der Reihenfolge
+des ersten Treffers, nicht in der Prüfsumme). Die Tafel hat für eine ganze Aufschlüsselung keinen
+Platz (256 × 176 auf dem iPhone SE). Darum steht hinter der Bilanzzeile nur das **Hauptziel**:
+Bild der Gegnerart und ihr Anteil am Schaden („62 %“). Der Ring um das Bild ist grün, wenn der
+Turm gegen diese Art stark ist, grau, wenn er schwach ist. So sieht man auf einen Blick, ob ein
+Turm auf die falschen Gegner schießt. VoiceOver: „62 % des Schadens gegen Plünderer, stark“.
+Gleichstand: die zuerst getroffene Art. Ohne Schaden steht nichts da. Der Hinweis beim ersten Auftritt „nur wenn man zögert“
 bleibt beim bestehenden Zettel mit „!“.
 
 ## Architektur

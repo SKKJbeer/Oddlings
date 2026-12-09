@@ -5,7 +5,8 @@ ergänzt, D-067). Reihenfolge, Pakete und alles, was auf dich wartet, stehen in 
 [Roadmap](roadmap.md); Einzelheiten im [Backlog](backlog.md), offene Fragen im
 [Register](offene-fragen.md).
 
-**Stand: 09.12.2026** · Ausgeliefert: Version 0.82.1 (Bau folgt): **Wache entlasten über die Gegner (Karte S53).** Die Werte des Wachturms bleiben. Ab Mission 5b kommen statt eines Teils der Panzerbestien zähe Plünderer-Trupps, gegen die die Wache schwach ist und der Blitz stark; die Wache macht dort 56 bis 63 % des Schadens statt bis 86 % (D-454).
+**Stand: 09.12.2026** · Ausgeliefert: Version 0.82.2 (Bau folgt): **Hauptziel in der Kampfbilanz.** Die Turmtafel zeigt, welche Gegnerart der Turm am meisten getroffen hat und wie viel Prozent seines Schadens das war, mit grünem Ring, wenn er gegen sie stark ist (D-455).
+Davor 0.82.1: **Wache entlasten über die Gegner (Karte S53).** Die Werte des Wachturms bleiben. Ab Mission 5b kommen statt eines Teils der Panzerbestien zähe Plünderer-Trupps, gegen die die Wache schwach ist und der Blitz stark; die Wache macht dort 56 bis 63 % des Schadens statt bis 86 % (D-454).
 Davor 0.82.0: **T-3 Konter lesbar.** Der Wellenzettel zeigt an jedem Gegner den Turm, der gegen ihn stark ist; die Turmtafel nennt, gegen wen der Turm stark ist und gegen wen er nichts ausrichtet; starke Treffer funkeln golden, schwache prallen grau ab ([Konzept](../konzepte/t-3-lesbarkeit.md), D-451 bis D-453).
 Davor 0.81.0 (Bau folgt): **T-2 „Taktik statt Masse“ in Region 1.** Etwa halb so viele Gegner, die Plünderer kommen als dichter Trupp, und jeder Turm hat seine Gegner: Blitz gegen Plünderer, Wache gegen Flitzer und Hexe, die Panzerbestie ist gegen Blitz immun. Kein reiner Turm gewinnt mehr eine Mission, auch der Wachturm nicht. Offen für dich am Gerät: Der Wachturm trägt in den späten Missionen den Großteil des Schadens ([Konzept §9a](../konzepte/t-taktik-statt-masse.md), D-446 bis D-450). Davor 0.80.0: **T-1 „Taktik statt Masse“**. Gegner können jetzt gegen bestimmte Türme stark, schwach oder immun sein, und jeder Bodengegner braucht zwei Türme, die ihn treffen. Im Spiel ändert sich noch nichts; die Werte und halb so viele Gegner kommen mit T-2 ([Konzept](../konzepte/t-taktik-statt-masse.md), D-440 bis D-445, deine Karten S50 bis S52).
 Davor 0.80.0 (Bau folgt): **T-1 „Taktik statt Masse“**. Gegner können jetzt gegen bestimmte Türme stark, schwach oder immun sein, und jeder Bodengegner braucht zwei Türme, die ihn treffen. Im Spiel ändert sich noch nichts; die Werte und halb so viele Gegner kommen mit T-2 ([Konzept](../konzepte/t-taktik-statt-masse.md), D-440 bis D-445, deine Karten S50 bis S52).
@@ -17,7 +18,7 @@ Davor 0.70.0: **Region 2 Eisengipfel** ist betretbar, mit Regionskarte und Missi
 
 ## Als Nächstes geplant
 
-0.82.2 Kampfbilanz je Gegnerart an der Turmtafel, danach T-4 Region 2 mit Kontern (0.83.0). R2-D weiter: 0.72.2 und 0.72.3 die Missionen 2-6a und 2-6b. Danach der Frostwyrm als fliegender Boss (R2-E). [Konzept](../konzepte/region-2-und-weltkarte.md)
+Als Nächstes T-4 Region 2 mit Kontern (0.83.0), nach R2-D. R2-D weiter: 0.72.2 und 0.72.3 die Missionen 2-6a und 2-6b. Danach der Frostwyrm als fliegender Boss (R2-E). [Konzept](../konzepte/region-2-und-weltkarte.md)
 
 ## Wartet auf dich
 

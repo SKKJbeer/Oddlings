@@ -639,6 +639,33 @@ struct MatchupStrip: View {
     }
 }
 
+/// Hauptziel der Kampfbilanz (D-455): Bild der Gegnerart mit Anteil am Schaden.
+/// Der Ring sagt wie an der Konterreihe, ob der Turm gegen sie stark (grün) oder
+/// schwach (grau) ist; so sieht man, ob er auf die richtigen Gegner schießt.
+struct MainTargetChip: View {
+    let target: MainTarget
+
+    var body: some View {
+        HStack(spacing: 2) {
+            EnemyPicture(kind: target.kind)
+                .frame(width: BattleStyle.mainTargetIcon, height: BattleStyle.mainTargetIcon)
+                .background(Circle().fill(UITheme.outline.opacity(0.5)))
+                .overlay(Circle().strokeBorder(ring, lineWidth: 1.5))
+            Text(TowerStatTexts.percent(target.share))
+                .font(UITheme.bodyHeavy(12))
+                .foregroundStyle(UITheme.cream)
+                .monospacedDigit()
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(BattleTexts.mainTarget(target))
+        .accessibilityIdentifier("panel.mainTarget")
+    }
+
+    private var ring: Color {
+        target.factor > 1 ? UITheme.fresh : target.factor < 1 ? UITheme.parchment.opacity(0.6) : UITheme.outline
+    }
+}
+
 /// Kleines Turmbild im goldenen Ring: „dieser Turm ist stark“ (T-3, D-451).
 struct CounterBadge: View {
     let kind: TowerKind

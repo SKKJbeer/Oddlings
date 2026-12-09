@@ -206,6 +206,14 @@ enum BattleTexts {
         return parts.joined(separator: ", ")
     }
     /// Gegnername ohne Anzahl für die Tafel.
+    /// VoiceOver am Hauptziel (D-455): „62 % des Schadens gegen Plünderer, stark“.
+    static func mainTarget(_ target: MainTarget) -> String {
+        let base = "\(TowerStatTexts.percent(target.share)) des Schadens gegen \(enemyName(target.kind))"
+        if target.factor > 1 { return base + ", stark" }
+        if target.factor < 1 { return base + ", schwach" }
+        return base
+    }
+
     static func enemyName(_ kind: EnemyKind) -> String {
         switch kind {
         case .raider: "Plünderer"

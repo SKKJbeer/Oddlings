@@ -87,6 +87,15 @@ enum TowerStatTexts {
         return "\(grouped(Int(tower.damageDealt.rounded(.down)))) Schaden · \(grouped(tower.kills)) erledigt · \(since)"
     }
 
+    /// Hauptziel der Bilanz (D-455): „62 % gegen Plünderer“, für VoiceOver und den Test.
+    static func mainTarget(_ tower: Tower) -> String? {
+        guard let main = tower.mainTarget else { return nil }
+        return "\(percent(main.share)) gegen \(BattleTexts.enemyName(main.kind))"
+    }
+
+    /// Ganzer Prozentwert wie an den Kacheln: „62 %“.
+    static func percent(_ share: Double) -> String { "\(Int((share * 100).rounded())) %" }
+
     static let newTargetMode = "Neu: Zielwahl (Erster, Letzter, Stärkster)"
 
     // MARK: Zahlen

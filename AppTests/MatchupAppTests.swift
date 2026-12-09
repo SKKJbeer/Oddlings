@@ -89,4 +89,24 @@ final class MatchupAppTests: XCTestCase {
                        "stark gegen Plünderer, wirkungslos gegen Panzerbestie")
         XCTAssertEqual(BattleTexts.matchups(strong: [], useless: []), "")
     }
+
+    /// Kampfbilanz je Gegnerart (D-455): Die Tafel nennt das Hauptziel mit Anteil und
+    /// Konterfaktor; der Blitz trifft den Plünderer stark, die Wache schwach.
+    func testTallyNamesTheMainTarget() throws {
+        for (kind, expected) in [(TowerKind.lightning, ", stark"), (.watch, ", schwach")] {
+            let (model, scene, cell, frameTime) = try scene()
+            model.enqueue(.build(kind, cell))
+            for _ in 0..<90 where (model.state.towers.first?.damageDealt ?? 0) == 0 { scene.frame(after: frameTime) }
+            let tower = try XCTUnwrap(model.state.towers.first)
+            let controller = try XCTUnwrap(scene.controller)
+            let target = try XCTUnwrap(controller.mainTarget(of: tower), "\(kind)")
+            XCTAssertEqual(target.kind, .raider)
+            XCTAssertEqual(target.share, 1, accuracy: 1e-9)
+            XCTAssertEqual(TowerStatTexts.mainTarget(tower), "100 % gegen Plünderer")
+            XCTAssertEqual(BattleTexts.mainTarget(target), "100 % des Schadens gegen Plünderer" + expected)
+        }
+        let unhit = Tower(id: 9, kind: .watch, cell: Cell(x: 0, y: 0), cooldownTicks: 0, spent: 0)
+        XCTAssertNil(TowerStatTexts.mainTarget(unhit), "ohne Schaden kein Hauptziel")
+        XCTAssertEqual(TowerStatTexts.percent(0.625), "63 %")
+    }
 }

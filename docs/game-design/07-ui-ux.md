@@ -161,7 +161,9 @@ Ring: der Turm, gegen den diese Art stark ist. Keiner stark, kein Zeichen. Voice
 „8 Plünderer (Blitzturm stark)“. In der Titelzeile der Turmtafel stehen die Gegner der
 Mission, gegen die der Turm stark ist (grün gerahmt), und die, gegen die er nichts
 ausrichtet (grau, durchgestrichen), höchstens drei je Seite (D-452). Im Kampf funkeln starke
-Treffer golden und klingen hell, schwache grau und dumpf (D-453).
+Treffer golden und klingen hell, schwache grau und dumpf (D-453). Hinter der Kampfbilanz steht
+ab 0.82.2 das Hauptziel des Turms: Bild der meistgetroffenen Gegnerart mit ihrem Anteil am
+Schaden, grüner Ring bei stark, grauer bei schwach (D-455).
 
 ### Turm antippen, verkaufen
 Reichweite, Infotafel auf der freien Bildschirmseite (Name, eine Zeile Rolle,

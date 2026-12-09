@@ -333,6 +333,13 @@ final class BattleController {
         return (all.strong.filter(present.contains), all.useless.filter(present.contains))
     }
 
+    /// Hauptziel der Kampfbilanz (D-455) mit dem Konterfaktor des Turms dagegen.
+    func mainTarget(of tower: Tower) -> MainTarget? {
+        guard let main = tower.mainTarget else { return nil }
+        let factor = model.sim.config.enemies[main.kind]?.factor(against: tower.kind, specialization: tower.specialization) ?? 1
+        return MainTarget(kind: main.kind, share: main.share, factor: factor)
+    }
+
     func statChanges(for tower: Tower) -> [TowerChange] {
         guard let now = model.sim.stats(of: tower) else { return [] }
         let sheet = TowerSheet(kind: tower.kind, stats: now)

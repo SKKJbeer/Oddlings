@@ -11,6 +11,20 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - Ein Eintrag, der nichts an der App ändert (nur Dokumente), hebt die Version
   nicht und löst keinen Bau aus. Dort steht „Dokumente, kein Bau“ (D-023).
 
+## 0.82.2 – 09.12.2026 (Hauptziel in der Kampfbilanz)
+
+Letzter Teil von T-3 ([Nachtrag](docs/konzepte/t-3-lesbarkeit.md)). Bau folgt.
+
+### Neu
+- **Turmtafel**: Hinter der Kampfbilanz steht die Gegnerart, die der Turm am meisten getroffen
+  hat, mit ihrem Anteil am Schaden. Grüner Ring: Der Turm ist gegen sie stark, grauer Ring:
+  schwach. VoiceOver: „62 % des Schadens gegen Plünderer, stark“ (D-455).
+
+### Technik
+- Kern: `Tower.damageByKind` (`[KindDamage]`, alte Spielstände lesbar), `Tower.mainTarget`.
+- App: `MainTargetChip`, `BattleController.mainTarget(of:)`, `TowerStatTexts.mainTarget`/`percent`.
+- Tests: `TowerTallyTests.tallyByKind`, Rundreise mit Bilanz je Art, `MatchupAppTests.testTallyNamesTheMainTarget`; AppTests 356.
+
 ## 0.82.1 – 09.12.2026 (Wache entlasten über die Gegner, Karte S53)
 
 Steffens Antwort auf Karte S53: Die Werte des Wachturms bleiben, die Gegner und das Umfeld sollen

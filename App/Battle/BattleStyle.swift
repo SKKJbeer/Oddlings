@@ -226,6 +226,8 @@ enum BattleStyle {
     /// damit der Titel lesbar bleibt.
     static let matchupIcon: CGFloat = 18
     static let matchupIcons = 3
+    /// Bild des Hauptziels hinter der Kampfbilanz (D-455), etwas kleiner als die Konterreihe.
+    static let mainTargetIcon: CGFloat = 15
     /// Breite je Gegnerart: Bild, Abstand und eine zweistellige Anzahl.
     static let forecastEntry: CGFloat = 52
     static let forecastSpacing: CGFloat = 6

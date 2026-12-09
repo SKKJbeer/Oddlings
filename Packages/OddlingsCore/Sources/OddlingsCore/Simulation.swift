@@ -376,7 +376,16 @@ public struct Simulation: Sendable {
         let hit = strike(&state.enemies[index], by: amount * factor, tick: state.tick, piercesArmor: pierces,
                          frontShare: share)
         if let tower {
-            state.towers[tower].damageDealt += min(hit.dealt, max(0, before))
+            let landed = min(hit.dealt, max(0, before))
+            state.towers[tower].damageDealt += landed
+            if landed > 0 {
+                let kind = state.enemies[index].kind
+                if let slot = state.towers[tower].damageByKind.firstIndex(where: { $0.kind == kind }) {
+                    state.towers[tower].damageByKind[slot].amount += landed
+                } else {
+                    state.towers[tower].damageByKind.append(KindDamage(kind: kind, amount: landed))
+                }
+            }
             if before > 0 && state.enemies[index].hp <= 0 { state.towers[tower].kills += 1 }
         }
         let id = state.enemies[index].id

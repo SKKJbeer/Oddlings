@@ -171,7 +171,7 @@ extension RingMenu {
             return InfoLines(first: BattleTexts.chooseSpecialization, second: "", tone: .gain)
         }
         return InfoLines(first: TowerStatTexts.tally(tower, seconds: controller.secondsInBattle(tower)), second: "",
-                         firstID: "panel.tally")
+                         firstID: "panel.tally", target: controller.mainTarget(of: tower))
     }
 
     /// Zweite und dritte Zeile der Infotafel vor dem Bau. Bei der Bank steht
@@ -237,6 +237,16 @@ fileprivate struct InfoLines {
     var tone = Tone.plain
     /// Kennung der ersten Zeile, wo ein Test sie liest (Kampfbilanz).
     var firstID = "panel.first"
+    /// Hauptziel der Bilanz (D-455) als Bild mit Anteil hinter der Zeile.
+    var target: MainTarget?
+}
+
+/// Wen der Turm am meisten trifft, und ob er gegen ihn stark oder schwach ist.
+struct MainTarget {
+    let kind: EnemyKind
+    let share: Double
+    /// Konterfaktor des Turms gegen diese Art (T-1): über 1 stark, unter 1 schwach.
+    let factor: Double
 }
 
 /// Ein Turmknopf im Bogen: Bild des Turms, darunter das Preisschild.
@@ -438,12 +448,18 @@ private struct InfoPanel: View {
     }
 
     private var statNote: some View {
-        Text(lines.first)
-            .font(lines.warn ? UITheme.bodyHeavy(12) : UITheme.body(12))
-            .foregroundStyle(lines.warn ? UITheme.danger : lines.tone == .gain ? UITheme.fresh : UITheme.parchment)
-            .lineLimit(1)
-            .minimumScaleFactor(0.7)
-            .accessibilityIdentifier(lines.firstID)
+        HStack(spacing: 4) {
+            Text(lines.first)
+                .font(lines.warn ? UITheme.bodyHeavy(12) : UITheme.body(12))
+                .foregroundStyle(lines.warn ? UITheme.danger : lines.tone == .gain ? UITheme.fresh : UITheme.parchment)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .accessibilityIdentifier(lines.firstID)
+            if let target = lines.target {
+                Spacer(minLength: 0)
+                MainTargetChip(target: target).fixedSize()
+            }
+        }
     }
 
     private var plainBody: some View {
