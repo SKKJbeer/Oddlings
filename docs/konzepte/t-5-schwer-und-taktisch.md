@@ -155,3 +155,37 @@ in jeder Welle nichts tut, statt eines gleichmäßigen Mixes.
 
 Hinweis: Die Kerntests rechnen noch mit Talenten und Ausrüstung (`FirstPlay.greedyConfig`);
 sie ziehen in 0.84.2 auf `BattleSetup` um.
+
+## 0.84.2: weniger Masse, trotzdem Tempo (D-464 bis D-467)
+
+Steffen am 09.12.2026 um 16:22: weniger Masse, Schwierigkeit nie über mehr Gegner. Um 16:24:
+trotzdem cooles Spielgefühl, nicht langsam. Daraus:
+
+- **Mission 2** beginnt wieder mit 4, 6 und 5 Plünderern; die ersten drei Wellen sind dafür
+  zäher (`hpScale` 1,30, 1,30, 1,35 statt 1,10 bis 1,24 vor 0.84.1).
+- **Gedränge ist rot** (`tactics.crowdIsRed`): mehr als 25 Gegner gleichzeitig (M7 40) hält die CI
+  auf. Im Finale von M1, M3, N1 und N2 laufen deshalb weniger Plünderer (13, 15, 13, 14
+  statt 15, 19, 16, 17), jeder zäher.
+- **Tempo im Labor** (`tactics.tempo`, Warnung): Anteil der Kampfzeit ohne Gegner auf dem Feld
+  (höchstens 30 %), längste Pause ohne Gegner (20 s) und erster Treffer im Mittel (30 s),
+  gemessen am Menschenbot. Gemessen: Region 1 hat 0 bis 7 % Leerlauf und höchstens 13 s Pause;
+  dichter legen musste ich keine Welle. Der erste Treffer kam nach 31 bis 43 s, deshalb beginnt
+  die erste Welle nach 20 s statt 25 s (M6b mit langem Anmarsch nach 10 s). Jetzt 26 bis 28 s.
+  Region 2 liegt noch bei 31 bis 38 s; das stimmt T-4 ab.
+- **Masse-Bot ab Mission 4** (Karte S57, Empfehlung umgesetzt): In M2 schlug „von allem etwas“
+  jede gezielte Mischung, auch nach einem Umbau der Wellen auf Läufer-Schwerpunkt, weil die
+  Sporen mit einem Drittel der Türme alles verlangsamen. Mit drei Türmen ist die gleichmäßige
+  Mischung die Lektion aus M1, kein Massenbau. Ab M4 verliert sie (Denkprämie 0,5 bis 1,4).
+- **Wucht** (D-466): Zähe Gegner wanken bei Treffern weniger (Rückstoß bis −60 %), ihr Sturz
+  hat eine größere Wolke, Staub am Boden und ein kurzes Beben; Staub beim Laufen wächst mit.
+  Zähigkeit = Lebenspunkte durch Grundwert der Art, ab dem 1,5-Fachen, voll beim 3,5-Fachen.
+  Bei „Bewegung reduzieren“ bebt nichts.
+- **Kerntests wie die App** (D-467): `FirstPlay.greedyConfig` ist jetzt `firstConfig`
+  (Volk und Startheld). Folgen: N2 späte Wellen ×0,9, 2-3 alle Wellen ×0,96, M2-Veteran
+  `hpScale` 1,08, M3 Wellen 1 und 2 etwas leichter (1,75 und 1,95); Aufwerten darf in M3 jetzt
+  bis 0,3 Reserve vorn liegen (gegen weniger, zähere Gegner zählt gebündelter Schaden mehr).
+
+Tests: `TacticsLabTests` (Tempo-Befunde, Zählung im Lauf, Gedränge rot, M2 beginnt mit 4, 6, 5,
+Zähigkeit), `LabTests` (Gedränge rot), App `HeftAppTests` (Wucht aus der Simulation, schwerer
+Sturz, leichter Gegner bleibt leicht).
+

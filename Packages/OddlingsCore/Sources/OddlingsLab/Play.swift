@@ -41,6 +41,12 @@ public struct BotRun: Sendable {
     public var maxAlive = 0
     /// Schaden je Turm-ID, auch von später verkauften Türmen (Konzept T, `damageShare`).
     public var damageByTower: [Int: (kind: TowerKind, dealt: Double)] = [:]
+    /// Tempo (T-5, 0.84.2): Ticks ohne lebenden Gegner nach dem ersten Auftritt,
+    /// die längste solche Strecke und der erste Treffer eines Turms.
+    public var idleTicks = 0
+    public var longestIdle = 0
+    public var activeTicks = 0
+    public var firstHitTick: Int?
 
     /// Anteil am gesamten Turmschaden je Turmart; leer, wenn kein Turm traf.
     public var damageShare: [TowerKind: Double] {
@@ -94,6 +100,7 @@ extension Simulation {
                      untilWave: Int? = nil) -> BotRun {
         var run = BotRun(state: newGame(seed: seed))
         var ended = 0
+        var streak = 0
         while !run.state.isOver && run.state.tick < stopTick {
             if let untilWave, run.state.waveIndex >= untilWave { break }
             let commands = bot.commands(for: run.state)
@@ -114,9 +121,19 @@ extension Simulation {
                 default: break
                 }
             }
-            run.maxAlive = max(run.maxAlive, run.state.enemies.reduce(0) { $0 + ($1.hp > 0 ? 1 : 0) })
+            let alive = run.state.enemies.reduce(0) { $0 + ($1.hp > 0 ? 1 : 0) }
+            run.maxAlive = max(run.maxAlive, alive)
+            if run.state.waveIndex >= 0 && !run.state.isOver {
+                run.activeTicks += 1
+                if alive == 0 {
+                    run.idleTicks += 1
+                    streak += 1
+                    run.longestIdle = max(run.longestIdle, streak)
+                } else { streak = 0 }
+            }
             for tower in run.state.towers where tower.damageDealt > 0 {
                 run.damageByTower[tower.id] = (tower.kind, tower.damageDealt)
+                if run.firstHitTick == nil { run.firstHitTick = run.state.tick }
             }
             run.violations += Self.invariantViolations(in: run.state)
             if !run.violations.isEmpty { break }

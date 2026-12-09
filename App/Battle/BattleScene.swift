@@ -758,7 +758,7 @@ final class BattleScene: SKScene {
         let every = FxStyle.dustEvery(kind)
         let before = node.footsteps / every
         node.footsteps += steps
-        if !still, node.footsteps / every > before { fx.footfall(node, size: FxStyle.dustSize(kind)) }
+        if !still, node.footsteps / every > before { fx.footfall(node, size: FxStyle.dustSize(kind) * (1 + FxStyle.heftDust * Double(node.heft))) }
     }
 
     #if DEBUG
@@ -810,6 +810,7 @@ final class BattleScene: SKScene {
                              flying: stats?.isFlying ?? false)
         if node.lift > 0 { flyersShown += 1 }
         node.lane = FxMath.lane(forID: enemy.id) * FxStyle.laneWidth(enemy.kind)
+        node.heft = FxStyle.heft(toughness: model.sim.config.toughness(of: enemy))
         enemyLayer.addChild(node)
         enemyNodes[enemy.id] = node
         return node

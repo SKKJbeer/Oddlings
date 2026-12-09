@@ -67,23 +67,25 @@ struct TacticsLabTests {
         #expect(first == first.sorted())
     }
 
-    @Test("Masse, die gewinnt, ist rot ab M2, in M1 nicht geprüft (D-457)")
+    @Test("Masse, die gewinnt, ist rot ab M4; M1 bis M3 und N1 lehren das Kombinieren (D-457, D-464)")
     func massWinningIsRed() throws {
-        let won = [record("m2", .mass, "von allem", won: true, reserve: 1.6)]
-        #expect(level("masse-bot|m2|dwarves", won, try play("m2")) == .failure)
-        let lost = [record("m2", .mass, "von allem", won: false, reserve: 0.9)]
-        #expect(level("masse-bot|m2|dwarves", lost, try play("m2")) == .ok)
-        let tutorial = [record("m1", .mass, "von allem", won: true, reserve: 1.6)]
-        #expect(level("masse-bot|m1|dwarves", tutorial, try play("m1")) == nil)
+        let won = [record("m4", .mass, "von allem", won: true, reserve: 1.6)]
+        #expect(level("masse-bot|m4|dwarves", won, try play("m4")) == .failure)
+        let lost = [record("m4", .mass, "von allem", won: false, reserve: 0.9)]
+        #expect(level("masse-bot|m4|dwarves", lost, try play("m4")) == .ok)
+        for node in ["m1", "m2", "m3", "n1"] {
+            let trio = [record(node, .mass, "von allem", won: true, reserve: 1.6)]
+            #expect(level("masse-bot|\(node)|dwarves", trio, try play(node)) == nil, "\(node): drei Türme, Mischung ist die Lektion")
+        }
     }
 
     @Test("Denkprämie: der beste Mix muss deutlich vor der Masse liegen (D-458)")
     func thinkingPremiumWarns() throws {
-        let m2 = try play("m2")
-        let premium = try #require(lab.targets.tactics.thinkingPremium["m2"])
+        let m4 = try play("m4")
+        let premium = try #require(lab.targets.tactics.thinkingPremium["m4"])
         func level(mass: Double) -> LabFinding.Level? {
-            self.level("denken|m2|dwarves", [record("m2", .greedy, "Mix", won: true, reserve: 1.4),
-                                             record("m2", .mass, "von allem", won: false, reserve: mass)], m2)
+            self.level("denken|m4|dwarves", [record("m4", .greedy, "Mix", won: true, reserve: 1.4),
+                                             record("m4", .mass, "von allem", won: false, reserve: mass)], m4)
         }
         #expect(level(mass: 1.4 - premium + 0.05) == .warning)
         #expect(level(mass: 1.4 - premium - 0.05) == .ok)
@@ -129,5 +131,68 @@ struct TacticsLabTests {
         #expect(early > 0, "Mission 1 fängt ohne Durchbruch an")
         let later = sim.earlyReserve(order, waves: config.waves.count, castsAbility: true, lab: lab)
         #expect(early >= later - 1e-9, "mehr Wellen ohne Durchbruch halten nie mehr aus als weniger")
+    }
+
+    @Test("Tempo: Leerlauf, lange Pausen und später erster Treffer warnen (0.84.2, D-465)")
+    func tempoWarns() throws {
+        let m2 = try play("m2")
+        let tempo = try #require(lab.targets.tactics.tempo)
+        func human(idle: Double = 0, longest: Int = 0, first: Int? = 300) -> LabRecord {
+            var run = record("m2", .human, "0", won: true)
+            run.idleShare = idle
+            run.longestIdle = longest
+            run.firstHitTick = first
+            return run
+        }
+        #expect(level("leerlauf|m2", [human(idle: tempo.idleShareMax + 0.05)], m2) == .warning)
+        #expect(level("leerlauf|m2", [human(idle: tempo.idleShareMax - 0.05)], m2) == .ok)
+        #expect(level("pause|m2", [human(longest: tempo.longestIdleTicks + 1)], m2) == .warning)
+        #expect(level("pause|m2", [human(longest: tempo.longestIdleTicks)], m2) == .ok)
+        #expect(level("erster-treffer|m2", [human(first: tempo.firstHitTicks + 30)], m2) == .warning)
+        #expect(level("erster-treffer|m2", [human(first: tempo.firstHitTicks - 30)], m2) == .ok)
+    }
+
+    @Test("Tempo wird im Lauf gezählt: erster Treffer nach dem Vorlauf, Pausen zwischen den Wellen (0.84.2)")
+    func tempoIsCounted() throws {
+        let config = try BalanceConfig.missionOne()
+        let name = try #require(config.demoStrategy)
+        let order = try #require(config.simStrategies?[name])
+        let run = Simulation(config: config).play(order, castsAbility: true, lab: lab)
+        let rate = config.simulation.ticksPerSecond
+        let hit = try #require(run.firstHitTick)
+        #expect(hit >= Int(config.mission.firstWaveDelay * Double(rate)), "vor der ersten Welle trifft kein Turm")
+        #expect(run.activeTicks > 0 && run.idleTicks < run.activeTicks)
+        #expect(run.longestIdle > 0, "zwischen zwei Wellen ist das Feld kurz leer")
+        #expect(run.longestIdle <= run.idleTicks)
+    }
+
+    @Test("Gedränge über der Grenze aus S50 ist rot, nicht nur Warnung (0.84.2, D-465)")
+    func crowdIsRed() throws {
+        let m2 = try play("m2")
+        let limit = try #require(lab.targets.crowdLimit?["m2"])
+        #expect(lab.targets.tactics.crowdIsRed)
+        func level(_ alive: Int) -> LabFinding.Level? {
+            var best = record("m2", .greedy, "Mix", won: true, reserve: 1.3)
+            best.maxAlive = alive
+            return self.level("masse|m2|dwarves", [best], m2)
+        }
+        #expect(level(limit + 1) == .failure)
+        #expect(level(limit) == .ok)
+    }
+
+    @Test("Region 1 wird nicht über mehr Gegner schwerer: Mission 2 beginnt wieder mit 4, 6 und 5 (Steffen 09.12.2026)")
+    func missionTwoStartsSmall() throws {
+        let m2 = try play("m2").mission
+        let counts = m2.waves.prefix(3).map { $0.groups.reduce(0) { $0 + $1.count } }
+        #expect(counts == [4, 6, 5])
+    }
+
+    @Test("Zähigkeit eines Gegners: Lebenspunkte gegen den Grundwert seiner Art (D-466)")
+    func toughnessIsHpOverBase() throws {
+        let config = try BalanceConfig.missionOne()
+        let base = try #require(config.enemies[.raider]?.hp)
+        #expect(config.toughness(of: Enemy(id: 1, kind: .raider, hp: base, maxHP: base, distance: 0)) == 1)
+        #expect(config.toughness(of: Enemy(id: 2, kind: .raider, hp: 1, maxHP: base * 2.5, distance: 0)) == 2.5,
+                "zählt die vollen Lebenspunkte, nicht die übrigen")
     }
 }

@@ -81,10 +81,10 @@ public struct FirstPlay: Sendable {
         return mission.applying(raceConfig, talents: sides, equipment: pieces)
     }
 
-    public var greedyConfig: BalanceConfig {
-        var none: SplitMix64?
-        return config(choosing: &none)
-    }
+    /// Die Konfiguration, mit der die Kerntests spielen: seit 0.84.2 dieselbe wie
+    /// in der App beim ersten Spielen (Startheld, Meisterschaft I), nicht mehr
+    /// Talente und Ausrüstung, die im Kampf nicht wirken (D-456, D-467).
+    public var greedyConfig: BalanceConfig { firstConfig }
 
     /// Wer im Labor spielt (T-5, D-456). Beide Profile rechnen wie die App
     /// (`BattleSetup`): Volksbonus und Heldenfähigkeit, keine Talente, keine Ausrüstung.
@@ -144,6 +144,11 @@ public struct LabRecord: Equatable, Sendable {
     public var maxAlive = 0
     /// Anteil am Turmschaden je Turmart (Konzept T, D-444).
     public var damageShare: [TowerKind: Double] = [:]
+    /// Tempo (T-5, 0.84.2): Anteil der Kampfzeit ohne Gegner, längste Strecke ohne
+    /// Gegner und Tick des ersten Treffers.
+    public var idleShare = 0.0
+    public var longestIdle = 0
+    public var firstHitTick: Int?
 
     /// Feste Reihenfolge, unabhängig davon, welcher Kern zuerst fertig war.
     public var sortKey: String {
@@ -204,7 +209,9 @@ public enum Lab {
                   reserve: reserve, earlyReserve: earlyReserve, built: run.built, violations: run.violations,
                   zoneGold: run.zoneGold(on: MissionMap(config: play.mission.map)), livesLostPerWave: run.livesLostPerWave,
                   routeCover: run.routeCover(with: Simulation(config: play.mission)),
-                  maxAlive: run.maxAlive, damageShare: run.damageShare)
+                  maxAlive: run.maxAlive, damageShare: run.damageShare,
+                  idleShare: run.activeTicks > 0 ? Double(run.idleTicks) / Double(run.activeTicks) : 0,
+                  longestIdle: run.longestIdle, firstHitTick: run.firstHitTick)
     }
 
     static func greedy(_ play: FirstPlay, _ strategy: String, _ order: [StrategyStep], _ lab: LabConfig) -> LabRecord {
@@ -325,7 +332,7 @@ public enum Lab {
             // Masse und Schadensanteil der besten Bauweise (Konzept T, D-444, D-450).
             if let best = mine.filter({ $0.bot == .greedy && $0.reserve != nil }).max(by: { $0.reserve! < $1.reserve! }) {
                 if let limit = targets.crowdLimit?[play.node] {
-                    findings.append(.init(level: best.maxAlive > limit ? .warning : .ok, id: "masse|\(play.node)|\(play.race.rawValue)",
+                    findings.append(.init(level: best.maxAlive > limit ? (targets.tactics.crowdIsRed ? .failure : .warning) : .ok, id: "masse|\(play.node)|\(play.race.rawValue)",
                                           text: "\(label): „\(best.variant)“ hat höchstens \(best.maxAlive) Gegner gleichzeitig, Grenze \(limit)"))
                 }
                 if let cap = targets.maxDamageShare,
@@ -353,6 +360,20 @@ public enum Lab {
                     findings.append(.init(level: vrate > cap + 1e-9 ? .warning : .ok, id: "erfahren|\(play.node)",
                                           text: "\(play.node): mit vollem Helden gewinnt der Menschenbot \(percent(vrate)), höchstens \(percent(cap))"))
                 }
+            }
+            // Tempo (T-5, 0.84.2): weniger Gegner darf nicht leer wirken. Gemessen am Menschenbot.
+            if let tempo = targets.tactics.tempo, !humans.isEmpty {
+                let rate = play.mission.simulation.ticksPerSecond
+                let idle = humans.map(\.idleShare).reduce(0, +) / Double(humans.count)
+                let longest = humans.map(\.longestIdle).max() ?? 0
+                let hits = humans.compactMap(\.firstHitTick)
+                let first = hits.isEmpty ? 0 : hits.reduce(0, +) / hits.count
+                findings.append(.init(level: idle > tempo.idleShareMax + 1e-9 ? .warning : .ok, id: "leerlauf|\(play.node)",
+                                      text: "\(play.node): \(percent(idle)) der Kampfzeit ohne Gegner auf dem Feld, höchstens \(percent(tempo.idleShareMax))"))
+                findings.append(.init(level: longest > tempo.longestIdleTicks ? .warning : .ok, id: "pause|\(play.node)",
+                                      text: "\(play.node): längste Pause ohne Gegner \(seconds(longest, rate)), höchstens \(seconds(tempo.longestIdleTicks, rate))"))
+                findings.append(.init(level: first > tempo.firstHitTicks ? .warning : .ok, id: "erster-treffer|\(play.node)",
+                                      text: "\(play.node): erster Treffer nach \(seconds(first, rate)) im Mittel, höchstens \(seconds(tempo.firstHitTicks, rate))"))
             }
             if let cap = targets.tactics.randomWinMax[play.node] {
                 let randoms = node.filter { $0.bot == .random }
@@ -481,6 +502,8 @@ public enum Lab {
         return result
     }
 
+    /// Ticks als Sekunden im Takt der Mission.
+    static func seconds(_ ticks: Int, _ rate: Int) -> String { String(format: "%.0f s", Double(ticks) / Double(max(1, rate))) }
     static func format(_ value: Double) -> String { String(format: "%.2f", value) }
     static func percent(_ value: Double) -> String { "\(Int((value * 100).rounded())) %" }
 }

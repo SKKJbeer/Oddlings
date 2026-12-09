@@ -117,6 +117,20 @@ public struct LabConfig: Codable, Equatable, Sendable {
         public var veteranMargin: Double
         /// … und nie mehr als dieser Wert.
         public var veteranMax: Double
+        /// Zu viele Gegner gleichzeitig ist rot statt Warnung (Steffen 09.12.2026: weniger Masse).
+        public var crowdIsRed: Bool = false
+        /// Tempo, gemessen am Menschenbot (Warnung).
+        public var tempo: Tempo? = nil
+    }
+
+    /// Wenige Gegner sollen nicht leer wirken (Steffen 09.12.2026, T-5 0.84.2).
+    public struct Tempo: Codable, Equatable, Sendable {
+        /// Höchster Anteil der Kampfzeit ohne lebenden Gegner.
+        public var idleShareMax: Double
+        /// Längste Strecke ohne Gegner in Ticks.
+        public var longestIdleTicks: Int
+        /// Spätester erster Turmtreffer im Mittel, in Ticks ab Spielbeginn.
+        public var firstHitTicks: Int
     }
 
     /// Was an der Datei nicht stimmt, je Feld ein Satz.

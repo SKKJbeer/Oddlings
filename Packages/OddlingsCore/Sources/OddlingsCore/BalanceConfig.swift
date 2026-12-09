@@ -71,6 +71,14 @@ public struct BalanceConfig: Codable, Equatable, Sendable {
     }
 
     /// Baupreis einer Turmart, nil, wenn die Mission sie nicht anbietet.
+    /// Wie viel zäher ein Gegner ist als seine Art im Grundwert (0.84.2, D-466):
+    /// Lebenspunkte des Gegners durch die seiner Art. Die Darstellung gibt zähen
+    /// Gegnern damit mehr Wucht; die Simulation liest den Wert nie.
+    public func toughness(of enemy: Enemy) -> Double {
+        guard let base = enemies[enemy.kind]?.hp, base > 0 else { return 1 }
+        return enemy.maxHP / base
+    }
+
     public func cost(of kind: TowerKind) -> Int? {
         kind == .bank ? bank?.cost : towers[kind]?.cost
     }

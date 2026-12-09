@@ -106,9 +106,9 @@
     },
     {
       "role": "finale",
-      "hpScale": 1.941,
+      "hpScale": 2.135,
       "groups": [
-        { "enemy": "raider", "count": 16, "interval": 0.4 },
+        { "enemy": "raider", "count": 13, "interval": 0.4 },
         { "enemy": "runner", "count": 7, "interval": 1.0, "delay": 8 },
         { "enemy": "brute", "count": 1, "interval": 2.0, "delay": 14 }
       ]

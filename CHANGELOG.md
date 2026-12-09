@@ -11,6 +11,29 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - Ein Eintrag, der nichts an der App ändert (nur Dokumente), hebt die Version
   nicht und löst keinen Bau aus. Dort steht „Dokumente, kein Bau“ (D-023).
 
+## 0.84.2 – 09.12.2026 (T-5: weniger Masse, trotzdem Tempo)
+
+Steffen: weniger Masse, Schwierigkeit nie über mehr Gegner, und trotzdem ein cooles, schnelles
+Spielgefühl ([Konzept T-5](docs/konzepte/t-5-schwer-und-taktisch.md#0842-weniger-masse-trotzdem-tempo-d-464-bis-d-467),
+D-464 bis D-467). Bau folgt.
+
+### Geändert
+- **Mission 2** beginnt wieder mit 4, 6 und 5 Plünderern statt 6, 8 und 6; die Gegner der ersten
+  drei Wellen sind dafür zäher.
+- **Weniger Plünderer im Finale** von Mission 1, 3, N1 und N2, jeder zäher; nirgends mehr als
+  25 Gegner gleichzeitig.
+- **Schnellerer Einstieg**: die erste Welle kommt nach 20 statt 25 Sekunden, in Mission 6b nach 10.
+- **Wucht**: zähe Gegner wanken bei Treffern weniger und fallen schwer, mit größerer Wolke, Staub
+  und kurzem Beben (nicht bei „Bewegung reduzieren“).
+- Feinabstimmung nach den Kerntests: N2 späte Wellen und 2-3 etwas leichter, M2-Veteran etwas
+  leichter.
+
+### Balance-Labor
+- Mehr als 25 Gegner gleichzeitig (M7 40) ist **rot** und hält die CI auf.
+- Neu gemessen: Leerlauf, längste Pause ohne Gegner, erster Treffer (Warnungen).
+- „Von allem etwas“ muss erst ab Mission 4 verlieren (Karte S57, Empfehlung).
+- Die Kerntests spielen wie die App mit Volk und Startheld statt mit Talenten und Ausrüstung.
+
 ## 0.84.1 – 09.12.2026 (T-5: Labor misst Taktik, Mission 2 und 3 schwerer)
 
 Steffen nach Bau 108: Mission 2 zu leicht (Karte S55 „Anfang und Ganzes schwerer“), das Spiel soll
