@@ -590,6 +590,44 @@ spezialisiert“ gewinnt, gegen D-075) und die Furt unten am Steg (die Gewitterk
 Bauweise nicht mehr). Die Warnungen zur Vielfalt (M4, M7 nur eine Schwerpunkt-Insel) und zur
 Spitze bleiben für A-8 (siehe dort).
 
+### Wache entlasten über die Gegner, Ergebnis der Prüfung (0.82.1) [HYPOTHESE]
+
+Karte S53, D-454, [Konzept T §9b](../konzepte/t-taktik-statt-masse.md). Ab M5b ein Teil der
+Panzerbestien als zähe Plünderer-Trupps; Wachwerte unverändert. Labor `--stufe pr`: Die Wache
+macht in der besten Bauweise 56 bis 63 % des Schadens (vorher 72 bis 86 %), M6a mit Elfen 77 %.
+Kein roter Befund, 60 statt 66 Warnungen. Menschenbot M6a und M6b 67 %, M7 0 % (vorher 8 %).
+Alle 549 Kerntests grün.
+
+### Taktik statt Masse, Region 1, Ergebnis der Prüfung (0.81.0) [HYPOTHESE]
+
+T-2 aus [Konzept T](../konzepte/t-taktik-statt-masse.md) (D-440 bis D-450). Gemessen mit dem
+Labor (`--stufe pr`), erstes Spielen mit Rang und Ausrüstung, Reserve der besten Bauweise:
+
+| Mission | Kurve | Zwerge | Elfen | beste Bauweise | höchstens gleichzeitig |
+|---|---|---|---|---|---|
+| M1 | 1,45 | 1,48 | 1,48 | Mix Wach/Sporen/Blitz | 24 / 26 |
+| M2 | 1,32 | 1,32 | 1,43 | Mix ohne Bank | 23 |
+| M3 | 1,34 | 1,38 | 1,39 | Wenige Plätze, tief | 24 / 28 |
+| M4 | 1,24 | 1,38 | 1,25 | Mix nach Kontern | 19 / 21 |
+| M5a | 1,30 | 1,30 | 1,35 | Mix mit Bank und Spezialisierung | 23 / 22 |
+| M5b | 1,30 | 1,40 | 1,33 | Fäulnis mit Falkenhorsten / Mix nach Kontern | 24 / 19 |
+| M6a | 1,20 | 1,30 | 1,17 | Fäulnis mit Falkenhorsten | 21 / 22 |
+| M6b | 1,20 | 1,25 | 1,30 | Fäulnis mit Falkenhorsten | 19 |
+| M7 | 1,12 | 1,12 | 1,39 | Mix nach Kontern, Blitz vorn / Fäulnis mit Falkenhorsten | 34 / 46 (Finale) |
+| N1 | 1,25 | 1,25 | 1,16 | Mix nach Kontern | 25 / 27 |
+| N2 | 1,25 | 1,25 | 1,29 | Mix mit Bank und Aufwertung | 25 |
+
+Keine Monokultur gewinnt, auch nicht der Wachturm (bis 0.80.0 gewann er M1, M2, M4 und N1).
+
+**Fähigkeit und Völker** (Mischung ohne Fähigkeit gegen mit, ohne Rang): Steinregen +0,19 in
+M1, +0,20 in M2, sonst bis +0,09; Zwerge bis +0,14 (M5b), Elfen bis +0,29 (M3). Daher die
+Grenzen 0,2 und in M3, M6, M7 0,3 (D-447). Ein kürzerer Stun (0,6 s) ließ M1 bei +0,16 und machte
+den Wurf ab M4 wertlos; verworfen.
+
+**Offen:** Der Wachturm trägt in M5b bis M7 70 bis 86 % des Schadens; der Menschenbot gewinnt
+M4, M6a, M6b und M7 nur zu 8 bis 25 % (Ziel 40 bis 50 %). Beides prüft T-3 (Lesbarkeit) und der
+Spieltest.
+
 ### Bauinseln in Mission 4 und 5a, Ergebnis der Prüfung (0.52.0) [HYPOTHESE]
 
 Gleiche Regeln wie für M2 und M3: M4 hat acht, M5a sieben Inseln. Labor, Stufe `pr`, gegen

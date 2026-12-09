@@ -376,7 +376,16 @@ public struct Simulation: Sendable {
         let hit = strike(&state.enemies[index], by: amount * factor, tick: state.tick, piercesArmor: pierces,
                          frontShare: share)
         if let tower {
-            state.towers[tower].damageDealt += min(hit.dealt, max(0, before))
+            let landed = min(hit.dealt, max(0, before))
+            state.towers[tower].damageDealt += landed
+            if landed > 0 {
+                let kind = state.enemies[index].kind
+                if let slot = state.towers[tower].damageByKind.firstIndex(where: { $0.kind == kind }) {
+                    state.towers[tower].damageByKind[slot].amount += landed
+                } else {
+                    state.towers[tower].damageByKind.append(KindDamage(kind: kind, amount: landed))
+                }
+            }
             if before > 0 && state.enemies[index].hp <= 0 { state.towers[tower].kills += 1 }
         }
         let id = state.enemies[index].id
@@ -390,6 +399,15 @@ public struct Simulation: Sendable {
     /// Konterfaktor eines Turms gegen einen Gegner (D-441); 1 ohne Eintrag.
     public func matchup(of tower: Tower, against enemy: Enemy) -> Double {
         config.enemies[enemy.kind]?.factor(against: tower.kind, specialization: tower.specialization) ?? 1
+    }
+
+    /// Ein Turm zielt nie auf einen Gegner, gegen den er immun ist (D-446): Ein
+    /// Schuss ins Leere wäre unsichtbar verschenkt, und der Blitz soll über die
+    /// Panzerbestie hinweg zu den Plünderern dahinter springen. Ohne Turm (Fähigkeit,
+    /// Einschläge) zählt jeder Gegner.
+    func hurts(_ tower: Tower?, _ enemy: Enemy) -> Bool {
+        guard let tower else { return true }
+        return matchup(of: tower, against: enemy) > 0
     }
 
     /// Anteil eines Treffers aus `source`, der am Schild vorbeikommt (D-391, D-392).
@@ -513,7 +531,7 @@ public struct Simulation: Sendable {
             case .watch:
                 let hits = targets(in: state.enemies, around: tower.cell.center, range: stats.range,
                                    mode: tower.targetMode, count: stats.targets ?? 1, hitsAir: stats.hitsAir ?? false,
-                                   airRange: airRange(of: tower))
+                                   airRange: airRange(of: tower), for: tower)
                 guard !hits.isEmpty else { continue }
                 // Erst der Schuss, dann die Treffer: wie bisher, nur über eine Stelle.
                 events.append(.towerFired(towerID: tower.id, targets: hits.map { state.enemies[$0].id }))
@@ -523,9 +541,9 @@ public struct Simulation: Sendable {
             case .lightning:
                 guard let first = target(in: state.enemies, around: tower.cell.center, range: stats.range,
                                          mode: tower.targetMode, hitsAir: stats.hitsAir ?? false,
-                                         airRange: airRange(of: tower))
+                                         airRange: airRange(of: tower), for: tower)
                 else { continue }
-                let chain = chainTargets(in: state.enemies, from: first, stats: stats, tick: state.tick)
+                let chain = chainTargets(in: state.enemies, from: first, stats: stats, tick: state.tick, for: tower)
                 events.append(.towerFired(towerID: tower.id, targets: chain.map { state.enemies[$0.index].id }))
                 // Der erste Blitz kommt vom Turm, jeder Sprung vom vorigen Gegner (D-393).
                 var source = tower.cell.center
@@ -536,7 +554,8 @@ public struct Simulation: Sendable {
                 }
             case .spore:
                 let hits = enemiesInRange(state.enemies, around: tower.cell.center, range: stats.range,
-                                          includesFlying: stats.hitsAir ?? false, airRange: airRange(of: tower))
+                                          includesFlying: stats.hitsAir ?? false, airRange: airRange(of: tower),
+                                          for: tower)
                 // Ohne Gegner kein Puls, damit der Turm bereit bleibt wie die anderen.
                 guard !hits.isEmpty else { continue }
                 events.append(.towerFired(towerID: tower.id, targets: hits.map { state.enemies[$0].id }))
@@ -571,9 +590,10 @@ public struct Simulation: Sendable {
     /// Liste nach ID sortiert ist und nur ein strikt besserer ersetzt.
     /// Flieger zählen nur mit `hitsAir` (D-362).
     func target(in enemies: [Enemy], around center: Point, range: Double, mode: TargetMode,
-                hitsAir: Bool = false, airRange: Double? = nil) -> Int? {
+                hitsAir: Bool = false, airRange: Double? = nil, for tower: Tower? = nil) -> Int? {
         var best: Int?
-        for (index, enemy) in enemies.enumerated() where enemy.hp > 0 && canHit(enemy, hitsAir: hitsAir) {
+        for (index, enemy) in enemies.enumerated() where enemy.hp > 0 && canHit(enemy, hitsAir: hitsAir)
+            && hurts(tower, enemy) {
             guard map.position(of: enemy).distance(to: center) <= reach(range, air: airRange, for: enemy) else { continue }
             guard let current = best else {
                 best = index
@@ -596,16 +616,16 @@ public struct Simulation: Sendable {
     /// Das erste ist dasselbe wie bei `target`, damit ein Ziel je Schuss sich
     /// nicht ändert.
     func targets(in enemies: [Enemy], around center: Point, range: Double, mode: TargetMode, count: Int,
-                 hitsAir: Bool = false, airRange: Double? = nil) -> [Int] {
+                 hitsAir: Bool = false, airRange: Double? = nil, for tower: Tower? = nil) -> [Int] {
         // Der übliche Fall ohne Kopie: Wachtürme schießen jeden Takt.
         if count <= 1 {
             return target(in: enemies, around: center, range: range, mode: mode, hitsAir: hitsAir,
-                          airRange: airRange).map { [$0] } ?? []
+                          airRange: airRange, for: tower).map { [$0] } ?? []
         }
         var remaining = enemies
         var found: [Int] = []
         while found.count < count, let next = target(in: remaining, around: center, range: range, mode: mode,
-                                                         hitsAir: hitsAir, airRange: airRange) {
+                                                         hitsAir: hitsAir, airRange: airRange, for: tower) {
             found.append(next)
             // Ausgeschlossen wie ein toter Gegner; die Indizes bleiben dieselben.
             remaining[next].hp = 0
@@ -618,7 +638,7 @@ public struct Simulation: Sendable {
     /// Gemessen wird vom zuletzt getroffenen Gegner aus, nicht vom Turm. Mit
     /// Gewitterkrone verliert ein Sprung auf ein verlangsamtes Ziel nichts (P3-1).
     func chainTargets(in enemies: [Enemy], from first: Int, stats: TowerConfig,
-                      tick: Int = 0) -> [(index: Int, damage: Double)] {
+                      tick: Int = 0, for tower: Tower? = nil) -> [(index: Int, damage: Double)] {
         let jumps = stats.chainJumps ?? 0
         let radius = stats.chainRadius ?? 0
         let falloff = stats.chainFalloff ?? 1
@@ -634,7 +654,7 @@ public struct Simulation: Sendable {
             // Furt (D-232): Von einem nassen Gegner aus springt der Blitz weiter.
             let reach = radius * (map.isFord(positions[current]) ? config.terrain?.ford?.chainRadiusFactor ?? 1 : 1)
             for (index, enemy) in enemies.enumerated() where enemy.hp > 0 && canHit(enemy, hitsAir: hitsAir)
-                && !hits.contains(where: { $0.index == index }) {
+                && hurts(tower, enemy) && !hits.contains(where: { $0.index == index }) {
                 let distance = positions[index].distance(to: positions[current])
                 // Strikt kleiner: Bei gleichem Abstand bleibt der ältere (kleinere ID).
                 if distance <= reach && distance < nextDistance {
@@ -654,9 +674,9 @@ public struct Simulation: Sendable {
     /// Alle lebenden Gegner in Reichweite, in Zustandsreihenfolge (nach ID). Flieger
     /// nur mit `includesFlying` (D-363): Sporen und Einschläge treffen den Boden.
     func enemiesInRange(_ enemies: [Enemy], around center: Point, range: Double,
-                        includesFlying: Bool = false, airRange: Double? = nil) -> [Int] {
+                        includesFlying: Bool = false, airRange: Double? = nil, for tower: Tower? = nil) -> [Int] {
         enemies.indices.filter { index in
-            enemies[index].hp > 0 && canHit(enemies[index], hitsAir: includesFlying)
+            enemies[index].hp > 0 && canHit(enemies[index], hitsAir: includesFlying) && hurts(tower, enemies[index])
                 && map.position(of: enemies[index]).distance(to: center)
                     <= reach(range, air: airRange, for: enemies[index])
         }
@@ -689,14 +709,15 @@ public struct Simulation: Sendable {
         case .watch:
             indices = targets(in: state.enemies, around: tower.cell.center, range: stats.range,
                               mode: tower.targetMode, count: stats.targets ?? 1, hitsAir: stats.hitsAir ?? false,
-                              airRange: airRange(of: tower))
+                              airRange: airRange(of: tower), for: tower)
         case .lightning:
             indices = target(in: state.enemies, around: tower.cell.center, range: stats.range,
                              mode: tower.targetMode, hitsAir: stats.hitsAir ?? false,
-                             airRange: airRange(of: tower)).map { [$0] } ?? []
+                             airRange: airRange(of: tower), for: tower).map { [$0] } ?? []
         case .spore:
             indices = enemiesInRange(state.enemies, around: tower.cell.center, range: stats.range,
-                                     includesFlying: stats.hitsAir ?? false, airRange: airRange(of: tower))
+                                     includesFlying: stats.hitsAir ?? false, airRange: airRange(of: tower),
+                                     for: tower)
         }
         return indices.map { state.enemies[$0].id }
     }

@@ -256,6 +256,18 @@ public enum Lab {
                 findings.append(.init(level: mono.won ? .failure : .ok, id: "monokultur|\(play.node)|\(play.race.rawValue)|\(mono.variant)",
                                       text: "\(label): Monokultur \(mono.variant) \(mono.won ? "gewinnt beim ersten Spielen" : "verliert beim ersten Spielen")"))
             }
+            // Masse und Schadensanteil der besten Bauweise (Konzept T, D-444, D-450).
+            if let best = mine.filter({ $0.bot == .greedy && $0.reserve != nil }).max(by: { $0.reserve! < $1.reserve! }) {
+                if let limit = targets.crowdLimit?[play.node] {
+                    findings.append(.init(level: best.maxAlive > limit ? .warning : .ok, id: "masse|\(play.node)|\(play.race.rawValue)",
+                                          text: "\(label): „\(best.variant)“ hat höchstens \(best.maxAlive) Gegner gleichzeitig, Grenze \(limit)"))
+                }
+                if let cap = targets.maxDamageShare,
+                   let top = TowerKind.combat.compactMap({ kind in best.damageShare[kind].map { (kind, $0) } }).max(by: { $0.1 < $1.1 }) {
+                    findings.append(.init(level: top.1 > cap + 1e-9 ? .warning : .ok, id: "schaden|\(play.node)|\(play.race.rawValue)",
+                                          text: "\(label): \(top.0.rawValue) macht in „\(best.variant)“ \(percent(top.1)) des Schadens, Grenze \(percent(cap))"))
+                }
+            }
             guard !seen.contains(play.node) else { continue }
             seen.append(play.node)
             let node = records.filter { $0.node == play.node }

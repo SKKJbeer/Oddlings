@@ -52,13 +52,14 @@ struct MissionFiveBTests {
     }
 
     /// Die naive Mischung nur mit Stufe 2 muss ab M4 nicht mehr gewinnen (D-146, A-8);
-    /// die Neuheit der Mission sind die Spezialisierungen.
-    @Test("Mischungen mit Spezialisierung gewinnen, jede Monokultur verliert, auch spezialisiert")
+    /// die Neuheit der Mission sind die Spezialisierungen. Seit T-2 (D-441) gewinnt,
+    /// wer nach Kontern baut; Blitz mit Fäulnis ohne Wachturm hat nichts gegen Flitzer.
+    @Test("Bauweisen nach Kontern gewinnen, jede Monokultur und Blitz ohne Wache verlieren")
     func outcomes() throws {
-        for name in ["Mix mit Spezialisierung", "Fäulnis mit Falkenhorsten", "Funkensäulen mit Fäulnis"] {
+        for name in ["Fäulnis mit Falkenhorsten", "Mix nach Kontern", "Mix nach Kontern, wenig Wache"] {
             #expect(sim.play(try order(name)).state.outcome == .won, "\(name)")
         }
-        for name in ["Nur Wachtürme", "Falkenhorste", "Nur Blitz", "Nur Blitz, spezialisiert"] {
+        for name in ["Nur Wachtürme", "Falkenhorste", "Nur Blitz", "Nur Blitz, spezialisiert", "Funkensäulen mit Fäulnis"] {
             #expect(sim.play(try order(name)).state.outcome == .lost, "\(name)")
         }
     }
@@ -72,8 +73,9 @@ struct MissionFiveBTests {
 
     /// Falkenhorst und Fäulnis tragen die Bauweise gegen Panzer. Die
     /// Funkensäule hebt nur den reinen Blitz; in der Mischung kostet sie die
-    /// Kette, ihr Wert dort ist offen für den Spieltest (04).
-    @Test("Falkenhorst und Fäulnis tragen die Kombination, die Funkensäule hebt den Blitz")
+    /// Kette, ihr Wert dort ist offen für den Spieltest (04). Reiner Blitz verliert
+    /// seit T-2 immer (Panzerbestie immun), also zählt der Schaden, nicht die Reserve.
+    @Test("Falkenhorst und Fäulnis tragen die Kombination, die Funkensäule macht mehr Schaden als der Blitz")
     func eachSpecializationCounts() throws {
         let combo = try order("Fäulnis mit Falkenhorsten")
         let full = sim.reserve(combo)
@@ -83,9 +85,13 @@ struct MissionFiveBTests {
         #expect(withoutFalcon + 0.1 < full, "ohne Falkenhorst \(withoutFalcon) gegen \(full)")
         let falcons = sim.reserve(try order("Falkenhorste"))
         let plain = sim.reserve(try order("Nur Wachtürme"))
-        #expect(falcons > plain + 0.2, "Falkenhorste \(falcons), Nur Wachtürme \(plain)")
-        let columns = sim.reserve(try order("Nur Blitz, spezialisiert"))
-        let bolts = sim.reserve(try order("Nur Blitz"))
+        // Seit D-454 (S53) tragen weniger Panzerbestien die Wellen; der Durchschlag lohnt weiter, nur knapper.
+        #expect(falcons > plain + 0.1, "Falkenhorste \(falcons), Nur Wachtürme \(plain)")
+        func lightningDamage(_ order: [StrategyStep]) -> Double {
+            sim.play(order).state.towers.filter { $0.kind == .lightning }.map(\.damageDealt).reduce(0, +)
+        }
+        let columns = lightningDamage(try order("Nur Blitz, spezialisiert"))
+        let bolts = lightningDamage(try order("Nur Blitz"))
         #expect(columns > bolts, "Funkensäulen \(columns), Nur Blitz \(bolts)")
     }
 
@@ -98,7 +104,7 @@ struct MissionFiveBTests {
     /// Die Elfen reichen mit Sporentürmen weiter, und in den Ruinen trägt
     /// die Fäulnis: Das Volk passt hier besser als anderswo (Labor: +0,16 in
     /// der Mischung, unter der Dominanzgrenze 0,35). Offen für den Spieltest (04).
-    @Test("Zwerge heben die Reserve in M5b um höchstens 0,1, Elfen um höchstens 0,2")
+    @Test("Jedes Volk hebt die Reserve in M5b um höchstens 0,2 (D-447)")
     func racesBounded() throws {
         let mix = try order(try #require(sim.config.demoStrategy))
         var plain = sim.config
@@ -107,8 +113,8 @@ struct MissionFiveBTests {
         let table = try RaceTable.bundled()
         for race in Race.allCases {
             let with = Simulation(config: sim.config.applying(try #require(table[race]))).reserve(mix, castsAbility: true)
-            #expect(with >= without, "\(race) hilft")
-            let bound = race == .elves ? 0.2 : 0.1
+            #expect(with >= without - reserveNoise, "\(race) hilft")
+            let bound = raceAndAbilityBound
             #expect(with <= without + bound, "\(race): \(with) gegen \(without)")
         }
     }

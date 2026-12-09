@@ -75,7 +75,7 @@ struct MissionTwoTests {
     }
 
     /// 03: Völker helfen, ersetzen aber keine Türme; gleiche Grenze wie in M1.
-    @Test("Jedes Volk hebt die Reserve auch in M2 um höchstens 0,1")
+    @Test("Jedes Volk hebt die Reserve auch in M2 um höchstens 0,2 (D-447)")
     func racesBounded() throws {
         let mix = try order("Mix mit Bank")
         var plain = sim.config
@@ -84,8 +84,8 @@ struct MissionTwoTests {
         let table = try RaceTable.bundled()
         for race in Race.allCases {
             let with = Simulation(config: sim.config.applying(try #require(table[race]))).reserve(mix, castsAbility: true)
-            #expect(with >= without, "\(race) hilft")
-            #expect(with <= without + 0.1, "\(race): \(with) gegen \(without)")
+            #expect(with >= without - reserveNoise, "\(race) hilft")
+            #expect(with <= without + raceAndAbilityBound, "\(race): \(with) gegen \(without)")
         }
     }
 }

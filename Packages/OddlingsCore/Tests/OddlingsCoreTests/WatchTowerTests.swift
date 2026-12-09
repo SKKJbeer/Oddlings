@@ -54,15 +54,15 @@ struct WatchTowerTests {
         #expect(bestCells(range: 2.5, count: 2) == [Cell(x: 11, y: 4), Cell(x: 11, y: 3)])
     }
 
-    @Test("Abnahme: zwei Wachtürme halten Welle 1, einer lässt 6 von 8 durch")
+    @Test("Abnahme: zwei Wachtürme halten Welle 1, einer lässt 3 von 4 durch (Trupps, D-440)")
     func acceptance() throws {
         let two = try waveOne(towers: 2)
         #expect(two.leaks == 0)
-        #expect(two.kills == 8)
-        #expect(two.gold == 150 - 2 * 50 + 8 * 5)
+        #expect(two.kills == 4)
+        #expect(two.gold == 150 - 2 * 50 + 4 * 10)
         let one = try waveOne(towers: 1)
-        #expect(one.leaks == 6)
-        #expect(one.kills == 2)
+        #expect(one.leaks == 3)
+        #expect(one.kills == 1)
     }
 
     @Test("Zielwahl: der weiteste von zwei Gegnern in Reichweite")
@@ -106,14 +106,15 @@ struct WatchTowerTests {
     func rewardOnce() {
         var state = sim.newGame(seed: 1)
         sim.step(&state, commands: [.build(.watch, Cell(x: 3, y: 3)), .build(.watch, Cell(x: 3, y: 2))])
-        state.enemies = [enemy(99, at: 5.5, hp: 12)]
+        // Ein Schuss genügt: 12 Schaden, gegen Plünderer halb (D-441).
+        state.enemies = [enemy(99, at: 5.5, hp: 6)]
         let goldBefore = state.gold
         let events = sim.step(&state)
         let kills = events.filter { if case .enemyKilled = $0 { true } else { false } }
         let shots = events.filter { if case .towerFired = $0 { true } else { false } }
-        #expect(kills == [.enemyKilled(id: 99, reward: 5)])
+        #expect(kills == [.enemyKilled(id: 99, reward: 10)])
         #expect(shots.count == 1)
-        #expect(state.gold == goldBefore + 5)
+        #expect(state.gold == goldBefore + 10)
         #expect(state.enemies.isEmpty)
     }
 

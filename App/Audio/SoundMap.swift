@@ -60,6 +60,10 @@ enum SoundMap {
         case .flyerArrived: [Request(cue: .sporePuff, semitones: AudioStyle.flyerSemitones)]
         // Schildträger (R2-C): kein neuer Klang (D-082), der Treffer hell statt dumpf.
         case .deflected: [Request(cue: .hit, semitones: AudioStyle.deflectSemitones)]
+        // Konter (T-3): kein neuer Klang (D-082). Stark klingt heller und doppelt, schwach dumpf.
+        case .strongHit: [Request(cue: .hit, semitones: AudioStyle.strongHitSemitones),
+                          Request(cue: .hit, semitones: AudioStyle.strongHitSemitones + 7)]
+        case .weakHit: [Request(cue: .hit, semitones: AudioStyle.weakHitSemitones)]
         // Lawine (R2-D): kein neuer Klang (D-082). Der Steinregen tief gestimmt rollt wie
         // Schnee, die versinkende Mauer darunter ist das Grollen.
         case .avalanche: [Request(cue: .stoneImpact, semitones: AudioStyle.avalancheSemitones),

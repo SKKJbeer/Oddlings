@@ -75,22 +75,22 @@ struct MissionFiveATests {
         #expect(with >= without + 0.1, "mit \(with), ohne \(without)")
     }
 
-    /// Jede Spezialisierung trägt die Bauweise, für die sie gedacht ist. Das
-    /// Moorherz zeigt seinen Wert erst mit der Verlangsamung der Elfen (Labor);
-    /// ohne Volk entscheidet in dieser Bauweise die Panzerbestie, nicht die
-    /// Verlangsamung. Ob es sich anfühlt, klärt der Spieltest.
-    @Test("Gewitterkrone trägt die Kombination, Salve und Gewitterkrone heben ihre Türme")
+    /// Jede Spezialisierung trägt die Bauweise, für die sie gedacht ist. Seit T-2
+    /// (D-441, D-448) ist die Panzerbestie gegen Blitz immun und der Flitzer gegen ihn
+    /// schwach: In M5a trägt die Gewitterkrone keine Bauweise mehr allein, aber in der
+    /// Kombination macht sie mehr Schaden als der Blitzturm auf Stufe 2 an derselben Stelle.
+    @Test("Die Gewitterkrone macht in der Kombination mehr Schaden als der Blitz davor, die Salve hebt den Wachturm")
     func eachSpecializationCounts() throws {
+        func lightningDamage(_ order: [StrategyStep]) -> Double {
+            sim.play(order).state.towers.filter { $0.kind == .lightning }.map(\.damageDealt).reduce(0, +)
+        }
         let combo = try order("Gewitterkronen mit Sporen")
-        let full = sim.reserve(combo)
-        let withoutCrown = sim.reserve(combo.filter { $0 != .specialize(.stormCrown) })
-        #expect(withoutCrown + 0.05 < full, "ohne Gewitterkrone \(withoutCrown) gegen \(full)")
+        let full = lightningDamage(combo)
+        let withoutCrown = lightningDamage(combo.filter { $0 != .specialize(.stormCrown) })
+        #expect(full > withoutCrown, "Gewitterkronen \(full), ohne \(withoutCrown)")
         let volleys = sim.reserve(try order("Salven"))
         let plain = sim.reserve(try order("Nur Wachtürme"))
         #expect(volleys > plain + 0.05, "Salven \(volleys), Nur Wachtürme \(plain)")
-        let crowns = sim.reserve(try order("Nur Blitz, spezialisiert"))
-        let bolts = sim.reserve(try order("Nur Blitz"))
-        #expect(crowns > bolts + 0.05, "Gewitterkronen \(crowns), Nur Blitz \(bolts)")
     }
 
     @Test("Gleicher Seed, gleiche Befehle, gleicher Endzustand")
@@ -99,7 +99,7 @@ struct MissionFiveATests {
         #expect(sim.play(mix, seed: 7).state == sim.play(mix, seed: 7).state)
     }
 
-    @Test("Jedes Volk hebt die Reserve auch in M5a um höchstens 0,1")
+    @Test("Jedes Volk hebt die Reserve auch in M5a um höchstens 0,2 (D-447)")
     func racesBounded() throws {
         let mix = try order(try #require(sim.config.demoStrategy))
         var plain = sim.config
@@ -108,8 +108,8 @@ struct MissionFiveATests {
         let table = try RaceTable.bundled()
         for race in Race.allCases {
             let with = Simulation(config: sim.config.applying(try #require(table[race]))).reserve(mix, castsAbility: true)
-            #expect(with >= without, "\(race) hilft")
-            #expect(with <= without + 0.1, "\(race): \(with) gegen \(without)")
+            #expect(with >= without - reserveNoise, "\(race) hilft")
+            #expect(with <= without + raceAndAbilityBound, "\(race): \(with) gegen \(without)")
         }
     }
 }

@@ -79,78 +79,78 @@
     }
   },
   "enemies": {
-    "raider": { "hp": 70, "speed": 1.0, "reward": 0, "leakDamage": 1 },
-    "runner": { "hp": 52, "speed": 2.6, "reward": 0, "leakDamage": 1 },
-    "brute": { "hp": 370, "speed": 0.6, "reward": 0, "leakDamage": 3 }
+    "raider": { "hp": 70, "speed": 1.0, "reward": 0, "leakDamage": 1, "towerFactors": { "lightning": 1.5, "watch": 0.5 } },
+    "runner": { "hp": 52, "speed": 2.6, "reward": 0, "leakDamage": 1, "towerFactors": { "watch": 1.5, "lightning": 0.5 } },
+    "brute": { "hp": 370, "speed": 0.6, "reward": 0, "leakDamage": 3, "towerFactors": { "lightning": 0 } }
   },
   "waves": [
     {
       "role": "intro",
-      "hpScale": 0.98,
-      "groups": [{ "enemy": "raider", "count": 12, "interval": 1.5 }]
+      "hpScale": 1.658,
+      "groups": [{ "enemy": "raider", "count": 5, "interval": 0.45 }]
     },
     {
       "role": "probe",
-      "hpScale": 1.05,
-      "groups": [{ "enemy": "raider", "count": 16, "interval": 1.2 }]
+      "hpScale": 1.974,
+      "groups": [{ "enemy": "raider", "count": 6, "interval": 0.45 }]
     },
     {
       "role": "breather",
-      "hpScale": 1.12,
-      "groups": [{ "enemy": "runner", "count": 14, "interval": 0.9 }]
+      "hpScale": 2.211,
+      "groups": [{ "enemy": "runner", "count": 5, "interval": 2.52 }]
     },
     {
       "role": "probe",
-      "hpScale": 1.22,
+      "hpScale": 2.15,
       "groups": [
-        { "enemy": "raider", "count": 20, "interval": 0.9 },
-        { "enemy": "runner", "count": 10, "interval": 0.8, "delay": 6 }
+        { "enemy": "raider", "count": 8, "interval": 0.45 },
+        { "enemy": "runner", "count": 4, "interval": 2.0, "delay": 9.0 }
       ]
     },
     {
       "role": "probe",
-      "hpScale": 1.36,
-      "groups": [{ "enemy": "raider", "count": 30, "interval": 0.55 }]
+      "hpScale": 2.615,
+      "groups": [{ "enemy": "raider", "count": 11, "interval": 0.45 }]
     },
     {
       "role": "probe",
-      "hpScale": 1.47,
+      "hpScale": 2.459,
       "groups": [
-        { "enemy": "runner", "count": 24, "interval": 0.55 },
-        { "enemy": "brute", "count": 2, "interval": 4.0, "delay": 6 }
+        { "enemy": "runner", "count": 9, "interval": 1.47 },
+        { "enemy": "brute", "count": 1, "interval": 4.0, "delay": 9.0 }
       ]
     },
     {
       "role": "probe",
-      "hpScale": 1.68,
+      "hpScale": 3.304,
       "groups": [
-        { "enemy": "brute", "count": 3, "interval": 3.5 },
-        { "enemy": "raider", "count": 24, "interval": 0.7, "delay": 2 }
+        { "enemy": "brute", "count": 1, "interval": 3.5 },
+        { "enemy": "raider", "count": 9, "interval": 0.45, "delay": 3.0 }
       ]
     },
     {
       "role": "probe",
-      "hpScale": 1.82,
+      "hpScale": 3.299,
       "groups": [
-        { "enemy": "raider", "count": 36, "interval": 0.45 },
-        { "enemy": "runner", "count": 18, "interval": 0.5, "delay": 10 }
+        { "enemy": "raider", "count": 14, "interval": 0.45 },
+        { "enemy": "runner", "count": 7, "interval": 1.29, "delay": 15.0 }
       ]
     },
     {
       "role": "peak",
-      "hpScale": 1.99,
+      "hpScale": 4.042,
       "groups": [
-        { "enemy": "brute", "count": 6, "interval": 2.8 },
-        { "enemy": "runner", "count": 30, "interval": 0.45, "delay": 4 }
+        { "enemy": "brute", "count": 2, "interval": 8.4 },
+        { "enemy": "runner", "count": 11, "interval": 1.23, "delay": 6.0 }
       ]
     },
     {
       "role": "finale",
-      "hpScale": 2.17,
+      "hpScale": 3.968,
       "groups": [
-        { "enemy": "raider", "count": 44, "interval": 0.38 },
-        { "enemy": "runner", "count": 30, "interval": 0.38, "delay": 8 },
-        { "enemy": "brute", "count": 5, "interval": 2.0, "delay": 14 }
+        { "enemy": "raider", "count": 17, "interval": 0.38 },
+        { "enemy": "runner", "count": 11, "interval": 1.04, "delay": 12.0 },
+        { "enemy": "brute", "count": 2, "interval": 5.0, "delay": 21.0 }
       ]
     }
   ],
