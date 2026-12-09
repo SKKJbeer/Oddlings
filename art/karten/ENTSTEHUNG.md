@@ -1,5 +1,23 @@
 # Karten — Entstehung
 
+## `map_mission26a_ground` (Mission 2-6a Eisbruch, 0.80.1, D-430)
+
+08.12.2026, [Konzept R2-D](../../docs/konzepte/r2-d-gabelung.md). Winter-Bausatz wie
+`map_mission25a_ground`, Ort `tools/kampfplatz-3d/orte/mission-2-6a.json` (Zufall 61, Licht
+228,238,255 wie `kampfplatzlicht.json`). Der Weg kommt links herein und gabelt sich am Abbruch: der
+kurze Ast fällt durch den Eisbruch nach unten, der Umweg läuft oben am Grat. Ein zweiter Weg kommt
+unten aus der Schlucht. Die Lawine liegt wie in 2-5a als eigenes Bild `prop_avalanche` darüber.
+
+1. **Plan und Render:** `plan.py mission-2-6a.json orte/mission-2-6a.json <ordner> 64`,
+   `diorama.py <ordner> render.png 24` → `diorama/mission26a-render.jpg`.
+2. **Übermalen:** Render auf 1024 × 576, **Seed 5, Stärke 0,35**, Verschiebung 0,5, Prompt:
+   `hand-painted mobile strategy game battlefield seen from above at a 40 degree angle, stylized 3D, cool clear winter morning light, a broken glacier icefall with fresh white snow and soft blue shadows, a few pale turquoise ice blocks and thin blue crevasses between the building plots, a trodden grey-brown gravel mountain trail with pebbles that enters from the left and forks, one branch runs along the snowy ridge at the top to the gate, the other drops through the icefall and runs along the bottom, a second trail comes up from a narrow gorge at the bottom, low snowy hills as building plots framed by dry stone walls of grey field stones, a cobbled forecourt at the end of the trail, short grey castle walls with round towers with snowy blue slate roofs leading into the forest at the right, snowy dark fir trees around the edge with soft shadows, grey granite boulders with snow caps, a cave entrance of snowy boulders at the left, rich painterly textures, high detail, even lighting, no glow, no light rays, no text, no characters` → `diorama/mission26a-rohbild.png`.
+3. **Retusche:** `diorama/mission26a-torburg.py rohbild render.png retusche.png`. FLUX macht aus
+   der Torburg dunkle Felsplatten ohne Turmdächer; das Skript setzt Mauern und Türme weich aus dem
+   Render wieder ein, Vorplatz und Wald bleiben gemalt.
+4. **Hochrechnen und Atlas:** `hochskalieren.sh retusche gross.png 3096x1677`,
+   `atlas.py gross.png map_mission26a_ground 24x13 voll _ App/Assets.xcassets/Maps`.
+
 ## `map_mission25b_ground` (Mission 2-5b Tiefenhalle, 0.72.1, D-424)
 
 08.12.2026, [Konzept R2-D](../../docs/konzepte/r2-d-gabelung.md). Winter-Bausatz wie

@@ -1,7 +1,7 @@
 # Konzept R2-D: Gabelung des Eisengipfels (Lawine, Stollen, 2-5a bis 2-6b)
 
 Status: Wegarten und Missionen aus dem Region-2-Konzept (2.2, 2.4, D-346) **[ENTSCHIEDEN]**,
-Umsetzung D-410 bis D-439 [gilt] · Stand 08.12.2026 · Versionen 0.72.0 bis 0.72.3 · Grundlage:
+Umsetzung D-410 bis D-439 [gilt] · Stand 08.12.2026 · Versionen 0.72.0, 0.72.1, 0.80.1 und 0.80.2 (nach 0.80.0 des Rebalancings neu nummeriert) · Grundlage:
 [Region 2 und Weltkarte](region-2-und-weltkarte.md), [R2-C](r2-c-schildtraeger.md),
 [A-9 Mehrere Wege](a-9-mehrere-wege.md).
 
@@ -22,8 +22,8 @@ brauchen:
 |---|---|---|
 | 0.72.0 | R2-D Teil 1 | Lawine im Kern und in der App, Mission **2-5a Gletscherweg** |
 | 0.72.1 | R2-D Teil 2 | Stollen im Kern und in der App, Mission **2-5b Tiefenhalle** |
-| 0.72.2 | R2-D Teil 3 | Mission **2-6a Eisbruch**: Flieger und Schildträger, zwei Eingänge, Lawine als Bekanntes |
-| 0.72.3 | R2-D Teil 4 | Mission **2-6b Schmiedeherz**: Moorhexe hinter dem Schild, Stollen als Bekanntes |
+| 0.80.1 | R2-D Teil 3 | Mission **2-6a Eisbruch**: Flieger und Schildträger, zwei Eingänge, Lawine als Bekanntes |
+| 0.80.2 | R2-D Teil 4 | Mission **2-6b Schmiedeherz**: Moorhexe hinter dem Schild, Stollen als Bekanntes |
 
 Nicht: Frostwyrm und 2-7 (R2-E, 0.73.0), Nebenmissionen N3/N4 (R2-F, 0.74.0), 3D-Figuren der
 Region-2-Gegner (Figurenrunde).
@@ -58,7 +58,30 @@ Region-2-Gegner (Figurenrunde).
 | D-428 | **Labor 2-5b**: Zielreserve nach der Kurve, Menschenbot 0,5; jede Monokultur verliert. | Wie jede Mission (D-073). |
 | D-429 | **Kerntest**: Türme, die nur das Stück im Berg in Reichweite haben, erlegen nichts; dieselbe Zahl am Ausgang erlegt Gegner. | Der Stollen muss spürbar sein. |
 
-D-430 bis D-439 gelten für 2-6a und 2-6b; sie werden mit ihrem Teil hier eingetragen.
+## Regeln Teil 3: Mission 2-6a Eisbruch
+
+Keine neue Regel im Kern: 2-6a mischt Bekanntes (Lawine, Flieger, Schildträger) mit einem zweiten
+Eingang (A-9).
+
+| Nr. | Regel | Warum |
+|---|---|---|
+| D-430 | **Mission 2-6a Eisbruch**: Eingang West gabelt sich nach sechs Feldern am Abbruch; der kurze Ast fällt durch den Eisbruch nach Süden und läuft unten zum Tor, der Umweg bleibt oben am Grat. Zwölf Wellen. Inseln: Vorfeld, Abbruch, Eisbruch, Nordgrat, Schlucht, Torfeld. | Region-2-Konzept 2.4: der obere Ast endet mit dem Bekannten in neuer Mischung. |
+| D-431 | **Zweiter Eingang**: Ab Welle 3 kommt ein Teil der Läufer aus der Schlucht im Süden und mündet unten in den kurzen Ast. Der Zettel nennt ihn „von Süden“ (D-243). | Wer nur am Westeingang baut, lässt den Süden frei; nach der Lawine verlagert sich der Westen nach oben, der Süden bleibt unten. |
+| D-432 | **Flieger und Schildträger zusammen** in mindestens drei Wellen: Der Schild deckt die Läufer, während die Luftabwehr nach oben schaut. | Die Mischung ist die Prüfung der Mission (Region-2-Konzept). |
+| D-433 | **Lawine als Bekanntes** in Welle 6: sperrt den kurzen Ast gleich hinter der Gabel; der Südeingang bleibt offen und nutzt den unteren Weg weiter. Das Vorfeld sieht den Südeingang nicht. | Bauen für jetzt und später, jetzt mit zwei Fronten. |
+| D-434 | **Labor 2-6a**: Zielreserve 1,20, Menschenbot 0,5; jede Monokultur verliert. | Wie jede Mission (D-073). |
+
+D-435 bis D-439 gelten für 2-6b; sie werden mit ihrem Teil hier eingetragen.
+
+## Testplan Teil 3
+
+- Kern (`IceFallTests`): 2-6a lädt und ist gültig, zwei Eingänge, Lawine in Welle 6, Südeingang ab
+  Welle 3, Flieger und Schildträger in mindestens drei Wellen zusammen, das Vorfeld sieht den Süden
+  nicht, die Schlucht schon, Knoten nach 2-5a, Blitz allein verliert; einmal rot gesehen (Südgruppe
+  verlegt, Vorfeld an die Schlucht).
+- App (`IceFallAppTests`): Zettel nennt „von Süden“ erst ab Welle 3, warnt in Welle 6 vor der Lawine,
+  Bodenbild und Licht.
+- E2E (`IceFallE2ETests`): 2-6a ab Welle 5, der Zettel nennt „von Süden“, nach dem Rufen „Lawine“.
 
 ## Architektur Teil 1
 
