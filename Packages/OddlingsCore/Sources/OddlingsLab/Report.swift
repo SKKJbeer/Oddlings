@@ -21,8 +21,8 @@ public enum LabReport {
         lines.append("")
         lines.append("## Siegquote je Bot und Mission")
         lines.append("")
-        lines.append("| Mission | Volk | gierig | Menschenbot | Zufallsbot | Ø Leben Menschenbot |")
-        lines.append("|---|---|---|---|---|---|")
+        lines.append("| Mission | Volk | gierig | Menschenbot | mit vollem Helden | Zufallsbot | Masse | Ø Leben Menschenbot |")
+        lines.append("|---|---|---|---|---|---|---|---|")
         var keys: [(String, Race)] = []
         for record in result.records where !keys.contains(where: { $0.0 == record.node && $0.1 == record.race }) {
             keys.append((record.node, record.race))
@@ -36,18 +36,19 @@ public enum LabReport {
             }
             let humans = mine.filter { $0.bot == .human }
             let lives = humans.isEmpty ? "–" : Lab.format(Double(humans.map(\.livesLeft).reduce(0, +)) / Double(humans.count))
-            lines.append("| \(node) | \(race.rawValue) | \(rate(.greedy)) | \(rate(.human)) | \(rate(.random)) | \(lives) |")
+            lines.append("| \(node) | \(race.rawValue) | \(rate(.greedy)) | \(rate(.human)) | \(rate(.veteran)) | \(rate(.random)) | \(rate(.mass)) | \(lives) |")
         }
         lines.append("")
         lines.append("## Reserve der Bauweisen (gieriger Bot, erstes Spielen)")
         lines.append("")
         // Masse und Schadensanteile (Konzept T, D-444): Wird ein Turm wieder Alleskönner
         // oder läuft das Brett wieder voll, steht es hier, bevor es jemand spielt.
-        lines.append("| Mission | Volk | Bauweise | Reserve | höchstens gleichzeitig | Wache | Blitz | Sporen |")
-        lines.append("|---|---|---|---|---|---|---|---|")
-        for record in result.records where record.bot == .greedy {
+        // Frühreserve (T-5, D-461): wie leicht die ersten Wellen sind; die Masse steht zum Vergleich darunter.
+        lines.append("| Mission | Volk | Bauweise | Reserve | Frühreserve | höchstens gleichzeitig | Wache | Blitz | Sporen |")
+        lines.append("|---|---|---|---|---|---|---|---|---|")
+        for record in result.records where record.bot == .greedy || record.bot == .mass {
             let shares = TowerKind.combat.map { record.damageShare[$0].map(Lab.percent) ?? "–" }.joined(separator: " | ")
-            lines.append("| \(record.node) | \(record.race.rawValue) | \(record.variant) | \(record.reserve.map(Lab.format) ?? "–") | \(record.maxAlive) | \(shares) |")
+            lines.append("| \(record.node) | \(record.race.rawValue) | \(record.variant) | \(record.reserve.map(Lab.format) ?? "–") | \(record.earlyReserve.map(Lab.format) ?? "–") | \(record.maxAlive) | \(shares) |")
         }
         lines.append("")
         return lines.joined(separator: "\n")

@@ -141,6 +141,7 @@ ohne Simulator, und auch unter Linux (CI-Job `core-linux`, Cloud-Sitzungen).
 | `SplitMix64.swift`, `Checksum.swift` | Einziger Zufall; Prüfsumme für Determinismus und Replays |
 | `Autoplayer.swift` | Mitspieler für Vorführung, Oberflächen- und Balancetests |
 | `Races.swift` | Passive Volksboni aus `races.json` (z. B. Turmfaktoren) und Kampagnenränge; der aktive Held überschreibt die Volksfähigkeit mit seiner eigenen Fähigkeit |
+| `BattleSetup.swift` | Die Mission, wie sie gekämpft wird (T-5, D-456): Stufe, Volksbonus, Heldenfähigkeit mit Meisterschaft. `AppFlow.battleMission(for:)` und das Balance-Labor rufen dieselbe Funktion; `HeroDefinition.mastered` (alle Fertigkeiten V) für das Profil „erfahren“ |
 | `HeroRoster.swift`, `Resources/Balance/heroes.json` | Sechs feste Helden, unveränderliche Identitäten, Stern-Freischaltungen, Signaturfähigkeiten und je drei Fertigkeiten mit fünf Meisterschaftsstufen; prüft Skill-Felder, eindeutige IDs und monotone Verbesserungen; `HeroDefinition.ability(progress:)` skaliert die konkrete Fähigkeit, `HeroTable` vergibt Meisterschaftsfunken und verwaltet Upgrades |
 | `Talents.swift`, `Avatar.swift` | Fähigkeitsfelder und Skalierung; `Avatar` speichert feste `HeroID`, getrennte `HeroProgress` je Held und Meisterschaftsfunken. Alte Talent- und Erscheinungsfelder bleiben ausschließlich zum Lesen alter Spielstände erhalten |
 | `Equipment.swift` | Alte Ausrüstungs- und Schmiededaten ausschließlich für die Migration bereits vorhandener Spielstände; keine aktive UI, keine kampfwirksame Anwendung |

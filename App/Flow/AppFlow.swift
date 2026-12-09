@@ -351,15 +351,10 @@ final class AppFlow {
     /// falls eins gewählt ist. Die Simulation bekommt eine fertige Konfiguration
     /// und kennt weder Völker noch Stufen.
     func battleMission(for nodeID: String) -> BalanceConfig? {
-        guard let base = mission(for: nodeID), var mission = base.stage(stage) else { return nil }
-        if let race, let raceConfig = races?[race] {
-            // Der volksweite passive Bonus bleibt (z. B. Zwergen-Wachturm).
-            mission = mission.applying(raceConfig)
-        }
-        guard let hero = selectedHero else { return mission }
-        // Die individuelle aktive Fähigkeit kommt vom festen Helden und seiner
-        // gespeicherten Meisterschaft – nie aus frei wählbaren kosmetischen Slots.
-        return mission.applying(hero: hero, progress: avatar?.heroProgress ?? [])
+        guard let base = mission(for: nodeID) else { return nil }
+        // Eine Funktion für App und Labor (T-5, D-456).
+        return BattleSetup.config(mission: base, stage: stage, race: race.flatMap { races?[$0] },
+                                  hero: selectedHero, progress: avatar?.heroProgress ?? [])
     }
 
     // MARK: Avatar

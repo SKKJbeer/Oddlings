@@ -125,7 +125,7 @@
   "waves": [
     {
       "role": "intro",
-      "hpScale": 1.63,
+      "hpScale": 1.826,
       "groups": [
         {
           "enemy": "raider",
@@ -136,7 +136,7 @@
     },
     {
       "role": "probe",
-      "hpScale": 2.01,
+      "hpScale": 2.111,
       "groups": [
         {
           "enemy": "raider",

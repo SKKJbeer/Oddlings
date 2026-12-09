@@ -83,16 +83,19 @@ extension Simulation {
     /// Spielt eine Mission mit dem gierigen Bot zu Ende. Gedeckelt, damit ein
     /// Fehler den Test rot macht statt ihn hängen zu lassen.
     public func play(_ order: [StrategyStep], seed: UInt64 = 1, until stopTick: Int = 200_000,
-                     castsAbility: Bool = false, lab: LabConfig = .standard) -> BotRun {
+                     castsAbility: Bool = false, untilWave: Int? = nil, lab: LabConfig = .standard) -> BotRun {
         var bot = LabBot(sim: self, order: order, profile: .greedy(castsAbility: castsAbility), weights: lab.greedy)
-        return play(&bot, seed: seed, until: stopTick)
+        return play(&bot, seed: seed, until: stopTick, untilWave: untilWave)
     }
 
     /// Spielt mit einem beliebigen Bot und prüft nach jedem Tick die Invarianten.
-    public func play(_ bot: inout LabBot, seed: UInt64 = 1, until stopTick: Int = 200_000) -> BotRun {
+    /// `untilWave`: hört auf, sobald diese Welle (ab 0 gezählt) beginnt; für die Frühreserve (T-5).
+    public func play(_ bot: inout LabBot, seed: UInt64 = 1, until stopTick: Int = 200_000,
+                     untilWave: Int? = nil) -> BotRun {
         var run = BotRun(state: newGame(seed: seed))
         var ended = 0
         while !run.state.isOver && run.state.tick < stopTick {
+            if let untilWave, run.state.waveIndex >= untilWave { break }
             let commands = bot.commands(for: run.state)
             if !commands.isEmpty { run.log.append((run.state.tick, commands)) }
             let wave = max(0, run.state.waveIndex)
@@ -147,6 +150,27 @@ extension Simulation {
         for _ in 0..<lab.reserve.halvings {
             let mid = (lo + hi) / 2
             if wins(mid) { lo = mid } else { hi = mid }
+        }
+        return lo
+    }
+
+    /// Frühreserve (T-5, D-461): größter Faktor auf das Leben aller Gegner, bei
+    /// dem die ersten `waves` Wellen ohne einen Durchbruch bleiben. Misst, ob der
+    /// Anfang einer Mission fordert; die Reserve der ganzen Mission sieht das nicht.
+    public func earlyReserve(_ order: [StrategyStep], waves: Int, castsAbility: Bool = false,
+                             lab: LabConfig = .standard) -> Double {
+        func holds(_ factor: Double) -> Bool {
+            var scaled = config
+            for kind in EnemyKind.allCases { scaled.enemies[kind]?.hp *= factor }
+            let run = Simulation(config: scaled).play(order, castsAbility: castsAbility, untilWave: waves, lab: lab)
+            return run.state.outcome != .lost && run.leaksPerWave.prefix(waves).reduce(0, +) == 0
+        }
+        var lo = lab.reserve.low, hi = lab.reserve.high
+        guard holds(lo) else { return 0 }
+        guard !holds(hi) else { return hi }
+        for _ in 0..<lab.reserve.halvings {
+            let mid = (lo + hi) / 2
+            if holds(mid) { lo = mid } else { hi = mid }
         }
         return lo
     }

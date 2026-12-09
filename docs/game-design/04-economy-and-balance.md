@@ -590,6 +590,23 @@ spezialisiert“ gewinnt, gegen D-075) und die Furt unten am Steg (die Gewitterk
 Bauweise nicht mehr). Die Warnungen zur Vielfalt (M4, M7 nur eine Schwerpunkt-Insel) und zur
 Spitze bleiben für A-8 (siehe dort).
 
+### Schwer und taktisch, Ergebnis der Prüfung (0.84.1) [HYPOTHESE]
+
+[T-5](../konzepte/t-5-schwer-und-taktisch.md), Karten S55 und S56, D-456 bis D-463. Werte in
+`mission-02.json` und `mission-03.json`, Ziele in `labor.json`.
+
+- **Mission 2**: Plünderer je Welle 1 bis 3 von 4, 6, 5 auf 6, 8, 6; `hpScale` aller Wellen ×1,08.
+  Mehr Gegner statt nur mehr Leben am Anfang: Leben allein machte den Start zur engsten Stelle und
+  brach `racesBounded` (Zwerge) und `bankIsAChoice`. Labor: Reserve der besten Bauweise 1,20
+  (Kurve 1,32, erlaubt ±0,15).
+- **Mission 3**: `hpScale` Welle 1 ×1,12, Welle 2 ×1,05. Reserve 1,37 bis 1,42.
+- Das Labor rechnet seit 0.84.1 wie die App (Held statt Talente und Ausrüstung). Menschenbot beim
+  ersten Spielen (Stufe pr): M1 75 %, M2 67 %, M3 92 %, M4 42 %, M5a 42 %, M5b 42 %, M6a 17 %,
+  M6b 83 %, M7 50 %, N1 75 %, N2 33 %. Ziel nach S56: M2 60, M3 55, M4 bis M6 45, M7 35 %.
+- **Denkprämie** (bester Mix minus „von allem etwas“): M2 −0,44, M3 −0,02 bis 0,16, N1 −0,05 bis
+  0,05; ab M4 0,53 bis 1,42. In den frühen Missionen gewinnt Masse noch, ab M4 nicht mehr.
+- Kerntests: 558 grün.
+
 ### Wache entlasten über die Gegner, Ergebnis der Prüfung (0.82.1) [HYPOTHESE]
 
 Karte S53, D-454, [Konzept T §9b](../konzepte/t-taktik-statt-masse.md). Ab M5b ein Teil der

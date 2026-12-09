@@ -83,7 +83,7 @@ struct LabTests {
         #expect(LabReport.csv(one) == LabReport.csv(two))
         #expect(LabReport.markdown(one) == LabReport.markdown(two))
         let bots = Set(one.records.map(\.bot.rawValue))
-        #expect(bots == ["gierig", "monokultur", "mensch", "zufall"])
+        #expect(bots == ["gierig", "monokultur", "mensch", "zufall", "masse", "erfahren"])
         #expect(one.records.allSatisfy { $0.violations.isEmpty })
         #expect(!one.failed)
     }
