@@ -11,7 +11,7 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - Ein Eintrag, der nichts an der App ändert (nur Dokumente), hebt die Version
   nicht und löst keinen Bau aus. Dort steht „Dokumente, kein Bau“ (D-023).
 
-## 0.82.2 – 09.12.2026 (Hauptziel in der Kampfbilanz)
+## 0.82.2 – 09.12.2026 (Hauptziel in der Kampfbilanz) · Bau 108 VALID
 
 Letzter Teil von T-3 ([Nachtrag](docs/konzepte/t-3-lesbarkeit.md)). Bau folgt.
 
@@ -25,7 +25,7 @@ Letzter Teil von T-3 ([Nachtrag](docs/konzepte/t-3-lesbarkeit.md)). Bau folgt.
 - App: `MainTargetChip`, `BattleController.mainTarget(of:)`, `TowerStatTexts.mainTarget`/`percent`.
 - Tests: `TowerTallyTests.tallyByKind`, Rundreise mit Bilanz je Art, `MatchupAppTests.testTallyNamesTheMainTarget`; AppTests 356.
 
-## 0.82.1 – 09.12.2026 (Wache entlasten über die Gegner, Karte S53)
+## 0.82.1 – 09.12.2026 (Wache entlasten über die Gegner, Karte S53) · Bau 108 VALID
 
 Steffens Antwort auf Karte S53: Die Werte des Wachturms bleiben, die Gegner und das Umfeld sollen
 ihn ausbremsen. Bau folgt.
@@ -46,7 +46,7 @@ ihn ausbremsen. Bau folgt.
 - `MissionSixTests`: In M6b muss „Mix nach Kontern, Blitz vorn“ gewinnen, die wachlastige
   Kombination darf verlieren. `MissionFiveBTests`: Falkenhorst vor reiner Wache um 0,1 statt 0,2.
 
-## 0.82.0 – 09.12.2026 (T-3: Konter lesbar)
+## 0.82.0 – 09.12.2026 (T-3: Konter lesbar) · Bau 108 VALID
 
 Dritter Schritt des Rebalancings ([Konzept T-3](docs/konzepte/t-3-lesbarkeit.md)). Bau folgt.
 
@@ -65,7 +65,7 @@ Dritter Schritt des Rebalancings ([Konzept T-3](docs/konzepte/t-3-lesbarkeit.md)
 - Tests: `MatchupTests.strongestCounter`, `MatchupAppTests` (6), E2E in `HUDE2ETests` und
   `TablesE2ETests`. AppTests 349 → 355.
 
-## 0.81.0 – 08.12.2026 (T-2: Region 1 taktisch statt Masse)
+## 0.81.0 – 08.12.2026 (T-2: Region 1 taktisch statt Masse) · Bau 108 VALID
 
 Zweiter Schritt des Rebalancings ([Konzept T §9a](docs/konzepte/t-taktik-statt-masse.md)). Bau folgt.
 
@@ -84,7 +84,7 @@ Zweiter Schritt des Rebalancings ([Konzept T §9a](docs/konzepte/t-taktik-statt-
   Wachturm nicht), Grenzen für Fähigkeit und Volk 0,2 (D-447), neue `MatchupTests` und
   `LabTests` zur Zielregel und den Warnungen.
 
-## 0.80.1 – 08.12.2026 (R2-D Teil 3: Mission 2-6a „Eisbruch“)
+## 0.80.1 – 08.12.2026 (R2-D Teil 3: Mission 2-6a „Eisbruch“) · Bau 107 VALID
 
 ### Neu
 - **Mission 2-6a „Eisbruch“**: Der Weg aus dem Westen gabelt sich am Gletscherabbruch. Der kurze Ast
@@ -100,7 +100,7 @@ Zweiter Schritt des Rebalancings ([Konzept T §9a](docs/konzepte/t-taktik-statt-
 - Tests: `IceFallTests` (6), `IceFallAppTests` (3), E2E `IceFallE2ETests` (Zettel nennt den Süden,
   danach die Lawine).
 
-## 0.80.0 – 08.12.2026 (T-1: Konter als Regel, Labor misst Masse)
+## 0.80.0 – 08.12.2026 (T-1: Konter als Regel, Labor misst Masse) · Bau 106 VALID
 
 Erster Schritt des Rebalancings „Taktik statt Masse“ ([Konzept T](docs/konzepte/t-taktik-statt-masse.md)).
 Im Spiel ändert sich noch nichts: Keine Missionsdatei setzt einen Konterfaktor. Die Werte und
