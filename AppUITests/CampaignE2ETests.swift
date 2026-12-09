@@ -31,7 +31,7 @@ final class CampaignE2ETests: XCTestCase {
         let total = e2e.app.otherElements["map.stars"].label
         XCTAssertTrue(total.hasPrefix("\(stars) von"), total)
         XCTAssertEqual(e2e.nodeState("m2"), "offen", "nach M1 ist Mission 2 spielbar (P2-5)")
-        e2e.node("m2").tap()
+        e2e.tapNode("m2")
         XCTAssertEqual(e2e.app.staticTexts["map.panel.title"].label, "Mission 2")
         XCTAssertTrue(e2e.mapStart.isEnabled, "Mission 2 hat eine Karte und startet")
 
@@ -48,17 +48,17 @@ final class CampaignE2ETests: XCTestCase {
         XCTAssertEqual(e2e.nodeState("m1"), "offen")
         XCTAssertTrue(e2e.mapStart.isEnabled)
         XCTAssertEqual(e2e.nodeState("m3"), "gesperrt")
-        e2e.node("m3").tap()
+        e2e.tapNode("m3")
         XCTAssertEqual(e2e.app.staticTexts["map.panel.status"].label, "Erst nach Mission 2")
         XCTAssertFalse(e2e.mapStart.isEnabled)
-        e2e.node("n1").tap()
+        e2e.tapNode("n1")
         XCTAssertEqual(e2e.app.staticTexts["map.panel.status"].label, "Ab 6 Sternen, du hast 0")
         // P3-5 (D-320, D-324): Die Tafel nennt Sonderregel und Banner schon vor dem Freischalten.
         XCTAssertEqual(e2e.app.descendants(matching: .any)["map.panel.rule"].label, "Nur Wachturm und Sporenturm")
         XCTAssertEqual(e2e.app.descendants(matching: .any)["map.panel.banner"].label,
                        "Erster Sieg: Banner „Zwei Türme“")
         XCTAssertFalse(e2e.mapStart.isEnabled)
-        e2e.node("m7").tap()
+        e2e.tapNode("m7")
         XCTAssertEqual(e2e.app.staticTexts["map.panel.title"].label, "Der Moorkönig")
         XCTAssertEqual(e2e.app.staticTexts["map.panel.status"].label, "Erst nach Sumpfpfad II oder Ruinen II")
     }
@@ -71,9 +71,9 @@ final class CampaignE2ETests: XCTestCase {
         e2e.openRegionOne()
         let normal = e2e.app.buttons["map.stage.normal"], veteran = e2e.app.buttons["map.stage.veteran"]
         let stars = e2e.app.descendants(matching: .any)["map.panel.stars"]
-        e2e.node("m2").tap()
+        e2e.tapNode("m2")
         XCTAssertFalse(veteran.exists, "vor dem ersten Sieg keine Stufenwahl")
-        e2e.node("m1").tap()
+        e2e.tapNode("m1")
         XCTAssertTrue(veteran.waitForExistence(timeout: 5))
         XCTAssertTrue(normal.isSelected, "Normal ist vorgewählt")
         XCTAssertEqual(stars.label, "3 von 3 Sternen")

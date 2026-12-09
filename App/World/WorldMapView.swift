@@ -33,7 +33,7 @@ struct WorldMapView: View {
             let image = WorldFlight.imageRect(in: size, aspect: WorldStyle.aspect)
             TimelineView(.animation) { context in
                 let frame = flightFrame(at: context.date)
-                let camera = camera(for: frame, size: size, image: image)
+                let camera = camera(for: frame, size: size, safeArea: proxy.safeAreaInsets, image: image)
                 let reveal = revealState(at: context.date)
                 ZStack(alignment: .topLeading) {
                     WorldStyle.sea
@@ -54,13 +54,20 @@ struct WorldMapView: View {
                 }
                 .frame(width: size.width, height: size.height)
             }
-            .overlay(alignment: .topLeading) {
-                if flight == nil { header.padding(WorldStyle.margin) }
+            // Das Bild reicht bis an jeden Rand (D-470); Bedienung bleibt in der
+            // sicheren Fläche, weg von Dynamic Island und Home-Leiste.
+            .overlay(alignment: .top) {
+                if flight == nil {
+                    header
+                        .padding(.top, WorldStyle.margin)
+                        .padding(.leading, proxy.safeAreaInsets.leading + WorldStyle.margin)
+                        .padding(.trailing, proxy.safeAreaInsets.trailing + WorldStyle.margin)
+                }
             }
             .overlay(alignment: .bottom) {
                 if let info, flight == nil, let region = flow.world?.region(info) {
                     infoCard(region)
-                        .padding(.bottom, WorldStyle.margin)
+                        .padding(.bottom, proxy.safeAreaInsets.bottom + WorldStyle.margin)
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
             }
@@ -75,8 +82,8 @@ struct WorldMapView: View {
                 }
             }
         }
+        .ignoresSafeArea()
         .background(WorldStyle.sea)
-        .ignoresSafeArea(edges: .vertical)
         .statusBarHidden()
         .persistentSystemOverlays(.hidden)
         .onAppear(perform: begin)
@@ -186,9 +193,13 @@ struct WorldMapView: View {
             : WorldFlight.outbound(elapsed / WorldStyle.outbound)
     }
 
-    private func camera(for frame: WorldFlight.Frame, size: CGSize, image: CGRect) -> WorldFlight.Camera {
-        guard let flight, let region = flow.world?.region(flight.region) else { return .identity }
-        let target = WorldFlight.Camera.onto(WorldFlight.rect(region.rect, in: image), WorldFlight.target(in: size))
+    private func camera(for frame: WorldFlight.Frame, size: CGSize, safeArea: EdgeInsets,
+                        image: CGRect) -> WorldFlight.Camera {
+        guard let flight, let region = flow.world?.region(flight.region),
+              let campaign = WorldConfig.campaign(of: region, in: flow.campaigns) else { return .identity }
+        let focus = flow.arrivalNode(in: campaign).position
+        let target = WorldFlight.Camera.onto(WorldFlight.rect(region.rect, in: image),
+                                             WorldFlight.target(in: size, leading: safeArea.leading, trailing: safeArea.trailing, focus: focus))
         return WorldFlight.Camera.identity.blended(with: target, frame.zoom)
     }
 
@@ -234,6 +245,14 @@ struct WorldMapView: View {
     }
 
     @ViewBuilder private func worldImage(_ image: CGRect) -> some View {
+        if UIImage(named: WorldStyle.seaImage) != nil {
+            let canvas = WorldFlight.canvasRect(around: image, canvasAspect: WorldStyle.canvasAspect)
+            Image(WorldStyle.seaImage)
+                .resizable()
+                .frame(width: canvas.width, height: canvas.height)
+                .offset(x: canvas.minX, y: canvas.minY)
+                .accessibilityHidden(true)
+        }
         if UIImage(named: WorldStyle.image) != nil {
             Image(WorldStyle.image)
                 .resizable()
@@ -396,13 +415,14 @@ struct WorldMapView: View {
             }
             .buttonStyle(ChunkyButtonStyle(kind: .wood, height: 44, fontSize: 17))
             .accessibilityIdentifier("world.back")
-            Text(WorldTexts.title)
-                .font(UITheme.display(28))
-                .foregroundStyle(UITheme.cream)
-                .shadow(color: UITheme.outline, radius: 0, x: 0, y: 3)
+            // Kein Titel „Die Welt“ (D-471): Er lag über dem Schild des Eisengipfels,
+            // und die Karte sagt selbst, was sie ist.
+            Spacer(minLength: 0)
             HStack(spacing: 4) {
                 Image(systemName: "star.fill").foregroundStyle(WorldStyle.gold)
                 Text("\(stars.earned) / \(stars.maximum)").monospacedDigit()
+                    .lineLimit(1)
+                    .fixedSize()
             }
             .font(UITheme.bodyHeavy(16))
             .foregroundStyle(UITheme.cream)

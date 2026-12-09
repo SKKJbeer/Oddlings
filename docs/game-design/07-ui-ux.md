@@ -194,8 +194,13 @@ eine offene Region: Wolkenflug von 1,6 s, Match-Cut in die Regionskarte (D-350);
 Boss und dem Satz, was sie öffnet, kein Kaufknopf (D-351). Nach dem Bosssieg reißen die Wolken
 der nächsten Region einmal auf (4,6 s, überspringbar). „Bewegung reduzieren“ ersetzt Flug und
 Fahrt durch Überblendungen (D-359). Konzept: [W-1](../konzepte/w-1-weltkarte.md).
+Seit 0.83.0 (V-1) keine Ränder: Das Weltbild bleibt eingepasst, das gemalte Meer geht links und
+rechts bis an den Rand weiter (`map_world_sea`, D-470); der Kopf zeigt nur „Menü“ und die Sterne (D-471).
 
 ### Kampagnenkarte (umgesetzt 0.7.0, gemalt 0.10.2)
+Seit 0.83.0 (V-1, D-472) deckt die Karte den ganzen Schirm, die Missionstafel liegt rechts als
+Blatt darüber bis an den Rand. Die Karte öffnet um den gewählten Knoten, gleitet beim Antippen
+nur so weit wie nötig und lässt sich ziehen; Knöpfe und Tafel bleiben in der sicheren Fläche.
 Gemalte Region 1 nach K4 (D-027): sieben Hauptmissionen mit Gabelung nach
 Mission 4 (Sumpfpfad oder Ruinen, beide führen zum Boss), zwei Nebenmissionen
 als Rauten, die sich ab 6 und ab 15 Sternen öffnen (gedimmt bis dahin), Bossknoten.
