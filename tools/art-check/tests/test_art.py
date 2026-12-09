@@ -889,10 +889,10 @@ class Diorama(unittest.TestCase):
             # Bäume: Laubbaum in Region 1, Kiefer mit Schnee im Eisengipfel (R2-B).
             self.assertTrue({"busch", "fels", "kantenstein", "hoehle"} <= arten and arten & {"baum", "kiefer"}, arten)
             for d in p["dinge"]:
-                if d["art"] in ("kantenstein", "zacke", "hoehle", "halme"):
+                if d["art"] in ("kantenstein", "zacke", "hoehle", "halme", "mundloch"):
                     # Kante der Insel, Felszacken auf der Kante der Klippe (D-389), Höhle am
-                    # Eingang (Gegner kommen heraus), Grasbüschel am Wegrand (Grafik 11, D-194):
-                    # flacher als ein Fuß, verdecken nichts.
+                    # Eingang (Gegner kommen heraus), Grasbüschel am Wegrand (Grafik 11, D-194),
+                    # Balkenrahmen am Stollen (D-424): flacher als ein Fuß oder gewollt am Weg.
                     self.assertLess(d.get("h", 0), 0.2, d) if d["art"] in ("halme", "zacke") else None
                     continue
                 x0, y0, x1, y1 = modul.bildflaeche(d, kos)
@@ -900,11 +900,20 @@ class Diorama(unittest.TestCase):
                 for cx, cy in inseln:
                     self.assertFalse(x0 < cx + 1 and x1 > cx and y0 < cy + 1 and y1 > cy, (d, cx, cy))
                 # … und keine Zellmitte irgendeines Wegs (A-9: auch der zweite Eingang).
-                for (ax, ay), (bx, by) in ((a, b) for w in [karte["path"]] + karte.get("paths", [])
-                                           for a, b in zip(w, w[1:])):
-                    for k in range(21):
-                        wx, wy = ax + (bx - ax) * k / 20, ay + (by - ay) * k / 20
-                        self.assertFalse(x0 < wx < x1 and y0 < wy < y1, (d, wx, wy))
+                # Ausnahme: der Felsrücken über einem Stollen (D-424) liegt auf dem Weg im Berg,
+                # aber nie auf einem sichtbaren Stück.
+                stollen = [(t["from"], t["to"]) for t in karte.get("tunnels", []) if t["path"] == 0]
+                for nummer, w in enumerate([karte["path"]] + karte.get("paths", [])):
+                    strecke = 0.0
+                    for (ax, ay), (bx, by) in zip(w, w[1:]):
+                        lang = math.hypot(bx - ax, by - ay)
+                        for k in range(21):
+                            wx, wy = ax + (bx - ax) * k / 20, ay + (by - ay) * k / 20
+                            im_berg = nummer == 0 and any(a <= strecke + lang * k / 20 < b for a, b in stollen)
+                            if d.get("berg") and im_berg:
+                                continue
+                            self.assertFalse(x0 < wx < x1 and y0 < wy < y1, (d, wx, wy))
+                        strecke += lang
             # Zwischen den Inseln steht Landschaft (G2: keine leere Wiese).
             im_feld = [d for d in p["dinge"] if d["art"] in ("busch", "fels", "stumpf", "farn")
                        and 0 <= d["x"] <= karte["width"] and 0 <= d["y"] <= karte["height"]]

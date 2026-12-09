@@ -55,6 +55,19 @@ public struct PathGeometry: Equatable, Sendable {
         return Point(x: (b.x - a.x) / length, y: (b.y - a.y) / length)
     }
 
+    /// Stützpunkte des Wegstücks zwischen `from` und `to` (Strecken in Feldern), mit den
+    /// geschnittenen Enden; nil, wenn kürzer als ein Punkt. Für sichtbare Teilwege (D-423).
+    public func slice(from: Double, to: Double) -> PathGeometry? {
+        let a = max(0, from), b = min(length, to)
+        guard b > a else { return nil }
+        var result = [position(at: a)]
+        for index in startDistances.indices.dropFirst() where startDistances[index] > a && startDistances[index] < b {
+            result.append(points[index])
+        }
+        result.append(position(at: b))
+        return PathGeometry(points: result)
+    }
+
     /// Weglänge innerhalb eines Kreises, exakt je Abschnitt aus dem Schnitt von
     /// Strecke und Kreis. Exakt statt abgetastet, damit keine Schrittweite als
     /// versteckte Zahl im Code steht.

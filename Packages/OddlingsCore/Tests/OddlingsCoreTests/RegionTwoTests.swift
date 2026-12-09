@@ -39,6 +39,8 @@ final class RegionTwoTests: XCTestCase {
         XCTAssertEqual(region.nodes[4].novelty, .avalanche)
         let wonFive = progress([("2-1", 2), ("2-2", 1), ("2-3", 1), ("2-4", 1), ("2-5a", 1)])
         XCTAssertEqual(region.state(of: region.nodes[5], progress: wonFive), .inPreparation, "ungebaut steht „in Arbeit“ (D-369)")
+        XCTAssertEqual(region.state(of: region.nodes[6], progress: wonFour), .open, "2-5b ist gebaut (0.72.1)")
+        XCTAssertEqual(region.nodes[6].novelty, .tunnel)
     }
 
     func testRegionTwoOpensOnlyAfterTheMoorKing() throws {

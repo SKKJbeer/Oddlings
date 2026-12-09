@@ -349,17 +349,37 @@ for i, d in enumerate(plan["dinge"]):
     elif art == "hoehle":
         # Felsbuckel mit dunklem Maul nach rechts: Die Gegner kommen heraus. Kommt der Weg
         # von unten (2-1), ist alles um "dreh" gedreht und das Maul zeigt nach oben.
+        # Mundloch nach links (Stolleneingang, D-424): gespiegelt statt gedreht, sonst läge das
+        # Maul hinter dem Buckel und die Kamera sähe es nicht.
         dreh = d.get("dreh", 0.0)
+        sx = -1 if d.get("spiegel") else 1
         c, s_ = math.cos(dreh), math.sin(dreh)
         def lage(ox, oy, oz):
-            return p + Vector((ox * c - oy * s_, ox * s_ + oy * c, oz))
+            return p + Vector((sx * ox * c - oy * s_, sx * ox * s_ + oy * c, oz))
         fels = farbmaterial("hoehle", F["hoehle"], streuung=0.25)
         for k, (ox, oz, s) in enumerate(((-0.35, 0.45, 0.85), (0.1, 0.65, 0.7), (-0.5, 0.25, 0.75), (0.2, 0.2, 0.55))):
             b = klumpen(lage(ox, 0.35, oz), (s, s * 0.9, s * 0.8), fels, 2, 0.3, 900 + k)
             b.rotation_euler = (0, 0, dreh)
         maul = farbmaterial("maul", (18, 14, 12), streuung=0.0)
         m = klumpen(lage(0.45, -0.15, 0.3), (0.12, 0.42, 0.36), maul, 2, 0.04, 950)
-        m.rotation_euler = (0, 0, 0.25 + dreh)
+        m.rotation_euler = (0, 0, sx * 0.25 + dreh)
+    elif art == "mundloch":
+        # Balkenrahmen am Stollen (R2-D Teil 2, D-424): zwei Stempel, ein Kappholz, eine
+        # Laterne. Quer zur Laufrichtung, damit man den Rahmen von vorn sieht.
+        dreh = d.get("dreh", 0.0)
+        qx, qy = -math.sin(dreh), math.cos(dreh)
+        holz = stamm
+        breite = 0.32  # halbe Wegbreite (0,95 Zellen, plan.py) mit Luft
+        for seite in (-1, 1):
+            zylinder(p + Vector((qx * breite * seite, qy * breite * seite, 0)), 0.07, h, holz)
+        bpy.ops.mesh.primitive_cube_add(size=1, location=p + Vector((0, 0, h + 0.04)))
+        kappe = bpy.context.object
+        kappe.scale = (0.1, breite * 2 + 0.22, 0.09)
+        kappe.rotation_euler = (0, 0, dreh)
+        kappe.data.materials.append(holz)
+        laterne = farbmaterial("laterne", (255, 196, 110), streuung=0.0)
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=0.08, location=p + Vector((qx * breite * 1.25, qy * breite * 1.25, h * 0.8)))
+        bpy.context.object.data.materials.append(laterne)
 
 # --- Mauerzüge der Torburg (Grafik 11, D-191) -------------------------------------------
 # Von den Türmen der Torburg in den Wald: Die Burg riegelt das Tal ab. Die Torburg selbst

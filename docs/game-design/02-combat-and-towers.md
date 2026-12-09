@@ -280,6 +280,11 @@ Zwei Geländearten, beide nur als Vorteil, nie als Strafe (Säule 2: Kombination
   festen Welle ein Schneebrett den kurzen Ast. Bodengegner vor der Gabel und alle, die noch kommen,
   laufen den Umweg; wer schon hinter der Gabel ist, läuft weiter. Flieger merken nichts. Die
   Wellenvorschau sagt „Lawine!“ in genau dieser Welle. Erste Mission: 2-5a „Gletscherweg“, Welle 7.
+- **Stollen** (Region 2, seit 0.72.1, D-420 bis D-423): Ein Stück eines Bodenwegs liegt im Berg. Dort
+  ist kein Gegner Ziel: kein Turm zielt hinein, die Kette springt nicht hinein, Sporen, Einschläge und
+  Steinregen erreichen niemanden. Was schon wirkt (Bremse, Verwundbarkeit), läuft weiter; ein
+  Schildträger im Berg deckt niemanden. Flieger fliegen darüber und bleiben Ziel. Erste Mission:
+  2-5b „Tiefenhalle“, wo wer nur am Eingang baut, die halbe Strecke verliert.
 
 Die Werte stehen in `terrain` der Missionsdatei (D-232). Seit A-7 (0.58.0, D-237) steht
 Gelände mit seinem Bild im Diorama in drei Missionen: eine Anhöhe auf dem alten

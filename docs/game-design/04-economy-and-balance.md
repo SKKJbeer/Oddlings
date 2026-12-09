@@ -723,6 +723,27 @@ Ohne jeden Fortschritt (kein Stern, kein Talent, keine Ausrüstung) gewinnt die 
 Zufallslauf gewinnt, frühe Wellen kosten so viel wie der Höhepunkt (die beste Bauweise verliert dort
 kein Leben).
 
+### Mission 2-5b – Tiefenhalle, Ergebnis der Prüfung (0.72.1) [HYPOTHESE]
+
+Erste Mission mit dem Stollen (D-420 bis D-429). Der Weg liegt von Strecke 3 bis 11,5 im Berg; dort
+ist kein Gegner zu treffen. Startgold 240, Flieger auf eigener Linie über dem Berg. Erste Fassung zu
+leicht (Reserve 1,84, Blitz allein gewann): Leben ×1,5, frühe Wellen noch einmal angehoben, danach
+Wellen 1 bis 10 und Spitze ×0,92. Tunnel später von Strecke 5 auf 3 vorgezogen, damit die Strecke
+im Berg spürbar lang ist (D-429).
+
+| Bauweise | Zwerge | Elfen |
+|---|---|---|
+| Nur Blitz | 0,77 (verliert) | 0,80 (verliert) |
+| Nur Wachtürme | verliert | verliert |
+| beste Mischung | 1,29 | 1,34 |
+| Mittel der besten Bauweise | 1,31 (Kurve 1,22, erlaubt ±0,15) | |
+| Menschenbot | 42 % (Ziel 50 %) | |
+
+Gemessen (D-429): Drei Wachtürme, die nur den Berg sehen, erlegen in vier Wellen keinen Läufer;
+dieselben drei an Mundloch und Biegung erlegen welche. Alle fünf Inseln werden in Siegen bebaut,
+Torweg und Biegung tragen Siege als Schwerpunkt. Warnungen: Menschenbot 42 % (unter dem Ziel, weil
+er auch am Eingang baut, das ist die Lektion), kein Zufallslauf gewinnt (wie 2-1, 2-4, 2-5a).
+
 ### Mission 2-5a – Gletscherweg, Ergebnis der Prüfung (0.72.0) [HYPOTHESE]
 
 Erste Mission mit der Lawine (D-410 bis D-419). Bis Welle 6 laufen Bodengegner den kurzen Weg übers

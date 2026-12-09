@@ -50,8 +50,11 @@ public struct LabBot: Sendable {
         for (index, path) in sim.map.routes.enumerated() {
             var d = 0.0
             while d < path.length {
-                points.append(path.position(at: d))
-                routes.append((index, d, sim.map.routeWeights[index] / busiest))
+                // Im Berg trifft kein Turm (D-423): dort keine Probe.
+                if !sim.map.isHidden(route: index, distance: d) {
+                    points.append(path.position(at: d))
+                    routes.append((index, d, sim.map.routeWeights[index] / busiest))
+                }
                 d += weights.sampleStep
             }
         }

@@ -108,6 +108,8 @@ enum BattleStyle {
     /// dass er über einem Wachturm liest, niedrig genug, dass Schatten und Figur
     /// als eins erkannt werden.
     static let flyAltitude: CGFloat = 0.9
+    /// Strecke in Feldern, über die eine Figur am Mundloch eines Stollens ein- und ausblendet (D-424).
+    static let tunnelFade: Double = 0.5
     static func enemyHeight(_ kind: EnemyKind) -> CGFloat {
         switch kind {
         case .raider: 0.9

@@ -25,8 +25,11 @@ public struct Simulation: Sendable {
         !flyingKinds.isEmpty && flyingKinds.contains(enemy.kind)
     }
 
-    /// Kann ein Turm mit diesen Werten den Gegner treffen (D-362)?
-    func canHit(_ enemy: Enemy, hitsAir: Bool) -> Bool { hitsAir || !isFlying(enemy) }
+    /// Ist der Gegner im Berg (D-421)? Dann ist er kein Ziel.
+    public func isHidden(_ enemy: Enemy) -> Bool { map.isHidden(route: enemy.route, distance: enemy.distance) }
+
+    /// Kann ein Turm mit diesen Werten den Gegner treffen (D-362)? Im Berg nie (D-421).
+    func canHit(_ enemy: Enemy, hitsAir: Bool) -> Bool { (hitsAir || !isFlying(enemy)) && !isHidden(enemy) }
 
     /// Anteil der Gegner je Weg über alle Wellen (A-9); gewichtet die Abdeckung beim
     /// Wählen einer Bauzelle, damit Bot und Hand dort bauen, wo wirklich Gegner laufen.
@@ -389,7 +392,7 @@ public struct Simulation: Sendable {
             var gap = Double.infinity
             // Array statt Wörterbuch: bei gleichem Abstand gewinnt der ältere Träger.
             for other in enemies where other.hp > 0 && shieldKinds.contains(other.kind)
-                && (other.route ?? 0) == (enemy.route ?? 0) && !isFlying(other) {
+                && (other.route ?? 0) == (enemy.route ?? 0) && !isFlying(other) && !isHidden(other) {
                 guard let cover = config.enemies[other.kind]?.shield else { continue }
                 let ahead = other.distance - enemy.distance
                 if ahead > 0 && ahead <= cover.coverRange && ahead < gap {

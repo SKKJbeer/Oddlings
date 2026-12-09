@@ -43,8 +43,22 @@ Region-2-Gegner (Figurenrunde).
 | D-418 | **Neuheit `avalanche`**: „Neu: Lawine“ auf Tafel und Knoten. | Wie D-397. |
 | D-419 | **Labor 2-5a**: Zielreserve 1,22 nach der Kurve, Menschenbot 0,5; jede Monokultur verliert. Kerntest: Sechs Wachtürme nur am kurzen Ast erlegen nach der Lawine weniger als ein Viertel dessen, was dieselben sechs am Ende erlegen (gemessen 0 zu 7, vorher 70 zu 83). Das Labor warnt, dass vor der Spitze Wellen so viel kosten wie der Höhepunkt: Menschenbots, die nur für jetzt bauen, scheitern an der ersten Welle nach der Lawine. Das ist die Lehre der Mission, keine Schieflage. | Die Lawine muss spürbar sein; Bauen nur für jetzt wird bestraft. |
 
-D-420 bis D-429 gelten für Teil 2 (Stollen), D-430 bis D-439 für 2-6a und 2-6b; sie werden mit
-ihrem Teil hier eingetragen.
+## Regeln Teil 2: Stollen
+
+| Nr. | Regel | Warum |
+|---|---|---|
+| D-420 | **Stollen** (`map.tunnels`): Liste von `{ path, from, to }`, Strecke in Feldern entlang eines Bodenwegs. Ein Gegner auf diesem Weg mit `from ≤ distance < to` ist **im Berg**. | Wegart als Daten am Weg (Region-2-Konzept 2.4). Strecke statt Zellen: Ein Stollen folgt dem Weg auch um Ecken, und die Simulation kennt `distance` ohnehin. |
+| D-421 | **Im Berg** ist ein Gegner kein Ziel: kein Turm zielt oder trifft, die Kette springt weder hinein noch heraus, Sporen, Einschläge und Steinregen erreichen ihn nicht. Was schon wirkt (Bremse, Verwundbarkeit), läuft weiter; die Moorhexe heilt auch im Berg. Ein Schildträger im Berg deckt niemanden. Eine Stelle: `Simulation.canHit`. | Der Stollen nimmt Sicht, nicht Zeit: Wer vor dem Berg bremst oder markiert, hat davon auch nachher etwas (Kernsynergie bleibt). |
+| D-422 | **Grenzen**: nur auf Bodenwegen, mindestens `terrain.tunnel.minLength` lang (2 Felder), beginnt hinter dem Eingang (`from ≥ 1`) und endet mindestens `terrain.tunnel.exitSpace` (3 Felder) vor dem Tor; zwei Stollen eines Wegs überlappen nicht. `ConfigValidation` prüft alles. | Niemand verschwindet am Eingang oder taucht erst in der Torburg auf; am Ausgang bleibt Raum zum Kämpfen. |
+| D-423 | **Abdeckung**: Wegstücke im Berg zählen beim Wählen einer Bauzelle nicht (`MissionMap.coverage`, Mitspieler, Hand des Einstiegs, Laborbots). | Sonst bauen Bots und Hand an der Bergflanke und treffen nie. |
+| D-424 | **Bild**: Im Diorama liegt über dem Stollen ein Felsrücken, an beiden Enden ein Mundloch mit Holzrahmen und Laterne. Gegner verblassen am Mundloch über `BattleStyle.tunnelFade` (ein halbes Feld), Lebensleiste und Schatten mit. Kein neuer Klang (D-082). | Man sieht, wohin sie gehen und wo sie herauskommen; kein Gegner springt. |
+| D-425 | **Fortsetzen**: Ob einer im Berg ist, folgt aus Weg und Strecke; kein neues Feld im Spielstand. | Prüfsummen und Stände ohne Stollen bleiben gleich (P2-2). |
+| D-426 | **Mission 2-5b Tiefenhalle**: ein Eingang links oben, nach wenigen Feldern verschwindet der Weg im Berg und kommt rechts oben wieder heraus, biegt dann nach unten zum Tor. Inseln am Eingang, am Ausgang und an der Biegung; über dem Berg keine. Schildträger und Schattenflieger als Bekanntes, 12 Wellen. | Wer am Eingang alles baut, verliert die Hälfte der Strecke; der Ausgang ist die Stelle, wo es zählt (Region-2-Konzept 2.4). |
+| D-427 | **Neuheit `tunnel`**: „Neu: Stollen“ auf Tafel und Knoten. | Wie D-397, D-418. |
+| D-428 | **Labor 2-5b**: Zielreserve nach der Kurve, Menschenbot 0,5; jede Monokultur verliert. | Wie jede Mission (D-073). |
+| D-429 | **Kerntest**: Türme, die nur das Stück im Berg in Reichweite haben, erlegen nichts; dieselbe Zahl am Ausgang erlegt Gegner. | Der Stollen muss spürbar sein. |
+
+D-430 bis D-439 gelten für 2-6a und 2-6b; sie werden mit ihrem Teil hier eingetragen.
 
 ## Architektur Teil 1
 
@@ -64,6 +78,26 @@ ihrem Teil hier eingetragen.
   Wellenliste passt.
 - Zustand nach dem Laden: Das Bild fragt `MissionMap.avalancheHasFallen(waveIndex:)` (D-416).
 
+## Architektur Teil 2
+
+- Kern: `MapConfig.tunnels: [TunnelConfig]?` (`path`, `from`, `to`), `TerrainConfig.tunnel:
+  TunnelRule?` (`minLength`, `entrySpace`, `exitSpace`). `MissionMap.isHidden(route:distance:)` und
+  `visibility(route:distance:fade:)` (0 im Berg, 1 draußen, dazwischen linear am Mundloch, für das Bild).
+- `MissionMap.coverage` zählt je Weg nur die sichtbaren Stücke: `PathGeometry.slice(from:to:)`
+  schneidet den Weg an den Stollen in Teilwege (`visibleRoutes`, einmal beim Laden); ohne Stollen
+  ist die Rechnung bitgleich (D-423).
+- `Simulation.canHit` verlangt zusätzlich `!isHidden`; `shieldScale` nimmt nur sichtbare Träger.
+- Labor: `LabBot` lässt Stichproben im Berg weg.
+- App: `EnemyNode.veil` hüllt alle Teile der Figur (Körper, Schatten, Aura, Leiste, Abzeichen) ein;
+  `BattleScene` setzt je Bild `exposure` (= `veil.alpha`) aus `visibility`. `alpha` des Knotens
+  selbst bleibt dem Erscheinen (`FxDirector.spawn`), sonst überschrieben sich beide. Kein Effekt am
+  Mundloch, damit nichts flackert, wenn viele hintereinander hineinlaufen.
+- Werkzeug: `plan.py` legt über jeden Stollen einen Felsrücken (Felsen mit `berg`, zum oberen Rand
+  hin größer), an seine Enden je einen Höhlenbuckel und ein `mundloch` (Balkenrahmen, Laterne),
+  gedreht nach der Wegrichtung, und lässt den Weg im Berg aus dem Boden weg; `diorama.py` baut sie,
+  eine Höhle mit Maul nach links wird gespiegelt statt gedreht. `art-check` erlaubt `berg`-Felsen
+  nur über Wegstücken im Berg.
+
 ## Sicherheit
 
 Nur Daten aus dem App-Bündel, beim Laden geprüft. Kein Netz zur Laufzeit; Bild und Klang entstehen
@@ -82,3 +116,15 @@ vorher im Werkzeug (FLUX lokal, CC0-Klang).
 - E2E (`AvalancheE2ETests`): 2-5a ab der Welle vor der Lawine, rufen, der Satz des Zettels nennt
   „Lawine“, nächste Welle rufen, der Effektzähler `avalanches` steht auf 1.
 - art-check: Kampfplatz 2-5a und `prop_avalanche` im Vertrag.
+
+## Testplan Teil 2
+
+- Kern (`TunnelTests`): im Berg kein Ziel für Wachturm, Kette, Sporen, Steinregen; draußen wieder;
+  Bremse läuft im Berg weiter; Grenzen genau bei `from` und `to`; Flieger nie im Berg; Schildträger im
+  Berg deckt nicht; Abdeckung zählt den Berg nicht, ohne Stollen bitgleich; jede Prüfung einmal rot
+  (zu kurz, zu nah am Tor, Überlappung, Fluglinie, unbekannter Weg, Gelände fehlt oder ungenutzt).
+- `DeepHallTests`: 2-5b lädt, ein Stollen, Neuheit, Blitz allein verliert, Türme nur am Berg erlegen
+  nichts, am Ausgang schon (D-429).
+- App: Sichtbarkeit am Mundloch (0, halb, 1), Neuheit, Bodenbild und Licht für 2-5b.
+- E2E (`TunnelE2ETests`): 2-5b, Welle rufen; die Szene meldet Gegner im Berg (`imberg=` in `scene.art`)
+  und danach wieder sichtbare.
