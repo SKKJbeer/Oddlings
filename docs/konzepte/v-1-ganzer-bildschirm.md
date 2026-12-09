@@ -79,7 +79,7 @@ Nicht im Umfang: neue Malerei der Regionskarten (das Bild bleibt 16:10), iPad.
 
 ## Bedienentscheidungen
 
-- **D-472, Entscheidungskarte an Steffen** (09.12.2026): randlos mit Tafel darüber (Empfehlung),
+- **D-472, entschieden von Steffen** (Karte S54, 09.12.2026, „Karte randlos, Tafel darüber“). Zur Wahl standen: randlos mit Tafel darüber (Empfehlung),
   Tafel erst beim Antippen, oder alle Knoten immer sichtbar mit weichem Waldrand. Gebaut ist die
   Empfehlung; „Spielen“ bleibt eine Berührung entfernt wie bisher. Wählt Steffen anders, wird
   die Regionskarte umgebaut, Weltkarte und Menü bleiben.
@@ -110,6 +110,5 @@ Weltkarte, Streifen des alten Hauptmenüs); die Nahtprüfung gegen die alte Farb
 
 ## Offen
 
-- Antwort auf die Entscheidungskarte zur Regionskarte.
 - Am Gerät ansehen: Wirkt der gespiegelte Waldstreifen links auf iPhones mit Dynamic Island
   natürlich? Gemessen ist nur, dass er da ist.

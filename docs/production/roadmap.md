@@ -42,7 +42,6 @@ zusätzlich im Projektchat. Kurzstand: [status.md](status.md), Pakete im Einzeln
 | S33 | Wo Moorhexe und Pilzbalg auftreten (Entscheidungskarte seit 17.11.) | Thread „Moorhexe und Pilzbalg einbauen“, [Konzept](../konzepte/a-6-heiler-und-teiler.md) | nichts, gebaut ist die Empfehlung (0.42.0, D-177) | Hexe in M6a, Balg in M6b, M7 stellt beide früh vor |
 | S34 | **Urteil am Gerät: Mission 1 auf AAA-Niveau** (D-142) mit Bau 66 (0.45.0): Laufen, Bauen, Diorama, 3D-Gegner, Kopfleiste, Effekte | Thread „Kopfleiste und Effekte veredeln (A-5 Teil 2)“, [Review](../konzepte/aaa-review.md) | nichts mehr: Steffen hat am 30.11.2026 mit „mach weiter“ A-6 und A-7 freigegeben | Mission 1 einmal ganz spielen, einmal 2× schnell; auf Bauen, Lesbarkeit im Turmhaufen und Kopfleiste achten |
 | S11 | Blitz allein gewinnt Mission 2 und 3 beim ersten Spielen: wann beheben (Entscheidungskarte seit 03.11.) | Haupt-Thread, [Labor](../konzepte/p2-6b-balance-labor.md#erster-lauf-03112026-stufe-pr-164-läufe-etwa-25-sekunden) | nichts, gebaut ist die Empfehlung (P2-11, D-075) | Jetzt, als eigenes Paket |
-| S54 | Regionskarte: randlos mit Tafel darüber, Tafel erst beim Antippen, oder alle Knoten immer sichtbar (Entscheidungskarte seit 09.12.) | Thread „Ganzen Bildschirm nutzen“, [Konzept](../konzepte/v-1-ganzer-bildschirm.md) | nichts, gebaut ist die Empfehlung (0.83.0, D-472) | Karte randlos, Tafel darüber |
 
 ## Als Nächstes
 
@@ -64,7 +63,7 @@ Spieltest läuft parallel. Nach R-7a kommt Mission 3 mit Aufwertungen (D-085, 02
 | 12 | ~~P3-3 **Wahl zwischen zwei Spezialisierungen, Mission 6a und 6b**~~ ([Konzept](../konzepte/p3-3-wahl-zwischen-spezialisierungen.md), S15, S16, D-079); gemalte Kampfplätze M6 in 0.28.1 (Grafik 08) | Haupt-Thread | 11 | ✓ 0.27.0 |
 | 13 | ~~P3-4 **Mission 7, der Moorkönig**~~ ([Konzept](../konzepte/p3-4-mission-7-boss.md), S17, D-090): Schild und Ruf bei halbem Leben, Ende von Region 1; gemalter Boss und Kampfplatz folgen (Grafik-Thread), eigene Bossmusik (Ton-Thread) | Haupt-Thread | 12 | ✓ 0.28.0 |
 | 14 | ~~P3-5 **Nebenmissionen N1 und N2**~~ ([Konzept](../konzepte/p3-5-nebenmissionen.md), S21 bis S23 entschieden 06.12.2026: Empfehlungen, D-320 bis D-326) | Thread „Mehrere Wege in Region 1 bauen“ | 13 | ✓ 0.66.0 |
-| 15 | ~~**W-1 Weltkarte** (0.68.0, [Konzept](../konzepte/w-1-weltkarte.md))~~, danach **Region 2 „Eisengipfel“** in R2-A bis R2-F (0.69.0 bis 0.74.0): [Konzept](../konzepte/region-2-und-weltkarte.md), Karten S46 bis S49 entschieden (Frostwyrm, Schildträger, Wolkenflug, Weltkarte zuerst) | Region 2 und Weltkarte konzipieren | 13 | ✓ W-1 0.68.0, ✓ R2-A 0.69.0, ✓ R2-B Teil 1 0.70.0, Teil 2 0.70.1, Teil 3 0.70.2, ✓ R2-C 0.71.0, ✓ R2-D Teil 1 0.72.0, ✓ Stollen 0.72.1, 2-6a 0.72.2 als Nächstes |
+| 15 | ~~**W-1 Weltkarte** (0.68.0, [Konzept](../konzepte/w-1-weltkarte.md))~~, danach **Region 2 „Eisengipfel“** in R2-A bis R2-F (0.69.0 bis 0.74.0): [Konzept](../konzepte/region-2-und-weltkarte.md), Karten S46 bis S49 entschieden (Frostwyrm, Schildträger, Wolkenflug, Weltkarte zuerst) | Region 2 und Weltkarte konzipieren | 13 | ✓ W-1 0.68.0, ✓ R2-A 0.69.0, ✓ R2-B Teil 1 0.70.0, Teil 2 0.70.1, Teil 3 0.70.2, ✓ R2-C 0.71.0, ✓ R2-D Teil 1 0.72.0, ✓ Stollen 0.72.1, ✓ 2-6a 0.80.1, 2-6b 0.80.2 als Nächstes |
 | 9 | ~~P2-10 **Mission 4 „Ruinenrand“**~~ ([Konzept](../konzepte/p2-10-mission-4-ruestung.md)): Panzerbestie mit Rüstung (K7, S8, D-087), Weg aus D-081 | Mission 3 mit Aufwertungen bauen | 7 | ✓ 0.20.0 |
 | 16 | **T Taktik statt Masse** (Rebalancing, [Konzept](../konzepte/t-taktik-statt-masse.md), D-440 bis D-445): T-1 Regel und Messung (0.80.0), T-2 Region 1 (0.81.0), T-3 Lesbarkeit (0.82.0), T-4 Region 2 nach R2-D (0.83.0) | Spiel taktischer neu ausbalancieren | S50–S52 entschieden | T-1 ✓ 0.80.0, T-2 als Nächstes |
 
@@ -159,8 +158,9 @@ Jede Zeile ist eine Version im [CHANGELOG](../../CHANGELOG.md).
 | R2-B Teil 2 Mission 2-2 „Krähenschlucht“ mit Schlucht, Seilbrücke und den ersten Schattenfliegern (D-375 bis D-381) | 0.70.1 | 101 | [Konzept](../konzepte/r2-b-eisengipfel-teil-2.md) |
 | R2-B Teil 3 Mission 2-3 „Frostwehr“ mit Schneewehe und Klippe (D-382 bis D-389) | 0.70.2 | 102 | [Konzept](../konzepte/r2-b-eisengipfel-teil-3.md) |
 | R2-C Schildträger mit Frontschild und Deckung, Mission 2-4 „Runentor“ (D-390 bis D-399) | 0.71.0 | 103 | [Konzept](../konzepte/r2-c-schildtraeger.md) |
-| R2-D Teil 1 Gabelung mit Lawine, Mission 2-5a „Gletscherweg“ (D-410 bis D-419) | 0.72.0 | – | [Konzept](../konzepte/r2-d-gabelung.md) |
+| R2-D Teil 1 Gabelung mit Lawine, Mission 2-5a „Gletscherweg“ (D-410 bis D-419) | 0.72.0 | 104 | [Konzept](../konzepte/r2-d-gabelung.md) |
 | R2-D Teil 2 Stollen, Mission 2-5b „Tiefenhalle“ (D-420 bis D-429) | 0.72.1 | – | [Konzept](../konzepte/r2-d-gabelung.md) |
+| R2-D Teil 3 Mission 2-6a „Eisbruch“ (D-430 bis D-434) | 0.80.1 | – | [Konzept](../konzepte/r2-d-gabelung.md) |
 
 ## Gilt für jedes Paket
 
