@@ -56,6 +56,13 @@ def api(methode, pfad, daten=None, versuche=3):
                 raise fehler
             print(f"::warning::Apple antwortet {e.code} auf {pfad}, neuer Versuch")
             time.sleep(10 * (versuch + 1))
+        except (TimeoutError, urllib.error.URLError) as e:
+            # Bau 105 war hochgeladen, der Lauf scheiterte an einer einzelnen Lesezeitüberschreitung
+            # beim Warten auf die Verarbeitung. Lesen darf auch dann wiederholt werden.
+            if methode != "GET" or versuch + 1 >= versuche:
+                raise
+            print(f"::warning::Apple antwortet nicht auf {pfad} ({e}), neuer Versuch")
+            time.sleep(10 * (versuch + 1))
 
 
 def bundle_id():

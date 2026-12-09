@@ -25,6 +25,8 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - Kampfplatz `map_mission26b_ground`, Ort `tools/kampfplatz-3d/orte/mission-2-6b.json`, Licht.
 - Tests: `ForgeHeartTests` (5), `ForgeHeartAppTests` (2), E2E `ForgeHeartE2ETests` (Zettel nennt
   die Hexe, Gegner verschwinden im Stollen).
+- `scripts/apple.py` wiederholt lesende Abfragen auch bei einer Zeitüberschreitung: Der Lauf für
+  0.72.1 scheiterte daran beim Warten auf Bau 105, hochgeladen war der Bau.
 
 ## 0.80.1 – 08.12.2026 (R2-D Teil 3: Mission 2-6a „Eisbruch“)
 
