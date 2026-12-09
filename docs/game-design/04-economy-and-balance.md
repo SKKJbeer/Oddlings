@@ -761,7 +761,7 @@ Ohne jeden Fortschritt (kein Stern, kein Talent, keine Ausrüstung) gewinnt die 
 Zufallslauf gewinnt, frühe Wellen kosten so viel wie der Höhepunkt (die beste Bauweise verliert dort
 kein Leben).
 
-### Mission 2-6b – Schmiedeherz, Ergebnis der Prüfung (0.80.2) [HYPOTHESE]
+### Mission 2-6b – Schmiedeherz, Ergebnis der Prüfung (0.82.3) [HYPOTHESE]
 
 Bekanntes in neuer Mischung (D-435 bis D-439): Stollen im Mittelstück, Moorhexen im Schritt der
 Schildträger, Flieger. Die erste Fassung (Wellen aus 2-5b) war mit Hexen unter dem Schild zu schwer

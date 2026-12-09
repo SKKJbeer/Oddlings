@@ -11,7 +11,7 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - Ein Eintrag, der nichts an der App ändert (nur Dokumente), hebt die Version
   nicht und löst keinen Bau aus. Dort steht „Dokumente, kein Bau“ (D-023).
 
-## 0.80.2 – 08.12.2026 (R2-D Teil 4: Mission 2-6b „Schmiedeherz“)
+## 0.82.3 – 09.12.2026 (R2-D Teil 4: Mission 2-6b „Schmiedeherz“)
 
 ### Neu
 - **Mission 2-6b „Schmiedeherz“**: Der Weg steigt vor einer alten Zwergenschmiede zur Esse hinauf,

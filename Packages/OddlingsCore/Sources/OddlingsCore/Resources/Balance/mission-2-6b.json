@@ -1,5 +1,5 @@
 {
-  "_status": "Mission 2-6b Schmiedeherz (R2-D Teil 4, D-435 bis D-439): Moorhexen gehen hinter Schildträgern, Stollen als Bekanntes. Werte [HYPOTHESE], Labor 0.80.2.",
+  "_status": "Mission 2-6b Schmiedeherz (R2-D Teil 4, D-435 bis D-439): Moorhexen gehen hinter Schildträgern, Stollen als Bekanntes. Werte [HYPOTHESE], Labor 0.82.3.",
   "_einheiten": "Strecken in Feldern (1 Feld = 1 Bauraster-Zelle), Zeiten in Sekunden, Geschwindigkeit in Feldern/Sekunde; earlyCallBonus in Gold je eingesparter Sekunde",
   "simulation": {
     "ticksPerSecond": 30

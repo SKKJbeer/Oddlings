@@ -5,7 +5,7 @@ ergänzt, D-067). Reihenfolge, Pakete und alles, was auf dich wartet, stehen in 
 [Roadmap](roadmap.md); Einzelheiten im [Backlog](backlog.md), offene Fragen im
 [Register](offene-fragen.md).
 
-**Stand: 09.12.2026** · Ausgeliefert: Version 0.80.2 (Bau folgt): Mission **2-6b „Schmiedeherz“**, Moorhexen hinter Schildträgern und ein Stollen im Mittelstück (D-435 bis D-439).
+**Stand: 09.12.2026** · Ausgeliefert: Version 0.82.3 (Bau folgt): Mission **2-6b „Schmiedeherz“**, Moorhexen hinter Schildträgern und ein Stollen im Mittelstück (D-435 bis D-439).
 Davor 0.82.2 (Bau folgt): **Hauptziel in der Kampfbilanz.** Die Turmtafel zeigt, welche Gegnerart der Turm am meisten getroffen hat und wie viel Prozent seines Schadens das war, mit grünem Ring, wenn er gegen sie stark ist (D-455).
 Davor 0.82.1: **Wache entlasten über die Gegner (Karte S53).** Die Werte des Wachturms bleiben. Ab Mission 5b kommen statt eines Teils der Panzerbestien zähe Plünderer-Trupps, gegen die die Wache schwach ist und der Blitz stark; die Wache macht dort 56 bis 63 % des Schadens statt bis 86 % (D-454).
 Davor 0.82.0: **T-3 Konter lesbar.** Der Wellenzettel zeigt an jedem Gegner den Turm, der gegen ihn stark ist; die Turmtafel nennt, gegen wen der Turm stark ist und gegen wen er nichts ausrichtet; starke Treffer funkeln golden, schwache prallen grau ab ([Konzept](../konzepte/t-3-lesbarkeit.md), D-451 bis D-453).

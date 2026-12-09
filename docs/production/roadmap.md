@@ -63,7 +63,7 @@ Spieltest läuft parallel. Nach R-7a kommt Mission 3 mit Aufwertungen (D-085, 02
 | 12 | ~~P3-3 **Wahl zwischen zwei Spezialisierungen, Mission 6a und 6b**~~ ([Konzept](../konzepte/p3-3-wahl-zwischen-spezialisierungen.md), S15, S16, D-079); gemalte Kampfplätze M6 in 0.28.1 (Grafik 08) | Haupt-Thread | 11 | ✓ 0.27.0 |
 | 13 | ~~P3-4 **Mission 7, der Moorkönig**~~ ([Konzept](../konzepte/p3-4-mission-7-boss.md), S17, D-090): Schild und Ruf bei halbem Leben, Ende von Region 1; gemalter Boss und Kampfplatz folgen (Grafik-Thread), eigene Bossmusik (Ton-Thread) | Haupt-Thread | 12 | ✓ 0.28.0 |
 | 14 | ~~P3-5 **Nebenmissionen N1 und N2**~~ ([Konzept](../konzepte/p3-5-nebenmissionen.md), S21 bis S23 entschieden 06.12.2026: Empfehlungen, D-320 bis D-326) | Thread „Mehrere Wege in Region 1 bauen“ | 13 | ✓ 0.66.0 |
-| 15 | ~~**W-1 Weltkarte** (0.68.0, [Konzept](../konzepte/w-1-weltkarte.md))~~, danach **Region 2 „Eisengipfel“** in R2-A bis R2-F (0.69.0 bis 0.74.0): [Konzept](../konzepte/region-2-und-weltkarte.md), Karten S46 bis S49 entschieden (Frostwyrm, Schildträger, Wolkenflug, Weltkarte zuerst) | Region 2 und Weltkarte konzipieren | 13 | ✓ W-1 0.68.0, ✓ R2-A 0.69.0, ✓ R2-B Teil 1 0.70.0, Teil 2 0.70.1, Teil 3 0.70.2, ✓ R2-C 0.71.0, ✓ R2-D Teil 1 0.72.0, ✓ Stollen 0.72.1, ✓ 2-6a 0.80.1, ✓ 2-6b 0.80.2, R2-E Frostwyrm als Nächstes |
+| 15 | ~~**W-1 Weltkarte** (0.68.0, [Konzept](../konzepte/w-1-weltkarte.md))~~, danach **Region 2 „Eisengipfel“** in R2-A bis R2-F (0.69.0 bis 0.74.0): [Konzept](../konzepte/region-2-und-weltkarte.md), Karten S46 bis S49 entschieden (Frostwyrm, Schildträger, Wolkenflug, Weltkarte zuerst) | Region 2 und Weltkarte konzipieren | 13 | ✓ W-1 0.68.0, ✓ R2-A 0.69.0, ✓ R2-B Teil 1 0.70.0, Teil 2 0.70.1, Teil 3 0.70.2, ✓ R2-C 0.71.0, ✓ R2-D Teil 1 0.72.0, ✓ Stollen 0.72.1, ✓ 2-6a 0.80.1, ✓ 2-6b 0.82.3, R2-E Frostwyrm als Nächstes |
 | 9 | ~~P2-10 **Mission 4 „Ruinenrand“**~~ ([Konzept](../konzepte/p2-10-mission-4-ruestung.md)): Panzerbestie mit Rüstung (K7, S8, D-087), Weg aus D-081 | Mission 3 mit Aufwertungen bauen | 7 | ✓ 0.20.0 |
 | 16 | **T Taktik statt Masse** (Rebalancing, [Konzept](../konzepte/t-taktik-statt-masse.md), D-440 bis D-445): T-1 Regel und Messung (0.80.0), T-2 Region 1 (0.81.0), T-3 Lesbarkeit (0.82.0), T-4 Region 2 nach R2-D (0.83.0) | Spiel taktischer neu ausbalancieren | S50–S52 entschieden | T-1 ✓ 0.80.0, T-2 ✓ 0.81.0, T-3 ✓ 0.82.0 ([Konzept](../konzepte/t-3-lesbarkeit.md)), S53 ✓ 0.82.1, Kampfbilanz ✓ 0.82.2, dann T-4 |
 
@@ -161,7 +161,7 @@ Jede Zeile ist eine Version im [CHANGELOG](../../CHANGELOG.md).
 | R2-D Teil 1 Gabelung mit Lawine, Mission 2-5a „Gletscherweg“ (D-410 bis D-419) | 0.72.0 | 104 | [Konzept](../konzepte/r2-d-gabelung.md) |
 | R2-D Teil 2 Stollen, Mission 2-5b „Tiefenhalle“ (D-420 bis D-429) | 0.72.1 | 105 (VALID unbelegt), in 106 | [Konzept](../konzepte/r2-d-gabelung.md) |
 | R2-D Teil 3 Mission 2-6a „Eisbruch“ (D-430 bis D-434) | 0.80.1 | 107 | [Konzept](../konzepte/r2-d-gabelung.md) |
-| R2-D Teil 4 Mission 2-6b „Schmiedeherz“ (D-435 bis D-439) | 0.80.2 | – | [Konzept](../konzepte/r2-d-gabelung.md) |
+| R2-D Teil 4 Mission 2-6b „Schmiedeherz“ (D-435 bis D-439) | 0.82.3 | – | [Konzept](../konzepte/r2-d-gabelung.md) |
 
 ## Gilt für jedes Paket
 
