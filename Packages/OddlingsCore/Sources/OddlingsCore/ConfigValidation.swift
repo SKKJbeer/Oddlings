@@ -96,6 +96,9 @@ public struct ConfigIssue: Hashable, Sendable, CustomStringConvertible {
         case noAirDefense              // Flieger in der Mission, aber kein Turm mit hitsAir (D-362)
         case flyerCannotSplitOrLead    // Flieger zerfällt, ist Boss oder entsteht aus einem Zerfall (D-361)
         case badFortressSkin           // Gestalt der Torburg nicht aus Kleinbuchstaben (D-372)
+        case unknownMatchup            // Konterfaktor für etwas, das weder Turm noch Spezialisierung ist (D-443)
+        case matchupOutOfRange         // Konterfaktor außerhalb 0 bis 3 (D-441)
+        case needsTwoAnswers           // weniger als zwei Kampftürme treffen diesen Bodengegner (D-441)
     }
 
     public init(field: String, rule: Rule) {
@@ -136,7 +139,7 @@ public struct ConfigIssue: Hashable, Sendable, CustomStringConvertible {
         case .strategyNeedsUpgrades: "\(field) wertet auf, die Mission hat dafür keine Werte"
         case .armorNeedsBothValues: "\(field) braucht armor und armorMinShare zusammen"
         case .specializationNeedsUpgrade: "\(field) braucht eine Aufwertung auf Stufe 2 für diesen Turm"
-        case .emptySpecialization: "\(field) braucht scale, targets, extraJumps, keepsDamageOnSlowed oder vulnerableFactor"
+        case .emptySpecialization: "\(field) braucht scale, targets, extraJumps, keepsDamageOnSlowed, vulnerableFactor, hitsAir oder piercesArmor"
         case .strategyNeedsSpecialization: "\(field) spezialisiert, die Mission bietet es nicht an"
         case .bossSummonsBoss: "\(field) ruft einen Boss oder einen Gegner ohne Werte"
         case .splitIntoInvalid: "\(field) zerfällt in einen Gegner ohne Werte, einen Boss oder einen, der selbst zerfällt"
@@ -172,6 +175,9 @@ public struct ConfigIssue: Hashable, Sendable, CustomStringConvertible {
         case .unknownPath: "\(field) nennt einen Weg, den map.paths nicht hat"
         case .pathNotFinite: "\(field) hat einen Punkt, der keine endliche Zahl ist"
         case .pathUnused: "\(field): auf diesem Weg kommt kein Gegner"
+        case .unknownMatchup: "\(field) ist weder ein Kampfturm noch eine Spezialisierung"
+        case .matchupOutOfRange: "\(field) muss zwischen 0 und 3 liegen"
+        case .needsTwoAnswers: "\(field) wird von weniger als zwei Kampftürmen getroffen"
         case .flyerOnGround: "\(field) schickt einen Flieger auf einen Bodenweg"
         case .walkerInAir: "\(field) schickt einen Bodengegner auf eine Fluglinie"
         case .noAirDefense: "\(field): Flieger kommen, aber kein Turm hat hitsAir"
@@ -402,6 +408,15 @@ extension BalanceConfig {
                     found.append(.init(field: "\(field).shield", rule: .flyerCannotCarryShield))
                 }
             }
+            // Sortiert, damit die Meldungen bei jedem Lauf gleich kommen.
+            for key in (enemy.towerFactors ?? [:]).keys.sorted() {
+                let matchupField = "\(field).towerFactors.\(key)"
+                let known = TowerKind.combat.contains { $0.rawValue == key } || Specialization(rawValue: key) != nil
+                if !known { found.append(.init(field: matchupField, rule: .unknownMatchup)) }
+                if let value = enemy.towerFactors?[key], !(value >= 0 && value <= 3) {
+                    found.append(.init(field: matchupField, rule: .matchupOutOfRange))
+                }
+            }
         }
         // Die Gestalt wird Teil eines Bildnamens; nur Kleinbuchstaben, damit aus der
         // Datei kein fremder Name oder Pfad entsteht (D-372).
@@ -413,6 +428,18 @@ extension BalanceConfig {
         let flyers = waves.contains { $0.groups.contains { enemies[$0.enemy]?.isFlying == true } }
         if flyers, !TowerKind.combat.contains(where: { towers[$0]?.hitsAir == true }) {
             found.append(.init(field: "towers", rule: .noAirDefense))
+        }
+        // Immunität ist hart (D-441), aber nie ohne Ausweg: Jeder Bodengegner einer Welle
+        // wird von mindestens zwei Kampftürmen getroffen, sonst wäre die Antwort Raten statt
+        // Taktik. Flieger haben mit Absicht nur die Wachturm-Linie (D-442); für sie gilt
+        // `noAirDefense`. Mit weniger als zwei Kampftürmen meldet schon `tooFewTowers`.
+        let combat = TowerKind.combat.filter { towers[$0] != nil }
+        if combat.count >= 2 {
+            for kind in EnemyKind.allCases where waves.contains(where: { $0.groups.contains { $0.enemy == kind } }) {
+                guard let enemy = enemies[kind], !enemy.isFlying else { continue }
+                let answers = combat.filter { enemy.factor(against: $0) > 0 }.count
+                if answers < 2 { found.append(.init(field: "enemies.\(kind.rawValue)", rule: .needsTwoAnswers)) }
+            }
         }
         for (index, wave) in waves.enumerated() {
             let bosses = wave.groups.filter { enemies[$0.enemy]?.boss != nil }.reduce(0) { $0 + $1.count }
@@ -826,7 +853,7 @@ extension BalanceConfig {
             if !(special.cost > 0) { found.append(.init(field: "\(field).cost", rule: .mustBePositive)) }
             let scale = special.scale ?? [:]
             if scale.isEmpty && special.targets == nil && special.extraJumps == nil && special.keepsDamageOnSlowed == nil
-                && special.vulnerableFactor == nil {
+                && special.vulnerableFactor == nil && special.hitsAir == nil && special.piercesArmor == nil {
                 found.append(.init(field: field, rule: .emptySpecialization))
             }
             for stat in TowerStat.allCases {

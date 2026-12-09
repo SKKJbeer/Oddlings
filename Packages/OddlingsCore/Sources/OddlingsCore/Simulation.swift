@@ -366,7 +366,14 @@ public struct Simulation: Sendable {
                         from source: Point? = nil, _ state: inout GameState, _ events: inout [Event]) {
         let before = state.enemies[index].hp
         let share = shieldScale(for: index, in: state.enemies, from: source)
-        let hit = strike(&state.enemies[index], by: amount, tick: state.tick, piercesArmor: piercesArmor,
+        // Konter zuerst (D-443): „stark“ hilft so auch gegen Schild und Rüstung.
+        var factor = 1.0
+        var pierces = piercesArmor
+        if let tower {
+            factor = matchup(of: state.towers[tower], against: state.enemies[index])
+            pierces = pierces || (stats(of: state.towers[tower])?.piercesArmor ?? false)
+        }
+        let hit = strike(&state.enemies[index], by: amount * factor, tick: state.tick, piercesArmor: pierces,
                          frontShare: share)
         if let tower {
             state.towers[tower].damageDealt += min(hit.dealt, max(0, before))
@@ -377,6 +384,12 @@ public struct Simulation: Sendable {
         events.append(.enemyDamaged(id: id, amount: hit.dealt))
         if share < 1 { events.append(.shieldDeflected(id: id)) }
         if hit.absorbed > 0 { events.append(.armorAbsorbed(id: id, amount: hit.absorbed)) }
+        if factor != 1 { events.append(.matchup(id: id, strong: factor > 1)) }
+    }
+
+    /// Konterfaktor eines Turms gegen einen Gegner (D-441); 1 ohne Eintrag.
+    public func matchup(of tower: Tower, against enemy: Enemy) -> Double {
+        config.enemies[enemy.kind]?.factor(against: tower.kind, specialization: tower.specialization) ?? 1
     }
 
     /// Anteil eines Treffers aus `source`, der am Schild vorbeikommt (D-391, D-392).
@@ -529,6 +542,8 @@ public struct Simulation: Sendable {
                 events.append(.towerFired(towerID: tower.id, targets: hits.map { state.enemies[$0].id }))
                 for hit in hits {
                     damage(hit, by: stats.damage, tower: index, from: tower.cell.center, &state, &events)
+                    // Wirkungslos heißt auch keine Bremse (Pilzbalg frisst Sporen, D-441).
+                    guard matchup(of: tower, against: state.enemies[hit]) > 0 else { continue }
                     applySlow(to: &state.enemies[hit], stats: stats, tick: state.tick)
                     state.towers[index].slowHits += 1
                     // Fäulnis nach dem Schaden: Der Puls selbst trifft nicht stärker.

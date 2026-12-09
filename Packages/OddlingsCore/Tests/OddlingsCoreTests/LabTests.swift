@@ -17,6 +17,20 @@ struct LabTests {
         #expect(lab.stages["pr"] != nil)
     }
 
+    @Test("Ein Lauf misst Masse und Schadensanteile (Konzept T, D-444)")
+    func measuresCrowdAndDamageShare() throws {
+        let config = try BalanceConfig.missionOne()
+        let sim = Simulation(config: config)
+        let name = try #require(config.demoStrategy)
+        let order = try #require(config.simStrategies?[name])
+        let run = sim.play(order, castsAbility: true, lab: lab)
+        #expect(run.maxAlive > 1)
+        let shares = run.damageShare
+        #expect(abs(shares.values.reduce(0, +) - 1) < 1e-9)
+        #expect(shares[.watch, default: 0] > 0 && shares[.lightning, default: 0] > 0)
+        #expect(shares[.bank] == nil)
+    }
+
     @Test("Unsinn in labor.json wird beim Laden abgewiesen")
     func rejectsNonsense() throws {
         var broken = lab

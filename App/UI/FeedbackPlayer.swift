@@ -49,6 +49,8 @@ enum FeedbackPlayer {
         case .avalancheFell: .heavy
         // Heilen und Zerfallen betreffen Gegner, nicht den Spieler (D-175, D-176).
         case .enemiesHealed, .enemySplit: nil
+        // Konter betreffen Gegner, nicht den Spieler (Konzept T).
+        case .matchup: nil
         // Banken zahlen alle paar Sekunden; das soll nicht in der Hand summen.
         case .bankPaid, .bankEmptied, .earlyCallBonus: nil
         case .towerFired, .enemyDamaged, .armorAbsorbed, .enemySlowed, .enemyKilled, .waveStarted, .enemySpawned: nil

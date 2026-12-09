@@ -46,7 +46,30 @@ struct E2EApp {
         XCUIDevice.shared.orientation = .landscapeLeft
         app.launchArguments = arguments + ["--e2e-speicher", storage] + (fresh ? ["--e2e-frisch"] : [])
             + (avatar.map { ["--e2e-avatar", $0.rawValue] } ?? [])
+        Self.waitUntilGone(app)
         app.launch()
+        // Auf ausgelasteten Läufern meldet `launch()` manchmal Erfolg, bevor der
+        // Prozess steht; die erste Abfrage scheitert dann mit „does not have a
+        // process ID“. Warten kostet im Normalfall nichts.
+        _ = app.wait(for: .runningForeground, timeout: 30)
+    }
+
+    /// Beendet die App für einen Neustart im selben Test und wartet, bis der
+    /// Simulator den Prozess wirklich los ist.
+    func quit() {
+        app.terminate()
+        Self.waitUntilGone(app)
+    }
+
+    /// Eine noch laufende Instanz (aus einem Neustart oder dem vorigen Test)
+    /// muss weg sein, bevor die nächste startet: Sonst beendet `launch()` sie
+    /// selbst und scheitert auf langsamen Läufern mit „Failed to terminate“
+    /// (CI Dezember 2026, jedes Mal ein anderer Relaunch-Test).
+    static func waitUntilGone(_ app: XCUIApplication) {
+        if app.state != .notRunning, !app.wait(for: .notRunning, timeout: 10) {
+            app.terminate()
+            _ = app.wait(for: .notRunning, timeout: 30)
+        }
     }
 
     // MARK: Elemente
