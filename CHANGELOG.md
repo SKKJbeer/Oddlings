@@ -28,7 +28,7 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - `scripts/apple.py` wiederholt lesende Abfragen auch bei einer Zeitüberschreitung: Der Lauf für
   0.72.1 scheiterte daran beim Warten auf Bau 105, hochgeladen war der Bau.
 
-## 0.80.1 – 08.12.2026 (R2-D Teil 3: Mission 2-6a „Eisbruch“)
+## 0.80.1 – 08.12.2026 (R2-D Teil 3: Mission 2-6a „Eisbruch“) · Bau 107 VALID
 
 ### Neu
 - **Mission 2-6a „Eisbruch“**: Der Weg aus dem Westen gabelt sich am Gletscherabbruch. Der kurze Ast
@@ -44,7 +44,7 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - Tests: `IceFallTests` (6), `IceFallAppTests` (3), E2E `IceFallE2ETests` (Zettel nennt den Süden,
   danach die Lawine).
 
-## 0.80.0 – 08.12.2026 (T-1: Konter als Regel, Labor misst Masse)
+## 0.80.0 – 08.12.2026 (T-1: Konter als Regel, Labor misst Masse) · Bau 106 VALID
 
 Erster Schritt des Rebalancings „Taktik statt Masse“ ([Konzept T](docs/konzepte/t-taktik-statt-masse.md)).
 Im Spiel ändert sich noch nichts: Keine Missionsdatei setzt einen Konterfaktor. Die Werte und
@@ -73,7 +73,7 @@ weniger Gegner kommen mit T-2 (Region 1) und T-4 (Region 2).
   auf den Prozess; Neustarts im Test über `quit()`. Behebt die Simulator-Aussetzer „Failed to
   terminate“ und „does not have a process ID“ in UI-Shard 1, die auch `main` trafen.
 
-## 0.72.1 – 08.12.2026 (R2-D Teil 2: Mission 2-5b „Tiefenhalle“ mit Stollen)
+## 0.72.1 – 08.12.2026 (R2-D Teil 2: Mission 2-5b „Tiefenhalle“ mit Stollen) · Bau 105 hochgeladen (VALID nicht belegt, das Warten auf Apple brach ab; der Inhalt ist in Bau 106 VALID)
 
 ### Neu
 - **Stollen**: Ein Stück des Wegs führt durch den Berg. Dort ist kein Gegner zu sehen und nicht zu

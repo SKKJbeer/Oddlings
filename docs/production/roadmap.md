@@ -159,8 +159,8 @@ Jede Zeile ist eine Version im [CHANGELOG](../../CHANGELOG.md).
 | R2-B Teil 3 Mission 2-3 „Frostwehr“ mit Schneewehe und Klippe (D-382 bis D-389) | 0.70.2 | 102 | [Konzept](../konzepte/r2-b-eisengipfel-teil-3.md) |
 | R2-C Schildträger mit Frontschild und Deckung, Mission 2-4 „Runentor“ (D-390 bis D-399) | 0.71.0 | 103 | [Konzept](../konzepte/r2-c-schildtraeger.md) |
 | R2-D Teil 1 Gabelung mit Lawine, Mission 2-5a „Gletscherweg“ (D-410 bis D-419) | 0.72.0 | 104 | [Konzept](../konzepte/r2-d-gabelung.md) |
-| R2-D Teil 2 Stollen, Mission 2-5b „Tiefenhalle“ (D-420 bis D-429) | 0.72.1 | – | [Konzept](../konzepte/r2-d-gabelung.md) |
-| R2-D Teil 3 Mission 2-6a „Eisbruch“ (D-430 bis D-434) | 0.80.1 | – | [Konzept](../konzepte/r2-d-gabelung.md) |
+| R2-D Teil 2 Stollen, Mission 2-5b „Tiefenhalle“ (D-420 bis D-429) | 0.72.1 | 105 (VALID unbelegt), in 106 | [Konzept](../konzepte/r2-d-gabelung.md) |
+| R2-D Teil 3 Mission 2-6a „Eisbruch“ (D-430 bis D-434) | 0.80.1 | 107 | [Konzept](../konzepte/r2-d-gabelung.md) |
 | R2-D Teil 4 Mission 2-6b „Schmiedeherz“ (D-435 bis D-439) | 0.80.2 | – | [Konzept](../konzepte/r2-d-gabelung.md) |
 
 ## Gilt für jedes Paket
@@ -263,7 +263,7 @@ bei großen Arbeiten (z. B. Ton und Musik, P2-3).
 
 | Avatarporträts: zehn hochauflösende 3D-Renderings | 0.64.2 | 92 VALID | [Artpaket](../../art/avatar/hero-portrait-refresh/README.md) |
 | P3-5: Nebenmissionen N1 „Zwei Türme“ und N2 „Leere Kasse“, Banner beim ersten Sieg (D-320 bis D-326) | 0.66.0 | 94 VALID | [Konzept](../konzepte/p3-5-nebenmissionen.md) |
-| T-1: Konter als Regel (stark, schwach, immun), Fairness-Prüfung, Labor misst Masse und Schadensanteile (D-440 bis D-445) | 0.80.0 | folgt | [Konzept](../konzepte/t-taktik-statt-masse.md) |
+| T-1: Konter als Regel (stark, schwach, immun), Fairness-Prüfung, Labor misst Masse und Schadensanteile (D-440 bis D-445) | 0.80.0 | 106 | [Konzept](../konzepte/t-taktik-statt-masse.md) |
 ## Kandidaten aus der Marktanalyse [VORSCHLAG]
 
 Aus [market-analysis.md](../game-design/market-analysis.md), Abschnitt 7. Nichts
