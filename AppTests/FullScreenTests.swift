@@ -103,7 +103,7 @@ final class FullScreenTests: XCTestCase {
     /// auf dem iPad.
     @MainActor
     func testEveryBattlefieldCoversEveryIPhone() throws {
-        let missions = Set(try CampaignConfig.world().flatMap { $0.nodes.map(\.mission) })
+        let missions = Set(try CampaignConfig.world().flatMap { $0.nodes.compactMap(\.mission) })
         XCTAssertFalse(missions.isEmpty)
         for name in missions.sorted() {
             let config = try BalanceConfig.bundledMission(named: name)
