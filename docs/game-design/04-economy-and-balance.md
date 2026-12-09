@@ -590,6 +590,14 @@ spezialisiert“ gewinnt, gegen D-075) und die Furt unten am Steg (die Gewitterk
 Bauweise nicht mehr). Die Warnungen zur Vielfalt (M4, M7 nur eine Schwerpunkt-Insel) und zur
 Spitze bleiben für A-8 (siehe dort).
 
+### Wache entlasten über die Gegner, Ergebnis der Prüfung (0.82.1) [HYPOTHESE]
+
+Karte S53, D-454, [Konzept T §9b](../konzepte/t-taktik-statt-masse.md). Ab M5b ein Teil der
+Panzerbestien als zähe Plünderer-Trupps; Wachwerte unverändert. Labor `--stufe pr`: Die Wache
+macht in der besten Bauweise 56 bis 63 % des Schadens (vorher 72 bis 86 %), M6a mit Elfen 77 %.
+Kein roter Befund, 60 statt 66 Warnungen. Menschenbot M6a und M6b 67 %, M7 0 % (vorher 8 %).
+Alle 549 Kerntests grün.
+
 ### Taktik statt Masse, Region 1, Ergebnis der Prüfung (0.81.0) [HYPOTHESE]
 
 T-2 aus [Konzept T](../konzepte/t-taktik-statt-masse.md) (D-440 bis D-450). Gemessen mit dem

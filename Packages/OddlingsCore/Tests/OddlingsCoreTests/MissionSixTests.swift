@@ -59,7 +59,10 @@ struct MissionSixTests {
     @Test("Bauweisen nach Kontern gewinnen, jede Monokultur verliert, auch spezialisiert", arguments: MissionSixTests.files)
     func outcomes(file: String) throws {
         let (sim, strategies) = try setup(file)
-        for name in ["Mix nach Kontern", "Mix nach Kontern mit Funkensäule", "Fäulnis mit Falkenhorsten"] {
+        // D-454 (S53): In M6b tragen Plünderer-Trupps statt Panzerbestien die Wellen;
+        // die wachlastige Kombination darf dort verlieren, gewinnen muss, wer Blitz vorn stellt.
+        let combo = file == "mission-06b" ? "Mix nach Kontern, Blitz vorn" : "Fäulnis mit Falkenhorsten"
+        for name in ["Mix nach Kontern", "Mix nach Kontern mit Funkensäule", combo] {
             #expect(sim.play(try order(name, in: strategies)).state.outcome == .won, "\(file) \(name)")
         }
         for name in ["Nur Wachtürme", "Salven", "Falkenhorste", "Nur Blitz", "Nur Blitz, Gewitterkronen", "Nur Blitz, Funkensäulen"] {

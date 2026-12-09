@@ -240,6 +240,28 @@ Was dafür nötig war, über das Konzept hinaus:
   ohne Blick auf die Konter. Genau das soll T-3 lesbar machen.
 - Reiner Einzelschaden gewinnt M7 mit Elfen knapp (Reserve 1,01), weit hinter der Mischung.
 
+## 9b Wache entlasten über die Gegner (0.82.1, Karte S53)
+
+Steffen (09.12.2026): Die Werte der Türme bleiben; wenn ein Turm zu stark ist, sollen Gegner und
+Umfeld ihn ausbremsen. Ursache der Dominanz war die Mischung der Wellen: In M5b bis M7 stellten
+Panzerbestien 37 bis 71 % der Lebenspunkte, und gegen sie ist der Blitz immun.
+
+Umsetzung (D-454): In jeder Welle ab M5b, die nicht nur aus Panzerbestien besteht, wird ein Teil
+von ihnen (M5b 30 %, M6a und M6b 40 %, M7 65 %, dort auch die Hälfte der Flitzer) zu
+Plünderer-Trupps mit gleichen Lebenspunkten, 1,5 s hinter der Gruppe. Damit es nicht mehr Gegner
+werden, sind die Plünderer dort zäher (140 bzw. 180 Leben) und bestehende Trupps entsprechend
+kleiner, Beute je Leben gleich. Die Lebenspunkte der Wellen ×0,9 bis ×1,0, damit die Missionen auf
+der Kurve D-146 bleiben.
+
+| | 0.81.0 | 0.82.1 |
+|---|---|---|
+| Anteil Panzerbestie an den Lebenspunkten | M5b 67, M6a 37, M6b 71, M7 51 % | 47, 23, 43, 17 % |
+| Schaden der Wache, beste Bauweise | 72 bis 86 % | 56 bis 63 % (M6a Elfen 77 %) |
+| Menschenbot M6a, M6b | 25 % | 67 % |
+| Menschenbot M7 | 8 % | 0 % (offen, Spieltest) |
+
+Das Umfeld (Gelände, das andere Türme stärkt) bleibt als zweiter Hebel für T-4 und den Spieltest.
+
 ## 10 Tests
 
 - **Kern (Simulation):** Faktor 1,5 / 0,5 / 0 auf einen Treffer; Reihenfolge Faktor → Schild →

@@ -11,6 +11,27 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - Ein Eintrag, der nichts an der App ändert (nur Dokumente), hebt die Version
   nicht und löst keinen Bau aus. Dort steht „Dokumente, kein Bau“ (D-023).
 
+## 0.82.1 – 09.12.2026 (Wache entlasten über die Gegner, Karte S53)
+
+Steffens Antwort auf Karte S53: Die Werte des Wachturms bleiben, die Gegner und das Umfeld sollen
+ihn ausbremsen. Bau folgt.
+
+### Geändert
+- **M5b bis M7**: Ein Teil der Panzerbestien wird zu Plünderer-Trupps. Gegen Plünderer ist die
+  Wache schwach (×0,5) und der Blitz stark, also muss der Blitz mitarbeiten. Reine Panzerwellen
+  bleiben. In M7 werden auch Flitzer zu Plünderern (D-454).
+- **Plünderer sind dort zäher** (140 Leben in M5b und M6a, 180 in M6b und M7, statt 70) und kommen
+  dafür seltener, mit derselben Beute je Leben. Das hält die Zahl der Gegner unter der Grenze
+  aus S50: M5b 101 statt 114, M6a 159 statt 173, M7 131 statt 150, M6b bleibt bei 133.
+- Gemessen im Labor: Die Wache macht in der besten Bauweise 56 bis 63 % des Schadens statt
+  72 bis 86 % (M6a mit Elfen 77 % statt 80 %). Der Menschenbot gewinnt M6a und M6b zu 67 % statt 25 %.
+- „Mix mit freier Wahl“ nimmt in M6a das Moorherz statt der Fäulnis. Gegen die Plünderer-Trupps
+  bremst es mehr, als die Fäulnis an Schaden bringt.
+
+### Tests
+- `MissionSixTests`: In M6b muss „Mix nach Kontern, Blitz vorn“ gewinnen, die wachlastige
+  Kombination darf verlieren. `MissionFiveBTests`: Falkenhorst vor reiner Wache um 0,1 statt 0,2.
+
 ## 0.82.0 – 09.12.2026 (T-3: Konter lesbar)
 
 Dritter Schritt des Rebalancings ([Konzept T-3](docs/konzepte/t-3-lesbarkeit.md)). Bau folgt.

@@ -85,7 +85,8 @@ struct MissionFiveBTests {
         #expect(withoutFalcon + 0.1 < full, "ohne Falkenhorst \(withoutFalcon) gegen \(full)")
         let falcons = sim.reserve(try order("Falkenhorste"))
         let plain = sim.reserve(try order("Nur Wachtürme"))
-        #expect(falcons > plain + 0.2, "Falkenhorste \(falcons), Nur Wachtürme \(plain)")
+        // Seit D-454 (S53) tragen weniger Panzerbestien die Wellen; der Durchschlag lohnt weiter, nur knapper.
+        #expect(falcons > plain + 0.1, "Falkenhorste \(falcons), Nur Wachtürme \(plain)")
         func lightningDamage(_ order: [StrategyStep]) -> Double {
             sim.play(order).state.towers.filter { $0.kind == .lightning }.map(\.damageDealt).reduce(0, +)
         }
