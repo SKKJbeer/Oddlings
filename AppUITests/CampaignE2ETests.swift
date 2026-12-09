@@ -35,7 +35,7 @@ final class CampaignE2ETests: XCTestCase {
         XCTAssertEqual(e2e.app.staticTexts["map.panel.title"].label, "Mission 2")
         XCTAssertTrue(e2e.mapStart.isEnabled, "Mission 2 hat eine Karte und startet")
 
-        e2e.app.terminate()
+        e2e.quit()
         let again = try E2EApp(storage: "sieg", fresh: false)
         again.openRegionOne()
         XCTAssertEqual(again.nodeState("m1"), earned, "der Sieg ist nach dem Neustart der App noch da")

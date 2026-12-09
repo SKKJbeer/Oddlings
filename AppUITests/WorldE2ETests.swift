@@ -85,7 +85,7 @@ final class WorldE2ETests: XCTestCase {
         XCTAssertEqual(e2e.regionState("r2"), "offen, 0 von \(maximum) Sternen", "seit 0.70.0 ist der Eisengipfel spielbar")
         XCTAssertTrue(title.waitForNonExistence(timeout: 15), "der Titel geht wieder")
         XCTAssertEqual(e2e.regionState("r3"), "gesperrt, Nach dem Sieg über den Frostwyrm")
-        e2e.app.terminate()
+        e2e.quit()
 
         let again = try E2EApp(storage: "welt-aufreissen", fresh: false)
         let playAgain = again.app.buttons["menu.play"]

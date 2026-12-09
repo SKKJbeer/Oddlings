@@ -1,5 +1,24 @@
 # Karten — Entstehung
 
+## `map_mission25b_ground` (Mission 2-5b Tiefenhalle, 0.72.1, D-424)
+
+08.12.2026, [Konzept R2-D](../../docs/konzepte/r2-d-gabelung.md). Winter-Bausatz wie
+`map_mission25a_ground`, Ort `tools/kampfplatz-3d/orte/mission-2-5b.json` (Zufall 57, Licht
+236,236,250 wie `kampfplatzlicht.json`). Der Weg verschwindet nach drei Feldern im Felsrücken und
+kommt rechts wieder heraus: `plan.py` legt über die Strecke im Berg (`map.tunnels`) einen Rücken aus
+Felsbrocken, der zum oberen Rand hin wächst, an beiden Enden einen Höhlenbuckel mit Balkenrahmen und
+Laterne (`mundloch`), und lässt den Weg darunter weg.
+
+1. **Plan und Render:** `plan.py mission-2-5b.json orte/mission-2-5b.json <ordner> 64`,
+   `diorama.py <ordner> render.png 24` → `diorama/mission25b-render.jpg`.
+2. **Übermalen:** Render auf 1024 × 576, **Seed 5, Stärke 0,35**, Verschiebung 0,5, Prompt:
+   `hand-painted mobile strategy game battlefield seen from above at a 40 degree angle, stylized 3D, cool clear winter morning light, fresh white snow with soft blue shadows in a mountain valley, a long massive rocky mountain ridge of grey granite with snow on its ledges at the top that a trodden grey-brown gravel trail enters through a dark mine entrance framed with wooden beams and a small warm lantern at the left and leaves through a second mine entrance with wooden beams at the right, the trail then turns down to the gate, low snowy hills as building plots framed by dry stone walls of grey field stones, a cobbled forecourt at the end of the trail, short grey castle walls with round towers with snowy blue slate roofs leading into the forest at the right, snowy dark fir trees around the edge with soft shadows, grey granite boulders with snow caps, a cave entrance of snowy boulders at the far left, rich painterly textures, high detail, even lighting, no glow, no light rays, no text, no characters` → `diorama/mission25b-rohbild.png`.
+3. **Retusche:** `diorama/mission25b-mundloch.py rohbild retusche.png`. FLUX malt die Rahmen, aber
+   kein Loch dahinter, und setzt rechts oben eine kleine Figur in den Schnee; das Skript legt dunkle
+   Öffnungen in die Rahmen und deckt die Figur mit Schnee von daneben zu.
+4. **Hochrechnen und Atlas:** `hochskalieren.sh retusche gross.png 3096x1677`,
+   `atlas.py gross.png map_mission25b_ground 24x13 voll _ App/Assets.xcassets/Maps`.
+
 ## `map_mission25a_ground` (Mission 2-5a Gletscherweg, 0.72.0, D-416)
 
 08.12.2026, [Konzept R2-D](../../docs/konzepte/r2-d-gabelung.md). Winter-Bausatz wie

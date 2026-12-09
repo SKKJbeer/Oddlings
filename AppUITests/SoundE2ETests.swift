@@ -13,7 +13,7 @@ final class SoundE2ETests: XCTestCase {
         XCTAssertTrue(stats.waitForExistence(timeout: 15), "Tonzähler da")
         XCTAssertTrue(wait(for: stats, until: { _ in stats.label.contains("mood=menu") }),
                       "Menümusik: \(stats.label)")
-        e2e.app.terminate()
+        e2e.quit()
 
         let demo = try E2EApp(["--demo", "--e2e-zeitraffer", E2EApp.readableFastForward, "--e2e-ton"])
         demo.waitForBoard()
@@ -47,7 +47,7 @@ final class SoundE2ETests: XCTestCase {
         first.music.adjust(toNormalizedSliderPosition: 0)
         XCTAssertEqual(first.music.value as? String, "0 %")
         e2e.app.buttons["settings.done"].tap()
-        e2e.app.terminate()
+        e2e.quit()
 
         let again = try E2EApp()
         let second = openSettings(again)

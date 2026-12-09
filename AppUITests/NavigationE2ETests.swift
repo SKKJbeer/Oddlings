@@ -63,7 +63,7 @@ final class NavigationE2ETests: XCTestCase {
         XCTAssertNotEqual(toggle.value as? String, before, "Schalter schaltet")
         e2e.app.buttons["settings.done"].tap()
         XCTAssertFalse(e2e.app.otherElements["settings"].waitForExistence(timeout: 1), "Fertig schließt die Tafel")
-        e2e.app.terminate()
+        e2e.quit()
 
         let again = try E2EApp()
         let reopened = openSettings(again)

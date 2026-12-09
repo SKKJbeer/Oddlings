@@ -465,10 +465,14 @@ public struct MapConfig: Codable, Equatable, Sendable {
     /// Lawine (R2-D, D-410): sperrt ab einer Welle einen Bodenweg. Fehlt das Feld, gibt
     /// es keine, und Stände wie Prüfsummen bleiben unverändert.
     public var avalanche: AvalancheConfig?
+    /// Stollen (R2-D Teil 2, D-420): Strecken eines Bodenwegs im Berg. Fehlt das Feld,
+    /// gibt es keine, und Stände wie Prüfsummen bleiben unverändert.
+    public var tunnels: [TunnelConfig]?
 
     public init(width: Int, height: Int, minDistanceFromPath: Double, path: [Point], zones: [BuildZone]? = nil,
                 fords: [CellRect]? = nil, paths: [[Point]]? = nil, airPaths: [[Point]]? = nil,
-                fortressSkin: String? = nil, snowdrifts: [CellRect]? = nil, avalanche: AvalancheConfig? = nil) {
+                fortressSkin: String? = nil, snowdrifts: [CellRect]? = nil, avalanche: AvalancheConfig? = nil,
+                tunnels: [TunnelConfig]? = nil) {
         self.width = width
         self.height = height
         self.minDistanceFromPath = minDistanceFromPath
@@ -480,6 +484,7 @@ public struct MapConfig: Codable, Equatable, Sendable {
         self.fortressSkin = fortressSkin
         self.snowdrifts = snowdrifts
         self.avalanche = avalanche
+        self.tunnels = tunnels
     }
 
     /// Bodenwege in fester Reihenfolge, Weg 0 zuerst.
@@ -506,6 +511,20 @@ public struct AvalancheConfig: Codable, Equatable, Sendable {
     }
 }
 
+/// Stollen (R2-D Teil 2, D-420, D-421): Auf dem Bodenweg `path` ist ein Gegner mit
+/// `from ≤ distance < to` im Berg und kein Ziel. Strecke in Feldern, wie `Enemy.distance`.
+public struct TunnelConfig: Codable, Equatable, Sendable {
+    public var path: Int
+    public var from: Double
+    public var to: Double
+
+    public init(path: Int, from: Double, to: Double) {
+        self.path = path
+        self.from = from
+        self.to = to
+    }
+}
+
 /// Wirkung des Geländes (A-6). Nur Faktoren; wo das Gelände liegt, sagt die Karte.
 public struct TerrainConfig: Codable, Equatable, Sendable {
     public var height: HeightConfig?
@@ -516,14 +535,31 @@ public struct TerrainConfig: Codable, Equatable, Sendable {
     public var cliff: CliffConfig?
     /// Lawine (R2-D, D-412).
     public var avalanche: AvalancheRule?
+    /// Stollen (R2-D Teil 2, D-422).
+    public var tunnel: TunnelRule?
 
     public init(height: HeightConfig? = nil, ford: FordConfig? = nil, snowdrift: SnowdriftConfig? = nil,
-                cliff: CliffConfig? = nil, avalanche: AvalancheRule? = nil) {
+                cliff: CliffConfig? = nil, avalanche: AvalancheRule? = nil, tunnel: TunnelRule? = nil) {
         self.height = height
         self.ford = ford
         self.snowdrift = snowdrift
         self.cliff = cliff
         self.avalanche = avalanche
+        self.tunnel = tunnel
+    }
+
+    /// Stollen (D-422), alles in Feldern: Mindestlänge im Berg, Raum vom Wegbeginn bis zum
+    /// Mundloch (niemand erscheint im Berg) und hinter dem Ausgang bis zum Tor.
+    public struct TunnelRule: Codable, Equatable, Sendable {
+        public var minLength: Double
+        public var entrySpace: Double
+        public var exitSpace: Double
+
+        public init(minLength: Double, entrySpace: Double, exitSpace: Double) {
+            self.minLength = minLength
+            self.entrySpace = entrySpace
+            self.exitSpace = exitSpace
+        }
     }
 
     /// Lawine (D-412): Wie weit hinter der Gabel das Schneebrett höchstens liegen darf,

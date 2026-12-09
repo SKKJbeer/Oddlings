@@ -36,6 +36,36 @@ weniger Gegner kommen mit T-2 (Region 1) und T-4 (Region 2).
 - Labor: `BotRun.maxAlive`, `damageShare`; Spalten im Bericht.
 - App: Ereignis `matchup` angeschlossen (Bild und Klang folgen mit T-3).
 - Tests: `MatchupTests` (13), Labortest für Masse und Anteile.
+- E2E: `E2EApp` wartet vor jedem Start, bis eine alte Instanz beendet ist, und nach dem Start
+  auf den Prozess; Neustarts im Test über `quit()`. Behebt die Simulator-Aussetzer „Failed to
+  terminate“ und „does not have a process ID“ in UI-Shard 1, die auch `main` trafen.
+
+## 0.72.1 – 08.12.2026 (R2-D Teil 2: Mission 2-5b „Tiefenhalle“ mit Stollen)
+
+### Neu
+- **Stollen**: Ein Stück des Wegs führt durch den Berg. Dort ist kein Gegner zu sehen und nicht zu
+  treffen: kein Turm zielt hinein, die Kette springt nicht hinein, Sporen, Einschläge und Steinregen
+  erreichen niemanden. Eine Bremse läuft im Berg weiter, ein Schildträger im Berg deckt niemanden
+  (D-420 bis D-423).
+- Gegner verblassen am Mundloch über ein halbes Feld und tauchen am anderen Ende wieder auf, mit
+  Schatten und Lebensleiste (D-424).
+- **Mission 2-5b „Tiefenhalle“**: Der Weg kommt links oben herein, verschwindet nach drei Feldern
+  durch ein Mundloch mit Balkenrahmen im Felsrücken, kommt rechts wieder heraus und biegt hinab zum
+  Tor. Fünf Inseln, keine über dem Berg; Tafel und Knoten sagen „Neu: Stollen“ (D-426, D-427).
+  Wachtürme, die nur den Berg sehen, erlegen nichts (D-429).
+
+### Technik
+- Kern: `MapConfig.tunnels` (`TunnelConfig { path, from, to }`), `TerrainConfig.tunnel`
+  (`minLength`, `entrySpace`, `exitSpace`), `MissionMap.isHidden(route:distance:)` und
+  `visibility(route:distance:fade:)`, `Simulation.isHidden`, `canHit` schließt den Berg aus,
+  `PathGeometry.slice(from:to:)`, Abdeckung nur über sichtbare Wegstücke, vier neue Prüfungen.
+  `mission-2-5b.json`, Labor: Zielreserve 1,22, Menschenbot 0,5, jede Monokultur verliert (D-428).
+- App: `EnemyNode.veil` hüllt alle Teile der Figur ein, `exposure` blendet sie aus, ohne das
+  Erscheinen zu stören; `scene.art` zählt `imberg` und `imbergbisher`.
+- Werkzeug: `plan.py` legt über einen Stollen Felsrücken und zwei Mundlöcher und lässt den Weg darunter
+  weg, `diorama.py` kennt `mundloch` und gespiegelte Höhlen. Kampfplatz `map_mission25b_ground`.
+- Tests: `TunnelTests` (13 Regeln), `DeepHallTests` (5), `TunnelAppTests` (4),
+  E2E `TunnelE2ETests` (Läufer verschwinden im Berg).
 
 ## 0.72.0 – 08.12.2026 (R2-D Teil 1: Mission 2-5a „Gletscherweg“ mit Lawine)
 

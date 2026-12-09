@@ -267,6 +267,10 @@ Ergebnis oder „Zurück“ ──▶ AppFlow verwirft die gesicherte Mission
   Rutschen, Staub und Beben. Beim Laden eines Stands, in dem die Lawine schon fiel
   (`MissionMap.avalancheHasFallen`), liegt es ohne Animation da; der Zustand selbst kennt
   keine Lawine, er folgt aus der Wellennummer.
+- **Stollen (R2-D Teil 2, D-424):** `EnemyNode.veil` hüllt Figur, Schatten, Aura und Leiste ein;
+  `BattleScene` setzt je Bild `exposure` aus `MissionMap.visibility(route:distance:fade:)` mit
+  `BattleStyle.tunnelFade`. Das Erscheinen bleibt am Knoten selbst (`alpha`), beides stört sich
+  nicht. Ob ein Gegner getroffen werden kann, entscheidet allein der Kern (`Simulation.canHit`).
 
 ### Testschalter
 

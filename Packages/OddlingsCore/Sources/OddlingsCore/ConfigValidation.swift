@@ -77,6 +77,10 @@ public struct ConfigIssue: Hashable, Sendable, CustomStringConvertible {
         case avalancheBlocksDetour     // Schneebrett berührt auch den Umweg (D-412)
         case avalancheWaveOutside      // Welle der Lawine gibt es nicht (D-411)
         case groupOnBlockedPath        // Gruppe nimmt ab der Lawine den gesperrten Weg (D-413)
+        case tunnelNeedsGround         // Stollen auf einem Weg, der kein Bodenweg ist (D-422)
+        case tunnelTooShort            // Stollen kürzer als terrain.tunnel.minLength (D-422)
+        case tunnelOutside             // Stollen beginnt vor Feld 1 oder endet zu nah am Tor (D-422)
+        case tunnelsOverlap            // zwei Stollen eines Wegs überlappen (D-422)
         case rolesIncomplete           // manche Wellen mit Rolle, manche ohne
         case roleOutOfPlace            // erste nicht Einführung, letzte nicht Finale, Einführung/Finale woanders
         case needsOnePeak              // nicht genau eine Spitze vor dem Finale
@@ -161,6 +165,10 @@ public struct ConfigIssue: Hashable, Sendable, CustomStringConvertible {
         case .avalancheBlocksDetour: "\(field) berührt auch den Umweg"
         case .avalancheWaveOutside: "\(field) nennt eine Welle, die es nicht gibt"
         case .groupOnBlockedPath: "\(field) nimmt nach der Lawine den verschütteten Weg"
+        case .tunnelNeedsGround: "\(field) muss auf einem Bodenweg liegen"
+        case .tunnelTooShort: "\(field) ist kürzer als die Mindestlänge eines Stollens"
+        case .tunnelOutside: "\(field) muss hinter dem Eingang beginnen und genug Raum vor dem Tor lassen"
+        case .tunnelsOverlap: "\(field) überlappt einen anderen Stollen desselben Wegs"
         case .rolesIncomplete: "\(field) braucht eine Rolle, wenn eine andere Welle eine hat"
         case .roleOutOfPlace: "\(field) hat eine Rolle, die hier nicht stehen darf (erste intro, letzte finale)"
         case .pathsEndApart: "\(field) endet nicht an der Festung wie map.path"
@@ -607,6 +615,7 @@ extension BalanceConfig {
         found += rectsOnPath(fords, field: "map.fords", routes: routes, offPath: .fordOffPath)
         found += snowdriftAndCliffIssues()
         found += avalancheIssues()
+        found += tunnelIssues()
         return found
     }
 
@@ -663,6 +672,46 @@ extension BalanceConfig {
                 break
             }
             d += 0.25
+        }
+        return found
+    }
+
+    /// Stollen (R2-D Teil 2, D-422): auf einem Bodenweg, lang genug, hinter dem Eingang,
+    /// mit Raum vor dem Tor, ohne Überlappung.
+    private func tunnelIssues() -> [ConfigIssue] {
+        let tunnels = map.tunnels ?? []
+        guard let rule = terrain?.tunnel else {
+            return tunnels.isEmpty ? [] : [.init(field: "map.tunnels", rule: .terrainMissing)]
+        }
+        var found: [ConfigIssue] = []
+        if tunnels.isEmpty { found.append(.init(field: "terrain.tunnel", rule: .terrainUnused)) }
+        if !(rule.minLength > 0 && rule.minLength.isFinite) {
+            found.append(.init(field: "terrain.tunnel.minLength", rule: .mustBePositive))
+        }
+        if !(rule.entrySpace > 0 && rule.entrySpace.isFinite) {
+            found.append(.init(field: "terrain.tunnel.entrySpace", rule: .mustBePositive))
+        }
+        if !(rule.exitSpace > 0 && rule.exitSpace.isFinite) {
+            found.append(.init(field: "terrain.tunnel.exitSpace", rule: .mustBePositive))
+        }
+        let ground = map.groundPaths
+        for (i, tunnel) in tunnels.enumerated() {
+            let field = "map.tunnels[\(i)]"
+            guard tunnel.path >= 0, tunnel.path < ground.count, ground[tunnel.path].count >= 2 else {
+                found.append(.init(field: field, rule: .tunnelNeedsGround))
+                continue
+            }
+            let length = PathGeometry(points: ground[tunnel.path]).length
+            if !(tunnel.to - tunnel.from >= rule.minLength) {
+                found.append(.init(field: field, rule: .tunnelTooShort))
+            }
+            if !(tunnel.from >= rule.entrySpace && tunnel.to <= length - rule.exitSpace) {
+                found.append(.init(field: field, rule: .tunnelOutside))
+            }
+            for other in tunnels[..<i] where other.path == tunnel.path
+                && other.from < tunnel.to && tunnel.from < other.to {
+                found.append(.init(field: field, rule: .tunnelsOverlap))
+            }
         }
         return found
     }
