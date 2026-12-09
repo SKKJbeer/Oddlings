@@ -50,6 +50,10 @@ struct CampaignMapView: View {
                         .position(Self.point(node.position, in: rect))
                     }
                 }
+                // Das Kartenbild ist größer als der Schirm; ohne feste Größe wüchse der
+                // Stapel mit, und die Tafel ragte unten aus dem Bild (TablesE2ETests).
+                .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
+                .clipped()
                 .contentShape(Rectangle())
                 .gesture(
                     DragGesture(minimumDistance: CampaignStyle.dragThreshold)
@@ -68,6 +72,7 @@ struct CampaignMapView: View {
                     .shadow(color: .black.opacity(0.4), radius: CampaignStyle.panelShadow, x: -3, y: 0)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
             }
+            .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
             .onChange(of: flow.selectedNode) { _, id in
                 guard let node = flow.campaign.node(id) else { return }
                 let next = camera.revealing(node.position, from: base, margin: CampaignStyle.revealMargin)

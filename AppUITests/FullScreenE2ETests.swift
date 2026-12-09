@@ -40,6 +40,7 @@ final class FullScreenE2ETests: XCTestCase {
         let panel = e2e.app.descendants(matching: .any)["map.panel"].firstMatch.frame
         XCTAssertEqual(panel.maxX, window.maxX, accuracy: 1, "die Tafel reicht bis an den rechten Rand")
         XCTAssertEqual(panel.height, window.height, accuracy: 1, "und über die ganze Höhe")
+        XCTAssertTrue(window.contains(e2e.mapStart.frame), "Startknopf im Fenster, die Tafel wächst nicht mit dem Kartenbild")
         XCTAssertTrue(e2e.isFree(e2e.node("m1")), "der gewählte Knoten liegt beim Öffnen frei")
     }
 
