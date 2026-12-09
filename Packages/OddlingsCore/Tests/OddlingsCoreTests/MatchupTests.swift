@@ -27,6 +27,18 @@ struct MatchupTests {
         return (state, events)
     }
 
+    @Test("Stärkster Konter für den Wellenzettel (T-3, D-451)")
+    func strongestCounter() throws {
+        let raider = try #require(Self.config(factors: ["lightning": 1.5, "watch": 0.5]).enemies[.raider])
+        #expect(raider.strongestCounter() == .lightning)
+        let tie = try #require(Self.config(factors: ["spore": 1.5, "watch": 1.5]).enemies[.raider])
+        #expect(tie.strongestCounter() == .watch, "Gleichstand: Reihenfolge von TowerKind.combat")
+        let none = try #require(Self.config(factors: ["lightning": 0, "watch": 1]).enemies[.raider])
+        #expect(none.strongestCounter() == nil, "ohne Faktor über 1 kein Zeichen")
+        let m1 = try BalanceConfig.missionOne()
+        #expect(m1.enemies[.raider]?.strongestCounter() == .lightning, "Plünderer-Trupp gegen den Blitz (D-448)")
+    }
+
     @Test("Die Testkarten sind gültig")
     func configsAreValid() {
         #expect(Self.config(factors: ["watch": 1.5, "volley": 0.5, "spore": 0]).issues().isEmpty)

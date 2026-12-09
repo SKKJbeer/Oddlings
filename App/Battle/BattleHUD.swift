@@ -560,6 +560,14 @@ struct WaveForecastTag: View {
                                     .accessibilityIdentifier("hud.forecast.entrance")
                             }
                         }
+                        .overlay(alignment: .bottomTrailing) {
+                            // Konter (T-3, D-451): der Turm, der gegen diese Art stark ist.
+                            if let counter = entry.counter {
+                                CounterBadge(kind: counter)
+                                    .frame(width: BattleStyle.counterBadge, height: BattleStyle.counterBadge)
+                                    .offset(x: 4, y: 3)
+                            }
+                        }
                     Text("\(entry.count)")
                         .font(UITheme.display(15))
                         .monospacedDigit()
@@ -602,8 +610,54 @@ struct WaveForecastTag: View {
     }
 }
 
+/// Gegnerbilder an der Turmtafel (T-3, D-452): grün gerahmt die, gegen die der Turm
+/// stark ist, grau und durchgestrichen die, gegen die er nichts ausrichtet.
+struct MatchupStrip: View {
+    let strong: [EnemyKind]
+    let useless: [EnemyKind]
+
+    var body: some View {
+        HStack(spacing: 2) {
+            ForEach(strong.prefix(BattleStyle.matchupIcons), id: \.self) { kind in
+                EnemyPicture(kind: kind)
+                    .frame(width: BattleStyle.matchupIcon, height: BattleStyle.matchupIcon)
+                    .background(Circle().fill(UITheme.outline.opacity(0.5)))
+                    .overlay(Circle().strokeBorder(UITheme.fresh, lineWidth: 1.5))
+            }
+            ForEach(useless.prefix(BattleStyle.matchupIcons), id: \.self) { kind in
+                EnemyPicture(kind: kind)
+                    .frame(width: BattleStyle.matchupIcon, height: BattleStyle.matchupIcon)
+                    .saturation(0)
+                    .opacity(0.7)
+                    .overlay(Circle().strokeBorder(UITheme.parchment.opacity(0.6), lineWidth: 1.5))
+                    .overlay(Rectangle().fill(UITheme.danger).frame(height: 2).rotationEffect(.degrees(-45)))
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(BattleTexts.matchups(strong: strong, useless: useless))
+        .accessibilityIdentifier("panel.matchups")
+    }
+}
+
+/// Kleines Turmbild im goldenen Ring: „dieser Turm ist stark“ (T-3, D-451).
+struct CounterBadge: View {
+    let kind: TowerKind
+
+    var body: some View {
+        ZStack {
+            Circle().fill(UITheme.outline)
+            if let picture = UITheme.image("ui_tower_\(kind.rawValue)") ?? UITheme.image(BattleSprites.towerName(kind)) {
+                Image(uiImage: picture).resizable().scaledToFit().padding(1.5)
+            } else {
+                Circle().fill(RingMenuStyle.tint(kind)).padding(3)
+            }
+        }
+        .overlay(Circle().strokeBorder(UITheme.coin, lineWidth: 1.5))
+    }
+}
+
 /// Gegnerbild aus dem Atlas; fehlt es, ein Punkt in der Farbe der Art.
-private struct EnemyPicture: View {
+struct EnemyPicture: View {
     let kind: EnemyKind
 
     var body: some View {

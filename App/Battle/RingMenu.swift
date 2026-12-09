@@ -132,15 +132,19 @@ extension RingMenu {
     /// Turmwerte vor dem Bau (D-130); die Bank hat keine.
     fileprivate func buildStats(_ kind: TowerKind, at cell: Cell) -> TowerStatBlock? {
         let changes = controller.statChanges(for: kind, at: cell)
-        return changes.isEmpty ? nil
-            : TowerStatBlock(kind: kind, changes: changes, comparing: false, terrain: controller.terrainName(cell))
+        guard !changes.isEmpty else { return nil }
+        let matchups = controller.matchups(for: kind)
+        return TowerStatBlock(kind: kind, changes: changes, comparing: false, terrain: controller.terrainName(cell),
+                              strong: matchups.strong, useless: matchups.useless)
     }
 
     /// Turmwerte am gebauten Turm, beim vorgemerkten Kauf als Vergleich (D-130).
     fileprivate func towerStats(_ tower: Tower, upgradeArmed: Bool) -> TowerStatBlock? {
         let changes = controller.statChanges(for: tower)
-        return changes.isEmpty ? nil
-            : TowerStatBlock(kind: tower.kind, changes: changes, comparing: upgradeArmed, terrain: controller.terrainName(tower.cell))
+        guard !changes.isEmpty else { return nil }
+        let matchups = controller.matchups(for: tower.kind, specialization: tower.specialization)
+        return TowerStatBlock(kind: tower.kind, changes: changes, comparing: upgradeArmed, terrain: controller.terrainName(tower.cell),
+                              strong: matchups.strong, useless: matchups.useless)
     }
 
     /// Beim Vergleich nennt der Titel das Ziel: „Wachturm → II“, „Wachturm → Salve“.
@@ -394,15 +398,20 @@ private struct InfoPanel: View {
         VStack(alignment: .leading, spacing: wide ? 3 : 4) {
             if wide {
                 // Leiste: Titel und nächstes Tippen in einer Zeile, Kacheln nebeneinander.
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                HStack(alignment: .center, spacing: 8) {
                     titleText
+                    matchupStrip(stats)
                     Spacer(minLength: 0)
                     actionLine.lineLimit(1).minimumScaleFactor(0.7)
                 }
                 TowerStatGrid(block: stats, columns: 4)
                 statNote
             } else {
-                titleText
+                HStack(alignment: .center, spacing: 6) {
+                    titleText
+                    Spacer(minLength: 0)
+                    matchupStrip(stats)
+                }
                 TowerStatGrid(block: stats, columns: 2)
                 statNote
                 actionLine
@@ -413,6 +422,12 @@ private struct InfoPanel: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .woodPanel(padding: wide ? BattleStyle.statStripPadding : BattleStyle.statPanelPadding, radius: 18)
         .allowsHitTesting(false)
+    }
+
+    @ViewBuilder private func matchupStrip(_ stats: TowerStatBlock) -> some View {
+        if !stats.strong.isEmpty || !stats.useless.isEmpty {
+            MatchupStrip(strong: stats.strong, useless: stats.useless).fixedSize()
+        }
     }
 
     private var titleText: some View {

@@ -187,13 +187,37 @@ enum BattleTexts {
     static func forecast(_ forecast: WaveForecast) -> String {
         let parts = forecast.entries.map { entry in
             let name = enemy(entry.kind, count: entry.count)
-            return entry.entrance.map { "\(name) \(from($0))" } ?? name
+            let told = entry.entrance.map { "\(name) \(from($0))" } ?? name
+            return entry.counter.map { "\(told) (\(counter($0)))" } ?? told
         }.joined(separator: ", ")
         let fresh = forecast.entries.filter(\.isNew).map { enemy($0.kind, count: $0.count) }
         let named = waveRole(forecast.role).map { "\(nextWaveShort(forecast.wave + 1)), \($0)" }
         let head = "\(named ?? nextWaveShort(forecast.wave + 1)): \(parts)"
         let told = fresh.isEmpty ? head : "\(head), neu: \(fresh.joined(separator: ", "))"
         return forecast.avalanche ? "\(told), \(avalancheWarning)" : told
+    }
+    /// Konter am Zettel für VoiceOver (T-3, D-451): „8 Plünderer (Blitzturm stark)“.
+    static func counter(_ kind: TowerKind) -> String { "\(name(kind)) stark" }
+    /// Reihe an der Turmtafel (T-3, D-452): „stark gegen Plünderer, wirkungslos gegen Panzerbestie“.
+    static func matchups(strong: [EnemyKind], useless: [EnemyKind]) -> String {
+        var parts: [String] = []
+        if !strong.isEmpty { parts.append("stark gegen \(strong.map(enemyName).joined(separator: ", "))") }
+        if !useless.isEmpty { parts.append("wirkungslos gegen \(useless.map(enemyName).joined(separator: ", "))") }
+        return parts.joined(separator: ", ")
+    }
+    /// Gegnername ohne Anzahl für die Tafel.
+    static func enemyName(_ kind: EnemyKind) -> String {
+        switch kind {
+        case .raider: "Plünderer"
+        case .runner: "Flitzer"
+        case .brute: "Panzerbestie"
+        case .moorKing: bossName
+        case .witch: "Moorhexe"
+        case .puffball: "Pilzbalg"
+        case .sporeling: "Sporling"
+        case .shadowFlyer: "Schattenflieger"
+        case .shieldBearer: "Schildträger"
+        }
     }
     /// Lawine (R2-D, D-414): kurz genug für das Schild am Zettel.
     static let avalancheWarning = "Lawine!"

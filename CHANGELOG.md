@@ -11,6 +11,25 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - Ein Eintrag, der nichts an der App ändert (nur Dokumente), hebt die Version
   nicht und löst keinen Bau aus. Dort steht „Dokumente, kein Bau“ (D-023).
 
+## 0.82.0 – 09.12.2026 (T-3: Konter lesbar)
+
+Dritter Schritt des Rebalancings ([Konzept T-3](docs/konzepte/t-3-lesbarkeit.md)). Bau folgt.
+
+### Neu
+- **Wellenzettel**: Am Bild jeder Gegnerart steht der Turm, der gegen sie stark ist, klein im
+  goldenen Ring. VoiceOver liest „8 Plünderer (Blitzturm stark)“ (D-451).
+- **Turmtafel**: In der Titelzeile stehen die Gegner der Mission, gegen die der Turm stark ist
+  (grün gerahmt), und die, gegen die er nichts ausrichtet (grau, durchgestrichen) (D-452).
+- **Treffer**: Ein starker Treffer funkelt golden und klingt hell, ein schwacher grau und dumpf,
+  gedrosselt je Gegner wie Panzerung und Schild (D-453).
+
+### Technik
+- Kern: `EnemyConfig.strongestCounter(among:)`.
+- App: `WaveForecast.Entry.counter`, `CounterBadge`, `MatchupStrip`, `BattleController.matchups(for:specialization:)`,
+  `FxDirector.matchup(_:strong:)` mit Zählern `strongHits`/`weakHits`, `SoundMoment.strongHit`/`weakHit`.
+- Tests: `MatchupTests.strongestCounter`, `MatchupAppTests` (6), E2E in `HUDE2ETests` und
+  `TablesE2ETests`. AppTests 349 → 355.
+
 ## 0.81.0 – 08.12.2026 (T-2: Region 1 taktisch statt Masse)
 
 Zweiter Schritt des Rebalancings ([Konzept T §9a](docs/konzepte/t-taktik-statt-masse.md)). Bau folgt.

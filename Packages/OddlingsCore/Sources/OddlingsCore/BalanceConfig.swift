@@ -899,6 +899,18 @@ public struct EnemyConfig: Codable, Equatable, Sendable {
         if let specialization, let value = towerFactors?[specialization.rawValue] { return value }
         return towerFactors?[kind.rawValue] ?? 1
     }
+
+    /// Der Kampfturm, gegen den diese Art am stärksten getroffen wird (Faktor über 1),
+    /// für den Wellenzettel (T-3, D-451). Bei Gleichstand gilt die Reihenfolge von
+    /// `TowerKind.combat`, damit der Zettel bei jedem Start dasselbe zeigt.
+    public func strongestCounter(among kinds: [TowerKind] = TowerKind.combat) -> TowerKind? {
+        var best: (kind: TowerKind, factor: Double)?
+        for kind in kinds {
+            let value = factor(against: kind)
+            if value > 1, value > (best?.factor ?? 1) { best = (kind, value) }
+        }
+        return best?.kind
+    }
 }
 
 /// Schild eines Gegners (R2-C, D-391, D-392). Gemessen wird der Winkel zwischen

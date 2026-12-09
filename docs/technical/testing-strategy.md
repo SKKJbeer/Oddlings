@@ -72,6 +72,10 @@ Status: **gilt**, umgesetzt bis 0.12.0; Ende-zu-Ende-Tests **[ENTSCHIEDEN D-029]
 - Seit P2-11 (0.23.0): `BalanceTests.monocultureLosesOnEveryFirstPlay` prüft D-071 für
   jede Mission der Region mit jedem Volk und dem, was vor ihr erreichbar ist (`FirstPlay`
   aus dem Labor): Blitz und Sporen allein verlieren, die beste Mischung liegt über 1,1.
+- Seit T-3 (0.82.0): `MatchupTests.strongestCounter` (Kern); `MatchupAppTests` (goldene und
+  graue Funken je Gegner gedrosselt, Klang hell bzw. dumpf, Zettel nennt den Blitz am
+  Plünderer, Tafel nur mit Gegnern der Mission); E2E: Zettel-Label „(Blitzturm stark)“
+  (`HUDE2ETests`), Konterreihe `panel.matchups` an der Tafel (`TablesE2ETests`). AppTests 355.
 - Seit T-2 (0.81.0): `MatchupTests` (ein Turm zielt über einen immunen Gegner hinweg, die Kette
   springt über ihn, Sporen pulsieren nicht nur für Immune; D-446). Missions- und Balancetests
   sagen das neue Design: Mischungen nach Kontern gewinnen, jede Monokultur verliert, auch der
