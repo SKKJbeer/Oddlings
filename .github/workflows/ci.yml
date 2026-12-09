@@ -156,8 +156,8 @@ jobs:
             CODE_SIGNING_ALLOWED=NO > build/app-test.log 2>&1 || status=$?
           grep -E "Test Case .*(passed|failed)|: error:|Executed [0-9]+ test" build/app-test.log || true
           tail -n 30 build/app-test.log
-          if [ "$status" -eq 0 ] && ! grep -Eq 'Executed 359 tests, with 0 failures' build/app-test.log; then
-            echo "::error::Die vollständige AppTests-Suite (359 Tests) wurde nicht mit null Fehlern bestätigt."
+          if [ "$status" -eq 0 ] && ! grep -Eq 'Executed 362 tests, with 0 failures' build/app-test.log; then
+            echo "::error::Die vollständige AppTests-Suite (362 Tests) wurde nicht mit null Fehlern bestätigt."
             status=1
           fi
           mkdir -p build/probe && cp build/app-test.log build/probe/

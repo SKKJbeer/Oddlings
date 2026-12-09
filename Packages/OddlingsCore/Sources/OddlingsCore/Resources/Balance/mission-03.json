@@ -8,7 +8,7 @@
     "id": "mission-03",
     "fortressLives": 20,
     "startGold": 200,
-    "firstWaveDelay": 25,
+    "firstWaveDelay": 20,
     "timeBetweenWaves": 15,
     "sellRefundRate": 0.7,
     "stars": {
@@ -125,7 +125,7 @@
   "waves": [
     {
       "role": "intro",
-      "hpScale": 1.826,
+      "hpScale": 1.75,
       "groups": [
         {
           "enemy": "raider",
@@ -136,7 +136,7 @@
     },
     {
       "role": "probe",
-      "hpScale": 2.111,
+      "hpScale": 1.95,
       "groups": [
         {
           "enemy": "raider",
@@ -254,11 +254,11 @@
     },
     {
       "role": "finale",
-      "hpScale": 4.245,
+      "hpScale": 4.4,
       "groups": [
         {
           "enemy": "raider",
-          "count": 19,
+          "count": 15,
           "interval": 0.38
         },
         {

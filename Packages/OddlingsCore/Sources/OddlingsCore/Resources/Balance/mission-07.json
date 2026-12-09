@@ -8,7 +8,7 @@
     "id": "mission-07",
     "fortressLives": 20,
     "startGold": 290,
-    "firstWaveDelay": 25,
+    "firstWaveDelay": 20,
     "timeBetweenWaves": 15,
     "sellRefundRate": 0.7,
     "stars": {

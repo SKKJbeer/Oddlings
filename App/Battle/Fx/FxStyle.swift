@@ -181,6 +181,21 @@ enum FxStyle {
     static let summonFramesLife: TimeInterval = 0.7
 
     static let deathLife: TimeInterval = 0.45
+    /// Wucht zäher Gegner (0.84.2, D-466): ab dem 1,5-Fachen ihrer Lebenspunkte
+    /// beginnt sie, beim 3,5-Fachen ist sie voll. Darüber weicht der Rückstoß
+    /// (schwere Figuren wanken weniger), Staub und Sturz werden größer.
+    static let heftFrom = 1.5
+    static let heftFull = 3.5
+    static let heftKnockbackCut: CGFloat = 0.6
+    static let heftDust = 0.5
+    static let heftBurst: CGFloat = 0.6
+    /// Ab dieser Wucht bebt beim Sturz das Bild ein wenig mit.
+    static let heftThud: CGFloat = 0.5
+    static let heftShake = 0.22
+
+    static func heft(toughness: Double) -> CGFloat {
+        CGFloat(min(1, max(0, (toughness - heftFrom) / (heftFull - heftFrom))))
+    }
     static let deathSmoke = 6
     static let deathChunks = 8
     static let leakLife: TimeInterval = 0.35

@@ -368,6 +368,8 @@ final class EnemyNode: SKNode {
     var hasFrames: Bool { !walkFrames.isEmpty }
     /// Effekt-Uhr des letzten Aufblitzens (Grenze je Gegner).
     var lastHit: Double = -.infinity
+    /// Wucht 0…1 aus der Zähigkeit (0.84.2, D-466), gesetzt von der Szene.
+    var heft: CGFloat = 0
     /// Effekt-Uhr des letzten Funkens an der Panzerung (P2-10), eigene Grenze.
     var lastArmorSpark: Double = -.infinity
     /// Letzter Abprall am Schild (D-396), gedrosselt wie der Panzerfunke.

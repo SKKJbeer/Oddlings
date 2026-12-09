@@ -590,6 +590,19 @@ spezialisiert“ gewinnt, gegen D-075) und die Furt unten am Steg (die Gewitterk
 Bauweise nicht mehr). Die Warnungen zur Vielfalt (M4, M7 nur eine Schwerpunkt-Insel) und zur
 Spitze bleiben für A-8 (siehe dort).
 
+### Weniger Masse, trotzdem Tempo, Ergebnis der Prüfung (0.84.2) [HYPOTHESE]
+
+[T-5](../konzepte/t-5-schwer-und-taktisch.md#0842-weniger-masse-trotzdem-tempo-d-464-bis-d-467), D-464 bis D-467.
+
+- **Mission 2**: Wellen 1 bis 3 wieder 4, 6, 5 Plünderer, `hpScale` 1,30, 1,30, 1,35. Veteran
+  `hpScale` 1,08.
+- **Finale**: Plünderer M1 15→13, M3 19→15, N1 16→13, N2 17→14, `hpScale` höher. Größtes
+  Gedränge der besten Bauweise jetzt 21 bis 24.
+- **Vorlauf** zur ersten Welle 20 s (M2, M3, M5b, M6a, M7, N2), M6b 10 s. Erster Treffer 26 bis
+  28 s, Leerlauf 0 bis 7 %, längste Pause 13 s.
+- **M3** Wellen 1 und 2 `hpScale` 1,75 und 1,95, Finale 4,4. **N2** Wellen 7 bis 10 ×0,9.
+  **2-3** alle Wellen ×0,96 (Kerntests mit Startheld).
+
 ### Schwer und taktisch, Ergebnis der Prüfung (0.84.1) [HYPOTHESE]
 
 [T-5](../konzepte/t-5-schwer-und-taktisch.md), Karten S55 und S56, D-456 bis D-463. Werte in

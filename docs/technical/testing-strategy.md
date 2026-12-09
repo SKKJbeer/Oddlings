@@ -86,6 +86,7 @@ Status: **gilt**, umgesetzt bis 0.12.0; Ende-zu-Ende-Tests **[ENTSCHIEDEN D-029]
 - Seit T-1 (0.80.0): `MatchupTests` (Faktor stark/schwach/immun, Reihenfolge vor Rüstung,
   keine Bremse bei Immunität, Durchschlag, Prüfungen, `TowerMatchups`, Fairness);
   `LabTests` misst Masse (`maxAlive`) und Schadensanteile, der Laborbericht zeigt beides je Bauweise.
+- Seit 0.84.2: `TacticsLabTests` prüft zusätzlich die Tempo-Befunde (`leerlauf`, `pause`, `erster-treffer`) und ihre Zählung im Lauf, Gedränge als Rot, den Start von M2 mit 4, 6, 5 Gegnern und `BalanceConfig.toughness`; `HeftAppTests` die Wucht zäher Gegner in der Darstellung. Die Kerntests spielen mit `FirstPlay.greedyConfig` = `firstConfig` (Volk und Startheld wie in der App, D-467).
 - Seit T-5 (0.84.1): `TacticsLabTests` prüft, dass App und Labor dieselbe Kampfkonfiguration bauen (`BattleSetup`), den erfahrenen Helden (Meisterschaft V), die Bauordnung des Masse-Bots, die Kennzahlen `masse-bot`, `denken`, `frueh`, `mensch` (Band), `erfahren`, `zufall-sieg` und den Lauf bis zu einer Welle (`play(untilWave:)`).
 - Seit P2-6b (0.21.1): `LabTests` (Konfiguration deckt jede Mission, Unsinn abgewiesen,
   Menschenbot gesät und langsamer, Bericht unabhängig von der Reihenfolge der Kerne,

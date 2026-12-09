@@ -113,7 +113,7 @@ struct LabTests {
         #expect(!red.contains("nutzung|m1|watch"))
     }
 
-    @Test("Zu viele Gegner gleichzeitig und ein Turm, der fast allen Schaden macht, sind Warnungen (D-450)")
+    @Test("Zu viele Gegner gleichzeitig sind rot (S50, D-465), ein Turm mit fast allem Schaden warnt (D-450)")
     func crowdAndDamageShareWarn() throws {
         let play = try #require(try FirstPlay.all(races: [.dwarves]).first)
         var crowded = record(.greedy, "Masse", won: true, reserve: 1.4)
@@ -125,7 +125,7 @@ struct LabTests {
         targets.known = []
         let findings = Lab.evaluate([crowded, calm], plays: [play], lab: targets)
         func level(_ id: String) -> LabFinding.Level? { findings.first { $0.id == id }?.level }
-        #expect(level("masse|m1|dwarves") == .warning, "gemessen wird die beste Bauweise")
+        #expect(level("masse|m1|dwarves") == .failure, "gemessen wird die beste Bauweise")
         #expect(level("schaden|m1|dwarves") == .warning)
         crowded.maxAlive = 12
         crowded.damageShare = [.watch: 0.5, .lightning: 0.4, .spore: 0.1]
