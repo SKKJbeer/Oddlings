@@ -25,8 +25,6 @@ Als Nächstes T-4: Region 2 mit Kontern und Tempo (erster Treffer in 2-x heute n
 
 ## Wartet auf dich
 
-0. Wie der Zoom in eine Region aussieht: Entscheidungskarte S58 im Thread „Ganzen Bildschirm
-   nutzen“. Gebaut ist die Empfehlung A „Durchflug mit Schärfe“ (0.92.0, D-572 bis D-575).
 0. Wo Moorhexe und Pilzbalg auftreten: Entscheidungskarte S33 im Thread „Moorhexe und
    Pilzbalg einbauen“. Gebaut ist die Empfehlung: Hexe in M6a, Balg in M6b, beide in M7
    früh einzeln vorgestellt (0.42.0, D-177).

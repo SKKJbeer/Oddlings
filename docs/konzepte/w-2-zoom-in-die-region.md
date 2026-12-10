@@ -1,6 +1,6 @@
 # W-2 Zoom in die Region: flüssig und eindrucksvoll
 
-Version 0.92.0 · Entscheidungen D-570 bis D-579 · Stand 10.12.2026 · umgesetzt nach Empfehlung A, Karte S58 offen (wählt Steffen B oder C, wird umgebaut)
+Version 0.92.0 · Entscheidungen D-570 bis D-579 · Stand 10.12.2026 · umgesetzt, Steffen hat auf Karte S58 A „Durchflug mit Schärfe“ gewählt (10.12.2026)
 
 ## 1. Anlass
 
@@ -118,7 +118,7 @@ weniger nach Fantasy; die Wolken gehören zur Welt (gesperrte Regionen liegen un
 |---|---|---|
 | D-570 | Messung der Fahrt: Probe, E2E mit Bericht im CI, Tafel nach jeder Fahrt mit Schalter „Bildrate“ | umgesetzt |
 | D-571 | Ruckler beheben: Bilder vorab entpacken, graue Regionen und Flugwolken als fertige Bilder | umgesetzt |
-| D-572 | Übergang A „Durchflug mit Schärfe“: Regionskarte blendet ab 0,35 s in der Welt ein | nach Empfehlung, Karte S58 offen |
-| D-573 | Schleier höchstens 35 % statt Weiß; „Bewegung reduzieren“ behält Weiß | nach Empfehlung |
-| D-574 | Bogen (5 % Schirmhöhe) und Neigung (höchstens 2°), beide null am Ziel; drei Wolkenebenen | nach Empfehlung |
-| D-575 | Nachfedern 3,5 % um den Ankunftsknoten, Tafel und Kopfleiste gleiten herein | nach Empfehlung |
+| D-572 | Übergang A „Durchflug mit Schärfe“: Regionskarte blendet ab 0,35 s in der Welt ein | entschieden (S58) |
+| D-573 | Schleier höchstens 35 % statt Weiß; „Bewegung reduzieren“ behält Weiß | entschieden (S58) |
+| D-574 | Bogen (5 % Schirmhöhe) und Neigung (höchstens 2°), beide null am Ziel; drei Wolkenebenen | entschieden (S58) |
+| D-575 | Nachfedern 3,5 % um den Ankunftsknoten, Tafel und Kopfleiste gleiten herein | entschieden (S58) |

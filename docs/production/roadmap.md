@@ -43,7 +43,6 @@ zusätzlich im Projektchat. Kurzstand: [status.md](status.md), Pakete im Einzeln
 | S33 | Wo Moorhexe und Pilzbalg auftreten (Entscheidungskarte seit 17.11.) | Thread „Moorhexe und Pilzbalg einbauen“, [Konzept](../konzepte/a-6-heiler-und-teiler.md) | nichts, gebaut ist die Empfehlung (0.42.0, D-177) | Hexe in M6a, Balg in M6b, M7 stellt beide früh vor |
 | S34 | **Urteil am Gerät: Mission 1 auf AAA-Niveau** (D-142) mit Bau 66 (0.45.0): Laufen, Bauen, Diorama, 3D-Gegner, Kopfleiste, Effekte | Thread „Kopfleiste und Effekte veredeln (A-5 Teil 2)“, [Review](../konzepte/aaa-review.md) | nichts mehr: Steffen hat am 30.11.2026 mit „mach weiter“ A-6 und A-7 freigegeben | Mission 1 einmal ganz spielen, einmal 2× schnell; auf Bauen, Lesbarkeit im Turmhaufen und Kopfleiste achten |
 | S11 | Blitz allein gewinnt Mission 2 und 3 beim ersten Spielen: wann beheben (Entscheidungskarte seit 03.11.) | Haupt-Thread, [Labor](../konzepte/p2-6b-balance-labor.md#erster-lauf-03112026-stufe-pr-164-läufe-etwa-25-sekunden) | nichts, gebaut ist die Empfehlung (P2-11, D-075) | Jetzt, als eigenes Paket |
-| S58 | Wie der Zoom in eine Region aussieht: A Durchflug mit Schärfe, B wie bisher nur flüssig, C ohne Wolken (Entscheidungskarte seit 10.12.) | Thread „Ganzen Bildschirm nutzen“, [Konzept W-2](../konzepte/w-2-zoom-in-die-region.md) | nichts, A ist als 0.92.0 gebaut | A |
 
 ## Als Nächstes
 

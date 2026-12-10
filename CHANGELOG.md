@@ -16,7 +16,7 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 Steffen zu Bau 112: Der Zoom in eine Welt soll noch cooler werden und war etwas laggy. Jetzt wird
 die Fahrt gemessen, die Ruckler sind behoben, und die Fahrt ist ein Durchflug, bei dem das Land
 schärfer statt unschärfer wird ([Konzept W-2](docs/konzepte/w-2-zoom-in-die-region.md),
-D-570 bis D-575; Übergang nach Empfehlung A, Karte S58 offen).
+D-570 bis D-575; Übergang A, so hast du es auf Karte S58 entschieden).
 
 ### Geändert
 - **Durchflug mit Schärfe**: Beim Heranfahren blendet die gemalte Regionskarte schon in der
