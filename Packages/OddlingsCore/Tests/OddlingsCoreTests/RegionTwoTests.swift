@@ -40,7 +40,9 @@ final class RegionTwoTests: XCTestCase {
         let wonFive = progress([("2-1", 2), ("2-2", 1), ("2-3", 1), ("2-4", 1), ("2-5a", 1)])
         XCTAssertEqual(region.state(of: region.nodes[5], progress: wonFive), .open, "2-6a ist gebaut (0.80.1)")
         let wonFiveB = progress([("2-1", 2), ("2-2", 1), ("2-3", 1), ("2-4", 1), ("2-5b", 1)])
-        XCTAssertEqual(region.state(of: region.nodes[7], progress: wonFiveB), .inPreparation, "ungebaut steht „in Arbeit“ (D-369)")
+        XCTAssertEqual(region.state(of: region.nodes[7], progress: wonFiveB), .open, "2-6b ist gebaut (0.87.1)")
+        let wonSix = progress([("2-1", 2), ("2-2", 1), ("2-3", 1), ("2-4", 1), ("2-5b", 1), ("2-6b", 1)])
+        XCTAssertEqual(region.state(of: region.nodes[8], progress: wonSix), .inPreparation, "ungebaut steht „in Arbeit“ (D-369)")
         XCTAssertEqual(region.state(of: region.nodes[6], progress: wonFour), .open, "2-5b ist gebaut (0.72.1)")
         XCTAssertEqual(region.nodes[6].novelty, .tunnel)
     }

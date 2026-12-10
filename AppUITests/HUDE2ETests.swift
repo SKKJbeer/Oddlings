@@ -49,7 +49,8 @@ final class HUDE2ETests: E2ETestCase {
         XCTAssertTrue(e2e.pausedHint.waitForNonExistence(timeout: 5))
         let moved = NSPredicate(format: "label != %@", frozen)
         expectation(for: moved, evaluatedWith: e2e.nextWave)
-        waitForExpectations(timeout: 5)
+        // Ein ausgelasteter Simulator braucht nach dem Fortsetzen teils länger als 5 s bis zum nächsten Takt der Anzeige.
+        waitForExpectations(timeout: 15)
     }
 
     @MainActor

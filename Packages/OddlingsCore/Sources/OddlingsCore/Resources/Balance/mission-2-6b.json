@@ -1,0 +1,1435 @@
+{
+  "_status": "Mission 2-6b Schmiedeherz (R2-D Teil 4, D-435 bis D-439): Moorhexen gehen hinter Schildträgern, Stollen als Bekanntes. Werte [HYPOTHESE], Labor 0.87.1.",
+  "_einheiten": "Strecken in Feldern (1 Feld = 1 Bauraster-Zelle), Zeiten in Sekunden, Geschwindigkeit in Feldern/Sekunde; earlyCallBonus in Gold je eingesparter Sekunde",
+  "simulation": {
+    "ticksPerSecond": 30
+  },
+  "mission": {
+    "id": "mission-2-6b",
+    "fortressLives": 20,
+    "startGold": 240,
+    "firstWaveDelay": 25,
+    "timeBetweenWaves": 15,
+    "sellRefundRate": 0.7,
+    "stars": {
+      "two": 15,
+      "three": 20
+    },
+    "earlyCallBonus": 0.5
+  },
+  "map": {
+    "width": 16,
+    "height": 9,
+    "minDistanceFromPath": 0.9,
+    "path": [
+      [
+        -1,
+        6.5
+      ],
+      [
+        4.5,
+        6.5
+      ],
+      [
+        4.5,
+        2.5
+      ],
+      [
+        11.5,
+        2.5
+      ],
+      [
+        11.5,
+        5.5
+      ],
+      [
+        17,
+        5.5
+      ]
+    ],
+    "zones": [
+      {
+        "id": "eingang",
+        "kind": "outpost",
+        "rects": [
+          [
+            1,
+            3,
+            3,
+            2
+          ]
+        ]
+      },
+      {
+        "id": "esse",
+        "kind": "turn",
+        "rects": [
+          [
+            5,
+            4,
+            2,
+            2
+          ]
+        ]
+      },
+      {
+        "id": "amboss",
+        "kind": "longSide",
+        "rects": [
+          [
+            8,
+            4,
+            3,
+            2
+          ]
+        ]
+      },
+      {
+        "id": "halde",
+        "kind": "turn",
+        "rects": [
+          [
+            12,
+            3,
+            3,
+            1
+          ]
+        ]
+      },
+      {
+        "id": "torweg",
+        "kind": "lastLine",
+        "rects": [
+          [
+            13,
+            7,
+            2,
+            1
+          ]
+        ]
+      }
+    ],
+    "_path": "D-435: Der Weg kommt von Westen unten herein, steigt am Schmiedehang hinauf und läuft oben durch den Stollen unter der Halle (Strecke 10,5 bis 15,5), kommt rechts heraus und fällt zum Tor. Inseln: Eingang, Esse (Aufstieg), Amboss (Ausgang des Stollens), Halde (Abstieg), Torweg; über dem Berg keine. Fluglinie über den Berg zum Tor.",
+    "fortressSkin": "snow",
+    "airPaths": [
+      [
+        [
+          -1,
+          0.5
+        ],
+        [
+          8,
+          0.5
+        ],
+        [
+          17,
+          5.5
+        ]
+      ]
+    ],
+    "tunnels": [
+      {
+        "path": 0,
+        "from": 10.5,
+        "to": 15.5
+      }
+    ]
+  },
+  "_terrain": "Stollen (D-420 bis D-422): mindestens 2 Felder lang, 1 Feld hinter dem Eingang, 3 Felder Raum vor dem Tor. Keine Wehe, keine Klippe, keine Lawine.",
+  "terrain": {
+    "tunnel": {
+      "minLength": 2,
+      "entrySpace": 1,
+      "exitSpace": 3
+    }
+  },
+  "_ability": "Fähigkeit wie in Mission 1; in der App setzt das Volk des Avatars sie.",
+  "ability": {
+    "radius": 1.2,
+    "damage": 20,
+    "delay": 0.8,
+    "stunDuration": 1.0,
+    "cooldown": 35,
+    "snapDistance": 1.0
+  },
+  "_bank": "Zwergenbank (D-026), Startwerte aus 04. HYPOTHESE.",
+  "bank": {
+    "cost": 100,
+    "delay": 20,
+    "interval": 4,
+    "payout": 5,
+    "cap": 300,
+    "limit": 2
+  },
+  "_upgrades": "Aufwertung auf Stufe 2 (D-024, D-084): Preis etwa 70 % des Grundturms, Faktoren auf die Werte der Stufe 1. HYPOTHESE.",
+  "upgrades": {
+    "watch": {
+      "cost": 35,
+      "scale": {
+        "damage": 1.5
+      }
+    },
+    "lightning": {
+      "cost": 75,
+      "scale": {
+        "damage": 1.5
+      }
+    },
+    "spore": {
+      "cost": 35,
+      "scale": {
+        "range": 1.15,
+        "slowFactor": 0.8
+      }
+    }
+  },
+  "_specializations": "Stufe 3 (D-077, D-078, D-079): je Turm beide Spezialisierungen zur Wahl, Werte wie in M6. HYPOTHESE.",
+  "specializations": {
+    "volley": {
+      "cost": 35,
+      "targets": 2
+    },
+    "stormCrown": {
+      "cost": 55,
+      "scale": {
+        "chainRadius": 1.4
+      },
+      "extraJumps": 2
+    },
+    "bogHeart": {
+      "cost": 45,
+      "scale": {
+        "range": 1.2,
+        "slowFactor": 0.6,
+        "slowDuration": 1.5
+      }
+    },
+    "falconHold": {
+      "cost": 45,
+      "scale": {
+        "range": 1.3,
+        "damage": 2.5,
+        "attackInterval": 1.5
+      }
+    },
+    "sparkColumn": {
+      "cost": 50,
+      "scale": {
+        "damage": 1.8,
+        "attackInterval": 1.25
+      },
+      "extraJumps": -3
+    },
+    "rot": {
+      "cost": 40,
+      "vulnerableFactor": 1.4
+    }
+  },
+  "_towers": "Region 2: Wach- und Blitzturm treffen Flieger (D-362).",
+  "towers": {
+    "watch": {
+      "cost": 50,
+      "range": 2.5,
+      "damage": 12,
+      "attackInterval": 0.8,
+      "targeting": "first",
+      "hitsAir": true
+    },
+    "lightning": {
+      "cost": 80,
+      "range": 2.2,
+      "damage": 18,
+      "attackInterval": 1.2,
+      "targeting": "first",
+      "chainJumps": 4,
+      "chainRadius": 1.3,
+      "chainFalloff": 0.8,
+      "hitsAir": true
+    },
+    "spore": {
+      "cost": 50,
+      "range": 2.2,
+      "damage": 1,
+      "attackInterval": 1.0,
+      "targeting": "aura",
+      "slowFactor": 0.5,
+      "slowDuration": 1.5
+    }
+  },
+  "_enemies": "Gegner wie in 2-3, dazu der Schildträger (D-390): langsam, mittleres Leben; von vorn kommt ein Viertel durch (D-391), wer bis ein Feld dahinter läuft, ist mitgeschützt (D-392). 2-6b (D-436): Die Moorhexe geht im Schritt des Schildträgers, damit sie in seiner Deckung bleibt.",
+  "enemies": {
+    "raider": {
+      "hp": 70,
+      "speed": 1.0,
+      "reward": 5,
+      "leakDamage": 1
+    },
+    "runner": {
+      "hp": 52,
+      "speed": 2.6,
+      "reward": 4,
+      "leakDamage": 1
+    },
+    "brute": {
+      "hp": 330,
+      "speed": 0.6,
+      "reward": 20,
+      "leakDamage": 3,
+      "armor": 8,
+      "armorMinShare": 0.25
+    },
+    "witch": {
+      "hp": 160,
+      "speed": 0.7,
+      "reward": 10,
+      "leakDamage": 2,
+      "heal": {
+        "radius": 1.0,
+        "interval": 2.0,
+        "share": 0.06
+      }
+    },
+    "puffball": {
+      "hp": 150,
+      "speed": 0.7,
+      "reward": 4,
+      "leakDamage": 2,
+      "split": {
+        "into": "sporeling",
+        "count": 3,
+        "spread": 0.35
+      }
+    },
+    "sporeling": {
+      "hp": 34,
+      "speed": 2.0,
+      "reward": 2,
+      "leakDamage": 1
+    },
+    "shadowFlyer": {
+      "hp": 60,
+      "speed": 1.1,
+      "reward": 5,
+      "leakDamage": 1,
+      "flying": true
+    },
+    "shieldBearer": {
+      "hp": 150,
+      "speed": 0.7,
+      "reward": 8,
+      "leakDamage": 1,
+      "shield": {
+        "frontArc": 60,
+        "frontScale": 0.25,
+        "coverRange": 1.0
+      }
+    }
+  },
+  "waves": [
+    {
+      "role": "intro",
+      "hpScale": 0.63,
+      "groups": [
+        {
+          "enemy": "raider",
+          "count": 10,
+          "interval": 1.9
+        },
+        {
+          "enemy": "runner",
+          "count": 6,
+          "interval": 1.5,
+          "delay": 6
+        }
+      ]
+    },
+    {
+      "role": "probe",
+      "hpScale": 0.68,
+      "groups": [
+        {
+          "enemy": "raider",
+          "count": 10,
+          "interval": 1.6
+        },
+        {
+          "enemy": "runner",
+          "count": 8,
+          "interval": 1.4,
+          "delay": 4
+        }
+      ]
+    },
+    {
+      "role": "probe",
+      "hpScale": 0.69,
+      "groups": [
+        {
+          "enemy": "shieldBearer",
+          "count": 3,
+          "interval": 3.0
+        },
+        {
+          "enemy": "raider",
+          "count": 10,
+          "interval": 1.3,
+          "delay": 1.5
+        },
+        {
+          "enemy": "shadowFlyer",
+          "count": 3,
+          "interval": 1.0,
+          "path": 1,
+          "delay": 6
+        }
+      ]
+    },
+    {
+      "role": "probe",
+      "hpScale": 0.83,
+      "groups": [
+        {
+          "enemy": "runner",
+          "count": 20,
+          "interval": 1.1
+        },
+        {
+          "enemy": "shieldBearer",
+          "count": 3,
+          "interval": 3.0,
+          "delay": 4
+        },
+        {
+          "enemy": "witch",
+          "count": 1,
+          "interval": 3.0,
+          "delay": 5.4
+        },
+        {
+          "enemy": "raider",
+          "count": 8,
+          "interval": 1.3,
+          "delay": 5.5
+        }
+      ]
+    },
+    {
+      "role": "breather",
+      "hpScale": 0.8,
+      "groups": [
+        {
+          "enemy": "raider",
+          "count": 14,
+          "interval": 1.2
+        },
+        {
+          "enemy": "shadowFlyer",
+          "count": 4,
+          "interval": 1.0,
+          "path": 1,
+          "delay": 6
+        }
+      ]
+    },
+    {
+      "role": "probe",
+      "hpScale": 1.01,
+      "groups": [
+        {
+          "enemy": "shieldBearer",
+          "count": 4,
+          "interval": 2.8
+        },
+        {
+          "enemy": "witch",
+          "count": 2,
+          "interval": 2.8,
+          "delay": 1.4
+        },
+        {
+          "enemy": "raider",
+          "count": 18,
+          "interval": 1.1,
+          "delay": 1.5
+        },
+        {
+          "enemy": "brute",
+          "count": 1,
+          "interval": 3.0,
+          "delay": 10
+        }
+      ]
+    },
+    {
+      "role": "probe",
+      "hpScale": 1.08,
+      "groups": [
+        {
+          "enemy": "shieldBearer",
+          "count": 5,
+          "interval": 2.6
+        },
+        {
+          "enemy": "witch",
+          "count": 2,
+          "interval": 2.6,
+          "delay": 1.4
+        },
+        {
+          "enemy": "raider",
+          "count": 20,
+          "interval": 1.0,
+          "delay": 1.5
+        }
+      ]
+    },
+    {
+      "role": "probe",
+      "hpScale": 1.04,
+      "groups": [
+        {
+          "enemy": "runner",
+          "count": 24,
+          "interval": 0.9
+        },
+        {
+          "enemy": "brute",
+          "count": 2,
+          "interval": 2.5,
+          "delay": 8
+        },
+        {
+          "enemy": "shadowFlyer",
+          "count": 4,
+          "interval": 1.0,
+          "path": 1,
+          "delay": 6
+        }
+      ]
+    },
+    {
+      "role": "probe",
+      "hpScale": 1.2,
+      "groups": [
+        {
+          "enemy": "shieldBearer",
+          "count": 6,
+          "interval": 2.2
+        },
+        {
+          "enemy": "witch",
+          "count": 3,
+          "interval": 2.2,
+          "delay": 1.4
+        },
+        {
+          "enemy": "raider",
+          "count": 24,
+          "interval": 0.9,
+          "delay": 1.5
+        },
+        {
+          "enemy": "puffball",
+          "count": 2,
+          "interval": 2.0,
+          "delay": 9
+        }
+      ]
+    },
+    {
+      "role": "probe",
+      "hpScale": 1.32,
+      "groups": [
+        {
+          "enemy": "shieldBearer",
+          "count": 6,
+          "interval": 2.2
+        },
+        {
+          "enemy": "witch",
+          "count": 3,
+          "interval": 2.2,
+          "delay": 1.4
+        },
+        {
+          "enemy": "runner",
+          "count": 26,
+          "interval": 0.85,
+          "delay": 2
+        },
+        {
+          "enemy": "shadowFlyer",
+          "count": 6,
+          "interval": 1.0,
+          "path": 1,
+          "delay": 6
+        }
+      ]
+    },
+    {
+      "role": "peak",
+      "hpScale": 1.95,
+      "groups": [
+        {
+          "enemy": "shieldBearer",
+          "count": 7,
+          "interval": 2.0
+        },
+        {
+          "enemy": "witch",
+          "count": 4,
+          "interval": 2.0,
+          "delay": 1.4
+        },
+        {
+          "enemy": "raider",
+          "count": 26,
+          "interval": 0.88,
+          "delay": 1.5
+        },
+        {
+          "enemy": "runner",
+          "count": 30,
+          "interval": 0.73,
+          "delay": 8
+        },
+        {
+          "enemy": "brute",
+          "count": 3,
+          "interval": 1.8,
+          "delay": 12
+        },
+        {
+          "enemy": "shadowFlyer",
+          "count": 8,
+          "interval": 1.0,
+          "path": 1,
+          "delay": 6
+        }
+      ]
+    },
+    {
+      "role": "finale",
+      "hpScale": 2.05,
+      "groups": [
+        {
+          "enemy": "shieldBearer",
+          "count": 8,
+          "interval": 2.0
+        },
+        {
+          "enemy": "witch",
+          "count": 4,
+          "interval": 2.0,
+          "delay": 1.4
+        },
+        {
+          "enemy": "raider",
+          "count": 28,
+          "interval": 0.88,
+          "delay": 1.5
+        },
+        {
+          "enemy": "runner",
+          "count": 34,
+          "interval": 0.73,
+          "delay": 8
+        },
+        {
+          "enemy": "brute",
+          "count": 4,
+          "interval": 1.8,
+          "delay": 12
+        },
+        {
+          "enemy": "shadowFlyer",
+          "count": 8,
+          "interval": 1.0,
+          "path": 1,
+          "delay": 6
+        }
+      ]
+    }
+  ],
+  "demoStrategy": "Mix mit freier Wahl",
+  "simStrategies": {
+    "Mix mit freier Wahl": [
+      "watch",
+      "watch",
+      "spore",
+      "lightning",
+      "watch+",
+      "falconHold",
+      "watch",
+      "lightning",
+      "lightning+",
+      "stormCrown",
+      "spore",
+      "watch",
+      "lightning",
+      "spore+",
+      "rot",
+      "watch",
+      "lightning",
+      "watch+",
+      "watch",
+      "spore",
+      "lightning",
+      "lightning+",
+      "watch",
+      "lightning",
+      "watch",
+      "watch",
+      "watch+",
+      "falconHold",
+      "lightning",
+      "watch",
+      "lightning",
+      "lightning+",
+      "stormCrown",
+      "watch",
+      "lightning",
+      "watch",
+      "lightning+",
+      "watch",
+      "lightning",
+      "spore",
+      "watch+",
+      "watch",
+      "lightning",
+      "watch",
+      "lightning",
+      "watch",
+      "spore",
+      "lightning",
+      "watch",
+      "lightning",
+      "watch",
+      "watch",
+      "lightning",
+      "watch",
+      "lightning",
+      "watch",
+      "lightning",
+      "watch"
+    ],
+    "Mix mit Sumpf-Spezialisierungen": [
+      "watch",
+      "watch",
+      "spore",
+      "lightning",
+      "watch+",
+      "volley",
+      "watch",
+      "lightning",
+      "lightning+",
+      "stormCrown",
+      "spore",
+      "watch",
+      "lightning",
+      "spore+",
+      "bogHeart",
+      "watch",
+      "lightning",
+      "watch+",
+      "watch",
+      "spore",
+      "lightning",
+      "lightning+",
+      "watch",
+      "lightning",
+      "watch",
+      "watch",
+      "watch+",
+      "volley",
+      "lightning",
+      "watch",
+      "lightning",
+      "lightning+",
+      "stormCrown",
+      "watch",
+      "lightning",
+      "watch",
+      "lightning+",
+      "watch",
+      "lightning",
+      "spore",
+      "watch+",
+      "watch",
+      "lightning",
+      "watch",
+      "lightning",
+      "watch",
+      "spore",
+      "lightning",
+      "watch",
+      "lightning",
+      "watch",
+      "watch",
+      "lightning",
+      "watch",
+      "lightning",
+      "watch",
+      "lightning",
+      "watch"
+    ],
+    "Mix mit Ruinen-Spezialisierungen": [
+      "watch",
+      "watch",
+      "spore",
+      "lightning",
+      "watch+",
+      "falconHold",
+      "watch",
+      "lightning",
+      "lightning+",
+      "sparkColumn",
+      "spore",
+      "watch",
+      "lightning",
+      "spore+",
+      "rot",
+      "watch",
+      "lightning",
+      "watch+",
+      "watch",
+      "spore",
+      "lightning",
+      "lightning+",
+      "watch",
+      "lightning",
+      "watch",
+      "watch",
+      "watch+",
+      "falconHold",
+      "lightning",
+      "watch",
+      "lightning",
+      "lightning+",
+      "sparkColumn",
+      "watch",
+      "lightning",
+      "watch",
+      "lightning+",
+      "watch",
+      "lightning",
+      "spore",
+      "watch+",
+      "watch",
+      "lightning",
+      "watch",
+      "lightning",
+      "watch",
+      "spore",
+      "lightning",
+      "watch",
+      "lightning",
+      "watch",
+      "watch",
+      "lightning",
+      "watch",
+      "lightning",
+      "watch",
+      "lightning",
+      "watch"
+    ],
+    "Mix mit Aufwertung": [
+      "watch",
+      "watch",
+      "spore",
+      "lightning",
+      "watch+",
+      "watch",
+      "lightning",
+      "lightning+",
+      "spore",
+      "watch",
+      "lightning",
+      "spore+",
+      "watch",
+      "lightning",
+      "watch+",
+      "watch",
+      "spore",
+      "lightning",
+      "lightning+",
+      "watch",
+      "lightning",
+      "watch",
+      "watch",
+      "watch+",
+      "lightning",
+      "watch",
+      "lightning",
+      "lightning+",
+      "watch",
+      "lightning",
+      "watch",
+      "lightning+",
+      "watch",
+      "lightning",
+      "spore",
+      "watch+",
+      "watch",
+      "lightning",
+      "watch",
+      "lightning",
+      "watch",
+      "spore",
+      "lightning",
+      "watch",
+      "lightning",
+      "watch",
+      "watch",
+      "lightning",
+      "watch",
+      "lightning",
+      "watch",
+      "lightning",
+      "watch"
+    ],
+    "Gewitterkronen mit Fäulnis": [
+      "spore",
+      "lightning",
+      "lightning+",
+      "stormCrown",
+      "spore+",
+      "rot",
+      "watch",
+      "lightning",
+      "lightning+",
+      "stormCrown",
+      "watch",
+      "watch+",
+      "falconHold",
+      "spore",
+      "lightning",
+      "lightning+",
+      "stormCrown",
+      "spore+",
+      "rot",
+      "watch",
+      "lightning",
+      "lightning+",
+      "stormCrown",
+      "watch",
+      "watch+",
+      "falconHold",
+      "spore",
+      "lightning",
+      "lightning+",
+      "stormCrown",
+      "spore+",
+      "rot",
+      "watch",
+      "lightning",
+      "lightning+",
+      "stormCrown",
+      "watch",
+      "watch+",
+      "falconHold",
+      "spore",
+      "lightning",
+      "lightning+",
+      "stormCrown",
+      "spore+",
+      "rot",
+      "watch",
+      "lightning",
+      "lightning+",
+      "stormCrown",
+      "watch",
+      "watch+",
+      "falconHold"
+    ],
+    "Salven mit Moorherz": [
+      "spore",
+      "watch",
+      "watch+",
+      "volley",
+      "spore+",
+      "bogHeart",
+      "lightning",
+      "watch",
+      "watch+",
+      "volley",
+      "lightning+",
+      "stormCrown",
+      "watch",
+      "watch+",
+      "volley",
+      "spore",
+      "watch",
+      "watch+",
+      "volley",
+      "spore+",
+      "bogHeart",
+      "lightning",
+      "watch",
+      "watch+",
+      "volley",
+      "lightning+",
+      "stormCrown",
+      "watch",
+      "watch+",
+      "volley",
+      "spore",
+      "watch",
+      "watch+",
+      "volley",
+      "spore+",
+      "bogHeart",
+      "lightning",
+      "watch",
+      "watch+",
+      "volley",
+      "lightning+",
+      "stormCrown",
+      "watch",
+      "watch+",
+      "volley"
+    ],
+    "Fäulnis mit Falkenhorsten": [
+      "spore",
+      "watch",
+      "watch+",
+      "falconHold",
+      "spore+",
+      "rot",
+      "lightning",
+      "watch",
+      "watch+",
+      "falconHold",
+      "lightning+",
+      "sparkColumn",
+      "watch",
+      "watch+",
+      "falconHold",
+      "spore",
+      "watch",
+      "watch+",
+      "falconHold",
+      "spore+",
+      "rot",
+      "lightning",
+      "watch",
+      "watch+",
+      "falconHold",
+      "lightning+",
+      "sparkColumn",
+      "watch",
+      "watch+",
+      "falconHold",
+      "spore",
+      "watch",
+      "watch+",
+      "falconHold",
+      "spore+",
+      "rot",
+      "lightning",
+      "watch",
+      "watch+",
+      "falconHold",
+      "lightning+",
+      "sparkColumn",
+      "watch",
+      "watch+",
+      "falconHold"
+    ],
+    "Salven": [
+      "watch",
+      "watch+",
+      "volley",
+      "watch",
+      "watch+",
+      "volley",
+      "watch",
+      "watch+",
+      "volley",
+      "watch",
+      "watch+",
+      "volley",
+      "watch",
+      "watch+",
+      "volley",
+      "watch",
+      "watch+",
+      "volley",
+      "watch",
+      "watch+",
+      "volley",
+      "watch",
+      "watch+",
+      "volley",
+      "watch",
+      "watch+",
+      "volley",
+      "watch",
+      "watch+",
+      "volley",
+      "watch",
+      "watch+",
+      "volley",
+      "watch",
+      "watch+",
+      "volley",
+      "watch",
+      "watch+",
+      "volley",
+      "watch",
+      "watch+",
+      "volley"
+    ],
+    "Falkenhorste": [
+      "watch",
+      "watch+",
+      "falconHold",
+      "watch",
+      "watch+",
+      "falconHold",
+      "watch",
+      "watch+",
+      "falconHold",
+      "watch",
+      "watch+",
+      "falconHold",
+      "watch",
+      "watch+",
+      "falconHold",
+      "watch",
+      "watch+",
+      "falconHold",
+      "watch",
+      "watch+",
+      "falconHold",
+      "watch",
+      "watch+",
+      "falconHold",
+      "watch",
+      "watch+",
+      "falconHold",
+      "watch",
+      "watch+",
+      "falconHold",
+      "watch",
+      "watch+",
+      "falconHold",
+      "watch",
+      "watch+",
+      "falconHold",
+      "watch",
+      "watch+",
+      "falconHold",
+      "watch",
+      "watch+",
+      "falconHold"
+    ],
+    "Nur Wachtürme": [
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch",
+      "watch"
+    ],
+    "Nur Blitz": [
+      "lightning",
+      "lightning",
+      "lightning",
+      "lightning",
+      "lightning",
+      "lightning",
+      "lightning",
+      "lightning",
+      "lightning",
+      "lightning",
+      "lightning",
+      "lightning",
+      "lightning",
+      "lightning",
+      "lightning",
+      "lightning",
+      "lightning",
+      "lightning",
+      "lightning",
+      "lightning",
+      "lightning",
+      "lightning",
+      "lightning",
+      "lightning",
+      "lightning",
+      "lightning",
+      "lightning",
+      "lightning",
+      "lightning",
+      "lightning",
+      "lightning",
+      "lightning",
+      "lightning",
+      "lightning",
+      "lightning",
+      "lightning",
+      "lightning",
+      "lightning",
+      "lightning",
+      "lightning"
+    ],
+    "Nur Blitz, Gewitterkronen": [
+      "lightning",
+      "lightning+",
+      "stormCrown",
+      "lightning",
+      "lightning+",
+      "stormCrown",
+      "lightning",
+      "lightning+",
+      "stormCrown",
+      "lightning",
+      "lightning+",
+      "stormCrown",
+      "lightning",
+      "lightning+",
+      "stormCrown",
+      "lightning",
+      "lightning+",
+      "stormCrown",
+      "lightning",
+      "lightning+",
+      "stormCrown",
+      "lightning",
+      "lightning+",
+      "stormCrown",
+      "lightning",
+      "lightning+",
+      "stormCrown",
+      "lightning",
+      "lightning+",
+      "stormCrown",
+      "lightning",
+      "lightning+",
+      "stormCrown",
+      "lightning",
+      "lightning+",
+      "stormCrown",
+      "lightning",
+      "lightning+",
+      "stormCrown",
+      "lightning",
+      "lightning+",
+      "stormCrown"
+    ],
+    "Nur Blitz, Funkensäulen": [
+      "lightning",
+      "lightning+",
+      "sparkColumn",
+      "lightning",
+      "lightning+",
+      "sparkColumn",
+      "lightning",
+      "lightning+",
+      "sparkColumn",
+      "lightning",
+      "lightning+",
+      "sparkColumn",
+      "lightning",
+      "lightning+",
+      "sparkColumn",
+      "lightning",
+      "lightning+",
+      "sparkColumn",
+      "lightning",
+      "lightning+",
+      "sparkColumn",
+      "lightning",
+      "lightning+",
+      "sparkColumn",
+      "lightning",
+      "lightning+",
+      "sparkColumn",
+      "lightning",
+      "lightning+",
+      "sparkColumn",
+      "lightning",
+      "lightning+",
+      "sparkColumn",
+      "lightning",
+      "lightning+",
+      "sparkColumn",
+      "lightning",
+      "lightning+",
+      "sparkColumn",
+      "lightning",
+      "lightning+",
+      "sparkColumn"
+    ],
+    "Nur Gruppenschaden": [
+      "lightning",
+      "watch",
+      "watch+",
+      "volley",
+      "lightning+",
+      "stormCrown",
+      "spore",
+      "lightning",
+      "watch",
+      "watch+",
+      "volley",
+      "lightning+",
+      "stormCrown",
+      "lightning",
+      "watch",
+      "watch+",
+      "volley",
+      "lightning+",
+      "stormCrown",
+      "spore",
+      "lightning",
+      "watch",
+      "watch+",
+      "volley",
+      "lightning+",
+      "stormCrown",
+      "lightning",
+      "watch",
+      "watch+",
+      "volley",
+      "lightning+",
+      "stormCrown",
+      "spore",
+      "lightning",
+      "watch",
+      "watch+",
+      "volley",
+      "lightning+",
+      "stormCrown"
+    ],
+    "Nur Einzelschaden": [
+      "watch",
+      "watch+",
+      "falconHold",
+      "lightning",
+      "lightning+",
+      "sparkColumn",
+      "watch",
+      "watch+",
+      "falconHold",
+      "spore",
+      "watch",
+      "watch+",
+      "falconHold",
+      "watch",
+      "watch+",
+      "falconHold",
+      "lightning",
+      "lightning+",
+      "sparkColumn",
+      "watch",
+      "watch+",
+      "falconHold",
+      "spore",
+      "watch",
+      "watch+",
+      "falconHold",
+      "watch",
+      "watch+",
+      "falconHold",
+      "lightning",
+      "lightning+",
+      "sparkColumn",
+      "watch",
+      "watch+",
+      "falconHold",
+      "spore",
+      "watch",
+      "watch+",
+      "falconHold"
+    ],
+    "Mix mit Fäulnis und Falkenhorsten": [
+      "spore",
+      "watch",
+      "watch+",
+      "falconHold",
+      "spore+",
+      "rot",
+      "lightning",
+      "watch",
+      "watch+",
+      "falconHold",
+      "lightning+",
+      "sparkColumn",
+      "watch",
+      "watch+",
+      "falconHold",
+      "spore",
+      "watch",
+      "watch+",
+      "falconHold",
+      "spore+",
+      "rot",
+      "lightning",
+      "watch",
+      "watch+",
+      "falconHold",
+      "lightning+",
+      "sparkColumn",
+      "watch",
+      "watch+",
+      "falconHold",
+      "spore",
+      "watch",
+      "watch+",
+      "falconHold",
+      "spore+",
+      "rot",
+      "lightning",
+      "watch",
+      "watch+",
+      "falconHold",
+      "lightning+",
+      "sparkColumn",
+      "watch",
+      "watch+",
+      "falconHold"
+    ]
+  },
+  "_veteran": "A-10 (D-148, D-260): Veteran-Stufe wie in Region 1, im Labor nachgemessen.",
+  "veteran": {
+    "hpScale": 1.07,
+    "countScale": 1.1,
+    "startGold": 1
+  }
+}

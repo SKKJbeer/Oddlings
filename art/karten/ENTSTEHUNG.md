@@ -1,5 +1,23 @@
 # Karten — Entstehung
 
+## `map_mission26b_ground` (Mission 2-6b Schmiedeherz, 0.87.1, D-435)
+
+08.12.2026, [Konzept R2-D](../../docs/konzepte/r2-d-gabelung.md). Winter-Bausatz wie
+`map_mission25b_ground`, Ort `tools/kampfplatz-3d/orte/mission-2-6b.json` (Zufall 63, Licht
+240,232,236 wie `kampfplatzlicht.json`). Der Weg kommt links unten herein, steigt zur Esse, läuft im
+Mittelstück durch den Felsrücken (`map.tunnels`, wie 2-5b) und fällt danach zum Tor. Mauerreste und
+Säulen der alten Schmiede (`ruine`, `saeule`) liegen zwischen den Inseln.
+
+1. **Plan und Render:** `plan.py mission-2-6b.json orte/mission-2-6b.json <ordner> 64`,
+   `diorama.py <ordner> render.png 24` → `diorama/mission26b-render.jpg`.
+2. **Übermalen:** Render auf 1024 × 576, **Seed 5, Stärke 0,35**, Verschiebung 0,5, Prompt:
+   `hand-painted mobile strategy game battlefield seen from above at a 40 degree angle, stylized 3D, cool clear winter morning light, fresh white snow with soft blue shadows in front of an old dwarven forge, a massive rocky mountain ridge of grey granite with snow on its ledges at the top that a trodden grey-brown gravel trail enters through a dark mine entrance framed with wooden beams and a small warm lantern at the left and leaves through a second mine entrance with wooden beams at the right, the trail comes in from the left, climbs to the ridge and after the mountain turns down to the gate, broken grey stone wall remains and a few fallen stone pillars of an old forge between the plots, low snowy hills as building plots framed by dry stone walls of grey field stones, a cobbled forecourt at the end of the trail, short grey castle walls with round towers with snowy blue slate roofs leading into the forest at the right, snowy dark fir trees around the edge with soft shadows, grey granite boulders with snow caps, a cave entrance of snowy boulders at the far left, rich painterly textures, high detail, even lighting, no glow, no light rays, no text, no characters` → `diorama/mission26b-rohbild.png`.
+3. **Retusche:** `diorama/mission26b-retusche.py rohbild render.png retusche.png`. FLUX malt die
+   Mundlöcher als Leitern ohne Öffnung, macht aus der Höhle links einen Felsen und aus der Torburg
+   Felsplatten; das Skript setzt diese Stücke weich aus dem Render wieder ein.
+4. **Hochrechnen und Atlas:** `hochskalieren.sh retusche gross.png 3096x1677`,
+   `atlas.py gross.png map_mission26b_ground 24x13 voll _ App/Assets.xcassets/Maps`.
+
 ## `map_mission26a_ground` (Mission 2-6a Eisbruch, 0.80.1, D-430)
 
 08.12.2026, [Konzept R2-D](../../docs/konzepte/r2-d-gabelung.md). Winter-Bausatz wie
