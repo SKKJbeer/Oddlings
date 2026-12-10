@@ -17,6 +17,28 @@ enum WorldStyle {
     static let inbound: Double = 1.6
     /// Höhepunkt der weißen Wolkenschicht; dort liegt der Schnitt.
     static let whitePeak: Double = 0.9
+    /// Durchflug mit Schärfe (W-2, Karte S58, D-572 bis D-575):
+    /// Schleier statt Weiß: höchstens so dicht liegt die Wolke über dem Schnitt, weil die
+    /// gemalte Regionskarte schon vorher in der Welt liegt und der Schnitt nichts zu verbergen hat.
+    static let hazePeak: Double = 0.35
+    /// Ab hier blendet die Regionskarte in ihr Rechteck der Weltkarte ein; scharf ist sie
+    /// `detailLead` vor dem Schnitt. So wird die Welt beim Heranfahren nie zum Matsch.
+    static let detailStart: Double = 0.35
+    static let detailLead: Double = 0.1
+    /// Bogen: Die Kamera taucht unterwegs um diesen Anteil der Schirmhöhe ab und neigt
+    /// sich um höchstens so viele Grad; am Ziel steht beides wieder auf null (Match-Cut).
+    static let arcLift: CGFloat = 0.05
+    static let tiltDegrees: Double = 2
+    /// Nachfedern: Die Kamera fährt um diesen Faktor zu weit, die Regionskarte federt zurück.
+    static let arrivalOvershoot: CGFloat = 1.035
+    static let arrivalSettle: Double = 0.6
+    static let arrivalBounce: Double = 0.28
+    /// Tafel und Kopfleiste der Regionskarte gleiten nach dem Schnitt herein.
+    static let panelArrival: Double = 0.35
+    /// Fernste der drei Wolkenebenen: langsamer und blasser, für Tiefe.
+    static let farCloudSpeed: CGFloat = 0.45
+    static let farCloudOpacity: Double = 0.55
+
     /// Fahrt heraus (Konzept: 1,1 s).
     static let outbound: Double = 1.1
     /// „Bewegung reduzieren“: nur eine kurze Überblendung (Konzept 4.2).

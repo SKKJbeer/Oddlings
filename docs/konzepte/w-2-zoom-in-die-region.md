@@ -1,6 +1,6 @@
 # W-2 Zoom in die Region: flüssig und eindrucksvoll
 
-Version 0.92.0 · Entscheidungen D-570 bis D-579 · Stand 10.12.2026 · [VORSCHLAG], wartet auf Karte S58
+Version 0.92.0 · Entscheidungen D-570 bis D-579 · Stand 10.12.2026 · umgesetzt nach Empfehlung A, Karte S58 offen (wählt Steffen B oder C, wird umgebaut)
 
 ## 1. Anlass
 
@@ -27,7 +27,7 @@ Wahrscheinliche Ruckelquellen, nach erwartetem Gewicht:
 | R3 | **Wolken mit wechselnder Unschärfe** | `.blur(radius: 2 + progress · 6)` auf einer Ebene über dem ganzen Schirm; ein neuer Radius heißt jedes Bild einen neuen Weichzeichner. |
 | R4 | **Ganzer Baum jedes Bild** | Die Zeitleiste wertet Knöpfe, Wege, Wolkenbänke und Beschriftungen in jedem Bild neu aus, obwohl sich während der Fahrt nur die Kamera bewegt. |
 
-Und ein Bildfehler, der den Übergang billiger wirken lässt, als er ist: Die Kamera vergrößert das
+R5, ein Bildfehler, der den Übergang billiger wirken lässt, als er ist: Die Kamera vergrößert das
 Weltbild etwa vierfach. Kurz vor dem Weiß ist das Land unscharf, die gemalte Regionskarte darunter
 wäre gestochen scharf. Das Weiß verdeckt genau diesen Sprung.
 
@@ -41,9 +41,10 @@ Ohne Zahl kein „flüssig“. Deshalb vor jeder Änderung:
 - **E2E** `WorldFlightE2ETests`: fliegt hinein und heraus und hängt die Zahlen an. Der CI-Bericht
   nennt sie. Grenze im Simulator vorerst nur als Bericht, nicht als Rot: Simulatorzahlen schwanken
   mit der Last (siehe D-474).
-- **Signposts** „Weltflug“ (Phase Fahrt, Schnitt, Ankunft) für Instruments am Gerät.
-- **Schalter „Bildrate“** (L-1, D-303) zeigt die Anzeige auch auf Welt- und Regionskarte, damit
-  Steffen am iPhone selbst nachsieht.
+- **Schalter „Bildrate“** (L-1, D-303): Nach jeder Fahrt steht unten links 5 s lang eine Tafel
+  „Flug hinein · 58 fps · Ruckler 0, längstes 41 ms“, damit Steffen am iPhone selbst nachsieht.
+  Dafür läuft die Probe auch im ausgelieferten Bau, aber nur mit eingeschaltetem Schalter.
+  Signposts für Instruments sind entfallen: Am Gerät misst die Tafel, Instruments nutzt hier niemand.
 
 Gemessen wird vor und nach jeder Abhilfe; der PR nennt beide Zahlen.
 
@@ -52,9 +53,9 @@ Gemessen wird vor und nach jeder Abhilfe; der PR nennt beide Zahlen.
 | Quelle | Abhilfe |
 |---|---|
 | R1 | Beim Antippen der Region (0,0 s) wird ihr Bild im Hintergrund entpackt (`byPreparingForDisplay`) und in einem kleinen `MapImageCache` gehalten; Weltkarte und Regionskarte zeichnen dasselbe fertige Bild. Die Fahrt hat bis zum Schnitt 0,9 s Zeit dafür, das Entpacken braucht am Gerät grob 30 bis 60 ms. |
-| R2 | Graue Regionen werden einmal beim Öffnen der Weltkarte zu einem Bild gerechnet (`ImageRenderer`, im Speicher) und danach nur noch gezeichnet. Ändert sich, was gesperrt ist (Aufreißen), wird neu gerechnet. |
-| R3 | Die Wolken bekommen eine feste, vorab gerechnete Unschärfe (zweite Bildfassung im Asset), die Tiefe entsteht über Größe und Deckkraft. |
-| R4 | Während der Fahrt zeichnet die Weltkarte eine ruhige Ebene (Bild, graue Regionen, Wege) als `drawingGroup`; Knöpfe und Beschriftungen blenden in den ersten 0,15 s aus und fallen aus dem Baum. |
+| R2 | Graue Regionen sind fertige Bilder `map_world_locked_<region>` (`art/karten/welt/gesperrt.py`: Ausschnitt mit 12 % Rand, grau, um `lockedShade` dunkler, runde weiche Kante, halbe Auflösung). Die App legt sie nur noch auf; die alte Rechnung bleibt als Rückfall, falls ein Bild fehlt. Beim Aufreißen blendet das Bild aus wie vorher die Rechnung. |
+| R3 | Die Flugwolken haben eine feste, vorab gerechnete Unschärfe (`map_cloud_a_soft`, `map_cloud_c_soft`), die Tiefe entsteht über Größe und Deckkraft. |
+| R4 | Welt- und Meerbild kommen entpackt aus `MapImageCache` statt aus einer Kataloganfrage je Bild. Eine `drawingGroup` über die ganze Ebene ist verworfen: Sie würde die bis zu vierfach vergrößerte Welt in jedem Bild neu rastern. |
 
 ## 5. Der Übergang selbst (D-572, Karte S58)
 
@@ -70,7 +71,7 @@ Gemessen wird vor und nach jeder Abhilfe; der PR nennt beide Zahlen.
 - 0,40 bis 1,0 s: drei Wolkenebenen in verschiedener Tiefe ziehen am Rand vorbei (hinten langsam
   und klein, vorn groß und schnell, vorderste weich). Kein ganz weißes Bild mehr, nur ein kurzer
   heller Schleier von höchstens 35 % am dichtesten Punkt.
-- 1,0 s: Ankunft. Die Kamera setzt mit einem kleinen Nachfedern (1 bis 2 % Zoom) auf, die Knoten
+- 1,0 s: Ankunft. Die Kamera setzt mit einem kleinen Nachfedern (3,5 % Zoom) auf, die Knoten
   fallen wie heute versetzt ein, die Tafel gleitet herein.
 - Heraus: dieselbe Fahrt rückwärts, 1,1 s, Regionsbild blendet vor dem Weltbild aus.
 - „Bewegung reduzieren“: wie heute nur eine kurze Überblendung.
@@ -88,16 +89,22 @@ weniger nach Fantasy; die Wolken gehören zur Welt (gesperrte Regionen liegen un
 ## 6. Architektur
 
 - `WorldFlight` bleibt die reine Rechnung (Zeit → Bild). Neu: `Frame.detail` (Anteil Regionsbild),
-  `Frame.haze` (Schleier statt `white`), `Frame.tilt`, Bogenbahn in `Camera.blended`, Nachfedern.
+  `arc(zoom)` (Bogen und Neigung, 0 an Start und Ziel), `overshoot` (zu nahes Ziel um den
+  Ankunftsknoten). `Frame.white` bleibt 0…1, die Ansicht deckt damit höchstens `hazePeak`.
   Alles in Tests prüfbar.
+- Die Regionskarte liegt während der Fahrt in ihrem Rechteck der Weltebene (gleiches
+  Seitenverhältnis 1,6, D-345). Damit ist sie am Schnitt Bild für Bild das, was `CampaignMapView`
+  zeichnet; der Schnitt ist unsichtbar. Danach federt die Karte vom zu nahen Ziel zurück
+  (`scaleEffect` um den Ankunftsknoten), Tafel und Kopfleiste gleiten in 0,35 s herein.
 - `MapImageCache` (App/World) hält fertig entpackte Karten; einzige Stelle, die Kartenbilder lädt.
   `CampaignMapView` und `WorldMapView` lesen dort.
-- `TransitionProbe` (App/World, nur `#if DEBUG`) misst; im Release fehlt sie ganz.
+- `TransitionProbe` (App/World) misst nur mit `--e2e-flugmessung` (Debug) oder Schalter „Bildrate“;
+  sonst entsteht kein Bildtakt.
 - Zeiten und Stärken in `WorldStyle` (keine Zahlen im Code).
 
 ## 7. Tests
 
-- App: `WorldFlightTests` für Bogen (Ziel liegt bei 0 und 1 genau, dazwischen auf der Kurve),
+- App: `WorldTransitionTests` für Bogen (Ziel liegt bei 0 und 1 genau, dazwischen auf der Kurve),
   Schärfe-Überblendung (0 vor 0,35 s, 1 bei der Ankunft), Schleier ≤ 0,35, Nachfedern endet genau
   auf dem Ziel, Rückweg spiegelt den Hinweg; `MapImageCache` liefert dasselbe Bild zweimal ohne
   neues Laden.
@@ -109,6 +116,9 @@ weniger nach Fantasy; die Wolken gehören zur Welt (gesperrte Regionen liegen un
 
 | Nr. | Inhalt | Stand |
 |---|---|---|
-| D-570 | Messung der Fahrt (Probe, E2E, Signposts, Bildrate auch auf den Karten) | Vorschlag |
-| D-571 | Ruckler beheben: Bild vorab entpacken, graue Regionen einmal rechnen, feste Wolkenunschärfe, ruhige Ebene | Vorschlag |
-| D-572 | Art des Übergangs: A, B oder C | Karte S58 |
+| D-570 | Messung der Fahrt: Probe, E2E mit Bericht im CI, Tafel nach jeder Fahrt mit Schalter „Bildrate“ | umgesetzt |
+| D-571 | Ruckler beheben: Bilder vorab entpacken, graue Regionen und Flugwolken als fertige Bilder | umgesetzt |
+| D-572 | Übergang A „Durchflug mit Schärfe“: Regionskarte blendet ab 0,35 s in der Welt ein | nach Empfehlung, Karte S58 offen |
+| D-573 | Schleier höchstens 35 % statt Weiß; „Bewegung reduzieren“ behält Weiß | nach Empfehlung |
+| D-574 | Bogen (5 % Schirmhöhe) und Neigung (höchstens 2°), beide null am Ziel; drei Wolkenebenen | nach Empfehlung |
+| D-575 | Nachfedern 3,5 % um den Ankunftsknoten, Tafel und Kopfleiste gleiten herein | nach Empfehlung |

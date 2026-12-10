@@ -1,5 +1,6 @@
 import OddlingsCore
 import SwiftUI
+import UIKit
 
 /// Regionskarte (R-2, 07 „Kampagnenkarte"). Die gemalte Karte deckt den ganzen
 /// Schirm bis an jeden Rand (D-472); rechts liegt die Missionstafel des gewählten
@@ -13,6 +14,10 @@ struct CampaignMapView: View {
     /// gesetzt, damit kein Bild ohne Wolke dazwischen aufblitzt.
     @State private var arrivalWhite: Double
     @State private var nodesLanded: Bool
+    /// Nachfedern (W-2, D-575): Die Fahrt landet etwas zu nah, die Karte federt zurück.
+    @State private var arrivalScale: CGFloat
+    /// Tafel und Kopfleiste gleiten nach dem Schnitt herein, statt aufzutauchen.
+    @State private var chromeShown: Bool
     /// Linke obere Ecke des Kartenbilds; nil, bis die Karte ihre Größe kennt: dann
     /// steht sie wie am Ende der Fahrt aus der Welt (Match-Cut, D-345).
     @State private var origin: CGPoint?
@@ -21,8 +26,13 @@ struct CampaignMapView: View {
 
     init(flow: AppFlow) {
         self.flow = flow
-        _arrivalWhite = State(initialValue: flow.mapArrival ? 1 : 0)
+        let reduceMotion = UIAccessibility.isReduceMotionEnabled
+        // Schleier statt Weiß (D-573): Die Welt hat die Karte schon gezeigt; nur bei
+        // „Bewegung reduzieren“ geht der Wechsel weiter durch Weiß.
+        _arrivalWhite = State(initialValue: flow.mapArrival ? (reduceMotion ? 1 : WorldStyle.hazePeak) : 0)
         _nodesLanded = State(initialValue: !flow.mapArrival)
+        _arrivalScale = State(initialValue: flow.mapArrival && !reduceMotion ? WorldStyle.arrivalOvershoot : 1)
+        _chromeShown = State(initialValue: !flow.mapArrival)
     }
 
     var body: some View {
@@ -50,6 +60,7 @@ struct CampaignMapView: View {
                         .position(Self.point(node.position, in: rect))
                     }
                 }
+                .scaleEffect(arrivalScale, anchor: Self.anchor(of: Self.point(flow.arrivalFocus, in: Self.arrivalRect(camera, flow: flow)), in: proxy.size))
                 // Das Kartenbild ist größer als der Schirm; ohne feste Größe wüchse der
                 // Stapel mit, und die Tafel ragte unten aus dem Bild (TablesE2ETests).
                 .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
@@ -67,9 +78,11 @@ struct CampaignMapView: View {
                 MapHeader(flow: flow)
                     .padding(.top, CampaignStyle.margin)
                     .padding(.leading, proxy.safeAreaInsets.leading + CampaignStyle.margin)
+                    .opacity(chromeShown ? 1 : 0)
                 MissionPanel(flow: flow)
                     .frame(width: camera.panel)
                     .shadow(color: .black.opacity(0.4), radius: CampaignStyle.panelShadow, x: -3, y: 0)
+                    .offset(x: chromeShown ? 0 : camera.panel)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
             }
             .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
@@ -92,6 +105,8 @@ struct CampaignMapView: View {
             guard flow.mapArrival else { return }
             flow.finishMapArrival()
             withAnimation(.easeOut(duration: WorldStyle.arrivalFade)) { arrivalWhite = 0 }
+            withAnimation(.spring(duration: WorldStyle.arrivalSettle, bounce: WorldStyle.arrivalBounce)) { arrivalScale = 1 }
+            withAnimation(.easeOut(duration: WorldStyle.panelArrival)) { chromeShown = true }
             nodesLanded = true
         }
         .statusBarHidden()
@@ -109,6 +124,16 @@ struct CampaignMapView: View {
     /// Lage beim Öffnen: der gewählte Knoten mittig in der freien Fläche.
     static func arrival(_ camera: RegionCamera, flow: AppFlow) -> CGPoint {
         camera.centered(on: flow.arrivalFocus)
+    }
+
+    /// Lage des Kartenbilds beim Öffnen, wie die Fahrt sie anfliegt.
+    static func arrivalRect(_ camera: RegionCamera, flow: AppFlow) -> CGRect {
+        camera.rect(origin: arrival(camera, flow: flow))
+    }
+
+    /// Ein Schirmpunkt als Anker für `scaleEffect`.
+    static func anchor(of point: CGPoint, in size: CGSize) -> UnitPoint {
+        UnitPoint(x: size.width > 0 ? point.x / size.width : 0.5, y: size.height > 0 ? point.y / size.height : 0.5)
     }
 
     static func point(_ position: Point, in rect: CGRect) -> CGPoint {

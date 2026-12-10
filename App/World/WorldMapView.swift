@@ -37,13 +37,19 @@ struct WorldMapView: View {
                 let reveal = revealState(at: context.date)
                 ZStack(alignment: .topLeading) {
                     WorldStyle.sea
+                    let arc = reduceMotion ? 0 : WorldFlight.arc(frame.zoom)
                     worldLayer(image: image, reveal: reveal, time: context.date.timeIntervalSinceReferenceDate,
-                               rim: flight.map { $0.region } ?? "", rimStrength: 1 - frame.zoom)
+                               rim: flight.map { $0.region } ?? "", rimStrength: 1 - frame.zoom,
+                               detail: flight.map { ($0.region, frame.detail) })
                         .scaleEffect(camera.scale, anchor: .topLeading)
                         .offset(camera.offset)
+                        // Bogen und Neigung (D-574): am Ziel null, damit der Schnitt ein Match-Cut bleibt.
+                        .offset(y: size.height * WorldStyle.arcLift * arc)
+                        .rotationEffect(.degrees(WorldStyle.tiltDegrees * Double(arc)))
                     if flight != nil {
                         flightClouds(frame.clouds, size: size)
-                        Color.white.opacity(Double(frame.white)).allowsHitTesting(false)
+                        Color.white.opacity(Double(frame.white) * (reduceMotion ? 1 : WorldStyle.hazePeak))
+                            .allowsHitTesting(false)
                     }
                     if reveal.title > 0, let revealing {
                         revealTitle(revealing)
@@ -208,8 +214,11 @@ struct WorldMapView: View {
         guard let flight, let region = flow.world?.region(flight.region),
               let campaign = WorldConfig.campaign(of: region, in: flow.campaigns) else { return .identity }
         let focus = flow.arrivalNode(in: campaign).position
+        let landing = WorldFlight.target(in: size, leading: safeArea.leading, trailing: safeArea.trailing, focus: focus)
+        // Etwas zu weit fahren; die Regionskarte federt von dort zurück (D-575).
+        let overshoot = reduceMotion ? 1 : WorldStyle.arrivalOvershoot
         let target = WorldFlight.Camera.onto(WorldFlight.rect(region.rect, in: image),
-                                             WorldFlight.target(in: size, leading: safeArea.leading, trailing: safeArea.trailing, focus: focus))
+                                             WorldFlight.overshoot(landing, about: CampaignMapView.point(focus, in: landing), by: overshoot))
         return WorldFlight.Camera.identity.blended(with: target, frame.zoom)
     }
 
@@ -230,10 +239,16 @@ struct WorldMapView: View {
     // MARK: Bild
 
     private func worldLayer(image: CGRect, reveal: WorldFlight.Reveal, time: Double,
-                            rim: String, rimStrength: CGFloat) -> some View {
+                            rim: String, rimStrength: CGFloat, detail: (String, CGFloat)?) -> some View {
         let regions = flow.world?.regions ?? []
         return ZStack(alignment: .topLeading) {
             worldImage(image)
+            // Die gemalte Regionskarte liegt in ihrem Rechteck der Welt (D-572): Beim
+            // Heranfahren übernimmt sie, bevor das Weltbild unscharf wird, und ist am Schnitt
+            // schon genau das Bild, das die Regionskarte zeigt.
+            if let detail, detail.1 > 0, let region = flow.world?.region(detail.0) {
+                regionDetail(region, image: image).opacity(Double(detail.1))
+            }
             // Gesperrtes ist grau und dunkler: Farbe ist das, was man sich verdient.
             ForEach(regions, id: \.id) { region in
                 let cover = cloudCover(region, reveal: reveal)
@@ -272,6 +287,18 @@ struct WorldMapView: View {
                 .accessibilityHidden(true)
         } else {
             WorldStyle.sea.frame(width: image.width, height: image.height).offset(x: image.minX, y: image.minY)
+        }
+    }
+
+    @ViewBuilder private func regionDetail(_ region: WorldRegion, image: CGRect) -> some View {
+        if let campaign = WorldConfig.campaign(of: region, in: flow.campaigns),
+           let map = Image.map(CampaignStyle.mapImage(for: campaign.id)) {
+            let rect = WorldFlight.rect(region.rect, in: image)
+            map
+                .resizable()
+                .frame(width: rect.width, height: rect.height)
+                .offset(x: rect.minX, y: rect.minY)
+                .accessibilityHidden(true)
         }
     }
 
@@ -421,6 +448,14 @@ struct WorldMapView: View {
         // Feste Unschärfe im Bild statt `.blur` mit wachsendem Radius über dem ganzen
         // Schirm (D-571): Tiefe kommt aus Größe und Deckkraft.
         return ZStack {
+            // Fernste Ebene: langsamer und blasser, gespiegelt, damit sie keine Doppelgängerin ist.
+            cloudImage(WorldStyle.flightCloudsSoft[1], fallback: WorldStyle.clouds[1])
+                .resizable().scaledToFit().frame(width: width * 0.7)
+                .scaleEffect(x: -1, y: 1)
+                .scaleEffect(1 + progress * 2.2 * WorldStyle.farCloudSpeed)
+                .opacity(WorldStyle.farCloudOpacity)
+                .position(x: size.width * (0.55 + 0.3 * WorldStyle.farCloudSpeed * progress),
+                          y: size.height * (0.92 + 0.15 * WorldStyle.farCloudSpeed * progress))
             cloudImage(WorldStyle.flightCloudsSoft[0], fallback: WorldStyle.clouds[2])
                 .resizable().scaledToFit().frame(width: width)
                 .scaleEffect(grow)

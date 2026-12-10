@@ -25,6 +25,8 @@ Als Nächstes T-4: Region 2 mit Kontern und Tempo (erster Treffer in 2-x heute n
 
 ## Wartet auf dich
 
+0. Wie der Zoom in eine Region aussieht: Entscheidungskarte S58 im Thread „Ganzen Bildschirm
+   nutzen“. Gebaut ist die Empfehlung A „Durchflug mit Schärfe“ (0.92.0, D-572 bis D-575).
 0. Wo Moorhexe und Pilzbalg auftreten: Entscheidungskarte S33 im Thread „Moorhexe und
    Pilzbalg einbauen“. Gebaut ist die Empfehlung: Hexe in M6a, Balg in M6b, beide in M7
    früh einzeln vorgestellt (0.42.0, D-177).
@@ -112,6 +114,7 @@ Als Nächstes T-4: Region 2 mit Kontern und Tempo (erster Treffer in 2-x heute n
 
 | Thread | Woran | Nächster Schritt |
 |---|---|---|
+| Ganzen Bildschirm nutzen | 0.92.0 W-2 Zoom in die Region: Fahrt gemessen, Ruckler behoben, Durchflug mit Schärfe (D-570 bis D-575) | CI grün, zusammenführen, Bau in TestFlight, dein Blick am Gerät mit „Bildrate“ |
 | Wackelnde UI-Tests stabilisieren | 0.86.0: Ton startet im Hintergrund, App endet nach jedem UI-Test, Simulator vorab hochgefahren, Lastprobe und Ausfallbericht in der CI (D-510 bis D-517) | drei CI-Läufe grün ohne Neuanstoß, dann zusammenführen |
 | Kampfplatz immersiv in die Welt einbetten (Grafik 11) | 0.47.0: Review mit zehn Befunden, Torburg am Wegende, Bauinseln als Grashügel; 0.49.0: Sockel wieder raus, Schatten aus dem gemalten Fuß (D-196), Schattenseite, Baumschatten, Gras vor dem Fuß (D-200 bis D-203) | Bau 69 in TestFlight, dein Blick am Gerät |
 | Kopfleiste und Effekte veredeln (A-5 Teil 2) | 0.45.0: Kopfleiste als Schilder, Effektbudget, Wolken unter den Figuren, Gold gebündelt | fertig, Bau 66 VALID; offen: Türme zielen (A-5 Teil 3) |

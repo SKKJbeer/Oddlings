@@ -11,6 +11,31 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - Ein Eintrag, der nichts an der App ändert (nur Dokumente), hebt die Version
   nicht und löst keinen Bau aus. Dort steht „Dokumente, kein Bau“ (D-023).
 
+## 0.92.0 – 10.12.2026 (W-2: Zoom in die Region)
+
+Steffen zu Bau 112: Der Zoom in eine Welt soll noch cooler werden und war etwas laggy. Jetzt wird
+die Fahrt gemessen, die Ruckler sind behoben, und die Fahrt ist ein Durchflug, bei dem das Land
+schärfer statt unschärfer wird ([Konzept W-2](docs/konzepte/w-2-zoom-in-die-region.md),
+D-570 bis D-575; Übergang nach Empfehlung A, Karte S58 offen).
+
+### Geändert
+- **Durchflug mit Schärfe**: Beim Heranfahren blendet die gemalte Regionskarte schon in der
+  Weltkarte ein. Die Kamera fliegt in einem flachen Bogen mit leichter Neigung, drei Wolkenebenen
+  ziehen vorbei, am Schnitt liegt nur ein heller Schleier statt Weiß. Die Karte landet mit einem
+  kleinen Nachfedern, Tafel und Kopfleiste gleiten herein. Heraus geht es denselben Weg zurück.
+- **Flüssiger**: Welt-, Meer- und Regionsbild sind entpackt, bevor die Fahrt sie braucht; graue
+  Regionen und Flugwolken sind fertige Bilder statt Weichzeichner in jedem Bild.
+- **Bildrate auch beim Flug**: Mit Einstellungen → „Bildrate“ steht nach jeder Fahrt 5 s lang
+  unten links, wie flüssig sie war.
+
+### Technik
+- `MapImageCache` (einzige Stelle, die Kartenbilder lädt), `TransitionProbe`, `WorldFlight`
+  mit `detail`, `arc`, `overshoot`; `art/karten/welt/gesperrt.py` erzeugt `map_world_locked_r1`
+  bis `r5`, `map_cloud_a_soft`, `map_cloud_c_soft`.
+- Tests: `WorldTransitionTests` (7), E2E `WorldFlightE2ETests` (Messung hinein und heraus, im
+  CI-Bericht), art-check `test_gesperrte_regionen_und_weiche_wolken`, Bericht-Skript liest
+  `WELTFLUG`. AppTests 379, UI-Shard 1 = 36.
+
 ## 0.87.0 – 10.12.2026 (V-1: den ganzen Bildschirm nutzen) · Bau 112 VALID
 
 Steffen sah auf dem iPhone 15 überall Ränder. Jetzt reicht jedes Bild bis an den Rand, Knöpfe und

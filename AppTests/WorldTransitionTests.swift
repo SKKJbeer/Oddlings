@@ -56,4 +56,50 @@ final class WorldTransitionTests: XCTestCase {
         XCTAssertEqual(WorldTexts.flightMeter("hinein", stats),
                        "Flug hinein · \(Int(stats.averageFPS.rounded())) fps · Ruckler 1, längstes 120 ms")
     }
+
+    /// Durchflug mit Schärfe (D-572): Die Regionskarte steht vor dem Schnitt ganz in der Welt
+    /// und bleibt auf dem Weg heraus, bis die Welt wieder klein ist.
+    func testRegionMapIsSharpBeforeTheCut() {
+        XCTAssertEqual(WorldFlight.inbound(0).detail, 0)
+        XCTAssertEqual(WorldFlight.inbound(WorldStyle.detailStart / WorldStyle.inbound).detail, 0)
+        let sharp = (WorldStyle.whitePeak - WorldStyle.detailLead) / WorldStyle.inbound
+        XCTAssertEqual(WorldFlight.inbound(sharp).detail, 1, accuracy: 0.0001)
+        XCTAssertEqual(WorldFlight.inbound(WorldStyle.whitePeak / WorldStyle.inbound).detail, 1, accuracy: 0.0001)
+        XCTAssertEqual(WorldFlight.outbound(0).detail, 1, accuracy: 0.0001)
+        XCTAssertEqual(WorldFlight.outbound(1).detail, 0)
+        // Die Karte ist scharf, bevor die Welt auf das Doppelte gewachsen ist: Dann wäre das
+        // Weltbild schon weich (Befund R5 im Konzept).
+        let halfway = WorldFlight.inbound(WorldStyle.detailStart / WorldStyle.inbound)
+        XCTAssertLessThan(halfway.zoom, 0.5)
+    }
+
+    /// Bogen und Neigung (D-574) stehen an Start und Ziel auf null, sonst wäre der Schnitt
+    /// kein Match-Cut; in der Mitte sind sie am stärksten.
+    func testArcVanishesAtStartAndTarget() {
+        XCTAssertEqual(WorldFlight.arc(0), 0)
+        XCTAssertEqual(WorldFlight.arc(1), 0, accuracy: 0.0001)
+        XCTAssertEqual(WorldFlight.arc(0.5), 1, accuracy: 0.0001)
+        XCTAssertEqual(WorldFlight.arc(-1), 0)
+        XCTAssertLessThanOrEqual(WorldStyle.tiltDegrees, 2, "Neigung höchstens 2°, sonst kippt die Welt")
+    }
+
+    /// Nachfedern (D-575): Das zu nahe Ziel wächst um den Knoten, der Knoten bleibt stehen.
+    func testOvershootKeepsTheArrivalNodeStill() {
+        let rect = CGRect(x: -300, y: -120, width: 1600, height: 1000)
+        let focus = CGPoint(x: 260, y: 190)
+        let near = WorldFlight.overshoot(rect, about: focus, by: WorldStyle.arrivalOvershoot)
+        XCTAssertEqual(near.width, rect.width * WorldStyle.arrivalOvershoot, accuracy: 0.001)
+        XCTAssertEqual((focus.x - near.minX) / near.width, (focus.x - rect.minX) / rect.width, accuracy: 0.0001)
+        XCTAssertEqual((focus.y - near.minY) / near.height, (focus.y - rect.minY) / rect.height, accuracy: 0.0001)
+        XCTAssertEqual(WorldFlight.overshoot(rect, about: focus, by: 1), rect)
+        XCTAssertGreaterThan(WorldStyle.arrivalOvershoot, 1)
+        XCTAssertLessThan(WorldStyle.arrivalOvershoot, 1.06, "ein Federn, kein zweiter Zoom")
+    }
+
+    /// Schleier statt Weiß (D-573): Am Schnitt bleibt die Karte sichtbar.
+    func testCutIsAVeilNotAWhiteout() {
+        XCTAssertGreaterThan(WorldStyle.hazePeak, 0)
+        XCTAssertLessThanOrEqual(WorldStyle.hazePeak, 0.35)
+        XCTAssertLessThan(WorldStyle.panelArrival, 1.2, "Tafel steht, bevor ein Test oder Spieler tippt")
+    }
 }
