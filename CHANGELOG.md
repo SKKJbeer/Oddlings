@@ -14,7 +14,7 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 ## 0.86.0 – 10.12.2026 (UI-Tests ohne Zufallsausfälle)
 
 Seit iOS 27 fiel in fast jedem CI-Lauf ein anderer Oberflächentest aus
-([Konzept](docs/konzepte/werkzeug-ui-tests-stabil.md), D-510 bis D-517). Bau folgt.
+([Konzept](docs/konzepte/werkzeug-ui-tests-stabil.md), D-510 bis D-517). Bau 111 VALID.
 
 ### Geändert
 - **Ton startet im Hintergrund**: Die Tonmaschine aktiviert die Audiositzung und lädt die
