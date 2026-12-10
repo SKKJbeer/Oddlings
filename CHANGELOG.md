@@ -11,6 +11,21 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - Ein Eintrag, der nichts an der App ändert (nur Dokumente), hebt die Version
   nicht und löst keinen Bau aus. Dort steht „Dokumente, kein Bau“ (D-023).
 
+## 0.90.0 – 10.12.2026 (Kontaktabzug schneller, Werkzeug, kein Bau)
+
+Der Job „Simulator-Probe und Kontaktabzug“ brauchte 47 Minuten und riss auf PR-Läufern
+das Limit ([Konzept](docs/konzepte/werkzeug-kontaktabzug-schnell.md), D-540 bis D-543).
+Die App ändert sich nicht, deshalb bleibt `MARKETING_VERSION` und es gibt keinen Bau.
+
+### Werkzeug
+- Kontaktabzug ohne Clip: Er kam in keiner Mission an, die Aufnahme lief aber im Simulator
+  weiter und füllte das Artefakt mit 4 GB. Bilder und Messung bleiben unverändert.
+- Aufnahme als Skript `scripts/kontaktabzug-aufnehmen.py` mit Zeitgrenze je Bild und Dauer
+  je Mission in der Zusammenfassung.
+- Jede Mappe bekommt nur die Messung ihrer Mission; vorher landete die Messung der vorigen
+  Mission mit in der Mappe und wurde bewertet.
+- Simulator und Bildwerkzeuge werden neben dem Bauen vorbereitet.
+
 ## 0.86.0 – 10.12.2026 (UI-Tests ohne Zufallsausfälle)
 
 Seit iOS 27 fiel in fast jedem CI-Lauf ein anderer Oberflächentest aus
