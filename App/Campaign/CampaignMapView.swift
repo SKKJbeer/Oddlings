@@ -1,5 +1,6 @@
 import OddlingsCore
 import SwiftUI
+import UIKit
 
 /// Regionskarte (R-2, 07 „Kampagnenkarte"). Die gemalte Karte deckt den ganzen
 /// Schirm bis an jeden Rand (D-472); rechts liegt die Missionstafel des gewählten
@@ -13,6 +14,10 @@ struct CampaignMapView: View {
     /// gesetzt, damit kein Bild ohne Wolke dazwischen aufblitzt.
     @State private var arrivalWhite: Double
     @State private var nodesLanded: Bool
+    /// Nachfedern (W-2, D-575): Die Fahrt landet etwas zu nah, die Karte federt zurück.
+    @State private var arrivalScale: CGFloat
+    /// Tafel und Kopfleiste gleiten nach dem Schnitt herein, statt aufzutauchen.
+    @State private var chromeShown: Bool
     /// Linke obere Ecke des Kartenbilds; nil, bis die Karte ihre Größe kennt: dann
     /// steht sie wie am Ende der Fahrt aus der Welt (Match-Cut, D-345).
     @State private var origin: CGPoint?
@@ -21,8 +26,13 @@ struct CampaignMapView: View {
 
     init(flow: AppFlow) {
         self.flow = flow
-        _arrivalWhite = State(initialValue: flow.mapArrival ? 1 : 0)
+        let reduceMotion = UIAccessibility.isReduceMotionEnabled
+        // Schleier statt Weiß (D-573): Die Welt hat die Karte schon gezeigt; nur bei
+        // „Bewegung reduzieren“ geht der Wechsel weiter durch Weiß.
+        _arrivalWhite = State(initialValue: flow.mapArrival ? (reduceMotion ? 1 : WorldStyle.hazePeak) : 0)
         _nodesLanded = State(initialValue: !flow.mapArrival)
+        _arrivalScale = State(initialValue: flow.mapArrival && !reduceMotion ? WorldStyle.arrivalOvershoot : 1)
+        _chromeShown = State(initialValue: !flow.mapArrival)
     }
 
     var body: some View {
@@ -50,6 +60,7 @@ struct CampaignMapView: View {
                         .position(Self.point(node.position, in: rect))
                     }
                 }
+                .scaleEffect(arrivalScale, anchor: Self.anchor(of: Self.point(flow.arrivalFocus, in: Self.arrivalRect(camera, flow: flow)), in: proxy.size))
                 // Das Kartenbild ist größer als der Schirm; ohne feste Größe wüchse der
                 // Stapel mit, und die Tafel ragte unten aus dem Bild (TablesE2ETests).
                 .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
@@ -67,9 +78,11 @@ struct CampaignMapView: View {
                 MapHeader(flow: flow)
                     .padding(.top, CampaignStyle.margin)
                     .padding(.leading, proxy.safeAreaInsets.leading + CampaignStyle.margin)
+                    .opacity(chromeShown ? 1 : 0)
                 MissionPanel(flow: flow)
                     .frame(width: camera.panel)
                     .shadow(color: .black.opacity(0.4), radius: CampaignStyle.panelShadow, x: -3, y: 0)
+                    .offset(x: chromeShown ? 0 : camera.panel)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
             }
             .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
@@ -86,9 +99,14 @@ struct CampaignMapView: View {
             }
         }
         .onAppear {
+            // Für die Fahrt zurück liegt die Welt entpackt bereit (D-571).
+            MapImageCache.prepare(WorldStyle.image)
+            MapImageCache.prepare(WorldStyle.seaImage)
             guard flow.mapArrival else { return }
             flow.finishMapArrival()
             withAnimation(.easeOut(duration: WorldStyle.arrivalFade)) { arrivalWhite = 0 }
+            withAnimation(.spring(duration: WorldStyle.arrivalSettle, bounce: WorldStyle.arrivalBounce)) { arrivalScale = 1 }
+            withAnimation(.easeOut(duration: WorldStyle.panelArrival)) { chromeShown = true }
             nodesLanded = true
         }
         .statusBarHidden()
@@ -108,6 +126,16 @@ struct CampaignMapView: View {
         camera.centered(on: flow.arrivalFocus)
     }
 
+    /// Lage des Kartenbilds beim Öffnen, wie die Fahrt sie anfliegt.
+    static func arrivalRect(_ camera: RegionCamera, flow: AppFlow) -> CGRect {
+        camera.rect(origin: arrival(camera, flow: flow))
+    }
+
+    /// Ein Schirmpunkt als Anker für `scaleEffect`.
+    static func anchor(of point: CGPoint, in size: CGSize) -> UnitPoint {
+        UnitPoint(x: size.width > 0 ? point.x / size.width : 0.5, y: size.height > 0 ? point.y / size.height : 0.5)
+    }
+
     static func point(_ position: Point, in rect: CGRect) -> CGPoint {
         CGPoint(x: rect.minX + position.x * rect.width, y: rect.minY + position.y * rect.height)
     }
@@ -124,13 +152,14 @@ private struct MapBackdrop: View {
 
     var body: some View {
         ZStack(alignment: .topLeading) {
-            if UIImage(named: CampaignStyle.mapImage(for: campaign.id)) != nil {
+            // Über den Zwischenspeicher: Die Fahrt hat das Bild schon entpackt (D-571).
+            if let map = Image.map(CampaignStyle.mapImage(for: campaign.id)) {
                 // Das Bild deckt den ganzen Schirm (D-472); kein weicher Rand und
                 // keine unscharfe Füllung mehr wie unter D-213.
                 // Links darf die Karte um die sichere Fläche hereinrücken (Dynamic
                 // Island); davor setzt sie sich gespiegelt im Schatten fort, ohne Naht.
                 if rect.minX > 0 {
-                    Image(CampaignStyle.mapImage(for: campaign.id))
+                    map
                         .resizable()
                         .frame(width: rect.width, height: rect.height)
                         .scaleEffect(x: -1, y: 1)
@@ -140,7 +169,7 @@ private struct MapBackdrop: View {
                             .frame(maxWidth: .infinity, alignment: .trailing))
                         .offset(x: rect.minX - rect.width, y: rect.minY)
                 }
-                Image(CampaignStyle.mapImage(for: campaign.id))
+                map
                     .resizable()
                     .frame(width: rect.width, height: rect.height)
                     .offset(x: rect.minX, y: rect.minY)
@@ -229,7 +258,11 @@ private struct MapHeader: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            Button { flow.leaveRegion() } label: {
+            Button {
+                // Ab dem Tippen: Der Aufbau der Weltkarte gehört zur Fahrt heraus (D-570).
+                TransitionProbe.shared.begin("heraus", seconds: WorldStyle.outbound * WorldMapView.slowdown + WorldStyle.flightMeasureTail)
+                flow.leaveRegion()
+            } label: {
                 Label(CampaignTexts.back, systemImage: "chevron.left")
             }
             .buttonStyle(ChunkyButtonStyle(kind: .wood, height: 44, fontSize: 17))

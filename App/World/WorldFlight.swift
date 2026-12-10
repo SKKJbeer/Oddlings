@@ -73,8 +73,12 @@ enum WorldFlight {
         var zoom: CGFloat
         /// Vordergrundwolken: 0 = am Rand, 1 = an der Kamera vorbei.
         var clouds: CGFloat
-        /// Weiße Wolkenschicht, durch die der Schnitt geht.
+        /// Wolkenschleier, durch den der Schnitt geht, 0…1; die Ansicht deckt damit
+        /// höchstens `WorldStyle.hazePeak` (D-573), bei „Bewegung reduzieren“ ganz.
         var white: CGFloat
+        /// Gemalte Regionskarte in ihrem Rechteck der Welt, 0…1 (D-572): Sie ersetzt das
+        /// vergrößerte Weltbild, bevor es unscharf wird.
+        var detail: CGFloat = 0
     }
 
     /// Hinein (Tabelle 3.3): Zoom ab 0,15 s, weich an und aus; Vordergrundwolken
@@ -85,7 +89,8 @@ enum WorldFlight {
         let zoom = ease((time - 0.15) / (WorldStyle.whitePeak - 0.15))
         let clouds = ease((time - 0.4) / (WorldStyle.whitePeak - 0.4))
         let white = ease((time - 0.7) / (WorldStyle.whitePeak - 0.7))
-        return Frame(zoom: zoom, clouds: clouds, white: white)
+        let detail = ease((time - WorldStyle.detailStart) / (WorldStyle.whitePeak - WorldStyle.detailLead - WorldStyle.detailStart))
+        return Frame(zoom: zoom, clouds: clouds, white: white, detail: detail)
     }
 
     /// Heraus: dieselbe Fahrt rückwärts, schneller (1,1 s). Erst klärt sich das Weiß,
@@ -95,7 +100,22 @@ enum WorldFlight {
         let white = 1 - ease(time / 0.35)
         let zoom = 1 - ease((time - 0.1) / (WorldStyle.outbound - 0.1))
         let clouds = 1 - ease(time / 0.6)
-        return Frame(zoom: zoom, clouds: clouds, white: white)
+        // Die Regionskarte bleibt scharf, bis die Welt wieder klein genug ist (D-572).
+        let detail = 1 - ease((time - WorldStyle.detailLead) / (WorldStyle.whitePeak - WorldStyle.detailLead - WorldStyle.detailStart))
+        return Frame(zoom: zoom, clouds: clouds, white: white, detail: detail)
+    }
+
+    /// Bogen der Fahrt (D-574): 0 an Start und Ziel, 1 in der Mitte. Abtauchen und Neigung
+    /// wachsen damit, am Ziel stehen beide auf null, sonst wäre der Schnitt kein Match-Cut.
+    static func arc(_ zoom: CGFloat) -> CGFloat {
+        sin(min(max(zoom, 0), 1) * .pi)
+    }
+
+    /// Ziel mit Nachfedern (D-575): das Rechteck der Regionskarte um `factor` um `point`
+    /// vergrößert. Die Regionskarte beginnt dort und federt auf ihre Lage zurück.
+    static func overshoot(_ rect: CGRect, about point: CGPoint, by factor: CGFloat) -> CGRect {
+        CGRect(x: point.x - (point.x - rect.minX) * factor, y: point.y - (point.y - rect.minY) * factor,
+               width: rect.width * factor, height: rect.height * factor)
     }
 
     /// Weich an, schnell in der Mitte, weich aus; außerhalb 0…1 festgehalten.

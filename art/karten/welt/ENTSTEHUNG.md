@@ -19,4 +19,12 @@
   zur Kante hin weicher und dunkler → `map_world_sea` (@3x 2050×854). Prüfung: art-check
   `test_meer_verlaengert_das_weltbild_ohne_naht`.
 
+- **Gesperrte Regionen und weiche Wolken (W-2, 0.92.0):** `gesperrt.py` schneidet je Region den
+  Ausschnitt um ihr Rechteck (12 % Rand) aus dem Weltbild, entsättigt und dunkelt ihn ab, rundet die
+  Ecken und zeichnet die Kante weich → `map_world_locked_r1`, `map_world_locked_r2`, `map_world_locked_r3`,
+  `map_world_locked_r4`, `map_world_locked_r5` (halbe
+  Auflösung, liegt nur abgedunkelt über dem Weltbild). Dieselbe Datei zeichnet die Flugwolken einmal
+  weich vor → `map_cloud_a_soft`, `map_cloud_c_soft`. Vorher rechnete die App Graustufe, Maske und
+  Unschärfe in jedem Bild neu (D-571). Prüfung: art-check `test_gesperrte_regionen_und_weiche_wolken`.
+
 Neu erzeugen: `python3 art/karten/welt/weltkarte.py` (braucht Pillow und numpy).

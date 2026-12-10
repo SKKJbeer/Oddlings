@@ -24,6 +24,8 @@ import sys
 FALL = re.compile(r"Test Case '-\[(\S+) (\S+)\]' (passed|failed) \((\d+(?:\.\d+)?) seconds\)")
 FEHLER = re.compile(r"error: -\[(\S+) (\S+)\] : (.*)$")
 LAEUFER = re.compile(r"encountered an error \((.*)\)")
+# Bildzeiten der Fahrt Welt ↔ Region (W-2, D-570), von WorldFlightE2ETests ausgegeben.
+WELTFLUG = re.compile(r"\bWELTFLUG (\w+: .*)$")
 
 INFRASTRUKTUR = (
     "Failed to launch",
@@ -56,6 +58,11 @@ def lies(zeilen):
     return faelle, fehler, laeufer
 
 
+def weltflug(zeilen):
+    """Zeilen `WELTFLUG hinein: 96 Bilder, …`; liefert die Messungen ohne Vorsilbe."""
+    return [m.group(1).strip() for zeile in zeilen if (m := WELTFLUG.search(zeile.strip()))]
+
+
 def lastprobe(zeilen):
     """Zeilen `zeit last app_cpu`; liefert (Proben, mittlere Last, mittlere und höchste App-CPU)."""
     lasten, cpus = [], []
@@ -73,7 +80,7 @@ def lastprobe(zeilen):
     return len(lasten), statistics.mean(lasten), statistics.mean(cpus), max(cpus)
 
 
-def bericht(faelle, fehler, laeufer, last=None, langsamste=8):
+def bericht(faelle, fehler, laeufer, last=None, langsamste=8, flug=()):
     zeilen = []
     if faelle:
         dauer = sum(f[3] for f in faelle)
@@ -97,6 +104,9 @@ def bericht(faelle, fehler, laeufer, last=None, langsamste=8):
         zeilen.append("")
         zeilen.append(f"Last während der Tests: {proben} Proben, Systemlast Ø {mittel:.1f}, "
                       f"App-CPU Ø {cpu:.0f} %, höchstens {spitze:.0f} %")
+    if flug:
+        zeilen.append("")
+        zeilen.append("Fahrt Welt ↔ Region (Simulator, nur Bericht): " + " · ".join(flug))
     return "\n".join(zeilen)
 
 
@@ -106,7 +116,8 @@ def main():
     parser.add_argument("--last")
     args = parser.parse_args()
     quelle = open(args.protokoll, errors="replace") if args.protokoll else sys.stdin
-    faelle, fehler, laeufer = lies(quelle)
+    protokoll = list(quelle)
+    faelle, fehler, laeufer = lies(protokoll)
     last = None
     if args.last:
         try:
@@ -114,7 +125,7 @@ def main():
                 last = lastprobe(datei)
         except OSError:
             last = None
-    print(bericht(faelle, fehler, laeufer, last))
+    print(bericht(faelle, fehler, laeufer, last, flug=weltflug(protokoll)))
 
 
 if __name__ == "__main__":

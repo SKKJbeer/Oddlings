@@ -150,6 +150,9 @@ def main():
     # Meer seitlich verlängert (D-470): aus dem fertigen Weltbild, deshalb zuletzt.
     import meer
     meer.main()
+    # Gesperrte Regionen und weiche Flugwolken (D-571): aus Weltbild und Wolken.
+    import gesperrt
+    gesperrt.main()
 
 
 if __name__ == "__main__":

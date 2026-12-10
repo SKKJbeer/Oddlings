@@ -376,6 +376,42 @@ class Weltkarte(unittest.TestCase):
             hell = max(sum(p) / 3 for p in spalte)
             self.assertLess(hell, 150, f"Spalte {x} hat eine Wolke")
 
+    def test_gesperrte_regionen_und_weiche_wolken(self):
+        """D-571: gesperrte Regionen sind fertige graue Bilder mit weicher Kante, die Flugwolken
+        vorgezeichnet weich; ihre Werte passen zu WorldStyle."""
+        import re
+        stil = open(os.path.join(WURZEL, "App/World/WorldStyle.swift")).read()
+        def wert(name):
+            return float(re.search(rf"static let {name}: \w+ = ([0-9.]+)", stil).group(1))
+        sys.path.insert(0, os.path.join(WURZEL, "art/karten/welt"))
+        import gesperrt
+        self.assertEqual(wert("lockedShade"), gesperrt.DUNKEL)
+        self.assertEqual(wert("lockedMargin"), gesperrt.RAND)
+        welt = json.load(open(os.path.join(WURZEL, "Packages/OddlingsCore/Sources/OddlingsCore/Resources/Campaign/world.json")))
+        for region in welt["regions"]:
+            name = f"map_world_locked_{region['id']}"
+            bild = Image.open(os.path.join(WURZEL, f"App/Assets.xcassets/Maps/{name}.imageset/{name}@3x.png"))
+            self.assertEqual(bild.mode, "RGBA", name)
+            B, H = bild.size
+            r = region["rect"]
+            alpha = bild.getchannel("A")
+            self.assertLess(alpha.getpixel((0, 0)), 10, f"{name}: Ecke nicht durchsichtig")
+            self.assertGreater(alpha.getpixel((B // 2, H // 2)), 245, f"{name}: Mitte nicht deckend")
+            # Weiche Kante: auf der Mittelzeile kein Sprung über 40 zwischen Nachbarpixeln.
+            zeile = [alpha.getpixel((x, H // 2)) for x in range(B)]
+            self.assertLess(max(abs(a - b) for a, b in zip(zeile, zeile[1:])), 40, f"{name}: harte Kante")
+            rgb = bild.convert("RGB").getpixel((B // 2, H // 2))
+            self.assertLessEqual(max(rgb) - min(rgb), 2, f"{name}: nicht grau")
+            self.assertLessEqual(max(rgb), round(255 * (1 - gesperrt.DUNKEL)) + 1, f"{name}: nicht abgedunkelt")
+        for name in ("map_cloud_a", "map_cloud_c"):
+            roh = Image.open(os.path.join(WURZEL, f"App/Assets.xcassets/Maps/{name}.imageset/{name}@3x.png"))
+            weich = Image.open(os.path.join(WURZEL, f"App/Assets.xcassets/Maps/{name}_soft.imageset/{name}_soft@3x.png"))
+            wachstum = weich.width / roh.width
+            self.assertAlmostEqual(wachstum, wert("softCloudGrowth"), delta=0.01, msg=name)
+            alpha = weich.getchannel("A")
+            zeile = [alpha.getpixel((x, weich.height // 2)) for x in range(weich.width)]
+            self.assertLess(max(abs(a - b) for a, b in zip(zeile, zeile[1:])), 40, f"{name}: harte Kante")
+
     def test_wolken_sind_freigestellt(self):
         for name in "abc":
             wolke = Image.open(os.path.join(WURZEL, f"App/Assets.xcassets/Maps/map_cloud_{name}.imageset/map_cloud_{name}@3x.png"))

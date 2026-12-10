@@ -165,8 +165,8 @@ jobs:
             CODE_SIGNING_ALLOWED=NO > build/app-test.log 2>&1 || status=$?
           grep -E "Test Case .*(passed|failed)|: error:|Executed [0-9]+ test" build/app-test.log || true
           tail -n 30 build/app-test.log
-          if [ "$status" -eq 0 ] && ! grep -Eq 'Executed 372 tests, with 0 failures' build/app-test.log; then
-            echo "::error::Die vollständige AppTests-Suite (372 Tests) wurde nicht mit null Fehlern bestätigt."
+          if [ "$status" -eq 0 ] && ! grep -Eq 'Executed 379 tests, with 0 failures' build/app-test.log; then
+            echo "::error::Die vollständige AppTests-Suite (379 Tests) wurde nicht mit null Fehlern bestätigt."
             status=1
           fi
           mkdir -p build/probe && cp build/app-test.log build/probe/
@@ -202,8 +202,8 @@ jobs:
         include:
           # 35 Fälle (27 plus 3 Weltkarte W-1 plus 1 Eisengipfel R2-B plus 1 Schildträger R2-C plus 1 Eisbruch R2-D plus 2 ganzer Bildschirm V-1), ca. 10:23 min kumulierte Testlaufzeit laut CI-Lauf #478.
           - shard: 1
-            expected_tests: 35
-            classes: "AvatarE2ETests GuideE2ETests NavigationE2ETests CampaignE2ETests AbilityE2ETests SoundE2ETests MissionE2ETests RegionIslandsE2ETests BossE2ETests WalkE2ETests WorldE2ETests ShieldBearerE2ETests IceFallE2ETests FullScreenE2ETests"
+            expected_tests: 36
+            classes: "AvatarE2ETests GuideE2ETests NavigationE2ETests CampaignE2ETests AbilityE2ETests SoundE2ETests MissionE2ETests RegionIslandsE2ETests BossE2ETests WalkE2ETests WorldE2ETests ShieldBearerE2ETests IceFallE2ETests FullScreenE2ETests WorldFlightE2ETests"
           # 32 Fälle (28 plus 1 Schattenflieger R2-B Teil 2, 1 Klippe R2-B Teil 3, 1 Lawine R2-D, 1 Stollen R2-D Teil 2), ca. 10:25 min kumulierte Testlaufzeit laut CI-Lauf #478 vor der Lawine.
           - shard: 2
             expected_tests: 32
