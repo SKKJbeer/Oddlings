@@ -47,9 +47,17 @@ class Bericht(unittest.TestCase):
 
     def test_load_probe_is_averaged_and_bad_lines_skipped(self):
         last = ub.lastprobe(["10 2.0 50", "kaputt", "20 4.0 150"])
-        self.assertEqual(last, (2, 3.0, 100.0, 150.0))
+        self.assertEqual(last, (2, 3.0, 100.0, 150.0, 10.0))
         self.assertIsNone(ub.lastprobe([]))
-        self.assertIn("App-CPU Ø 100 %", ub.bericht([], [], [], last))
+        text = ub.bericht([], [], [], last)
+        self.assertIn("App-CPU Ø 100 %", text)
+        self.assertNotIn("stand still", text)
+
+    def test_a_long_gap_in_the_probe_is_reported_as_a_stalled_runner(self):
+        # Lauf 48494972406: 333 s ohne Probe, genau während des roten Falls.
+        last = ub.lastprobe(["0 400 80", "10 410 90", "343 420 100", "353 400 90"])
+        self.assertEqual(last[4], 333.0)
+        self.assertIn("Läufer stand still:** 333 s", ub.bericht([], [], [], last))
 
 
 if __name__ == "__main__":

@@ -5,7 +5,7 @@ ergänzt, D-067). Reihenfolge, Pakete und alles, was auf dich wartet, stehen in 
 [Roadmap](roadmap.md); Einzelheiten im [Backlog](backlog.md), offene Fragen im
 [Register](offene-fragen.md).
 
-**Stand: 10.12.2026** · Ausgeliefert: Version 0.91.0 (Bau folgt): **Gegner gehen auf dem Boden.** Alle 3D-Gegner haben Knie und einen Standfuß, das Laufbild schaltet nach der gemessenen Schrittlänge weiter, unter jedem Läufer liegt ein Kontaktschatten; der Schattenflieger schlägt mit den Flügeln, der Schildträger marschiert ([Konzept G-1](../konzepte/g-1-gegner-natuerlich-bewegen.md), D-550 bis D-555). Offen für dich: Karte S59, ob die beiden echte 3D-Figuren bekommen.
+**Stand: 10.12.2026** · Ausgeliefert: Version 0.91.0 (Bau folgt): **Gegner gehen auf dem Boden.** Alle 3D-Gegner haben Knie und einen Standfuß, das Laufbild schaltet nach der gemessenen Schrittlänge weiter, unter jedem Läufer liegt ein Kontaktschatten; der Schattenflieger schlägt mit den Flügeln, der Schildträger marschiert ([Konzept G-1](../konzepte/g-1-gegner-natuerlich-bewegen.md), D-550 bis D-555). Auf deiner Karte S59 hast du echte 3D-Figuren für beide gewählt; sie folgen als 0.91.x.
 Davor 0.87.0 (Bau 112): **den ganzen Bildschirm nutzen**. Hauptmenü, Weltkarte und Regionskarte haben keine Ränder mehr: das Meer der Weltkarte geht seitlich weiter, die Regionskarte füllt den Schirm, die Missionstafel liegt rechts darüber, die Karte lässt sich ziehen ([Konzept](../konzepte/v-1-ganzer-bildschirm.md), D-470 bis D-473). So hast du es auf Karte S54 entschieden.
 Davor 0.84.2 (Bau 110 VALID, mit 0.84.1): **Weniger Masse, trotzdem Tempo.** Mission 2 beginnt wieder mit 4, 6 und 5 Plünderern, schwer wird es über zähere Gegner. Im Finale laufen weniger, zähere Plünderer, nirgends mehr als 25 Gegner gleichzeitig, und das Labor hält die CI auf, wenn es doch mehr werden. Die erste Welle kommt nach 20 statt 25 Sekunden. Zähe Gegner wanken weniger und fallen schwer, mit Staub und kurzem Beben. Das Labor misst jetzt auch Leerlauf, Pausen und den ersten Treffer. Offen: Karte S57 (Masse-Prüfung erst ab Mission 4, gebaut nach Empfehlung). Davor 0.84.1: **Schwer und taktisch, und das Labor misst es (T-5).** Mission 2 hat mehr Plünderer in den ersten Wellen und zähere Gegner, Mission 3 zähere erste Wellen. Das Balance-Labor spielt jetzt wie die App, mit deinem Helden und seiner Meisterschaft, und prüft in jeder CI, ob überlegtes Bauen gewinnt: Ein Bot, der von allem etwas baut, muss ab Mission 2 verlieren; der Menschenbot soll nach deiner Karte S56 etwa jedes zweite Mal gewinnen, mit vollem Helden höchstens 85 %. Befund: In M2, M3 und N1 gewinnt „von allem etwas“ noch; das stimmt 0.84.2 ab ([Konzept T-5](../konzepte/t-5-schwer-und-taktisch.md), D-456 bis D-463).
 Davor 0.82.2 (Bau 108 VALID, mit 0.81.0 bis 0.82.1): **Hauptziel in der Kampfbilanz.** Die Turmtafel zeigt, welche Gegnerart der Turm am meisten getroffen hat und wie viel Prozent seines Schadens das war, mit grünem Ring, wenn er gegen sie stark ist (D-455).
@@ -59,6 +59,10 @@ Als Nächstes T-4: Region 2 mit Kontern und Tempo (erster Treffer in 2-x heute n
 
 ## Fertig
 
+- **Kontaktabzug schneller** (0.90.0, Werkzeug, kein Bau): ohne den Clip, der nie ankam und im Simulator
+  weiterlief, Messung sicher je Mission, Pillow neben dem Bauen (D-540 bis D-543).
+- **UI-Tests ohne Zufallsausfälle** (0.86.0, Bau 111 VALID): Ton startet im Hintergrund, App endet nach
+  jedem UI-Test, Zeitgrenze je Fall, Simulator vorab hochgefahren; drei CI-Läufe grün ohne Neuanstoß (D-510 bis D-519).
 - **Turmwerte und Vergleich** (0.29.0, UI-02): vier Kacheln am Turm mit Schaden/s vorn,
   beim Aufwerten und Spezialisieren alt → neu mit Plus und Minus, Kampfbilanz je Turm.
 - **Mission 1 spielbar** mit Kreismenü, Kopfleiste, Pause, 2×, Ergebnis, Neustart (0.5.0, 0.6.0).
@@ -113,7 +117,6 @@ Als Nächstes T-4: Region 2 mit Kontern und Tempo (erster Treffer in 2-x heute n
 
 | Thread | Woran | Nächster Schritt |
 |---|---|---|
-| Wackelnde UI-Tests stabilisieren | 0.86.0: Ton startet im Hintergrund, App endet nach jedem UI-Test, Simulator vorab hochgefahren, Lastprobe und Ausfallbericht in der CI (D-510 bis D-517) | drei CI-Läufe grün ohne Neuanstoß, dann zusammenführen |
 | Kampfplatz immersiv in die Welt einbetten (Grafik 11) | 0.47.0: Review mit zehn Befunden, Torburg am Wegende, Bauinseln als Grashügel; 0.49.0: Sockel wieder raus, Schatten aus dem gemalten Fuß (D-196), Schattenseite, Baumschatten, Gras vor dem Fuß (D-200 bis D-203) | Bau 69 in TestFlight, dein Blick am Gerät |
 | Kopfleiste und Effekte veredeln (A-5 Teil 2) | 0.45.0: Kopfleiste als Schilder, Effektbudget, Wolken unter den Figuren, Gold gebündelt | fertig, Bau 66 VALID; offen: Türme zielen (A-5 Teil 3) |
 | Türme bauen hochwertig inszenieren (A-2) | 0.44.0: Vorschau vor dem Kauf, Turm wächst aus dem Boden, Auftritte für Aufwerten und Spezialisieren, Tafel weicht Weg und Festung, Wellenvorschau | fertig, Bau 65 VALID |

@@ -91,7 +91,10 @@ def main(ordner: Path) -> int:
     for mappe in missionen:
         mission = mappe.name
         dateien = sorted(mappe.glob("kontaktabzug-*.json"))
-        if dateien:
+        if len(dateien) > 1:
+            # Zwei Messungen in einer Mappe: eine gehört zur vorigen Mission (D-542).
+            zeile, warnungen = "mehrdeutig", [f"{len(dateien)} Messungen in der Mappe, keine bewertet"]
+        elif dateien:
             zeile, warnungen = bewerten(json.loads(dateien[0].read_text()))
         else:
             zeile, warnungen = "keine Messung", ["Die App hat keine Messung geschrieben"]

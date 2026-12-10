@@ -97,7 +97,7 @@ Blickrichtungen: Die Szene fällt für vorn und hinten auf die Seite zurück.
 
 - Gleiten über 50 % bei den kurzbeinigen Figuren. Weniger ginge nur mit längeren Beinen
   (neue Modelle) oder mit schnellerem Takt, der flimmert.
-- Echte 3D-Modelle für Flieger und Schildträger: Entscheidungskarte an Steffen.
+- Echte 3D-Modelle für Flieger und Schildträger: Steffen hat sie auf Karte S59 gewählt (10.12.), sie folgen als 0.91.x über TRELLIS.
 
 ## Tests
 
