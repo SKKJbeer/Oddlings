@@ -37,7 +37,10 @@ D-470 bis D-473).
   Ziehen bis zum Moorkönig; alle Knoten-Taps laufen über `E2EApp.tapNode`.
 - art-check: Meer ohne Naht und ohne Wolke.
 
-## 0.82.2 – 10.12.2026 (Hauptziel in der Kampfbilanz)
+### CI (D-474)
+- UI-Shards bauen die Tests, während der Simulator hochfährt, statt nacheinander; die App startet
+  vor dem ersten Fall einmal kalt, und `scripts/simulator-ruhe.py` wartet höchstens 3 min auf
+  ruhige Last. Anlass: ein Fall verlor bei Last 500 bis 700 die Verbindung zur App.
 
 ## 0.86.0 – 10.12.2026 (UI-Tests ohne Zufallsausfälle)
 
