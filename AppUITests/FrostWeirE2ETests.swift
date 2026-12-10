@@ -3,9 +3,7 @@ import XCTest
 
 /// Mission 2-3 „Frostwehr“ (R2-B Teil 3, D-382 bis D-389): Auf der Klippe nennt die Tafel die
 /// Klippe als Grund der größeren Reichweite, vor und nach dem Bau.
-final class FrostWeirE2ETests: XCTestCase {
-    override func setUp() { continueAfterFailure = false }
-
+final class FrostWeirE2ETests: E2ETestCase {
     @MainActor
     func testTowerOnTheCliffNamesTheCliffOnItsSheet() throws {
         let e2e = try E2EApp(["--play", "--e2e-knoten", "2-3", "--e2e-erste-welle", E2EApp.wavesOnHold,

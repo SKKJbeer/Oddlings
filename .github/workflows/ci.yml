@@ -105,6 +105,10 @@ jobs:
           UDID=$(xcrun simctl list devices available -j | python3 scripts/simulator-waehlen.py)
           echo "UDID=$UDID" >> "$GITHUB_ENV"
           xcrun simctl list devices | grep "$UDID"
+          # Hochfahren läuft neben dem Bauen (D-513). Startete xcodebuild den
+          # Simulator selbst, kannte SpringBoard die App beim ersten Start noch
+          # nicht („SBMainWorkspace … NotFound“, Lauf 48456596086).
+          xcrun simctl boot "$UDID" || true
 
       - name: App bauen
         run: |
@@ -141,10 +145,15 @@ jobs:
             -derivedDataPath build/DerivedDataRelease \
             CODE_SIGNING_ALLOWED=NO 2>&1 | tail -n 40
 
-      # Die 361 App-Unit-Tests bleiben auf diesem Simulator seriell.
+      # Die App-Unit-Tests bleiben auf diesem Simulator seriell.
       # Die 58 UI-Tests laufen in zwei eigenen macOS-Jobs auf getrennten
       # Maschinen; zwei Simulator-Klone auf demselben Runner waren langsamer.
-      - name: App testen (361 Unit-Tests)
+      - name: Simulator bereit
+        run: |
+          xcrun simctl bootstatus "$UDID" -b
+          echo "Last vor den App-Tests: $(sysctl -n vm.loadavg)"
+
+      - name: App testen (Unit-Tests)
         run: |
           set -o pipefail
           status=0
@@ -156,8 +165,8 @@ jobs:
             CODE_SIGNING_ALLOWED=NO > build/app-test.log 2>&1 || status=$?
           grep -E "Test Case .*(passed|failed)|: error:|Executed [0-9]+ test" build/app-test.log || true
           tail -n 30 build/app-test.log
-          if [ "$status" -eq 0 ] && ! grep -Eq 'Executed 364 tests, with 0 failures' build/app-test.log; then
-            echo "::error::Die vollständige AppTests-Suite (364 Tests) wurde nicht mit null Fehlern bestätigt."
+          if [ "$status" -eq 0 ] && ! grep -Eq 'Executed 367 tests, with 0 failures' build/app-test.log; then
+            echo "::error::Die vollständige AppTests-Suite (367 Tests) wurde nicht mit null Fehlern bestätigt."
             status=1
           fi
           mkdir -p build/probe && cp build/app-test.log build/probe/
@@ -219,6 +228,15 @@ jobs:
           echo "UDID=$UDID" >> "$GITHUB_ENV"
           xcrun simctl list devices | grep "$UDID"
 
+      # Vorher hochfahren statt im ersten Test (D-513): Startet xcodebuild den
+      # Simulator selbst, fällt sein erster Start mitten in den ersten Fall, und der
+      # scheiterte mit „Failed to launch“ oder „has not loaded accessibility“.
+      - name: Simulator hochfahren
+        run: |
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          echo "Last nach dem Hochfahren: $(sysctl -n vm.loadavg)"
+
       - name: UI-Tests shard ${{ matrix.shard }} ausführen
         env:
           EXPECTED_TESTS: ${{ matrix.expected_tests }}
@@ -232,13 +250,40 @@ jobs:
           for class in "${CLASSES[@]}"; do
             TEST_ARGS+=("-only-testing:OddlingsUITests/$class")
           done
+          # Lastprobe (D-514): alle 10 s Systemlast und CPU der App, minütlich die
+          # größten Verbraucher. Zeigt, ob eine Zeitüberschreitung an der App lag.
+          # Ohne `set +e` beendete das SIGPIPE von `ps | head` unter pipefail die
+          # Probe nach der ersten Zeile.
+          (
+            set +e +o pipefail
+            n=0
+            while true; do
+              cpu=$(ps -A -o %cpu=,comm= | awk '/Oddlings\.app\/Oddlings$/ { s += $1 } END { print s + 0 }')
+              echo "$(date +%s) $(sysctl -n vm.loadavg | awk '{ print $2 }') $cpu"
+              if [ $((n % 6)) -eq 0 ]; then
+                { date; ps -A -o %cpu,comm -r | head -8; } >> build/probe/verbraucher.txt
+              fi
+              n=$((n + 1))
+              sleep 10
+            done
+          ) > build/probe/last.txt 2>/dev/null &
+          PROBE=$!
           status=0
+          # Zeitgrenze je Fall (D-517): eine hängende Abfrage (einmal 20 min auf
+          # „Find guide.state“) wird ein roter Fall mit Spindump statt eines
+          # abgebrochenen Shards ohne Bericht. Der längste Fall braucht 90 s.
           xcodebuild test \
             -project Oddlings.xcodeproj -scheme Oddlings \
             -destination "id=$UDID" \
             -derivedDataPath build/DerivedData \
             "${TEST_ARGS[@]}" \
+            -test-timeouts-enabled YES \
+            -default-test-execution-time-allowance 240 \
+            -maximum-test-execution-time-allowance 300 \
             CODE_SIGNING_ALLOWED=NO > build/app-ui-test.log 2>&1 || status=$?
+          kill "$PROBE" 2>/dev/null || true
+          { echo "### UI shard ${{ matrix.shard }}: Bericht"; echo;
+            python3 scripts/ui-test-bericht.py build/app-ui-test.log --last build/probe/last.txt; echo; } >> "$GITHUB_STEP_SUMMARY" || true
           grep -E "Test Case .*(passed|failed)|: error:|Executed [0-9]+ test" build/app-ui-test.log || true
           tail -n 40 build/app-ui-test.log
           if [ "$status" -eq 0 ] && ! grep -Eq "Executed ${EXPECTED_TESTS} tests, with 0 failures" build/app-ui-test.log; then

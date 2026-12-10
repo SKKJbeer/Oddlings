@@ -4,8 +4,7 @@ import XCTest
 /// Mission 2-6b „Schmiedeherz“ (R2-D Teil 4, D-435 bis D-439): ab Welle 4 laufen Hexen hinter
 /// Schildträgern und verschwinden mit ihnen im Stollen. `scene.art` zählt die Gegner, die bisher
 /// im Berg waren (`imbergbisher`, nur im Debug-Bau, `--e2e-fx`).
-final class ForgeHeartE2ETests: XCTestCase {
-    override func setUp() { continueAfterFailure = false }
+final class ForgeHeartE2ETests: E2ETestCase {
 
     @MainActor
     func testEscortedWitchesReachTheTunnel() throws {

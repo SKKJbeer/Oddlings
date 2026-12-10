@@ -4,9 +4,7 @@ import XCTest
 /// Zeitraffer spielt Pfeil, Blitz, Sporen, Bau, Tod und Münzen. Die Effekte
 /// sind SpriteKit und für XCUITest unsichtbar; der Zähler `fx.stats` gibt
 /// es nur im Debug-Bau.
-final class EffectsE2ETests: XCTestCase {
-    override func setUp() { continueAfterFailure = false }
-
+final class EffectsE2ETests: E2ETestCase {
     @MainActor
     func testDemoPlaysEveryKindOfEffect() throws {
         let e2e = try E2EApp(["--demo", "--e2e-zeitraffer", E2EApp.readableFastForward, "--e2e-fx"])

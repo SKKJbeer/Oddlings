@@ -109,6 +109,19 @@ for wf in .github/workflows/*.yml; do
   fi
 done
 
+# Jeder End-zu-End-Fall erbt von E2ETestCase (D-512): Dort endet die App nach
+# jedem Test. Eine Klasse direkt auf XCTestCase nimmt ihre laufende Mission in
+# den nächsten Test mit, und der scheitert zufällig an „Failed to terminate“.
+treffer=$(grep -nE '^\s*(final )?class [A-Za-z0-9_]+: XCTestCase' AppUITests/*.swift | grep -v 'AppUITests/E2ETestCase.swift')
+[ -n "$treffer" ] && melde "UI-Testklasse erbt nicht von E2ETestCase (D-512):
+$treffer"
+
+# Kein Wiederholen roter Tests als Abhilfe (D-515): Wer zufällig rote Tests
+# wiederholt, sieht nie mehr, dass sie zufällig rot sind.
+if grep -nE 'retry-tests-on-failure|test-iterations' .github/workflows/*.yml; then
+  melde "UI-Tests werden wiederholt statt stabilisiert (D-515)"
+fi
+
 # Dokumente verweisen aufeinander statt sich zu wiederholen. Ein toter Verweis
 # macht eine Entscheidung unauffindbar.
 # Konfliktmarken: #52 und #53 haben sie am 01.11.2026 unbemerkt auf main gebracht.

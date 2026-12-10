@@ -3,9 +3,7 @@ import XCTest
 
 /// Review 2, R2-2 (D-210, D-212): Auch nach Mission 1 wird nur auf Bauinseln gebaut,
 /// mit echtem Tippen. Vorher war in Mission 2 jede Zelle mit Abstand zum Weg Bauland.
-final class RegionIslandsE2ETests: XCTestCase {
-    override func setUp() { continueAfterFailure = false }
-
+final class RegionIslandsE2ETests: E2ETestCase {
     @MainActor
     func testMissionTwoBuildsOnlyOnIslands() throws {
         let e2e = try E2EApp(["--play", "--e2e-knoten", "m2", "--e2e-erste-welle", E2EApp.wavesOnHold],

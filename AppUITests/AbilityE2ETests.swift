@@ -2,9 +2,7 @@ import OddlingsCore
 import XCTest
 
 /// Steinregen (R-3): Knopf unten rechts, Zielen, Wurf auf den Weg, Laden.
-final class AbilityE2ETests: XCTestCase {
-    override func setUp() { continueAfterFailure = false }
-
+final class AbilityE2ETests: E2ETestCase {
     @MainActor
     func testCastOnPathChargesAndComesBack() throws {
         // Lange Abklingzeit und keine Welle: „lädt" bleibt stehen, egal wie

@@ -1,6 +1,6 @@
 # Karten — Entstehung
 
-## `map_mission26b_ground` (Mission 2-6b Schmiedeherz, 0.84.3, D-435)
+## `map_mission26b_ground` (Mission 2-6b Schmiedeherz, 0.86.1, D-435)
 
 08.12.2026, [Konzept R2-D](../../docs/konzepte/r2-d-gabelung.md). Winter-Bausatz wie
 `map_mission25b_ground`, Ort `tools/kampfplatz-3d/orte/mission-2-6b.json` (Zufall 63, Licht
