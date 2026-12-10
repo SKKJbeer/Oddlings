@@ -11,6 +11,37 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - Ein Eintrag, der nichts an der App ändert (nur Dokumente), hebt die Version
   nicht und löst keinen Bau aus. Dort steht „Dokumente, kein Bau“ (D-023).
 
+## 0.87.0 – 10.12.2026 (V-1: den ganzen Bildschirm nutzen)
+
+Steffen sah auf dem iPhone 15 überall Ränder. Jetzt reicht jedes Bild bis an den Rand, Knöpfe und
+Tafeln bleiben in der sicheren Fläche ([Konzept V-1](docs/konzepte/v-1-ganzer-bildschirm.md),
+D-470 bis D-473).
+
+### Geändert
+- **Hauptmenü**: Bild und Verlauf reichen bis unter die Home-Leiste, kein brauner Streifen mehr.
+- **Weltkarte**: keine dunklen Balken; das gemalte Meer geht links und rechts weiter (neues Bild
+  `map_world_sea`). Die Welt bleibt ganz zu sehen. Der Kopf zeigt nur „Menü“ und die Sterne.
+- **Regionskarte**: Die Karte füllt den ganzen Schirm, die Missionstafel liegt rechts als Blatt
+  darüber. Beim Öffnen steht der gewählte Knoten frei, beim Antippen gleitet die Karte so weit wie
+  nötig, mit dem Finger lässt sie sich ziehen. Der Wolkenflug landet genau auf diesem Bild.
+  So hat Steffen es auf Karte S54 entschieden.
+
+### Technik
+- `RegionCamera` rechnet Lage, Grenzen und Gleiten der Regionskarte rein; `AppFlow.arrivalNode`
+  ist die eine Stelle für den Knoten beim Betreten.
+- `art/karten/welt/meer.py` erzeugt das verlängerte Meer aus dem Weltbild.
+
+### Tests
+- `FullScreenTests`: fünf iPhone-Formate, Weltkarte, jeder Knoten jeder Region, jeder Kampfplatz.
+- `FullScreenE2ETests`: Kantenprüfung an Bildschirmfotos von Menü, Weltkarte und Regionskarte,
+  Ziehen bis zum Moorkönig; alle Knoten-Taps laufen über `E2EApp.tapNode`.
+- art-check: Meer ohne Naht und ohne Wolke.
+
+### CI (D-474)
+- UI-Shards bauen die Tests, während der Simulator hochfährt, statt nacheinander; die App startet
+  vor dem ersten Fall einmal kalt, und `scripts/simulator-ruhe.py` wartet höchstens 3 min auf
+  ruhige Last. Anlass: ein Fall verlor bei Last 500 bis 700 die Verbindung zur App.
+
 ## 0.86.0 – 10.12.2026 (UI-Tests ohne Zufallsausfälle)
 
 Seit iOS 27 fiel in fast jedem CI-Lauf ein anderer Oberflächentest aus

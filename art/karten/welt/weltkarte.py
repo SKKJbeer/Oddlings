@@ -147,6 +147,9 @@ def main():
         gross.resize(klein, Image.LANCZOS).save(os.path.join(ordner, f"map_cloud_{name}@2x.png"), optimize=True)
         print(f"map_cloud_{name}", gross.size)
     print("Weltbild und Wolken geschrieben")
+    # Meer seitlich verlängert (D-470): aus dem fertigen Weltbild, deshalb zuletzt.
+    import meer
+    meer.main()
 
 
 if __name__ == "__main__":

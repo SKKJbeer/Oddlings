@@ -8,6 +8,10 @@ enum WorldStyle {
     static let clouds = ["map_cloud_a", "map_cloud_b", "map_cloud_c"]
     /// Seitenverhältnis des Weltbilds, wie in world.json.
     static let aspect: CGFloat = 1.6
+    /// Meer um das Weltbild (D-470): dieselbe Leinwand auf 2,4:1 verbreitert, damit
+    /// kein iPhone quer (bis 19,5:9) Balken zeigt (art/karten/welt/meer.py).
+    static let seaImage = "map_world_sea"
+    static let canvasAspect: CGFloat = 2.4
 
     /// Fahrt hinein bis zur Missionstafel, gesamt (Konzept: rund 1,6 s).
     static let inbound: Double = 1.6

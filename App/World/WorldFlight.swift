@@ -14,6 +14,14 @@ enum WorldFlight {
         return CGRect(x: (size.width - width) / 2, y: (size.height - height) / 2, width: width, height: height)
     }
 
+    /// Leinwand des Meers um das Weltbild (D-470): gleiche Höhe und Mitte, nur breiter.
+    /// Auf jedem iPhone quer reicht sie über beide Seiten hinaus; das Weltbild darin
+    /// bleibt eingepasst und damit ganz zu sehen.
+    static func canvasRect(around image: CGRect, canvasAspect: CGFloat) -> CGRect {
+        let width = image.height * canvasAspect
+        return CGRect(x: image.midX - width / 2, y: image.minY, width: width, height: image.height)
+    }
+
     /// Ein Rechteck der Welt (Anteile) im Schirm.
     static func rect(_ region: WorldRect, in image: CGRect) -> CGRect {
         CGRect(x: image.minX + region.x * image.width, y: image.minY + region.y * image.height,
@@ -21,10 +29,11 @@ enum WorldFlight {
     }
 
     /// Wo die Regionskarte nach der Fahrt liegt: genau dort, wo `CampaignMapView`
-    /// sie zeichnet (links neben der Tafel). Darauf zielt die Kamera, damit der
-    /// Wechsel ein Match-Cut ist und kein Sprung (D-345).
-    static func target(in size: CGSize) -> CGRect {
-        CampaignMapView.mapRect(in: CGSize(width: max(size.width - CampaignStyle.panelWidth, 1), height: size.height))
+    /// sie beim Öffnen zeichnet (randlos, um den gewählten Knoten gelegt, D-472).
+    /// Darauf zielt die Kamera, damit der Wechsel ein Match-Cut ist und kein Sprung (D-345).
+    static func target(in size: CGSize, leading: CGFloat = 0, trailing: CGFloat = 0, focus: Point) -> CGRect {
+        let camera = CampaignMapView.camera(size: size, leading: leading, trailing: trailing)
+        return camera.rect(origin: camera.centered(on: focus))
     }
 
     /// Kamera als Vergrößerung um die linke obere Ecke und Verschiebung: Bei

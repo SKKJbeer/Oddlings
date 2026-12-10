@@ -6,8 +6,8 @@ import SwiftUI
 /// ist; dann bleiben nur Knoten, Tafel und Seitenverhältnis.
 enum CampaignStyle {
     /// Seitenverhältnis des Kartenbilds (16:10). Die Knotenlagen in
-    /// region-01.json beziehen sich darauf; die Karte wird eingepasst, nie
-    /// beschnitten, damit auf keinem Gerät ein Knoten fehlt.
+    /// region-01.json beziehen sich darauf. Die Karte deckt den Schirm und lässt sich
+    /// ziehen (D-472); sie gleitet zum gewählten Knoten, damit keiner fehlt.
     static let mapAspect: CGFloat = 1.6
     /// Gemaltes Bild je Region: `region-02` → `map_region02` (D-373).
     static func mapImage(for campaignID: String) -> String {
@@ -15,10 +15,17 @@ enum CampaignStyle {
     }
     static let panelWidth: CGFloat = 280
     static let margin: CGFloat = 12
-    /// Füllung um die eingepasste Karte (D-213): Unschärfe, Abdunkeln, weiche Kante.
-    static let fillBlur: CGFloat = 14
-    static let fillShade: Double = 0.35
-    static let edgeFeather: CGFloat = 10
+    /// Ab so viel Weg ist ein Fingerzug ein Ziehen der Karte, kein Tippen.
+    static let dragThreshold: CGFloat = 8
+    /// Abstand, mit dem ein gewählter Knoten vom Rand der freien Fläche bleibt (D-472):
+    /// halber Bossknoten und seine Sterne.
+    static let revealMargin: CGFloat = 56
+    /// Gespiegelter Streifen links der Karte (D-472): Abdunkeln zum Schirmrand hin,
+    /// verteilt auf diesen Anteil der Bildbreite.
+    static let mirrorShade: Double = 0.45
+    static let mirrorFade: CGFloat = 0.08
+    /// Die Tafel liegt als Blatt über der Karte.
+    static let panelShadow: CGFloat = 12
     /// Tafel rechts (U3): so knapp, dass sie auf dem iPhone SE quer ganz passt.
     static let panelPadding: CGFloat = 14
     static let panelSpacing: CGFloat = 7
