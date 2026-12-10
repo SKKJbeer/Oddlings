@@ -42,17 +42,20 @@ final class WorldMapTests: XCTestCase {
     }
 
     /// Match-Cut (D-345): Am Ende der Fahrt liegt die Region genau dort, wo die
-    /// Regionskarte gezeichnet wird.
+    /// Regionskarte gezeichnet wird; seit D-472 randlos, um den gewählten Knoten gelegt.
     func testCameraLandsRegionOnTheRegionMap() throws {
         let size = CGSize(width: 932, height: 430)
         let image = WorldFlight.imageRect(in: size, aspect: WorldStyle.aspect)
-        let world = try WorldConfig.bundled(campaigns: try CampaignConfig.world())
+        let campaigns = try CampaignConfig.world()
+        let world = try WorldConfig.bundled(campaigns: campaigns)
         let region = WorldFlight.rect(try XCTUnwrap(world.region("r1")).rect, in: image)
-        let target = WorldFlight.target(in: size)
-        XCTAssertEqual(target, CampaignMapView.mapRect(in: CGSize(width: size.width - CampaignStyle.panelWidth, height: size.height)))
-        let camera = WorldFlight.Camera.onto(region, target)
-        let topLeft = camera.apply(CGPoint(x: region.minX, y: region.minY))
-        let bottomRight = camera.apply(CGPoint(x: region.maxX, y: region.maxY))
+        let focus = campaigns[0].nodes[3].position
+        let target = WorldFlight.target(in: size, leading: 59, trailing: 59, focus: focus)
+        let camera = CampaignMapView.camera(size: size, leading: 59, trailing: 59)
+        XCTAssertEqual(target, camera.rect(origin: camera.centered(on: focus)), "dieselbe Rechnung wie die Regionskarte")
+        let fly = WorldFlight.Camera.onto(region, target)
+        let topLeft = fly.apply(CGPoint(x: region.minX, y: region.minY))
+        let bottomRight = fly.apply(CGPoint(x: region.maxX, y: region.maxY))
         XCTAssertEqual(topLeft.x, target.minX, accuracy: 0.5)
         XCTAssertEqual(topLeft.y, target.minY, accuracy: 0.5)
         XCTAssertEqual(bottomRight.x, target.maxX, accuracy: 0.5)

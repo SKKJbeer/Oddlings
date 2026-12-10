@@ -296,9 +296,7 @@ final class AppFlow {
               let campaign = WorldConfig.campaign(of: region, in: campaigns) else { return false }
         // Die Regionskarte folgt dem gewählten Knoten (D-367); bleibt man in der
         // Region, bleibt auch die Wahl.
-        if campaign.node(selectedNode) == nil {
-            selectedNode = campaign.continueNode(progress: progress)?.id ?? campaign.nodes[0].id
-        }
+        selectedNode = arrivalNode(in: campaign).id
         worldEntry = nil
         mapArrival = true
         screen = .map
@@ -315,6 +313,16 @@ final class AppFlow {
     }
 
     func finishMapArrival() { mapArrival = false }
+
+    /// Knoten, der beim Betreten einer Region gewählt ist: der bisherige, wenn er in
+    /// ihr liegt, sonst der nächste offene. Weltkarte und Regionskarte rechnen beide
+    /// damit, damit die Fahrt dort landet, wo die Karte aufgeht (D-472).
+    func arrivalNode(in campaign: CampaignConfig) -> CampaignNode {
+        campaign.node(selectedNode) ?? campaign.continueNode(progress: progress) ?? campaign.nodes[0]
+    }
+
+    /// Lage des Knotens, um den sich die Regionskarte beim Öffnen legt.
+    var arrivalFocus: Point { arrivalNode(in: campaign).position }
     func finishWorldEntry() { worldEntry = nil }
 
     /// Ohne Avatar führt jeder Weg zur Karte erst durch den Aufbau.

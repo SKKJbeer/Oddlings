@@ -24,7 +24,39 @@ Die App ändert sich nicht, deshalb bleibt `MARKETING_VERSION` und es gibt keine
   je Mission in der Zusammenfassung.
 - Jede Mappe bekommt nur die Messung ihrer Mission; vorher landete die Messung der vorigen
   Mission mit in der Mappe und wurde bewertet.
-- Simulator und Bildwerkzeuge werden neben dem Bauen vorbereitet.
+- Die Bildwerkzeuge werden neben dem Bauen installiert. Kontaktabzug 24 statt 32 Minuten,
+  Artefakt hochgeladen in 38 s statt bis zu 6 Minuten.
+
+## 0.87.0 – 10.12.2026 (V-1: den ganzen Bildschirm nutzen)
+
+Steffen sah auf dem iPhone 15 überall Ränder. Jetzt reicht jedes Bild bis an den Rand, Knöpfe und
+Tafeln bleiben in der sicheren Fläche ([Konzept V-1](docs/konzepte/v-1-ganzer-bildschirm.md),
+D-470 bis D-473).
+
+### Geändert
+- **Hauptmenü**: Bild und Verlauf reichen bis unter die Home-Leiste, kein brauner Streifen mehr.
+- **Weltkarte**: keine dunklen Balken; das gemalte Meer geht links und rechts weiter (neues Bild
+  `map_world_sea`). Die Welt bleibt ganz zu sehen. Der Kopf zeigt nur „Menü“ und die Sterne.
+- **Regionskarte**: Die Karte füllt den ganzen Schirm, die Missionstafel liegt rechts als Blatt
+  darüber. Beim Öffnen steht der gewählte Knoten frei, beim Antippen gleitet die Karte so weit wie
+  nötig, mit dem Finger lässt sie sich ziehen. Der Wolkenflug landet genau auf diesem Bild.
+  So hat Steffen es auf Karte S54 entschieden.
+
+### Technik
+- `RegionCamera` rechnet Lage, Grenzen und Gleiten der Regionskarte rein; `AppFlow.arrivalNode`
+  ist die eine Stelle für den Knoten beim Betreten.
+- `art/karten/welt/meer.py` erzeugt das verlängerte Meer aus dem Weltbild.
+
+### Tests
+- `FullScreenTests`: fünf iPhone-Formate, Weltkarte, jeder Knoten jeder Region, jeder Kampfplatz.
+- `FullScreenE2ETests`: Kantenprüfung an Bildschirmfotos von Menü, Weltkarte und Regionskarte,
+  Ziehen bis zum Moorkönig; alle Knoten-Taps laufen über `E2EApp.tapNode`.
+- art-check: Meer ohne Naht und ohne Wolke.
+
+### CI (D-474)
+- UI-Shards bauen die Tests, während der Simulator hochfährt, statt nacheinander; die App startet
+  vor dem ersten Fall einmal kalt, und `scripts/simulator-ruhe.py` wartet höchstens 3 min auf
+  ruhige Last. Anlass: ein Fall verlor bei Last 500 bis 700 die Verbindung zur App.
 
 ## 0.86.0 – 10.12.2026 (UI-Tests ohne Zufallsausfälle)
 
@@ -52,11 +84,11 @@ Seit iOS 27 fiel in fast jedem CI-Lauf ein anderer Oberflächentest aus
   noch läuft, meldet einen Absturz als Warnung und fährt ihn wieder hoch (D-518). Der Bericht
   der UI-Shards nennt einen Stillstand des Läufers (Lücke in der Lastprobe über 60 s, D-519).
 
-## 0.84.2 – 09.12.2026 (T-5: weniger Masse, trotzdem Tempo)
+## 0.84.2 – 09.12.2026 (T-5: weniger Masse, trotzdem Tempo) · Bau 110 VALID
 
 Steffen: weniger Masse, Schwierigkeit nie über mehr Gegner, und trotzdem ein cooles, schnelles
 Spielgefühl ([Konzept T-5](docs/konzepte/t-5-schwer-und-taktisch.md#0842-weniger-masse-trotzdem-tempo-d-464-bis-d-467),
-D-464 bis D-467). Bau folgt.
+D-464 bis D-467). Bau 110 VALID (mit 0.84.1).
 
 ### Geändert
 - **Mission 2** beginnt wieder mit 4, 6 und 5 Plünderern statt 6, 8 und 6; die Gegner der ersten
@@ -75,11 +107,11 @@ D-464 bis D-467). Bau folgt.
 - „Von allem etwas“ muss erst ab Mission 4 verlieren (Karte S57, Empfehlung).
 - Die Kerntests spielen wie die App mit Volk und Startheld statt mit Talenten und Ausrüstung.
 
-## 0.84.1 – 09.12.2026 (T-5: Labor misst Taktik, Mission 2 und 3 schwerer)
+## 0.84.1 – 09.12.2026 (T-5: Labor misst Taktik, Mission 2 und 3 schwerer) · Bau 110 VALID
 
 Steffen nach Bau 108: Mission 2 zu leicht (Karte S55 „Anfang und Ganzes schwerer“), das Spiel soll
 schwierig und taktisch sein, und das Labor soll genau das in jeder CI prüfen
-([Konzept T-5](docs/konzepte/t-5-schwer-und-taktisch.md), D-456 bis D-463). Bau folgt.
+([Konzept T-5](docs/konzepte/t-5-schwer-und-taktisch.md), D-456 bis D-463). Bau 110 VALID (mit 0.84.2; der eigene TestFlight-Lauf brach mangels Läufer ab).
 
 ### Geändert
 - **Mission 2** schwerer: mehr Plünderer in den Wellen 1 bis 3 (6, 8, 6 statt 4, 6, 5), alle

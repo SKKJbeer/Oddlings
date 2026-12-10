@@ -145,6 +145,42 @@ struct E2EApp {
         RunLoop.current.run(until: Date().addingTimeInterval(1.2))
     }
 
+    /// Knoten antippen wie ein Spieler (D-472): Die Regionskarte deckt den ganzen
+    /// Schirm, rechts liegt die Tafel darüber. Steht der Knoten unter ihr oder
+    /// außerhalb des Schirms, zieht der Test die Karte erst mit dem Finger her.
+    func tapNode(_ id: String, file: StaticString = #filePath, line: UInt = #line) {
+        let element = node(id)
+        XCTAssertTrue(element.waitForExistence(timeout: 5), "Knoten \(id)", file: file, line: line)
+        drag(toReveal: element)
+        XCTAssertTrue(isFree(element), "Knoten \(id) liegt nach dem Ziehen frei", file: file, line: line)
+        element.tap()
+    }
+
+    /// Fläche der Regionskarte, die nicht unter der Tafel liegt.
+    var freeMapArea: CGRect {
+        let window = app.windows.firstMatch.frame
+        let panel = app.descendants(matching: .any)["map.panel"].firstMatch
+        let right = panel.exists ? panel.frame.minX : window.maxX
+        return CGRect(x: window.minX, y: window.minY, width: right - window.minX, height: window.height)
+    }
+
+    func isFree(_ element: XCUIElement) -> Bool { freeMapArea.contains(element.frame) }
+
+    func drag(toReveal element: XCUIElement) {
+        for _ in 0..<6 where !isFree(element) {
+            let area = freeMapArea, frame = element.frame
+            var dx: CGFloat = 0, dy: CGFloat = 0
+            if frame.maxX > area.maxX { dx = area.maxX - frame.maxX - 70 }
+            if frame.minX < area.minX { dx = area.minX - frame.minX + 70 }
+            if frame.maxY > area.maxY { dy = area.maxY - frame.maxY - 50 }
+            if frame.minY < area.minY { dy = area.minY - frame.minY + 50 }
+            let start = app.windows.firstMatch.coordinate(withNormalizedOffset: .zero)
+                .withOffset(CGVector(dx: area.midX, dy: area.midY))
+            start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: dx, dy: dy)))
+            RunLoop.current.run(until: Date().addingTimeInterval(0.4))
+        }
+    }
+
     func waitForBoard(file: StaticString = #filePath, line: UInt = #line) {
         XCTAssertTrue(board.waitForExistence(timeout: 15), "Karte erscheint", file: file, line: line)
     }
@@ -202,6 +238,50 @@ struct E2EApp {
             RunLoop.current.run(until: Date().addingTimeInterval(0.1))
         }
         XCTAssertEqual(element.label, expected, file: file, line: line)
+    }
+
+    /// Wie stark sich die Helligkeit entlang jeder Schirmkante ändert (D-473), als
+    /// Standardabweichung in Stufen von 0 bis 255. Ein Balken oder Streifen in einer
+    /// Fläche ist eine Farbe, also 0; gemaltes Bild, Meer mit Verlauf und Holz ändern
+    /// sich. Gemessen am echten Bildschirmfoto, nicht an Rahmen von Ansichten.
+    func edgeVariation() -> [String: Double] {
+        guard let image = XCUIScreen.main.screenshot().image.cgImage else { return [:] }
+        let width = image.width, height = image.height
+        var pixels = [UInt8](repeating: 0, count: width * height * 4)
+        let drawn = pixels.withUnsafeMutableBytes { buffer -> Bool in
+            guard let context = CGContext(data: buffer.baseAddress, width: width, height: height, bitsPerComponent: 8,
+                                          bytesPerRow: width * 4, space: CGColorSpaceCreateDeviceRGB(),
+                                          bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
+            context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+            return true
+        }
+        guard drawn else { return [:] }
+        func luma(_ x: Int, _ y: Int) -> Double {
+            let index = (y * width + x) * 4
+            return 0.299 * Double(pixels[index]) + 0.587 * Double(pixels[index + 1]) + 0.114 * Double(pixels[index + 2])
+        }
+        func spread(_ values: [Double]) -> Double {
+            let mean = values.reduce(0, +) / Double(values.count)
+            return (values.map { ($0 - mean) * ($0 - mean) }.reduce(0, +) / Double(values.count)).squareRoot()
+        }
+        // Drei Pixel nach innen: Die äußerste Reihe kann der Simulator glätten.
+        let inset = 3
+        let along = { (count: Int) in stride(from: count / 20, to: count - count / 20, by: max(count / 200, 1)) }
+        return [
+            "links": spread(along(height).map { luma(inset, $0) }),
+            "rechts": spread(along(height).map { luma(width - 1 - inset, $0) }),
+            "oben": spread(along(width).map { luma($0, inset) }),
+            "unten": spread(along(width).map { luma($0, height - 1 - inset) }),
+        ]
+    }
+
+    /// Kein Rand des Schirms ist eine leere Fläche (D-473).
+    func assertNoBars(_ screen: String, file: StaticString = #filePath, line: UInt = #line) {
+        let edges = edgeVariation()
+        XCTAssertEqual(edges.count, 4, "Bildschirmfoto lesbar", file: file, line: line)
+        for (edge, value) in edges.sorted(by: { $0.key < $1.key }) {
+            XCTAssertGreaterThan(value, 0.8, "\(screen): Kante \(edge) ist eine leere Fläche (Balken)", file: file, line: line)
+        }
     }
 
     /// Bildschirmfoto als Anhang und, wenn die CI einen Ordner nennt

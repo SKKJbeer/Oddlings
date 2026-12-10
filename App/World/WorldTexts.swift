@@ -3,7 +3,6 @@ import OddlingsCore
 /// Alles, was die Weltkarte sagt (W-1). Namen und Bosse aus dem Konzept
 /// region-2-und-weltkarte.md, Abschnitt 1.2.
 enum WorldTexts {
-    static let title = "Die Welt"
     static let back = "Menü"
     static let worldButton = "Welt"
     static let newRegion = "Neue Region"

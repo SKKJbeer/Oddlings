@@ -36,10 +36,14 @@ riss auf PR-Läufern das Limit von 60 Minuten (PR #173, #177). Steffen
 | 1 | Kein Clip mehr. Die fünf Bilder und die Messung bleiben, ihre Abstände auch | D-540 |
 | 2 | Aufnahme als Skript `scripts/kontaktabzug-aufnehmen.py` statt Schleife in `ci.yml`, mit Zeitgrenze je Bild (60 s) und je Befehl, Dauer je Mission in der Zusammenfassung | D-541 |
 | 3 | Erst die App beenden, dann alte Messungen löschen; kopiert wird nur die Messung der eigenen Mission (Kennung aus der Missionsdatei). Zwei Messungen in einer Mappe meldet `kontaktabzug.py`, statt eine zu bewerten | D-542 |
-| 4 | Simulator hochfahren und Pillow installieren neben dem Bauen, wie im Job `iphone` (D-513) | D-543 |
+| 4 | Pillow neben dem Bauen installieren. Den Simulator dort hochzufahren (wie D-513) wurde gemessen und verworfen: Bauen 89 → 518 s, Probelauf nicht kürzer | D-543 |
 
-Erwartet: Kontaktabzug unter 20 Minuten (Schrittgrenze 25 statt 40), Probelauf
-ohne Warten auf das Hochfahren, Artefakt unter 200 MB, Job um 25 Minuten.
+Gemessen (Lauf 48510956272, PR #179): Kontaktabzug 24 statt 32 Minuten,
+Hochladen 38 statt 211 bis 395 s, keine Warnung, jede Mappe mit ihrer
+Messung. Schrittgrenze 35 statt 40 Minuten. Ein Bildschirmfoto braucht auf
+dem Läufer weiter 10 bis 20 s; das ist jetzt der größte Posten. Nebenläufige
+Fotos würden die Bilder früher in die Mission legen und die Messung kürzen,
+das wäre ein Verlust an Aussage, deshalb nicht.
 
 **Kein Qualitätsverlust**: Bilder, Zeitpunkte und Messung sind dieselben; der
 Clip war seit 0.69.1 (D-404) nur noch Beiwerk und kam zuletzt nie an. Die

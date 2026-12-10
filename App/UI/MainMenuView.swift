@@ -23,10 +23,6 @@ struct MainMenuView: View {
     var body: some View {
         GeometryReader { geometry in
             ZStack(alignment: .leading) {
-                MenuArt(size: geometry.size)
-                LinearGradient(stops: [.init(color: .clear, location: 0.35),
-                                       .init(color: UITheme.wood.opacity(0.92), location: 0.62)],
-                               startPoint: .leading, endPoint: .trailing)
                 HStack(spacing: 0) {
                     VStack(alignment: .leading) {
                         Spacer()
@@ -73,6 +69,20 @@ struct MainMenuView: View {
             }
         }
         .ignoresSafeArea(edges: .horizontal)
+        // Das Bild reicht bis an jeden Rand, auch unter die Home-Leiste (D-470);
+        // Knöpfe und Schilder bleiben in der sicheren Fläche.
+        .background {
+            GeometryReader { full in
+                ZStack {
+                    MenuArt(size: full.size)
+                    LinearGradient(stops: [.init(color: .clear, location: 0.35),
+                                           .init(color: UITheme.wood.opacity(0.92), location: 0.62)],
+                                   startPoint: .leading, endPoint: .trailing)
+                }
+            }
+            .ignoresSafeArea()
+            .accessibilityHidden(true)
+        }
         .background(UITheme.wood)
         .statusBarHidden()
     }

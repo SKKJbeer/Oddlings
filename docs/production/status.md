@@ -5,7 +5,8 @@ ergänzt, D-067). Reihenfolge, Pakete und alles, was auf dich wartet, stehen in 
 [Roadmap](roadmap.md); Einzelheiten im [Backlog](backlog.md), offene Fragen im
 [Register](offene-fragen.md).
 
-**Stand: 09.12.2026** · Ausgeliefert: Version 0.84.2 (Bau folgt): **Weniger Masse, trotzdem Tempo.** Mission 2 beginnt wieder mit 4, 6 und 5 Plünderern, schwer wird es über zähere Gegner. Im Finale laufen weniger, zähere Plünderer, nirgends mehr als 25 Gegner gleichzeitig, und das Labor hält die CI auf, wenn es doch mehr werden. Die erste Welle kommt nach 20 statt 25 Sekunden. Zähe Gegner wanken weniger und fallen schwer, mit Staub und kurzem Beben. Das Labor misst jetzt auch Leerlauf, Pausen und den ersten Treffer. Offen: Karte S57 (Masse-Prüfung erst ab Mission 4, gebaut nach Empfehlung). Davor 0.84.1: **Schwer und taktisch, und das Labor misst es (T-5).** Mission 2 hat mehr Plünderer in den ersten Wellen und zähere Gegner, Mission 3 zähere erste Wellen. Das Balance-Labor spielt jetzt wie die App, mit deinem Helden und seiner Meisterschaft, und prüft in jeder CI, ob überlegtes Bauen gewinnt: Ein Bot, der von allem etwas baut, muss ab Mission 2 verlieren; der Menschenbot soll nach deiner Karte S56 etwa jedes zweite Mal gewinnen, mit vollem Helden höchstens 85 %. Befund: In M2, M3 und N1 gewinnt „von allem etwas“ noch; das stimmt 0.84.2 ab ([Konzept T-5](../konzepte/t-5-schwer-und-taktisch.md), D-456 bis D-463).
+**Stand: 10.12.2026** · Ausgeliefert: Version 0.87.0 (Bau folgt): **den ganzen Bildschirm nutzen**. Hauptmenü, Weltkarte und Regionskarte haben keine Ränder mehr: das Meer der Weltkarte geht seitlich weiter, die Regionskarte füllt den Schirm, die Missionstafel liegt rechts darüber, die Karte lässt sich ziehen ([Konzept](../konzepte/v-1-ganzer-bildschirm.md), D-470 bis D-473). So hast du es auf Karte S54 entschieden.
+Davor 0.84.2 (Bau 110 VALID, mit 0.84.1): **Weniger Masse, trotzdem Tempo.** Mission 2 beginnt wieder mit 4, 6 und 5 Plünderern, schwer wird es über zähere Gegner. Im Finale laufen weniger, zähere Plünderer, nirgends mehr als 25 Gegner gleichzeitig, und das Labor hält die CI auf, wenn es doch mehr werden. Die erste Welle kommt nach 20 statt 25 Sekunden. Zähe Gegner wanken weniger und fallen schwer, mit Staub und kurzem Beben. Das Labor misst jetzt auch Leerlauf, Pausen und den ersten Treffer. Offen: Karte S57 (Masse-Prüfung erst ab Mission 4, gebaut nach Empfehlung). Davor 0.84.1: **Schwer und taktisch, und das Labor misst es (T-5).** Mission 2 hat mehr Plünderer in den ersten Wellen und zähere Gegner, Mission 3 zähere erste Wellen. Das Balance-Labor spielt jetzt wie die App, mit deinem Helden und seiner Meisterschaft, und prüft in jeder CI, ob überlegtes Bauen gewinnt: Ein Bot, der von allem etwas baut, muss ab Mission 2 verlieren; der Menschenbot soll nach deiner Karte S56 etwa jedes zweite Mal gewinnen, mit vollem Helden höchstens 85 %. Befund: In M2, M3 und N1 gewinnt „von allem etwas“ noch; das stimmt 0.84.2 ab ([Konzept T-5](../konzepte/t-5-schwer-und-taktisch.md), D-456 bis D-463).
 Davor 0.82.2 (Bau 108 VALID, mit 0.81.0 bis 0.82.1): **Hauptziel in der Kampfbilanz.** Die Turmtafel zeigt, welche Gegnerart der Turm am meisten getroffen hat und wie viel Prozent seines Schadens das war, mit grünem Ring, wenn er gegen sie stark ist (D-455).
 Davor 0.82.1: **Wache entlasten über die Gegner (Karte S53).** Die Werte des Wachturms bleiben. Ab Mission 5b kommen statt eines Teils der Panzerbestien zähe Plünderer-Trupps, gegen die die Wache schwach ist und der Blitz stark; die Wache macht dort 56 bis 63 % des Schadens statt bis 86 % (D-454).
 Davor 0.82.0: **T-3 Konter lesbar.** Der Wellenzettel zeigt an jedem Gegner den Turm, der gegen ihn stark ist; die Turmtafel nennt, gegen wen der Turm stark ist und gegen wen er nichts ausrichtet; starke Treffer funkeln golden, schwache prallen grau ab ([Konzept](../konzepte/t-3-lesbarkeit.md), D-451 bis D-453).
@@ -20,7 +21,7 @@ Davor 0.70.0: **Region 2 Eisengipfel** ist betretbar, mit Regionskarte und Missi
 
 ## Als Nächstes geplant
 
-Als Nächstes 0.84.2: Region 1 nach den neuen Messwerten, damit Masse überall verliert und der Anfang fordert. Danach T-4 Region 2 mit Kontern, nach R2-D. R2-D weiter: 0.80.2 die Mission 2-6b „Schmiedeherz“ (2-6a „Eisbruch“ ist mit 0.80.1 da). Danach der Frostwyrm als fliegender Boss (R2-E). [Konzept](../konzepte/region-2-und-weltkarte.md)
+Als Nächstes T-4: Region 2 mit Kontern und Tempo (erster Treffer in 2-x heute nach 31 bis 38 s). R2-D weiter: 0.80.2 die Mission 2-6b „Schmiedeherz“ (2-6a „Eisbruch“ ist mit 0.80.1 da). Danach der Frostwyrm als fliegender Boss (R2-E). [Konzept](../konzepte/region-2-und-weltkarte.md)
 
 ## Wartet auf dich
 
@@ -58,7 +59,7 @@ Als Nächstes 0.84.2: Region 1 nach den neuen Messwerten, damit Masse überall v
 ## Fertig
 
 - **Kontaktabzug schneller** (0.90.0, Werkzeug, kein Bau): ohne den Clip, der nie ankam und im Simulator
-  weiterlief, Messung sicher je Mission, Simulator und Pillow neben dem Bauen (D-540 bis D-543).
+  weiterlief, Messung sicher je Mission, Pillow neben dem Bauen (D-540 bis D-543).
 - **UI-Tests ohne Zufallsausfälle** (0.86.0, Bau 111 VALID): Ton startet im Hintergrund, App endet nach
   jedem UI-Test, Zeitgrenze je Fall, Simulator vorab hochgefahren; drei CI-Läufe grün ohne Neuanstoß (D-510 bis D-519).
 - **Turmwerte und Vergleich** (0.29.0, UI-02): vier Kacheln am Turm mit Schaden/s vorn,
