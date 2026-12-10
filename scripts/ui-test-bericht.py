@@ -38,6 +38,10 @@ INFRASTRUKTUR = (
 )
 
 
+# Ab dieser Lücke (s) zwischen zwei Lastproben gilt der Läufer als stillstehend (D-519).
+STILLSTAND = 60
+
+
 def art(meldung):
     if "exceeded execution time allowance" in meldung:
         return "Hänger"
@@ -57,20 +61,27 @@ def lies(zeilen):
 
 
 def lastprobe(zeilen):
-    """Zeilen `zeit last app_cpu`; liefert (Proben, mittlere Last, mittlere und höchste App-CPU)."""
-    lasten, cpus = [], []
+    """Zeilen `zeit last app_cpu`; liefert (Proben, mittlere Last, mittlere und höchste App-CPU,
+    längste Lücke zwischen zwei Proben in Sekunden).
+
+    Die Probe schreibt alle 10 s. Eine viel längere Lücke heißt: der Läufer selbst stand
+    still (D-519), und ein Ausfall in dieser Zeit liegt nicht an Test oder App."""
+    lasten, cpus, zeiten = [], [], []
     for zeile in zeilen:
         teile = zeile.split()
         if len(teile) != 3:
             continue
         try:
-            lasten.append(float(teile[1]))
-            cpus.append(float(teile[2]))
+            zeit, last, cpu = float(teile[0]), float(teile[1]), float(teile[2])
         except ValueError:
             continue
+        zeiten.append(zeit)
+        lasten.append(last)
+        cpus.append(cpu)
     if not lasten:
         return None
-    return len(lasten), statistics.mean(lasten), statistics.mean(cpus), max(cpus)
+    luecke = max((b - a for a, b in zip(zeiten, zeiten[1:])), default=0.0)
+    return len(lasten), statistics.mean(lasten), statistics.mean(cpus), max(cpus), luecke
 
 
 def bericht(faelle, fehler, laeufer, last=None, langsamste=8):
@@ -93,10 +104,13 @@ def bericht(faelle, fehler, laeufer, last=None, langsamste=8):
         for meldung in laeufer:
             zeilen.append(f"| Testläufer | Infrastruktur | {meldung.replace('|', '/')[:160]} |")
     if last:
-        proben, mittel, cpu, spitze = last
+        proben, mittel, cpu, spitze, luecke = last
         zeilen.append("")
         zeilen.append(f"Last während der Tests: {proben} Proben, Systemlast Ø {mittel:.1f}, "
-                      f"App-CPU Ø {cpu:.0f} %, höchstens {spitze:.0f} %")
+                      f"App-CPU Ø {cpu:.0f} %, höchstens {spitze:.0f} %, längste Lücke {luecke:.0f} s")
+        if luecke > STILLSTAND:
+            zeilen.append(f"**Läufer stand still:** {luecke:.0f} s ohne Probe (geplant alle 10 s). "
+                          "Ein Ausfall in dieser Zeit ist Infrastruktur, nicht Test oder App (D-519).")
     return "\n".join(zeilen)
 
 
