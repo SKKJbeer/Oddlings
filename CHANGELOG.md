@@ -11,6 +11,29 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - Ein Eintrag, der nichts an der App ändert (nur Dokumente), hebt die Version
   nicht und löst keinen Bau aus. Dort steht „Dokumente, kein Bau“ (D-023).
 
+## 0.86.0 – 10.12.2026 (UI-Tests ohne Zufallsausfälle)
+
+Seit iOS 27 fiel in fast jedem CI-Lauf ein anderer Oberflächentest aus
+([Konzept](docs/konzepte/werkzeug-ui-tests-stabil.md), D-510 bis D-517). Bau folgt.
+
+### Geändert
+- **Ton startet im Hintergrund**: Die Tonmaschine aktiviert die Audiositzung und lädt die
+  Klänge nicht mehr auf dem Hauptfaden. iOS 27 meldete dort Hängegefahr, und die App war in
+  den ersten Sekunden nach dem Start nicht bedienbar. Klänge kommen ab dem Moment, in dem
+  die Maschine steht, bestellte Musik beginnt dann.
+
+### Werkzeug
+- Jede UI-Testklasse erbt von `E2ETestCase`: Die App endet nach jedem Test, statt mit
+  laufender Mission in den nächsten zu gehen; `tapWhenReady` steht allen Tests zur Verfügung.
+- CI fährt den Simulator vor den UI-Tests hoch, misst während der Tests Last und App-CPU und
+  schreibt die langsamsten Fälle und jeden Ausfall mit Art (Infrastruktur/Prüfung) in die
+  Zusammenfassung.
+- Regeln: keine UI-Testklasse direkt auf `XCTestCase`, kein Wiederholen roter Tests.
+- Leistungsprobe im Simulator: das erste Bild der Szene (Vorladen, im Simulator mehrere
+  Sekunden) zählt zum Anlauf statt zur Messung (D-516).
+- Jeder UI-Fall hat eine Zeitgrenze von 4 Minuten: ein Hänger wird ein roter Fall mit
+  Spindump, statt den ganzen Shard ohne Bericht abbrechen zu lassen (D-517).
+
 ## 0.84.2 – 09.12.2026 (T-5: weniger Masse, trotzdem Tempo) · Bau 110 VALID
 
 Steffen: weniger Masse, Schwierigkeit nie über mehr Gegner, und trotzdem ein cooles, schnelles

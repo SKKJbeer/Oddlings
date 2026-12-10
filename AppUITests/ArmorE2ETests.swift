@@ -4,9 +4,7 @@ import XCTest
 /// Mission 4 „Ruinenrand“ mit gepanzerter Panzerbestie (P2-10). Schild, Funke
 /// und Hinweis sind SpriteKit und für XCUITest unsichtbar; wie bei den
 /// Effekten (FX 01) zählt `fx.stats` im Debug-Bau mit.
-final class ArmorE2ETests: XCTestCase {
-    override func setUp() { continueAfterFailure = false }
-
+final class ArmorE2ETests: E2ETestCase {
     @MainActor
     func testArmoredBruteSparksAndShowsTheHint() throws {
         let e2e = try E2EApp(["--play", "--e2e-knoten", "m4", "--e2e-zeitraffer", E2EApp.readableFastForward,

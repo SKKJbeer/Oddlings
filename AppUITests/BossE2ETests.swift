@@ -4,9 +4,7 @@ import XCTest
 /// Mission 7, der Moorkönig (P3-4). `--e2e-bosswelle` lässt nur die letzte
 /// Welle laufen; Kuppel und Ruf sind SpriteKit und in `BossAppTests` geprüft,
 /// hier zählt, dass die Leiste mit seinem Auftritt erscheint.
-final class BossE2ETests: XCTestCase {
-    override func setUp() { continueAfterFailure = false }
-
+final class BossE2ETests: E2ETestCase {
     @MainActor
     func testBossBarAppearsWithTheMoorKing() throws {
         let e2e = try E2EApp(["--play", "--e2e-knoten", "m7",

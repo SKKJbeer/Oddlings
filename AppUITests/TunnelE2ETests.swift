@@ -4,9 +4,7 @@ import XCTest
 /// Stollen in Mission 2-5b „Tiefenhalle“ (R2-D Teil 2, D-420 bis D-429). Die Figuren sind
 /// SpriteKit und für XCUITest unsichtbar; `scene.art` zählt, wie viele Gegner bisher im Berg
 /// verschwunden sind (`imbergbisher`, nur im Debug-Bau, `--e2e-fx`).
-final class TunnelE2ETests: XCTestCase {
-    override func setUp() { continueAfterFailure = false }
-
+final class TunnelE2ETests: E2ETestCase {
     @MainActor
     func testWalkersDisappearIntoTheMountain() throws {
         let e2e = try E2EApp(["--play", "--e2e-knoten", "2-5b", "--e2e-zeitraffer", E2EApp.readableFastForward,

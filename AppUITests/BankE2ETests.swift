@@ -3,9 +3,7 @@ import XCTest
 
 /// Zwergenbank und frühes Rufen in Mission 2, mit echtem Tippen (P2-5).
 /// Preise, Bonus und Höchstzahl kommen aus `mission-02.json`.
-final class BankE2ETests: XCTestCase {
-    override func setUp() { continueAfterFailure = false }
-
+final class BankE2ETests: E2ETestCase {
     @MainActor
     private func launch() throws -> E2EApp {
         // Welle zurückgehalten: Bis zur ersten Auszahlung vergeht mehr Zeit als

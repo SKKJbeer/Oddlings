@@ -1,9 +1,7 @@
 import XCTest
 
 /// Wege durch die App und ihr Verhalten beim Wechsel in den Hintergrund.
-final class NavigationE2ETests: XCTestCase {
-    override func setUp() { continueAfterFailure = false }
-
+final class NavigationE2ETests: E2ETestCase {
     @MainActor
     func testMenuToMapToMissionAndBack() throws {
         let e2e = try E2EApp(avatar: .elves)

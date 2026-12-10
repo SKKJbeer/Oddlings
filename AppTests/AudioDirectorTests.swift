@@ -46,10 +46,30 @@ final class AudioDirectorTests: XCTestCase {
     }
 
     func testAudioSessionIgnoresTheHardwareSilentSwitch() {
-        _ = AudioEngine(bundle: Bundle(for: AudioDirectorTests.self))
+        let engine = AudioEngine(bundle: Bundle(for: AudioDirectorTests.self))
+        let ready = expectation(description: "Engine aufgebaut")
+        engine.whenReady { ready.fulfill() }
+        wait(for: [ready], timeout: 30)
         let session = AVAudioSession.sharedInstance()
         XCTAssertEqual(session.category, .playback)
         XCTAssertTrue(session.categoryOptions.contains(.mixWithOthers))
+    }
+
+    /// D-511: Der Aufbau (Sitzung, Klänge entpacken, Engine starten) wartet auf
+    /// den Audiodienst und läuft deshalb nicht im `init` auf dem Hauptfaden. Bis er
+    /// fertig ist, scheitert ein Klang still; danach spielt er.
+    func testEngineBuildsOffTheMainThreadAndPlaysOnceReady() {
+        let engine = AudioEngine(bundle: Bundle(for: AudioDirectorTests.self))
+        XCTAssertFalse(engine.isReady, "init kehrt zurück, bevor der Aufbau fertig ist")
+        XCTAssertNil(engine.duration(of: "hit_1.caf"), "vor dem Aufbau keine Klänge")
+        XCTAssertFalse(engine.play(file: "hit_1.caf", gain: 1, rate: 1), "vor dem Aufbau scheitert ein Klang still")
+        let ready = expectation(description: "Engine aufgebaut")
+        engine.whenReady { ready.fulfill() }
+        wait(for: [ready], timeout: 30)
+        XCTAssertTrue(engine.isReady)
+        var again = false
+        engine.whenReady { again = true }
+        XCTAssertTrue(again, "nach dem Aufbau ruft whenReady sofort")
     }
 
     func testVolumesComeFromTheSettings() throws {

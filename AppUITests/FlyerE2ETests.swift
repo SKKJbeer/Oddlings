@@ -4,9 +4,7 @@ import XCTest
 /// Schattenflieger in Mission 2-2 „Krähenschlucht“ (R2-B Teil 2, D-375 bis D-379). Figur und
 /// Schatten sind SpriteKit und für XCUITest unsichtbar; `scene.art` zählt die Flieger über dem
 /// Boden, `fx.stats` die Treffer in der Luft (nur im Debug-Bau, `--e2e-fx`).
-final class FlyerE2ETests: XCTestCase {
-    override func setUp() { continueAfterFailure = false }
-
+final class FlyerE2ETests: E2ETestCase {
     /// Abstand einer Zelle zur Fluglinie.
     private func distance(_ point: Point, to line: [Point]) -> Double {
         zip(line, line.dropFirst()).map { a, b in

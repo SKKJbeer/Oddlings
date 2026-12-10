@@ -3,9 +3,7 @@ import XCTest
 
 /// Mission 2-6a „Eisbruch“ (R2-D Teil 3, D-430 bis D-434). Ab Welle 5: Der Zettel nennt Gegner
 /// „von Süden“ (zweiter Eingang), nach dem Rufen kündigt er die Lawine an.
-final class IceFallE2ETests: XCTestCase {
-    override func setUp() { continueAfterFailure = false }
-
+final class IceFallE2ETests: E2ETestCase {
     @MainActor
     func testForecastNamesSouthThenTheAvalanche() throws {
         let mission = try BalanceConfig.bundledMission(named: "mission-2-6a")

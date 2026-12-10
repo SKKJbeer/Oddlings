@@ -43,7 +43,8 @@ struct E2EApp {
          mission: String? = nil) throws {
         config = try mission.map { try BalanceConfig.bundledMission(named: $0) } ?? BalanceConfig.missionOne()
         sim = Simulation(config: config)
-        XCUIDevice.shared.orientation = .landscapeLeft
+        // Nur drehen, wenn nötig: Jedes Setzen wartet auf Ruhe in der App.
+        if XCUIDevice.shared.orientation != .landscapeLeft { XCUIDevice.shared.orientation = .landscapeLeft }
         app.launchArguments = arguments + ["--e2e-speicher", storage] + (fresh ? ["--e2e-frisch"] : [])
             + (avatar.map { ["--e2e-avatar", $0.rawValue] } ?? [])
         Self.waitUntilGone(app)
@@ -70,6 +71,14 @@ struct E2EApp {
             app.terminate()
             _ = app.wait(for: .notRunning, timeout: 30)
         }
+    }
+
+    /// Am Ende jedes Tests (`E2ETestCase.tearDown`): sofort beenden statt die
+    /// laufende Mission bis in den nächsten Test mitzunehmen (D-512).
+    static func shutDown(_ app: XCUIApplication) {
+        guard app.state != .notRunning else { return }
+        app.terminate()
+        _ = app.wait(for: .notRunning, timeout: 30)
     }
 
     // MARK: Elemente

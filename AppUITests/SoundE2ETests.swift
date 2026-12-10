@@ -3,9 +3,7 @@ import XCTest
 /// Ton in der echten App (P2-3, D-029). Hören kann XCUITest nicht; der Zähler
 /// `audio.stats` (nur Debug-Bau, `--e2e-ton`) zeigt, welche Klänge die App
 /// ausgelöst hat und welche Musiklage läuft.
-final class SoundE2ETests: XCTestCase {
-    override func setUp() { continueAfterFailure = false }
-
+final class SoundE2ETests: E2ETestCase {
     @MainActor
     func testMenuHasMusicAndDemoSoundsLikeABattle() throws {
         let e2e = try E2EApp(["--e2e-ton"])

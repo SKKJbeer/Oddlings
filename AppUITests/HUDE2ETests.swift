@@ -1,9 +1,7 @@
 import XCTest
 
 /// Kopfleiste (WP-13): Anzeige, Welle rufen, Pause, Tempo.
-final class HUDE2ETests: XCTestCase {
-    override func setUp() { continueAfterFailure = false }
-
+final class HUDE2ETests: E2ETestCase {
     @MainActor
     func testHUDShowsStartValues() throws {
         let e2e = try E2EApp(["--play"])
