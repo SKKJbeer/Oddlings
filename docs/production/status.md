@@ -58,7 +58,7 @@ Als Nächstes 0.84.2: Region 1 nach den neuen Messwerten, damit Masse überall v
 ## Fertig
 
 - **UI-Tests ohne Zufallsausfälle** (0.86.0, Bau 111 VALID): Ton startet im Hintergrund, App endet nach
-  jedem UI-Test, Zeitgrenze je Fall, Simulator vorab hochgefahren; drei CI-Läufe grün ohne Neuanstoß (D-510 bis D-517).
+  jedem UI-Test, Zeitgrenze je Fall, Simulator vorab hochgefahren; drei CI-Läufe grün ohne Neuanstoß (D-510 bis D-518).
 - **Turmwerte und Vergleich** (0.29.0, UI-02): vier Kacheln am Turm mit Schaden/s vorn,
   beim Aufwerten und Spezialisieren alt → neu mit Plus und Minus, Kampfbilanz je Turm.
 - **Mission 1 spielbar** mit Kreismenü, Kopfleiste, Pause, 2×, Ergebnis, Neustart (0.5.0, 0.6.0).

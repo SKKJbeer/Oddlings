@@ -438,6 +438,21 @@ jobs:
       # Kontaktabzug (A-1, D-145): jede Mission der Region in der Vorführung,
       # fünf Bilder an festen Zeiten, ein Clip von 4 s und die Messung der App.
       # Zum Ansehen im PR; Grenzen melden sich als Warnung, hart prüfen die App-Tests.
+      # Einmal (Lauf 48487720203) war der Simulator nach der Lastprobe M7 aus
+      # („Unable to lookup in current state: Shutdown“) und der Kontaktabzug
+      # scheiterte ohne Bilder. Der Absturz wird gemeldet, nicht verschwiegen,
+      # und das Gerät für den Abzug wieder hochgefahren (D-518).
+      - name: Simulator noch da?
+        run: |
+          state=$(xcrun simctl list devices -j | python3 -c "import json,sys; print(next((d['state'] for r in json.load(sys.stdin)['devices'].values() for d in r if d['udid']=='$UDID'), 'fehlt'))")
+          if [ "$state" != "Booted" ]; then
+            echo "::warning::Simulator war nach der Lastprobe im Zustand $state; Absturzberichte folgen, Gerät wird neu hochgefahren."
+            ls -t ~/Library/Logs/DiagnosticReports/ 2>/dev/null | head -10 || true
+            ls -t ~/Library/Logs/CoreSimulator/"$UDID"/ 2>/dev/null | head -5 || true
+            xcrun simctl boot "$UDID" || true
+            xcrun simctl bootstatus "$UDID" -b
+          fi
+
       - name: Kontaktabzug
         # Der Abzug umfasst jede Mission mit Datei (Region 1 und 2), je fünf
         # Simulatorbilder und einen Clip, gut 1,5 Minuten je Mission auf dem

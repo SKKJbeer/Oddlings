@@ -14,7 +14,7 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 ## 0.86.0 – 10.12.2026 (UI-Tests ohne Zufallsausfälle)
 
 Seit iOS 27 fiel in fast jedem CI-Lauf ein anderer Oberflächentest aus
-([Konzept](docs/konzepte/werkzeug-ui-tests-stabil.md), D-510 bis D-517). Bau 111 VALID.
+([Konzept](docs/konzepte/werkzeug-ui-tests-stabil.md), D-510 bis D-518). Bau 111 VALID.
 
 ### Geändert
 - **Ton startet im Hintergrund**: Die Tonmaschine aktiviert die Audiositzung und lädt die
@@ -33,6 +33,8 @@ Seit iOS 27 fiel in fast jedem CI-Lauf ein anderer Oberflächentest aus
   Sekunden) zählt zum Anlauf statt zur Messung (D-516).
 - Jeder UI-Fall hat eine Zeitgrenze von 4 Minuten: ein Hänger wird ein roter Fall mit
   Spindump, statt den ganzen Shard ohne Bericht abbrechen zu lassen (D-517).
+- Nach Bau 111 (Werkzeug, kein Bau): Die CI prüft vor dem Kontaktabzug, ob der Simulator
+  noch läuft, meldet einen Absturz als Warnung und fährt ihn wieder hoch (D-518).
 
 ## 0.84.2 – 09.12.2026 (T-5: weniger Masse, trotzdem Tempo)
 

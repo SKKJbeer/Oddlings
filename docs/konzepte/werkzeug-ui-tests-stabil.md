@@ -1,6 +1,6 @@
 # Werkzeug: UI-Tests ohne Zufallsausfälle
 
-**Stand:** 10.12.2026 · **Version:** 0.86.0 · **Entscheidungen:** D-510 bis D-517
+**Stand:** 10.12.2026 · **Version:** 0.86.0 · **Entscheidungen:** D-510 bis D-518
 
 ## Anlass
 
@@ -53,6 +53,7 @@ an jeden Test einzeln, und nicht in längere Zeitgrenzen.
 | D-515 | Regel | **Kein Wiederholen roter Tests** (`-retry-tests-on-failure`, `-test-iterations`): Es macht Zufallsausfälle unsichtbar statt sie zu beheben. `regeln-pruefen.sh` hält das fest |
 | D-516 | Leistungsprobe (`FxProbe`) | Ein Bild zählt erst, wenn es **nach** den 3 s Anlauf beginnt. Befund im Probelauf: das längste Bild (24,2 s vor diesem Paket, 6,3 s und 10,5 s danach) war jedes Mal das **erste** Bild der Szene (Abschnitt „Oberfläche“, Szene unter 2 ms, `second` = seine Dauer). Es begann im Anlauf, wurde aber ganz gezählt und drückte den Mittelwert unter die Grenze (24,3 fps). Die Grenze von 30 fps bleibt; Ruckler nach dem Anlauf zählen weiter voll |
 | D-517 | CI, Zeitgrenze je Fall | Befund Lauf 48444009899: in Shard 1 hing **eine** Abfrage („Find guide.state“ nach `RunLoop.run` in `GuideE2ETests`) 1180 s, der zweite Versuch gelang sofort; der Shard lief in die Jobgrenze von 50 min und brach ohne Bericht ab. Jetzt `-test-timeouts-enabled YES`, 240 s je Fall (höchstens 300 s; der längste gesunde Fall braucht 90 s): ein Hänger ist ein roter Fall mit Spindump im Ergebnisbündel, der Shard läuft weiter und berichtet. Der Bericht führt ihn als Art „Hänger“. Dabei gefunden: die Lastprobe (D-514) endete nach der ersten Zeile (SIGPIPE von `ps | head` unter `pipefail`), jetzt `set +e +o pipefail` in der Probe. Offen: ob das manuelle `RunLoop.run` im Testfaden den Hänger begünstigt; erst mit Spindump entscheiden |
+| D-518 | CI, Kontaktabzug | Nachtrag nach Bau 111 (Doku-PR #179, Lauf 48487720203): nach der Lastprobe M7 (keine Messung) war der Simulator aus, der Kontaktabzug scheiterte an `get_app_container`. Neuer Schritt „Simulator noch da?“ meldet einen anderen Zustand als `Booted` als Warnung mit den letzten Absturzberichten und fährt das Gerät wieder hoch. Die Lastprobe selbst wird nicht wiederholt |
 
 ### Bewusst nicht
 
