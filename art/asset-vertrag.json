@@ -224,7 +224,19 @@
       "anker": 0.1,
       "alpha": true
     },
+    "enemy_shadowFlyer_walk": {
+      "folge": 8,
+      "seiteZellen": 1.0,
+      "anker": 0.1,
+      "alpha": true
+    },
     "enemy_shieldBearer": {
+      "seiteZellen": 0.9,
+      "anker": 0.1,
+      "alpha": true
+    },
+    "enemy_shieldBearer_walk": {
+      "folge": 8,
       "seiteZellen": 0.9,
       "anker": 0.1,
       "alpha": true

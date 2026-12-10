@@ -19,6 +19,7 @@ Figur auf dem Schirm dieselbe Linie trägt, egal wie stark sie skaliert wurde.
 import glob, json, os, re, sys
 from PIL import Image
 from konturpass import kontur
+import gang
 
 ein, figur = sys.argv[1], sys.argv[2]
 wurzel = sys.argv[3] if len(sys.argv) > 3 else "."
@@ -59,6 +60,14 @@ rechts, unten = max(b[2] for b in boxen), max(b[3] for b in boxen)
 # (A-5 Teil 3) hat nur Schussfolgen `shoot0` bis `shoot7`, je eine Richtung.
 BEZUG = os.environ.get("BEZUG", "walk")
 fuesse = {f: box(bilder[(f, 0)])[3] for f in folgen if f.startswith(BEZUG)}
+# Gang aus figur.py (D-551): Fußabdruck je Bild, daraus die Schrittlänge. Der
+# Fuß bleibt der tiefste Pixel von Bild 0: Seit dem Boden-Fang steht jedes
+# Laufbild auf demselben Boden, und Maßstab und Lage bleiben wie vor 0.91.0.
+gaenge = {}
+for f in list(fuesse):
+    pfad = os.path.join(ein, f"gang_{f}.json")
+    if os.path.exists(pfad):
+        gaenge[f] = json.load(open(pfad))
 GRUND = BEZUG if BEZUG in fuesse else sorted(fuesse)[0]
 fuss = fuesse[GRUND]
 
@@ -68,6 +77,25 @@ def gruppe(folge):
 
 regel = vertrag["assets"][f"{figur}_{GRUND}"]
 anker = regel["anker"]
+
+def schritt_px(abdruck):
+    try:
+        return gang.schritt_px(abdruck)
+    except ValueError as fehler:
+        sys.exit(f"{figur}: {fehler}")
+
+
+def schreibe_schritt(gang, k):
+    """Schrittlänge in Feldern nach App/Battle/gangarten.json (eine Datei für alle Arten)."""
+    felder = schritt_px(gang["abdruck"]) * k / (pt * 3)
+    art = figur.removeprefix("enemy_")
+    ziel = os.path.join(wurzel, "App/Battle/gangarten.json")
+    daten = json.load(open(ziel)) if os.path.exists(ziel) else {}
+    daten.setdefault(art, {})["schritt"] = round(felder, 3)
+    json.dump(dict(sorted(daten.items())), open(ziel, "w"), indent=2, ensure_ascii=False)
+    open(ziel, "a").write("\n")
+    print(f"  Schritt {art}: {felder:.3f} Felder")
+
 
 for faktor in (2, 3):
     seite = round(regel["seiteZellen"] * pt * faktor)
@@ -106,4 +134,6 @@ for faktor in (2, 3):
                               {"idiom": "universal", "scale": "1x"}],
                    "info": {"author": "xcode", "version": 1}},
                   open(os.path.join(ordner, "Contents.json"), "w"), indent=2)
+    if faktor == 3 and GRUND in gaenge:
+        schreibe_schritt(gaenge[GRUND], k)
 print(f"✓ {len(bilder)} Bilder von {figur} in {os.path.relpath(atlas, wurzel)}")

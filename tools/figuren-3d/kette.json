@@ -1,0 +1,10 @@
+{
+  "_zweck": "Vorbild für angleichen.py und Stärke je Figur, wie in den ENTSTEHUNG.md festgehalten (D-552)",
+  "enemy_raider": {"vorbild": "art/spielfeld/enemy_raider-frei.png", "staerke": 0.5},
+  "enemy_runner": {"vorbild": "art/spielfeld/enemy_runner-frei.png", "staerke": 0.5},
+  "enemy_brute": {"vorbild": "art/spielfeld/enemy_brute-frei.png", "staerke": 0.5},
+  "enemy_moorKing": {"vorbild": "art/figuren-3d/enemy_moorKing/vorlage.png", "staerke": 0.5},
+  "enemy_witch": {"vorbild": "art/figuren-3d/enemy_witch/vorlage.png", "staerke": 1.0},
+  "enemy_puffball": {"vorbild": "art/spielfeld/enemy_puffball-frei.png", "staerke": 1.0},
+  "enemy_sporeling": {"vorbild": "art/spielfeld/enemy_sporeling-frei.png", "staerke": 1.0}
+}

@@ -14,6 +14,7 @@ nachvollziehbar und braucht kein Fremdkonto (Mixamo).
 """
 import bpy, json, math, os, sys
 from mathutils import Matrix, Vector
+from bpy_extras.object_utils import world_to_camera_view
 
 modell, rigdatei, aus = sys.argv[-4], sys.argv[-3], sys.argv[-2]
 pixel = int(sys.argv[-1])
@@ -143,6 +144,23 @@ for name, k in rig["knochen"].items():
     if "eltern" in k:
         arm_daten.edit_bones[name].parent = arm_daten.edit_bones[k["eltern"]]
         arm_daten.edit_bones[name].use_connect = False
+# Knie (D-550): Ein gerades Bein, das nur pendelt, hebt den Fuß nie vom Boden;
+# beide Füße stehen dann gleich tief, und der vordere rutscht nach vorn statt
+# zu schreiten. Mit `knie` (Anteil der Beinlänge von der Hüfte) teilt das
+# Skript jedes Bein in Ober- und Unterschenkel; der Unterschenkel heißt
+# `<bein>_unten` und beugt sich nur, während das Bein nach vorn schwingt.
+KNIE = rig.get("knie")
+knie_knochen = []
+if KNIE:
+    for name in [n for n in rig["knochen"] if n.startswith("bein")]:
+        ober = arm_daten.edit_bones[name]
+        unten = arm_daten.edit_bones.new(name + "_unten")
+        knie = ober.head.lerp(ober.tail, KNIE)
+        unten.head, unten.tail = knie, ober.tail.copy()
+        ober.tail = knie
+        unten.parent = ober
+        unten.use_connect = True
+        knie_knochen.append(name)
 bpy.ops.object.mode_set(mode='OBJECT')
 
 bpy.ops.object.select_all(action='DESELECT')
@@ -302,9 +320,51 @@ def setze(folge, i, n):
         welt = Matrix.Rotation(math.radians(grad), 3, achse.upper())
         lokal = ruhe.inverted() @ welt @ ruhe
         pb.rotation_euler = (lokal @ pb.rotation_euler.to_matrix()).to_euler('XYZ')
+    # Unterschenkel (D-550): Beugen nur in der Schwungphase, also solange der
+    # Oberschenkel nach vorn dreht (Ableitung des Pendels positiv). Stand- und
+    # Schwungbein wechseln dadurch von selbst; der Boden-Fang unten stellt
+    # immer das gestreckte Standbein auf.
+    beugen = rig["folgen"][folge].get("beugen", 0)
+    for name in knie_knochen if beugen else []:
+        achse, grad, phase = rig["folgen"][folge]["schwingen"][name]
+        # Das Knie bleibt ein wenig über den vorderen Umkehrpunkt hinaus gebeugt
+        # (`beugenVersatz`, Anteil des Zyklus): Sonst setzt der Fuß auf, solange
+        # das Bein noch nach vorn schwingt, und rutscht ein Bild lang vorwärts.
+        versatz = rig["folgen"][folge].get("beugenVersatz", 0)
+        vor = rig["folgen"][folge].get("beugenSeite", -1) * math.cos(2 * math.pi * (t + phase - versatz)) * (1 if grad > 0 else -1)
+        arm.pose.bones[name + "_unten"].rotation_euler["xyz".index(achse)] = \
+            math.radians(beugen) * max(0.0, vor) ** 1.5
     hub = rig["folgen"][folge].get("hub", 0)
     if hub and "becken" in arm.pose.bones:
         arm.pose.bones["becken"].location = (0, abs(math.sin(2 * math.pi * t)) * hub, 0)
+
+
+# Boden-Fang (D-550): Der tiefste Punkt der Figur steht in jedem Bild auf
+# Höhe 0. Ohne ihn hob das Pendel beide Füße bei weit gespreizten Beinen an,
+# der Hub des Beckens zog sie mit, und die Figur stand bis zu 6 % ihrer
+# Bildhöhe über dem Anker: Sie schwebte. Mit Fang senkt sich das Becken im
+# Spreizschritt und steigt beim Durchschwingen, wie bei einem echten Gang.
+def bodenpunkte():
+    tiefe = bpy.context.evaluated_depsgraph_get()
+    ev = koerper.evaluated_get(tiefe)
+    netz = ev.to_mesh()
+    welt = ev.matrix_world
+    punkte = [welt @ v.co for v in netz.vertices]
+    ev.to_mesh_clear()
+    unten = min(p.z for p in punkte)
+    return unten, [p for p in punkte if p.z < unten + KONTAKT]
+
+
+KONTAKT = 0.012  # Höhe des Fußabdrucks, Anteil der Figurenhöhe
+
+
+def erden():
+    dreh.location.z = 0
+    bpy.context.view_layer.update()
+    unten, _ = bodenpunkte()
+    dreh.location.z = -unten
+    bpy.context.view_layer.update()
+    return unten
 
 cam_daten = bpy.data.cameras.new("kamera")
 cam_daten.type = 'ORTHO'
@@ -365,6 +425,53 @@ sc.render.film_transparent = True
 sc.render.resolution_x = sc.render.resolution_y = pixel
 sc.view_settings.view_transform = 'Standard'
 
+def gang_messen(folge, blick):
+    """Fußabdruck je Bild der Seitenansicht, ohne zu rendern: (x im Bild, Weltpunkt)."""
+    dreh.rotation_euler[2] = math.radians(blick)
+    n = rig["folgen"][folge]["bilder"]
+    abdruck = []
+    for i in range(n):
+        setze(folge, i, n)
+        bpy.context.view_layer.update()
+        erden()
+        _, punkte = bodenpunkte()
+        mitte = sum(punkte, Vector()) / len(punkte)
+        abdruck.append((world_to_camera_view(sc, cam, mitte).x * pixel, mitte))
+    return abdruck
+
+
+def gang_guete(abdruck):
+    """(Vorwärtsrutschen in Pixeln, Bildpaare mit stehendem Fuß): Je weniger
+    Rutschen und je mehr Standbilder, desto besser. Die Figur blickt in der
+    Seitenansicht nach rechts, ein stehender Fuß wandert also nach links."""
+    n, vor, stand = len(abdruck), 0.0, 0
+    for i in range(n):
+        (xa, a), (xb, b) = abdruck[i], abdruck[(i + 1) % n]
+        if (a - b).length < 0.06:
+            stand += 1
+            vor += max(0.0, xb - xa)
+    return vor, stand
+
+
+# Kniebeugung wählen (D-550): Die Skelette der Figuren sind von Hand gesetzt
+# und nicht gleich ausgerichtet; dieselbe Zahl beugt beim Plünderer das Knie
+# nach hinten und beim Flitzer nach vorn. Statt sie je Figur zu raten, probiert
+# die Kette Richtung und Takt der Beugung und nimmt, was am wenigsten rutscht.
+walk = rig["folgen"].get("walk", {})
+if knie_knochen and walk.get("beugen") and "beugenSeite" not in walk:
+    grad = abs(walk["beugen"])
+    proben = []
+    for seite in (1, -1):
+        for vz in (1, -1):
+            for versatz in (-0.06, 0.0, 0.06):
+                walk.update(beugen=grad * vz, beugenSeite=seite, beugenVersatz=versatz)
+                vor, stand = gang_guete(gang_messen("walk", rig.get("blick", 45)))
+                proben.append((round(vor, 1), -stand, abs(versatz), seite, vz, versatz))
+    vor, stand, _, seite, vz, versatz = min(proben)
+    walk.update(beugen=grad * vz, beugenSeite=seite, beugenVersatz=versatz)
+    print(f"Knie: beugen {grad * vz}, Seite {seite}, Versatz {versatz}: "
+          f"{-stand} Standbilder, {vor} px vorwärts")
+
 os.makedirs(aus, exist_ok=True)
 # NUR=walk,shield rendert nur diese Folgen (Proben beim Einstellen des Skeletts).
 nur = [x for x in os.environ.get("NUR", "").split(",") if x]
@@ -379,9 +486,36 @@ for name, folge, blick in auftraege:
         continue
     dreh.rotation_euler[2] = math.radians(blick)
     n = rig["folgen"][folge]["bilder"]
+    gang = []
+    boden = rig["folgen"][folge].get("boden", folge == "walk")
+    # Bodenpunkt unter der Figur im Bild: Auf ihn stellt folge.py den Anker,
+    # nicht auf den tiefsten Pixel. Von 30° oben liegt ein Fuß, der weiter
+    # hinten aufsetzt, auf dem Bild höher; der tiefste Pixel wandert also mit
+    # dem Schritt, der Bodenpunkt nicht.
+    if boden:
+        dreh.location.z = 0
+        bpy.context.view_layer.update()
+        u = world_to_camera_view(sc, cam, Vector((0, 0, 0)))
+        ursprung = {"x": u.x * pixel, "y": (1 - u.y) * pixel}
     for i in range(n):
         setze(folge, i, n)
         bpy.context.view_layer.update()
+        if boden:
+            schwebe = erden()
+            if os.environ.get("NUR_MESSEN"):
+                print(f"schwebt {name}_{i:02d}: {schwebe:+.4f}")
+                continue
+            if name == folge:
+                # Fußabdruck im Bild der Seitenansicht: Daraus misst die Kette
+                # die Schrittlänge, mit der die App das Laufbild weiterschaltet.
+                _, abdruck = bodenpunkte()
+                mitte = sum(abdruck, Vector()) / len(abdruck)
+                bx = world_to_camera_view(sc, cam, mitte)
+                gang.append({"x": bx.x * pixel, "y": (1 - bx.y) * pixel,
+                             "welt": [mitte.x, mitte.y, mitte.z]})
         sc.render.filepath = os.path.join(aus, f"{name}_{i:02d}.png")
         bpy.ops.render.render(write_still=True)
+    if boden and not os.environ.get("NUR_MESSEN"):
+        json.dump({"pixel": pixel, "ursprung": ursprung, "abdruck": gang},
+                  open(os.path.join(aus, f"gang_{name}.json"), "w"), indent=1)
 print("fertig", aus)

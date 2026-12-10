@@ -361,6 +361,14 @@ unbekannte Kampagne, Knotenkennung in zwei Regionen, falsches Seitenverhältnis,
 Ein `CampaignProgress` gilt für alle Regionen (D-355); „Aufreißen gesehen“ steht nicht im
 Spielstand, sondern in `UserDefaults` (`WorldMemory`, Schlüssel `world.revealed`, D-356).
 
+## Gangarten (G-1, App, keine Spielregel)
+
+`App/Battle/gangarten.json` → `[EnemyKind: Gangart { schritt?, weg }]` (`Gangarten.parse`).
+`schritt` (Felder) schreibt `tools/figuren-3d/folge.py` aus der Messung des Standfußes, `weg`
+(Felder je Schritt, nach denen die Szene das Laufbild weiterschaltet) steht von Hand da.
+Unbekannte Arten und `weg ≤ 0` fallen beim Laden weg, ohne Eintrag gilt `FxStyle.frameStride`.
+`gleiten = 1 − schritt/weg` (D-551).
+
 ## Speicherstand (umgesetzt R-1, R-5, R-6, P2-2)
 
 `SaveGame { schemaVersion = 7, progress: CampaignProgress, avatar: Avatar?, battle: SuspendedBattle? }` als

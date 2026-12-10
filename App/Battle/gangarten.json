@@ -1,0 +1,36 @@
+{
+  "brute": {
+    "schritt": 0.031,
+    "weg": 0.12
+  },
+  "moorKing": {
+    "schritt": 0.057,
+    "weg": 0.12
+  },
+  "puffball": {
+    "schritt": 0.071,
+    "weg": 0.14
+  },
+  "raider": {
+    "schritt": 0.092,
+    "weg": 0.143
+  },
+  "runner": {
+    "schritt": 0.068,
+    "weg": 0.22
+  },
+  "shadowFlyer": {
+    "weg": 0.14
+  },
+  "shieldBearer": {
+    "weg": 0.2
+  },
+  "sporeling": {
+    "schritt": 0.042,
+    "weg": 0.175
+  },
+  "witch": {
+    "schritt": 0.035,
+    "weg": 0.11
+  }
+}

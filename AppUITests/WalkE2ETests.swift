@@ -18,5 +18,8 @@ final class WalkE2ETests: E2ETestCase {
         } while ((values["bends"] ?? 0) < 5 || (values["footfalls"] ?? 0) < 5) && Date() < end
         XCTAssertGreaterThanOrEqual(values["bends"] ?? 0, 5, stats.label)
         XCTAssertGreaterThanOrEqual(values["footfalls"] ?? 0, 5, stats.label)
+        // G-1 (D-555): Jeder Läufer der Vorführung steht mit Kontaktschatten auf der Straße.
+        XCTAssertGreaterThanOrEqual(values["grounded"] ?? 0, 3, stats.label)
+        XCTAssertEqual(values["grounded"], values["spawns"], stats.label)
     }
 }

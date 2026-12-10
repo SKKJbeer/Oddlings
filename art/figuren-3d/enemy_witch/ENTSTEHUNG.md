@@ -35,3 +35,12 @@ erste Laufbild (gleicher Anker, gleicher Maßstab). Abnahme:
 Alle Folgen mit denselben Schritten neu gerendert (`figur.py` 512 Pixel, `angleichen.py`
 wie oben, `folge.py`), Seite 0,94 statt 0,85 Zellen, damit die sichtbare Höhe
 den Wert aus `massstab` trifft. Das Standbild hat dieselbe Seite.
+
+## 0.91.0: auf dem Boden gehen (G-1, D-550 bis D-552)
+
+Beine mit Knie (`"knie": 0.5`), der Unterschenkel beugt sich nur im Schwung (`beugen`;
+Richtung, Seite und Versatz wählt `figur.py` nach dem Rücklauf des Standfußes). Kein `hub`
+mehr: Jedes Laufbild steht mit dem tiefsten Punkt auf dem Boden, weitere Schwünge.
+Ganze Kette in einem Aufruf: `tools/figuren-3d/kette.py enemy_witch` (figur.py,
+angleichen.py, folge.py); folge.py schreibt die gemessene Schrittlänge nach
+`App/Battle/gangarten.json`.

@@ -113,16 +113,15 @@
   "folgen": {
     "walk": {
       "bilder": 8,
-      "hub": 0.04,
       "schwingen": {
         "bein_l": [
           "x",
-          38,
+          45,
           0
         ],
         "bein_r": [
           "x",
-          38,
+          45,
           0.5
         ],
         "arm_l": [
@@ -145,7 +144,8 @@
           3,
           0.25
         ]
-      }
+      },
+      "beugen": 65
     },
     "hit": {
       "bilder": 3,
@@ -199,5 +199,6 @@
       "folge": "walk",
       "blick": 160
     }
-  }
+  },
+  "knie": 0.5
 }

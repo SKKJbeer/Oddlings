@@ -55,3 +55,12 @@ dem Vertrag. Seitlich 60° gedreht statt 35°. Neue Folgen `enemy_moorKing_walkF
 (20°) und `enemy_moorKing_walkBack` (160°) mit denselben Schlüsselbildern wie `walk`.
 `angleichen.py` (Stärke 0,5, Kontur 0) gegen `vorlage.png`, dann `folge.py` mit dem
 Konturpass (1 Punkt).
+
+## 0.91.0: auf dem Boden gehen (G-1, D-550 bis D-552)
+
+Beine mit Knie (`"knie": 0.5`), der Unterschenkel beugt sich nur im Schwung (`beugen`;
+Richtung, Seite und Versatz wählt `figur.py` nach dem Rücklauf des Standfußes). Kein `hub`
+mehr: Jedes Laufbild steht mit dem tiefsten Punkt auf dem Boden, weitere Schwünge.
+Ganze Kette in einem Aufruf: `tools/figuren-3d/kette.py enemy_moorKing` (figur.py,
+angleichen.py, folge.py); folge.py schreibt die gemessene Schrittlänge nach
+`App/Battle/gangarten.json`.

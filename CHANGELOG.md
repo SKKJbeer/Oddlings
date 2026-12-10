@@ -11,6 +11,35 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - Ein Eintrag, der nichts an der App ändert (nur Dokumente), hebt die Version
   nicht und löst keinen Bau aus. Dort steht „Dokumente, kein Bau“ (D-023).
 
+## 0.91.0 – 10.12.2026 (G-1: Gegner gehen auf dem Boden, Flieger schlagen mit den Flügeln)
+
+Steffen nach Bau 112: Fledermäuse bewegen die Flügel nicht, die Gegner laufen eher schwebend als auf
+der Straße. Bestandsaufnahme aller neun Gegner und Umsetzung im
+[Konzept G-1](docs/konzepte/g-1-gegner-natuerlich-bewegen.md), D-550 bis D-555.
+
+### Geändert
+- **Füße auf der Straße**: Plünderer, Flitzer, Panzerbestie, Moorkönig, Moorhexe, Pilzbalg und
+  Sporling sind neu gerendert, mit Knie und Standfuß. Keine Figur sinkt mehr in den Boden oder
+  hebt als Ganzes ab; nur Flitzer und Sporling rennen mit kurzer Flugphase.
+- **Schritt passt zur Figur**: Das Laufbild schaltet nach der gemessenen Schrittlänge weiter statt
+  nach festen 0,24 Feldern. Der Fuß des Plünderers gleitet noch 36 % statt 62 % der Strecke.
+- **Kontaktschatten** unter jedem Läufer.
+- **Schattenflieger schlägt mit den Flügeln**, **Schildträger marschiert**: beide bewegt aus ihrem
+  Gemälde, acht Bilder je Zyklus.
+
+### Technik
+- `figur.py`: Knie (`knie`, `beugen`, Richtung automatisch), Boden-Fang je Bild, Bodenpunkte nach
+  `gang_walk.json`; `gang.py` rechnet die Schrittlänge, `folge.py` schreibt sie nach
+  `App/Battle/gangarten.json`; `kette.py` fährt die ganze Kette.
+- `tools/figuren-2d/schnitt.py` mit `art/figuren-2d/*.json`.
+- App: `Gangarten` (Weg je Art), `FxStyle.framedGait` ohne Heben, `EnemyNode.contactShadow`,
+  Zähler `grounded` in `fx.stats`.
+
+### Tests
+- `GangartenTests`: Einlesen, Messung je 3D-Figur, Gleiten, Takt in jeder Mission der Welt, kein
+  Heben, Kontaktschatten nur am Boden. `BattleSpritesTests`: Flieger und Schildträger mit acht
+  Laufbildern. `test_gang.py`: Schrittlänge aus dem Fußabdruck. `WalkE2ETests`: jeder Läufer der
+  Vorführung erscheint mit Kontaktschatten.
 ## 0.90.0 – 10.12.2026 (Kontaktabzug schneller, Werkzeug, kein Bau)
 
 Der Job „Simulator-Probe und Kontaktabzug“ brauchte 47 Minuten und riss auf PR-Läufern

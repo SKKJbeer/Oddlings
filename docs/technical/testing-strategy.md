@@ -193,6 +193,14 @@ Status: **gilt**, umgesetzt bis 0.12.0; Ende-zu-Ende-Tests **[ENTSCHIEDEN D-029]
   Mission und Satz einmal je Gerät, Hand in Schleife bis zum Wegnehmen, Szene stellt
   sie auf die Zelle des Guides) und Sporenschimmer in `BattleSpritesTests`.
 
+## Gehen auf dem Boden (G-1)
+
+`GangartenTests` halten Schritt und Takt fest: jede Figur mit Laufbildern hat eine Gangart, jede
+3D-Figur eine gemessene Schrittlänge, Gleiten höchstens 80 %, in jeder Mission der Welt 1,5 bis
+12 Schritte je Sekunde, kein Heben außer Flitzer und Sporling, Kontaktschatten nur am Boden.
+`tools/art-check/tests/test_gang.py` prüft die Rechnung aus dem Fußabdruck, `WalkE2ETests` den
+Zähler `grounded` in der Vorführung.
+
 ## Ende-zu-Ende-Tests (D-029)
 
 Steffen, 25.10.2026: Allgemeine Ende-zu-Ende-Tests sollen mit allen möglichen
