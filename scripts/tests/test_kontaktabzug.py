@@ -56,6 +56,16 @@ class Kontaktabzug(unittest.TestCase):
             self.assertIn("mission-03: kein Gegner lief", text)
             self.assertIn("mission-04: Die App hat keine Messung", text)
 
+    def test_zwei_messungen_in_einer_mappe_werden_nicht_bewertet(self):
+        # Lauf 48480862408: Die Mappe 2-2 hatte auch die Messung von 2-1, und
+        # bewertet wurde die falsche (D-542).
+        with tempfile.TemporaryDirectory() as tmp:
+            ordner = Path(tmp)
+            mission(ordner, "2-2", GUT)
+            (ordner / "2-2" / "kontaktabzug-mission-2-1.json").write_text(json.dumps(GUT))
+            text = self.lauf(ordner)
+            self.assertIn("::warning::Kontaktabzug 2-2: 2 Messungen in der Mappe", text)
+
 
 if __name__ == "__main__":
     unittest.main()

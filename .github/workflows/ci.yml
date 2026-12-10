@@ -357,11 +357,19 @@ jobs:
       - name: Xcode-Projekt erzeugen
         run: xcodegen generate
 
+      # Die Bildwerkzeuge des Kontaktabzugs kommen neben dem Bauen (D-543); vor
+      # dem Abzug kosteten sie bis zu 4 Minuten (Lauf 48480862408). Den Simulator
+      # hier hochzufahren machte das Bauen von 89 auf 518 s langsam, ohne dass der
+      # Probelauf schneller wurde (Lauf 48510956272); er fährt erst danach hoch.
       - name: Simulator wählen
         run: |
           UDID=$(xcrun simctl list devices available -j | python3 scripts/simulator-waehlen.py)
           echo "UDID=$UDID" >> "$GITHUB_ENV"
           xcrun simctl list devices | grep "$UDID"
+          mkdir -p build
+          ( python3 -m venv build/venv \
+            && build/venv/bin/pip install --disable-pip-version-check --quiet --timeout 20 --retries 1 "pillow==11.3.0" \
+            && touch build/venv/fertig ) > build/venv.log 2>&1 &
 
       - name: App bauen
         run: |
@@ -382,7 +390,6 @@ jobs:
         run: |
           APP=$(find build/DerivedData/Build/Products -name "Oddlings.app" -maxdepth 3 | head -1)
           test -n "$APP" || { echo "::error::Oddlings.app nicht gefunden"; exit 1; }
-          # Nach den Tests läuft der Simulator schon.
           xcrun simctl boot "$UDID" || true
           xcrun simctl bootstatus "$UDID" -b
           xcrun simctl install "$UDID" "$APP"
@@ -460,62 +467,43 @@ jobs:
           [ -f build/probe/lastprobe.md ] && { echo "### Lastprobe"; cat build/probe/lastprobe.md; } >> "$GITHUB_STEP_SUMMARY" || true
 
       # Kontaktabzug (A-1, D-145): jede Mission der Region in der Vorführung,
-      # fünf Bilder an festen Zeiten, ein Clip von 4 s und die Messung der App.
+      # fünf Bilder an festen Zeiten und die Messung der App.
       # Zum Ansehen im PR; Grenzen melden sich als Warnung, hart prüfen die App-Tests.
+      # Einmal (Lauf 48487720203) war der Simulator nach der Lastprobe M7 aus
+      # („Unable to lookup in current state: Shutdown“) und der Kontaktabzug
+      # scheiterte ohne Bilder. Der Absturz wird gemeldet, nicht verschwiegen,
+      # und das Gerät für den Abzug wieder hochgefahren (D-518).
+      - name: Simulator noch da?
+        run: |
+          state=$(xcrun simctl list devices -j | python3 -c "import json,sys; print(next((d['state'] for r in json.load(sys.stdin)['devices'].values() for d in r if d['udid']=='$UDID'), 'fehlt'))")
+          if [ "$state" != "Booted" ]; then
+            echo "::warning::Simulator war nach der Lastprobe im Zustand $state; Absturzberichte folgen, Gerät wird neu hochgefahren."
+            ls -t ~/Library/Logs/DiagnosticReports/ 2>/dev/null | head -10 || true
+            ls -t ~/Library/Logs/CoreSimulator/"$UDID"/ 2>/dev/null | head -5 || true
+            xcrun simctl boot "$UDID" || true
+            xcrun simctl bootstatus "$UDID" -b
+          fi
+
       - name: Kontaktabzug
-        # Der Abzug umfasst jede Mission mit Datei (Region 1 und 2), je fünf
-        # Simulatorbilder und einen Clip, gut 1,5 Minuten je Mission auf dem
-        # xcode-27-Bild. Mit 2-1 waren es 25 Minuten nur für die Bilder (R2-B,
-        # Lauf 47827039682); 40 Minuten tragen noch 2-2 und 2-3.
-        timeout-minutes: 40
+        # Jede Mission mit Datei (Region 1 und 2), je fünf Simulatorbilder und die
+        # Messung der App (scripts/kontaktabzug-aufnehmen.py). Bis 0.89.x mit Clip
+        # je Mission: Er kam nie an, die Aufnahme lief aber im Simulator weiter,
+        # das Artefakt wog 4 GB und der Abzug brauchte 32 Minuten (D-540).
+        # Ohne Clip gut 80 s je Mission, 24 Minuten für 18 Missionen (Lauf
+        # 48510956272, vorher 32). 35 Minuten lassen Platz für einen stehenden
+        # Läufer (D-519), ein hängendes Bild kostet höchstens 60 s (D-541).
+        timeout-minutes: 35
         run: |
           OUT=build/kontaktabzug
-          mkdir -p "$OUT"
-          # Bildwerkzeuge vor dem zeitkritischen Simulatorlauf installieren.
-          python3 -m venv build/venv
-          build/venv/bin/pip install --disable-pip-version-check --quiet --timeout 20 --retries 1 "pillow==11.3.0"
-          DATA=$(xcrun simctl get_app_container "$UDID" de.skkjbeer.oddlings data)
-          # Nebenmissionen ohne Missionsdatei (P3-5) haben noch nichts zu zeigen.
-          KNOTEN=$(python3 -c '
-          import glob, json
-          nodes = [n for f in sorted(glob.glob("Packages/OddlingsCore/Sources/OddlingsCore/Resources/Campaign/region-*.json"))
-                   for n in json.load(open(f))["nodes"]]
-          print(" ".join(n["id"] + ":" + n["mission"] for n in nodes if n.get("mission")))')
-          for paar in $KNOTEN; do
-            knoten=${paar%%:*}
-            mappe="$OUT/$knoten"
-            mkdir -p "$mappe"
-            echo "$(date +%T) $knoten"
-            rm -f "$DATA"/Documents/kontaktabzug-*.json
-            xcrun simctl terminate "$UDID" de.skkjbeer.oddlings 2>/dev/null || true
-            xcrun simctl launch "$UDID" de.skkjbeer.oddlings --demo --e2e-knoten "$knoten" --e2e-zeitraffer 3 --kontaktabzug
-            sleep 3
-            for i in 1 2 3 4 5; do
-              if [ "$i" = 3 ]; then
-                xcrun simctl io "$UDID" recordVideo --codec h264 --force "$mappe/clip.mp4" &
-                REC=$!
-                sleep 4
-                # Die Aufnahme kann schon beendet sein: Unter iOS 27 bleibt nach einer
-                # hart beendeten Aufnahme der Simulator „busy“ und die nächste endet
-                # sofort (0.69.1, D-404). Der Clip ist Beiwerk, die Bilder zählen.
-                kill -INT "$REC" 2>/dev/null || true
-                # Hängt die Aufnahme nach dem Stoppen, hält sie sonst den Lauf auf.
-                # 15 s reichten unter iOS 27 nicht immer zum Schreiben.
-                ( sleep 30; kill -9 "$REC" 2>/dev/null ) &
-                wait "$REC" || true
-                [ -s "$mappe/clip.mp4" ] || echo "::warning::$knoten: kein Clip aufgenommen"
-                sleep 1
-              else
-                sleep 5
-              fi
-              xcrun simctl io "$UDID" screenshot "$mappe/bild-$i.png"
-            done
-            cp "$DATA"/Documents/kontaktabzug-*.json "$mappe/" 2>/dev/null || echo "::warning::$knoten: keine Messung"
+          for i in $(seq 1 120); do
+            [ -f build/venv/fertig ] && break
+            sleep 2
           done
-          xcrun simctl terminate "$UDID" de.skkjbeer.oddlings 2>/dev/null || true
+          [ -f build/venv/fertig ] || { cat build/venv.log; echo "::error::Pillow für den Kontaktabzug nicht installiert"; exit 1; }
+          python3 scripts/kontaktabzug-aufnehmen.py "$UDID" "$OUT"
           echo "Alle Missionsbilder aufgenommen; Kontaktblätter werden erzeugt."
           build/venv/bin/python scripts/kontaktabzug.py "$OUT"
-          cat "$OUT/bericht.md" >> "$GITHUB_STEP_SUMMARY"
+          cat "$OUT/bericht.md" "$OUT/zeiten.md" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Kontaktabzug weiterreichen
         if: always()

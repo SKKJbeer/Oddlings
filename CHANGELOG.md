@@ -11,6 +11,22 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - Ein Eintrag, der nichts an der App ändert (nur Dokumente), hebt die Version
   nicht und löst keinen Bau aus. Dort steht „Dokumente, kein Bau“ (D-023).
 
+## 0.90.0 – 10.12.2026 (Kontaktabzug schneller, Werkzeug, kein Bau)
+
+Der Job „Simulator-Probe und Kontaktabzug“ brauchte 47 Minuten und riss auf PR-Läufern
+das Limit ([Konzept](docs/konzepte/werkzeug-kontaktabzug-schnell.md), D-540 bis D-543).
+Die App ändert sich nicht, deshalb bleibt `MARKETING_VERSION` und es gibt keinen Bau.
+
+### Werkzeug
+- Kontaktabzug ohne Clip: Er kam in keiner Mission an, die Aufnahme lief aber im Simulator
+  weiter und füllte das Artefakt mit 4 GB. Bilder und Messung bleiben unverändert.
+- Aufnahme als Skript `scripts/kontaktabzug-aufnehmen.py` mit Zeitgrenze je Bild und Dauer
+  je Mission in der Zusammenfassung.
+- Jede Mappe bekommt nur die Messung ihrer Mission; vorher landete die Messung der vorigen
+  Mission mit in der Mappe und wurde bewertet.
+- Die Bildwerkzeuge werden neben dem Bauen installiert. Kontaktabzug 24 statt 32 Minuten,
+  Artefakt hochgeladen in 38 s statt bis zu 6 Minuten.
+
 ## 0.87.0 – 10.12.2026 (V-1: den ganzen Bildschirm nutzen)
 
 Steffen sah auf dem iPhone 15 überall Ränder. Jetzt reicht jedes Bild bis an den Rand, Knöpfe und
@@ -45,7 +61,7 @@ D-470 bis D-473).
 ## 0.86.0 – 10.12.2026 (UI-Tests ohne Zufallsausfälle)
 
 Seit iOS 27 fiel in fast jedem CI-Lauf ein anderer Oberflächentest aus
-([Konzept](docs/konzepte/werkzeug-ui-tests-stabil.md), D-510 bis D-517). Bau folgt.
+([Konzept](docs/konzepte/werkzeug-ui-tests-stabil.md), D-510 bis D-519). Bau 111 VALID.
 
 ### Geändert
 - **Ton startet im Hintergrund**: Die Tonmaschine aktiviert die Audiositzung und lädt die
@@ -64,6 +80,9 @@ Seit iOS 27 fiel in fast jedem CI-Lauf ein anderer Oberflächentest aus
   Sekunden) zählt zum Anlauf statt zur Messung (D-516).
 - Jeder UI-Fall hat eine Zeitgrenze von 4 Minuten: ein Hänger wird ein roter Fall mit
   Spindump, statt den ganzen Shard ohne Bericht abbrechen zu lassen (D-517).
+- Nach Bau 111 (Werkzeug, kein Bau): Die CI prüft vor dem Kontaktabzug, ob der Simulator
+  noch läuft, meldet einen Absturz als Warnung und fährt ihn wieder hoch (D-518). Der Bericht
+  der UI-Shards nennt einen Stillstand des Läufers (Lücke in der Lastprobe über 60 s, D-519).
 
 ## 0.84.2 – 09.12.2026 (T-5: weniger Masse, trotzdem Tempo) · Bau 110 VALID
 
