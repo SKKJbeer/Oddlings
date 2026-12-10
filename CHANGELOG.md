@@ -34,11 +34,11 @@ Seit iOS 27 fiel in fast jedem CI-Lauf ein anderer Oberflächentest aus
 - Jeder UI-Fall hat eine Zeitgrenze von 4 Minuten: ein Hänger wird ein roter Fall mit
   Spindump, statt den ganzen Shard ohne Bericht abbrechen zu lassen (D-517).
 
-## 0.84.2 – 09.12.2026 (T-5: weniger Masse, trotzdem Tempo)
+## 0.84.2 – 09.12.2026 (T-5: weniger Masse, trotzdem Tempo) · Bau 110 VALID
 
 Steffen: weniger Masse, Schwierigkeit nie über mehr Gegner, und trotzdem ein cooles, schnelles
 Spielgefühl ([Konzept T-5](docs/konzepte/t-5-schwer-und-taktisch.md#0842-weniger-masse-trotzdem-tempo-d-464-bis-d-467),
-D-464 bis D-467). Bau folgt.
+D-464 bis D-467). Bau 110 VALID (mit 0.84.1).
 
 ### Geändert
 - **Mission 2** beginnt wieder mit 4, 6 und 5 Plünderern statt 6, 8 und 6; die Gegner der ersten
@@ -57,11 +57,11 @@ D-464 bis D-467). Bau folgt.
 - „Von allem etwas“ muss erst ab Mission 4 verlieren (Karte S57, Empfehlung).
 - Die Kerntests spielen wie die App mit Volk und Startheld statt mit Talenten und Ausrüstung.
 
-## 0.84.1 – 09.12.2026 (T-5: Labor misst Taktik, Mission 2 und 3 schwerer)
+## 0.84.1 – 09.12.2026 (T-5: Labor misst Taktik, Mission 2 und 3 schwerer) · Bau 110 VALID
 
 Steffen nach Bau 108: Mission 2 zu leicht (Karte S55 „Anfang und Ganzes schwerer“), das Spiel soll
 schwierig und taktisch sein, und das Labor soll genau das in jeder CI prüfen
-([Konzept T-5](docs/konzepte/t-5-schwer-und-taktisch.md), D-456 bis D-463). Bau folgt.
+([Konzept T-5](docs/konzepte/t-5-schwer-und-taktisch.md), D-456 bis D-463). Bau 110 VALID (mit 0.84.2; der eigene TestFlight-Lauf brach mangels Läufer ab).
 
 ### Geändert
 - **Mission 2** schwerer: mehr Plünderer in den Wellen 1 bis 3 (6, 8, 6 statt 4, 6, 5), alle
