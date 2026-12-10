@@ -1,6 +1,6 @@
 # Werkzeug: UI-Tests ohne Zufallsausfälle
 
-**Stand:** 10.12.2026 · **Version:** 0.86.0 · **Entscheidungen:** D-510 bis D-515
+**Stand:** 10.12.2026 · **Version:** 0.86.0 · **Entscheidungen:** D-510 bis D-516
 
 ## Anlass
 
@@ -51,6 +51,7 @@ an jeden Test einzeln, und nicht in längere Zeitgrenzen.
 | D-513 | CI, Simulator | Vor den Tests hochfahren und auf `bootstatus` warten, statt den Start in den ersten Fall fallen zu lassen |
 | D-514 | CI, Messung | Während der Tests alle 10 s Systemlast und CPU der App, minütlich die größten Verbraucher (`build/probe/last.txt`, `verbraucher.txt`). `scripts/ui-test-bericht.py` schreibt in die Zusammenfassung jedes Laufs die langsamsten Fälle, jeden Ausfall mit Art (Infrastruktur/Prüfung) und die Last. Tests in `scripts/tests` |
 | D-515 | Regel | **Kein Wiederholen roter Tests** (`-retry-tests-on-failure`, `-test-iterations`): Es macht Zufallsausfälle unsichtbar statt sie zu beheben. `regeln-pruefen.sh` hält das fest |
+| D-516 | Leistungsprobe (`FxProbe`) | Ein Bild zählt erst, wenn es **nach** den 3 s Anlauf beginnt. Befund im Probelauf: das längste Bild (24,2 s vor diesem Paket, 6,3 s und 10,5 s danach) war jedes Mal das **erste** Bild der Szene (Abschnitt „Oberfläche“, Szene unter 2 ms, `second` = seine Dauer). Es begann im Anlauf, wurde aber ganz gezählt und drückte den Mittelwert unter die Grenze (24,3 fps). Die Grenze von 30 fps bleibt; Ruckler nach dem Anlauf zählen weiter voll |
 
 ### Bewusst nicht
 
@@ -83,6 +84,8 @@ Systemlast des Läufers.
 - `scripts/tests/test_ui_test_bericht.py`: Einlesen, Einordnen, Reihenfolge, Lastprobe
   (einmal rot gesehen mit „alles ist Infrastruktur“).
 - `regeln-pruefen.sh` einmal rot gesehen mit einer Klasse auf `XCTestCase`.
+- App-Tests `FxProbeTests`: ein erstes Bild von 10,4 s bleibt im Anlauf (rot vor D-516),
+  ein langes Bild nach dem Anlauf zählt weiter als Ruckler.
 - **Abnahme:** drei volle CI-Läufe desselben Stands hintereinander grün ohne Neuanstoß, und
   die mittlere Falldauer sinkt deutlich unter die 67 s von Lauf 48420522611 (Zahlen im
   Bericht jedes Laufs).

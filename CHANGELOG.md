@@ -14,7 +14,7 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 ## 0.86.0 – 10.12.2026 (UI-Tests ohne Zufallsausfälle)
 
 Seit iOS 27 fiel in fast jedem CI-Lauf ein anderer Oberflächentest aus
-([Konzept](docs/konzepte/werkzeug-ui-tests-stabil.md), D-510 bis D-515). Bau folgt.
+([Konzept](docs/konzepte/werkzeug-ui-tests-stabil.md), D-510 bis D-516). Bau folgt.
 
 ### Geändert
 - **Ton startet im Hintergrund**: Die Tonmaschine aktiviert die Audiositzung und lädt die
@@ -29,6 +29,8 @@ Seit iOS 27 fiel in fast jedem CI-Lauf ein anderer Oberflächentest aus
   schreibt die langsamsten Fälle und jeden Ausfall mit Art (Infrastruktur/Prüfung) in die
   Zusammenfassung.
 - Regeln: keine UI-Testklasse direkt auf `XCTestCase`, kein Wiederholen roter Tests.
+- Leistungsprobe im Simulator: das erste Bild der Szene (Vorladen, im Simulator mehrere
+  Sekunden) zählt zum Anlauf statt zur Messung (D-516).
 
 ## 0.84.2 – 09.12.2026 (T-5: weniger Masse, trotzdem Tempo)
 
