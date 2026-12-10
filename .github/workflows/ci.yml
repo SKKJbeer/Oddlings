@@ -105,6 +105,10 @@ jobs:
           UDID=$(xcrun simctl list devices available -j | python3 scripts/simulator-waehlen.py)
           echo "UDID=$UDID" >> "$GITHUB_ENV"
           xcrun simctl list devices | grep "$UDID"
+          # Hochfahren läuft neben dem Bauen (D-513). Startete xcodebuild den
+          # Simulator selbst, kannte SpringBoard die App beim ersten Start noch
+          # nicht („SBMainWorkspace … NotFound“, Lauf 48456596086).
+          xcrun simctl boot "$UDID" || true
 
       - name: App bauen
         run: |
@@ -141,10 +145,15 @@ jobs:
             -derivedDataPath build/DerivedDataRelease \
             CODE_SIGNING_ALLOWED=NO 2>&1 | tail -n 40
 
-      # Die 352 App-Unit-Tests bleiben auf diesem Simulator seriell.
+      # Die App-Unit-Tests bleiben auf diesem Simulator seriell.
       # Die 58 UI-Tests laufen in zwei eigenen macOS-Jobs auf getrennten
       # Maschinen; zwei Simulator-Klone auf demselben Runner waren langsamer.
-      - name: App testen (352 Unit-Tests)
+      - name: Simulator bereit
+        run: |
+          xcrun simctl bootstatus "$UDID" -b
+          echo "Last vor den App-Tests: $(sysctl -n vm.loadavg)"
+
+      - name: App testen (Unit-Tests)
         run: |
           set -o pipefail
           status=0
