@@ -50,6 +50,8 @@ final class FxDirector {
         var avalanches = 0
         /// Konterfunken (T-3, D-453): starke und schwache Treffer.
         var strongHits = 0, weakHits = 0
+        /// Wucht (0.84.2, D-466): Treffer an und Stürze von zähen Gegnern.
+        var heavyHits = 0, heavyFalls = 0
 
         var summary: String {
             "arrows=\(arrows) bolts=\(bolts) combos=\(combos) spores=\(spores) hits=\(hits) deaths=\(deaths) "
@@ -61,7 +63,7 @@ final class FxDirector {
                 + " guards=\(guards) unguards=\(unguards) heals=\(heals) splits=\(splits) healHints=\(healHints)"
                 + " footfalls=\(footfalls) bends=\(bends) stacked=\(stacked) damped=\(damped) merged=\(merged)"
                 + " shots=\(shots) motes=\(motes) airHits=\(airHits) deflects=\(deflects) avalanches=\(avalanches)"
-                + " strongHits=\(strongHits) weakHits=\(weakHits)"
+                + " strongHits=\(strongHits) weakHits=\(weakHits) heavyHits=\(heavyHits) heavyFalls=\(heavyFalls)"
         }
     }
 
@@ -334,7 +336,11 @@ final class FxDirector {
         stats.hits += 1
         if enemy.lift > 0 { stats.airHits += 1 }
         let delay = start - time
-        let knock = FxStyle.hitKnockback * field
+        // Schwere Figuren wanken weniger und stauchen kaum: Das Gewicht zeigt sich
+        // daran, dass ein Treffer sie nicht umwirft (D-466).
+        let weight = 1 - FxStyle.heftKnockbackCut * enemy.heft
+        if enemy.heft >= FxStyle.heftThud { stats.heavyHits += 1 }
+        let knock = FxStyle.hitKnockback * field * weight
         if let flash = enemy.flash {
             animate(flash, key: "flash", delay: delay, duration: FxStyle.hitLife) { node, t in
                 node.alpha = FxStyle.hitFlashAlpha * CGFloat(1 - Ease.quadIn(t))
@@ -352,8 +358,8 @@ final class FxDirector {
         animate(enemy.reaction, key: "react", delay: delay, duration: FxStyle.hitLife * 1.6) { [weak enemy] node, t in
             let back = CGFloat(sin(Double.pi * min(1, t * 1.4)))
             node.position = CGPoint(x: -knock * back * (enemy?.facing ?? 1), y: 0)
-            node.xScale = 1 + 0.12 * back
-            node.yScale = 1 - 0.12 * back
+            node.xScale = 1 + 0.12 * back * weight
+            node.yScale = 1 - 0.12 * back * weight
         }
     }
 
@@ -539,9 +545,17 @@ final class FxDirector {
         }
         let center = CGPoint(x: enemy.position.x, y: enemy.position.y + enemy.lift + enemy.height * 0.45)
         let color = FxStyle.enemyColor(enemy.kind)
+        let heft = enemy.heft
+        let feet = enemy.position
+        if heft >= FxStyle.heftThud { stats.heavyFalls += 1 }
         after(delay + (falls ? FxStyle.deathFramesLife * 0.8 : FxStyle.deathLife * 0.55)) { [weak self] in
             guard let self else { return }
-            self.burst(at: center, color: color)
+            self.burst(at: center, color: color, scale: 1 + FxStyle.heftBurst * heft)
+            if heft >= FxStyle.heftThud {
+                // Ein zäher Gegner fällt schwer: Staub am Boden und ein kurzes Beben (D-466).
+                self.dust(at: feet, count: 4, radius: 0.45, size: 0.5)
+                if !self.reduceMotion { self.shake(FxStyle.heftShake * Double(heft)) }
+            }
             self.gold(reward, at: center)
         }
     }
@@ -1381,16 +1395,16 @@ final class FxDirector {
     }
 
     /// Zerplatzen: Rauch steigt auf, Splitter in der Farbe des Gegners fliegen.
-    private func burst(at position: CGPoint, color: SKColor) {
-        glowPoint(at: position, color: .white, size: 1.1, duration: 0.14)
+    private func burst(at position: CGPoint, color: SKColor, scale: CGFloat = 1) {
+        glowPoint(at: position, color: .white, size: 1.1 * scale, duration: 0.14)
         let grant = cloud(at: position, radius: FxStyle.smokeRadius, life: 0.6)
         for _ in 0..<grant.count(FxStyle.deathSmoke) {
             guard let smoke = sprite(.puff, essential: false) else { break }
             tinted(smoke, SKColor(white: 0.92, alpha: 1))
             smoke.zPosition = FxStyle.groundCloudZ
-            let side = field * CGFloat(spread(0.35...0.6))
+            let side = field * CGFloat(spread(0.35...0.6)) * scale
             smoke.size = CGSize(width: side, height: side)
-            let drift = Vec(x: spread(-0.5...0.5), y: spread(0.3...0.8)) * Double(field)
+            let drift = Vec(x: spread(-0.5...0.5), y: spread(0.3...0.8)) * Double(field * scale)
             let life = spread(0.4...0.6)
             animate(smoke, duration: life, end: .recycle) { node, t in
                 let s = Ease.cubicOut(t)
@@ -1402,7 +1416,7 @@ final class FxDirector {
         for _ in 0..<FxStyle.deathChunks {
             guard let chunk = sprite(.confetti, essential: false) else { break }
             tinted(chunk, color)
-            chunk.size = CGSize(width: field * 0.16, height: field * 0.12)
+            chunk.size = CGSize(width: field * 0.16 * scale, height: field * 0.12 * scale)
             chunk.zPosition = 1
             let angle = spread(0.15...(Double.pi - 0.15))
             let velocity = Vec(x: cos(angle), y: sin(angle)) * (spread(1.6...3.0) * Double(field))

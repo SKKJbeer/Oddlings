@@ -5,9 +5,7 @@ import XCTest
 /// seinen Schützen, der dreht sich zum Gegner und drückt ab; verkauft, ist er
 /// weg. Die Figur selbst ist SpriteKit und für XCUITest unsichtbar; die Szene
 /// meldet sie im Debug-Bau über `scene.art` (`schuetzen= zielen= treffen=`).
-final class TowerAimE2ETests: XCTestCase {
-    override func setUp() { continueAfterFailure = false }
-
+final class TowerAimE2ETests: E2ETestCase {
     @MainActor
     func testWatchTowerShooterFacesItsTarget() throws {
         try shooterFacesItsTarget(elves: false)

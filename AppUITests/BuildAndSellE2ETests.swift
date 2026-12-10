@@ -2,9 +2,7 @@ import OddlingsCore
 import XCTest
 
 /// Bauen und Verkaufen mit echtem Tippen (WP-12).
-final class BuildAndSellE2ETests: XCTestCase {
-    override func setUp() { continueAfterFailure = false }
-
+final class BuildAndSellE2ETests: E2ETestCase {
     @MainActor
     func testBuildChargesGoldAndSellRefunds() throws {
         let e2e = try E2EApp(["--play"])

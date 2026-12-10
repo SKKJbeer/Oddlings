@@ -4,8 +4,8 @@ import Testing
 import OddlingsLab
 
 /// Veteran-Stufe im Gleichgewicht (A-10, D-260): Gespielt wird sie frühestens
-/// nach dem Sieg, also mit Rang und Ausrüstung aus drei Sternen in dieser und
-/// allen vorigen Missionen. Für das schwächere Volk hält die beste Mischung knapp
+/// nach dem Sieg. Seit 0.84.2 (D-467) wie in der App mit Volk und Startheld
+/// (`BattleSetup`), nicht mehr mit Rang und Ausrüstung. Für das schwächere Volk hält die beste Mischung knapp
 /// (Reserve im Band), keine Monokultur gewinnt.
 @Suite("Veteran-Stufe im Gleichgewicht")
 struct VeteranBalanceTests {

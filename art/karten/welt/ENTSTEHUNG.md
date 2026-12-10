@@ -14,7 +14,7 @@
 - **Prüfung:** `art-check`, Klasse `Weltkarte`: Regionskarte liegt im Weltbild (Korrelation über
   0,9 im inneren Ausschnitt, um ein Zehntel verschoben unter 0,6), Wolken haben echte Transparenz.
 
-- **Meer (V-1, 0.83.0):** `meer.py` (am Ende von `weltkarte.py`) nimmt je Seite einen Streifen von
+- **Meer (V-1, 0.87.0):** `meer.py` (am Ende von `weltkarte.py`) nimmt je Seite einen Streifen von
   1,2 % der Breite (nur Meer), entfernt Wolkenreste, spiegelt ihn bis zur Kante 2,4:1 und macht ihn
   zur Kante hin weicher und dunkler → `map_world_sea` (@3x 2050×854). Prüfung: art-check
   `test_meer_verlaengert_das_weltbild_ohne_naht`.

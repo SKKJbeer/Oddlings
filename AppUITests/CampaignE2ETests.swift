@@ -3,9 +3,7 @@ import XCTest
 
 /// Kampagne und Spielstand wie ein Spieler (Konzept r-spielrahmen.md):
 /// gewinnen, Sterne auf der Karte sehen, App beenden, Sterne sind noch da.
-final class CampaignE2ETests: XCTestCase {
-    override func setUp() { continueAfterFailure = false }
-
+final class CampaignE2ETests: E2ETestCase {
     @MainActor
     func testWinEarnsStarsThatSurviveRelaunch() throws {
         let e2e = try E2EApp(["--e2e-zeitraffer", E2EApp.fastForward, "--e2e-mitspieler"], storage: "sieg", avatar: .elves)

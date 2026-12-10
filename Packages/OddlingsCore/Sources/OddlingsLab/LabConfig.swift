@@ -94,6 +94,43 @@ public struct LabConfig: Codable, Equatable, Sendable {
         /// Kein Turm macht in der besten Bauweise mehr als diesen Anteil des Schadens
         /// (Konzept T, `damageShare`, D-444). Warnung bis zum Spieltest (D-450).
         public var maxDamageShare: Double? = nil
+        /// Taktik statt Masse (T-5, D-456 bis D-462).
+        public var tactics: Tactics
+    }
+
+    /// Ob überlegtes Bauen gewinnt und planloses verliert (T-5). Fehlt ein Knoten
+    /// in einer Liste, gilt die Prüfung dort nicht (z. B. das Tutorial M1).
+    public struct Tactics: Codable, Equatable, Sendable {
+        /// So viele Wellen zählen als Anfang für die Frühreserve.
+        public var earlyWaves: Int
+        /// Höchste Frühreserve der besten Bauweise je Knoten (Warnung, D-461).
+        public var earlyReserveMax: [String: Double]
+        /// Knoten, in denen der Masse-Bot verlieren muss (rot, D-457).
+        public var massMustLose: [String]
+        /// Mindestabstand der Reserve: beste Bauweise minus Masse-Bot (Warnung, D-458).
+        public var thinkingPremium: [String: Double]
+        /// Höchste Siegquote des Zufallsbots je Knoten (Warnung, D-459).
+        public var randomWinMax: [String: Double]
+        /// So weit darf der Menschenbot über seinem Ziel liegen, bevor das Labor warnt (D-460).
+        public var humanBand: Double
+        /// Höchste Siegquote des erfahrenen Menschenbots: Ziel plus diesen Abstand (D-460) …
+        public var veteranMargin: Double
+        /// … und nie mehr als dieser Wert.
+        public var veteranMax: Double
+        /// Zu viele Gegner gleichzeitig ist rot statt Warnung (Steffen 09.12.2026: weniger Masse).
+        public var crowdIsRed: Bool = false
+        /// Tempo, gemessen am Menschenbot (Warnung).
+        public var tempo: Tempo? = nil
+    }
+
+    /// Wenige Gegner sollen nicht leer wirken (Steffen 09.12.2026, T-5 0.84.2).
+    public struct Tempo: Codable, Equatable, Sendable {
+        /// Höchster Anteil der Kampfzeit ohne lebenden Gegner.
+        public var idleShareMax: Double
+        /// Längste Strecke ohne Gegner in Ticks.
+        public var longestIdleTicks: Int
+        /// Spätester erster Turmtreffer im Mittel, in Ticks ab Spielbeginn.
+        public var firstHitTicks: Int
     }
 
     /// Was an der Datei nicht stimmt, je Feld ein Satz.
@@ -135,6 +172,16 @@ public struct LabConfig: Codable, Equatable, Sendable {
         for node in targets.humanWinRate.keys.sorted() { rate(targets.humanWinRate[node]!, "targets.humanWinRate.\(node)") }
         for node in (targets.crowdLimit ?? [:]).keys.sorted() { positive(targets.crowdLimit![node]!, "targets.crowdLimit.\(node)") }
         if let share = targets.maxDamageShare { rate(share, "targets.maxDamageShare") }
+        let tactics = targets.tactics
+        positive(tactics.earlyWaves, "targets.tactics.earlyWaves")
+        for node in tactics.earlyReserveMax.keys.sorted() { positive(tactics.earlyReserveMax[node]!, "targets.tactics.earlyReserveMax.\(node)") }
+        for node in tactics.thinkingPremium.keys.sorted() {
+            if !(tactics.thinkingPremium[node]! >= 0) { found.append("targets.tactics.thinkingPremium.\(node) darf nicht negativ sein") }
+        }
+        for node in tactics.randomWinMax.keys.sorted() { rate(tactics.randomWinMax[node]!, "targets.tactics.randomWinMax.\(node)") }
+        rate(tactics.humanBand, "targets.tactics.humanBand")
+        rate(tactics.veteranMargin, "targets.tactics.veteranMargin")
+        rate(tactics.veteranMax, "targets.tactics.veteranMax")
         for (index, entry) in known.enumerated() {
             if entry.reason.trimmingCharacters(in: .whitespaces).isEmpty { found.append("known.\(entry.id) braucht einen Grund") }
             if known[..<index].contains(where: { $0.id == entry.id }) { found.append("known.\(entry.id) doppelt") }

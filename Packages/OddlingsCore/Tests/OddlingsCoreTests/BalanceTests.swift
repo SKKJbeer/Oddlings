@@ -191,8 +191,8 @@ struct BalanceTests {
         }
     }
 
-    /// D-071 für die ganze Region (P2-11): Vor jeder Mission hat der Spieler Rang,
-    /// Talente und Ausrüstung aus drei Sternen in allen Missionen davor. Auch damit
+    /// D-071 für die ganze Region (P2-11): Gespielt wird wie in der App beim ersten
+    /// Versuch, mit Volk und Startheld (`BattleSetup`, seit 0.84.2, D-467). Auch damit
     /// verlieren Blitz allein und Sporen allein, mit jedem Volk; die beste Mischung
     /// der Mission gewinnt. Bis 0.22.0 gewann Blitz allein Mission 2 und 3.
     @Test("Beim ersten Spielen jeder Mission verlieren Blitz und Sporen allein, die Mischung gewinnt")

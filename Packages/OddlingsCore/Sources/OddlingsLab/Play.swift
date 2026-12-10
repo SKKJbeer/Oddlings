@@ -41,6 +41,12 @@ public struct BotRun: Sendable {
     public var maxAlive = 0
     /// Schaden je Turm-ID, auch von später verkauften Türmen (Konzept T, `damageShare`).
     public var damageByTower: [Int: (kind: TowerKind, dealt: Double)] = [:]
+    /// Tempo (T-5, 0.84.2): Ticks ohne lebenden Gegner nach dem ersten Auftritt,
+    /// die längste solche Strecke und der erste Treffer eines Turms.
+    public var idleTicks = 0
+    public var longestIdle = 0
+    public var activeTicks = 0
+    public var firstHitTick: Int?
 
     /// Anteil am gesamten Turmschaden je Turmart; leer, wenn kein Turm traf.
     public var damageShare: [TowerKind: Double] {
@@ -83,16 +89,20 @@ extension Simulation {
     /// Spielt eine Mission mit dem gierigen Bot zu Ende. Gedeckelt, damit ein
     /// Fehler den Test rot macht statt ihn hängen zu lassen.
     public func play(_ order: [StrategyStep], seed: UInt64 = 1, until stopTick: Int = 200_000,
-                     castsAbility: Bool = false, lab: LabConfig = .standard) -> BotRun {
+                     castsAbility: Bool = false, untilWave: Int? = nil, lab: LabConfig = .standard) -> BotRun {
         var bot = LabBot(sim: self, order: order, profile: .greedy(castsAbility: castsAbility), weights: lab.greedy)
-        return play(&bot, seed: seed, until: stopTick)
+        return play(&bot, seed: seed, until: stopTick, untilWave: untilWave)
     }
 
     /// Spielt mit einem beliebigen Bot und prüft nach jedem Tick die Invarianten.
-    public func play(_ bot: inout LabBot, seed: UInt64 = 1, until stopTick: Int = 200_000) -> BotRun {
+    /// `untilWave`: hört auf, sobald diese Welle (ab 0 gezählt) beginnt; für die Frühreserve (T-5).
+    public func play(_ bot: inout LabBot, seed: UInt64 = 1, until stopTick: Int = 200_000,
+                     untilWave: Int? = nil) -> BotRun {
         var run = BotRun(state: newGame(seed: seed))
         var ended = 0
+        var streak = 0
         while !run.state.isOver && run.state.tick < stopTick {
+            if let untilWave, run.state.waveIndex >= untilWave { break }
             let commands = bot.commands(for: run.state)
             if !commands.isEmpty { run.log.append((run.state.tick, commands)) }
             let wave = max(0, run.state.waveIndex)
@@ -111,9 +121,19 @@ extension Simulation {
                 default: break
                 }
             }
-            run.maxAlive = max(run.maxAlive, run.state.enemies.reduce(0) { $0 + ($1.hp > 0 ? 1 : 0) })
+            let alive = run.state.enemies.reduce(0) { $0 + ($1.hp > 0 ? 1 : 0) }
+            run.maxAlive = max(run.maxAlive, alive)
+            if run.state.waveIndex >= 0 && !run.state.isOver {
+                run.activeTicks += 1
+                if alive == 0 {
+                    run.idleTicks += 1
+                    streak += 1
+                    run.longestIdle = max(run.longestIdle, streak)
+                } else { streak = 0 }
+            }
             for tower in run.state.towers where tower.damageDealt > 0 {
                 run.damageByTower[tower.id] = (tower.kind, tower.damageDealt)
+                if run.firstHitTick == nil { run.firstHitTick = run.state.tick }
             }
             run.violations += Self.invariantViolations(in: run.state)
             if !run.violations.isEmpty { break }
@@ -147,6 +167,27 @@ extension Simulation {
         for _ in 0..<lab.reserve.halvings {
             let mid = (lo + hi) / 2
             if wins(mid) { lo = mid } else { hi = mid }
+        }
+        return lo
+    }
+
+    /// Frühreserve (T-5, D-461): größter Faktor auf das Leben aller Gegner, bei
+    /// dem die ersten `waves` Wellen ohne einen Durchbruch bleiben. Misst, ob der
+    /// Anfang einer Mission fordert; die Reserve der ganzen Mission sieht das nicht.
+    public func earlyReserve(_ order: [StrategyStep], waves: Int, castsAbility: Bool = false,
+                             lab: LabConfig = .standard) -> Double {
+        func holds(_ factor: Double) -> Bool {
+            var scaled = config
+            for kind in EnemyKind.allCases { scaled.enemies[kind]?.hp *= factor }
+            let run = Simulation(config: scaled).play(order, castsAbility: castsAbility, untilWave: waves, lab: lab)
+            return run.state.outcome != .lost && run.leaksPerWave.prefix(waves).reduce(0, +) == 0
+        }
+        var lo = lab.reserve.low, hi = lab.reserve.high
+        guard holds(lo) else { return 0 }
+        guard !holds(hi) else { return hi }
+        for _ in 0..<lab.reserve.halvings {
+            let mid = (lo + hi) / 2
+            if holds(mid) { lo = mid } else { hi = mid }
         }
         return lo
     }

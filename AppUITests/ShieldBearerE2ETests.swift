@@ -4,9 +4,7 @@ import XCTest
 /// Schildträger in Mission 2-4 „Runentor“ (R2-C, D-390 bis D-399). Der Abprall am Frontschild
 /// ist SpriteKit und für XCUITest unsichtbar; `fx.stats` zählt die Funken (`deflects`, nur im
 /// Debug-Bau, `--e2e-fx`).
-final class ShieldBearerE2ETests: XCTestCase {
-    override func setUp() { continueAfterFailure = false }
-
+final class ShieldBearerE2ETests: E2ETestCase {
     @MainActor
     func testWatchTowersAheadOfTheShieldBearerSeeSparks() throws {
         // Beginnt bei der ersten Welle mit Schildträgern, wie der Flieger-Test (D-378).

@@ -199,7 +199,7 @@ Dazu schreibt der Bericht die Schadensmatrix je Mission (Tabelle aus §2), damit
 | **T-1 Regel und Messung** | 0.80.0 | `towerFactors`, `hitsAir`/`piercesArmor` je Spezialisierung, Ereigniswirkung, Validierung, Labor-Messung und Prüfungen (erst als Bericht, noch keine Schranke). Alle Faktoren 1 → kein Spielunterschied | Karten D-440..442 |
 | **T-2 Region 1** | 0.81.0 | M1 bis M7, N1, N2: Trupps, Faktoren, Spezialisierungen geschärft, Labor-Schranken scharf, Kurve D-146 nachgemessen | T-1 |
 | **T-3 Lesbarkeit** | 0.82.0 | Wellenzettel mit Kontern, Tafel „stark/schwach“, Funke und Klang, Kampfbilanz je Gegnerart | T-1, mit T-2 ausgeliefert, wenn möglich |
-| **T-4 Region 2** | 0.83.0 | 2-1 bis 2-4 und was R2-D bis dahin gebaut hat: Trupps, Fliegerregel; Frostwyrm-Text angepasst | T-2, nach R2-D, abgestimmt mit dem Region-2-Thread |
+| **T-4 Region 2** | 0.84.0 | 2-1 bis 2-4 und was R2-D bis dahin gebaut hat: Trupps, Fliegerregel; Frostwyrm-Text angepasst | T-2, nach R2-D, abgestimmt mit dem Region-2-Thread |
 
 **Parallelität:** Der Region-2-Thread baut gerade 0.72.x (Lawine, Stollen) in den Dateien
 `mission-2-*.json`. T-1 berührt nur Code und keine Missionsdatei; T-2 nur Region 1; T-4 kommt

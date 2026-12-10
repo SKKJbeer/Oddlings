@@ -4,9 +4,7 @@ import XCTest
 /// V-1 Ganzer Bildschirm (D-470 bis D-473): Hauptmenü, Weltkarte und Regionskarte
 /// reichen bis an jeden Rand, ohne Balken. Geprüft am Bildschirmfoto des Simulators;
 /// die übrigen iPhone-Formate rechnen die App-Tests (`FullScreenTests`).
-final class FullScreenE2ETests: XCTestCase {
-    override func setUp() { continueAfterFailure = false }
-
+final class FullScreenE2ETests: E2ETestCase {
     @MainActor
     func testMenuWorldAndRegionFillTheWholeScreen() throws {
         let e2e = try E2EApp(avatar: .dwarves)

@@ -4,9 +4,7 @@ import XCTest
 /// Lawine in Mission 2-5a „Gletscherweg“ (R2-D, D-410 bis D-419). Der Zettel warnt vor der
 /// Welle mit der Lawine (Satz von `hud.forecast`); das Schneebrett ist SpriteKit und für
 /// XCUITest unsichtbar, `fx.stats` zählt sein Abgehen (`avalanches`, nur im Debug-Bau, `--e2e-fx`).
-final class AvalancheE2ETests: XCTestCase {
-    override func setUp() { continueAfterFailure = false }
-
+final class AvalancheE2ETests: E2ETestCase {
     @MainActor
     func testForecastWarnsAndTheAvalancheFalls() throws {
         let mission = try BalanceConfig.bundledMission(named: "mission-2-5a")

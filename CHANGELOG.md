@@ -11,7 +11,7 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - Ein Eintrag, der nichts an der App ändert (nur Dokumente), hebt die Version
   nicht und löst keinen Bau aus. Dort steht „Dokumente, kein Bau“ (D-023).
 
-## 0.83.0 – 09.12.2026 (V-1: den ganzen Bildschirm nutzen)
+## 0.87.0 – 10.12.2026 (V-1: den ganzen Bildschirm nutzen)
 
 Steffen sah auf dem iPhone 15 überall Ränder. Jetzt reicht jedes Bild bis an den Rand, Knöpfe und
 Tafeln bleiben in der sicheren Fläche ([Konzept V-1](docs/konzepte/v-1-ganzer-bildschirm.md),
@@ -37,7 +37,87 @@ D-470 bis D-473).
   Ziehen bis zum Moorkönig; alle Knoten-Taps laufen über `E2EApp.tapNode`.
 - art-check: Meer ohne Naht und ohne Wolke.
 
-## 0.82.2 – 09.12.2026 (Hauptziel in der Kampfbilanz)
+## 0.82.2 – 10.12.2026 (Hauptziel in der Kampfbilanz)
+
+## 0.86.0 – 10.12.2026 (UI-Tests ohne Zufallsausfälle)
+
+Seit iOS 27 fiel in fast jedem CI-Lauf ein anderer Oberflächentest aus
+([Konzept](docs/konzepte/werkzeug-ui-tests-stabil.md), D-510 bis D-517). Bau folgt.
+
+### Geändert
+- **Ton startet im Hintergrund**: Die Tonmaschine aktiviert die Audiositzung und lädt die
+  Klänge nicht mehr auf dem Hauptfaden. iOS 27 meldete dort Hängegefahr, und die App war in
+  den ersten Sekunden nach dem Start nicht bedienbar. Klänge kommen ab dem Moment, in dem
+  die Maschine steht, bestellte Musik beginnt dann.
+
+### Werkzeug
+- Jede UI-Testklasse erbt von `E2ETestCase`: Die App endet nach jedem Test, statt mit
+  laufender Mission in den nächsten zu gehen; `tapWhenReady` steht allen Tests zur Verfügung.
+- CI fährt den Simulator vor den UI-Tests hoch, misst während der Tests Last und App-CPU und
+  schreibt die langsamsten Fälle und jeden Ausfall mit Art (Infrastruktur/Prüfung) in die
+  Zusammenfassung.
+- Regeln: keine UI-Testklasse direkt auf `XCTestCase`, kein Wiederholen roter Tests.
+- Leistungsprobe im Simulator: das erste Bild der Szene (Vorladen, im Simulator mehrere
+  Sekunden) zählt zum Anlauf statt zur Messung (D-516).
+- Jeder UI-Fall hat eine Zeitgrenze von 4 Minuten: ein Hänger wird ein roter Fall mit
+  Spindump, statt den ganzen Shard ohne Bericht abbrechen zu lassen (D-517).
+
+## 0.84.2 – 09.12.2026 (T-5: weniger Masse, trotzdem Tempo)
+
+Steffen: weniger Masse, Schwierigkeit nie über mehr Gegner, und trotzdem ein cooles, schnelles
+Spielgefühl ([Konzept T-5](docs/konzepte/t-5-schwer-und-taktisch.md#0842-weniger-masse-trotzdem-tempo-d-464-bis-d-467),
+D-464 bis D-467). Bau folgt.
+
+### Geändert
+- **Mission 2** beginnt wieder mit 4, 6 und 5 Plünderern statt 6, 8 und 6; die Gegner der ersten
+  drei Wellen sind dafür zäher.
+- **Weniger Plünderer im Finale** von Mission 1, 3, N1 und N2, jeder zäher; nirgends mehr als
+  25 Gegner gleichzeitig.
+- **Schnellerer Einstieg**: die erste Welle kommt nach 20 statt 25 Sekunden, in Mission 6b nach 10.
+- **Wucht**: zähe Gegner wanken bei Treffern weniger und fallen schwer, mit größerer Wolke, Staub
+  und kurzem Beben (nicht bei „Bewegung reduzieren“).
+- Feinabstimmung nach den Kerntests: N2 späte Wellen und 2-3 etwas leichter, M2-Veteran etwas
+  leichter.
+
+### Balance-Labor
+- Mehr als 25 Gegner gleichzeitig (M7 40) ist **rot** und hält die CI auf.
+- Neu gemessen: Leerlauf, längste Pause ohne Gegner, erster Treffer (Warnungen).
+- „Von allem etwas“ muss erst ab Mission 4 verlieren (Karte S57, Empfehlung).
+- Die Kerntests spielen wie die App mit Volk und Startheld statt mit Talenten und Ausrüstung.
+
+## 0.84.1 – 09.12.2026 (T-5: Labor misst Taktik, Mission 2 und 3 schwerer)
+
+Steffen nach Bau 108: Mission 2 zu leicht (Karte S55 „Anfang und Ganzes schwerer“), das Spiel soll
+schwierig und taktisch sein, und das Labor soll genau das in jeder CI prüfen
+([Konzept T-5](docs/konzepte/t-5-schwer-und-taktisch.md), D-456 bis D-463). Bau folgt.
+
+### Geändert
+- **Mission 2** schwerer: mehr Plünderer in den Wellen 1 bis 3 (6, 8, 6 statt 4, 6, 5), alle
+  Gegner ×1,08 Leben. **Mission 3**: Wellen 1 und 2 zäher (×1,12 und ×1,05).
+- **Ziele der Siegquote** nach Karte S56 „etwa jedes zweite Mal“: M2 60 %, M3 55 %, M4 bis M6
+  45 %, M7 35 %, N1 50 %; mit vollem Helden höchstens 85 % (D-460).
+
+### Neu (Balance-Labor)
+- Das Labor spielt **wie die App**: Volksbonus und Heldenfähigkeit mit Meisterschaft über
+  `BattleSetup`, keine Talente und keine Ausrüstung mehr, die seit der Heldenliste im Kampf
+  nicht wirken (D-456).
+- **Bots**: „Masse“ baut von allem etwas reihum; der Menschenbot spielt zusätzlich mit vollem
+  Helden (alle Fertigkeiten V); Monokultur jetzt auch mit der Wache (D-457).
+- **Kennzahlen**: Masse verliert ab M2 (rot), Denkprämie bester Mix gegen Masse, Frühreserve der
+  Wellen 1 bis 3, Decke für den Zufallsbot, Menschenbot im Band statt nur Untergrenze, Decke für
+  den erfahrenen Spieler (Warnungen bis zum Spieltest, D-458 bis D-462).
+- **Befund**: In M2, M3 und N1 gewinnt „von allem etwas“ noch (M2: Masse 1,64 gegen bester Mix
+  1,20); ab M4 liegt überlegtes Bauen 0,5 bis 1,4 Reserve vorn. Die sechs Masse-Befunde stehen
+  als bekannt in `labor.json`, 0.84.2 stimmt Region 1 danach ab.
+
+### Technik
+- Kern: `BattleSetup` (neu), `HeroDefinition.mastered`, `HeroTable.unlocked(race:stars:)`.
+- App: `AppFlow.battleMission` ruft `BattleSetup`.
+- Labor: `FirstPlay.Profile`, `Lab.massOrder`, `Simulation.earlyReserve(_:waves:)`, `play(untilWave:)`,
+  `targets.tactics`, Bericht mit Spalten „mit vollem Helden“, „Masse“ und „Frühreserve“.
+- Tests: `TacticsLabTests` (7 neu), `LabTests.runIsDeterministic` mit den neuen Bots; 558 Kerntests.
+
+## 0.82.2 – 09.12.2026 (Hauptziel in der Kampfbilanz) · Bau 108 VALID
 
 Letzter Teil von T-3 ([Nachtrag](docs/konzepte/t-3-lesbarkeit.md)). Bau folgt.
 
@@ -51,7 +131,7 @@ Letzter Teil von T-3 ([Nachtrag](docs/konzepte/t-3-lesbarkeit.md)). Bau folgt.
 - App: `MainTargetChip`, `BattleController.mainTarget(of:)`, `TowerStatTexts.mainTarget`/`percent`.
 - Tests: `TowerTallyTests.tallyByKind`, Rundreise mit Bilanz je Art, `MatchupAppTests.testTallyNamesTheMainTarget`; AppTests 356.
 
-## 0.82.1 – 09.12.2026 (Wache entlasten über die Gegner, Karte S53)
+## 0.82.1 – 09.12.2026 (Wache entlasten über die Gegner, Karte S53) · Bau 108 VALID
 
 Steffens Antwort auf Karte S53: Die Werte des Wachturms bleiben, die Gegner und das Umfeld sollen
 ihn ausbremsen. Bau folgt.
@@ -72,7 +152,7 @@ ihn ausbremsen. Bau folgt.
 - `MissionSixTests`: In M6b muss „Mix nach Kontern, Blitz vorn“ gewinnen, die wachlastige
   Kombination darf verlieren. `MissionFiveBTests`: Falkenhorst vor reiner Wache um 0,1 statt 0,2.
 
-## 0.82.0 – 09.12.2026 (T-3: Konter lesbar)
+## 0.82.0 – 09.12.2026 (T-3: Konter lesbar) · Bau 108 VALID
 
 Dritter Schritt des Rebalancings ([Konzept T-3](docs/konzepte/t-3-lesbarkeit.md)). Bau folgt.
 
@@ -91,7 +171,7 @@ Dritter Schritt des Rebalancings ([Konzept T-3](docs/konzepte/t-3-lesbarkeit.md)
 - Tests: `MatchupTests.strongestCounter`, `MatchupAppTests` (6), E2E in `HUDE2ETests` und
   `TablesE2ETests`. AppTests 349 → 355.
 
-## 0.81.0 – 08.12.2026 (T-2: Region 1 taktisch statt Masse)
+## 0.81.0 – 08.12.2026 (T-2: Region 1 taktisch statt Masse) · Bau 108 VALID
 
 Zweiter Schritt des Rebalancings ([Konzept T §9a](docs/konzepte/t-taktik-statt-masse.md)). Bau folgt.
 
@@ -110,7 +190,7 @@ Zweiter Schritt des Rebalancings ([Konzept T §9a](docs/konzepte/t-taktik-statt-
   Wachturm nicht), Grenzen für Fähigkeit und Volk 0,2 (D-447), neue `MatchupTests` und
   `LabTests` zur Zielregel und den Warnungen.
 
-## 0.80.1 – 08.12.2026 (R2-D Teil 3: Mission 2-6a „Eisbruch“)
+## 0.80.1 – 08.12.2026 (R2-D Teil 3: Mission 2-6a „Eisbruch“) · Bau 107 VALID
 
 ### Neu
 - **Mission 2-6a „Eisbruch“**: Der Weg aus dem Westen gabelt sich am Gletscherabbruch. Der kurze Ast
@@ -126,7 +206,7 @@ Zweiter Schritt des Rebalancings ([Konzept T §9a](docs/konzepte/t-taktik-statt-
 - Tests: `IceFallTests` (6), `IceFallAppTests` (3), E2E `IceFallE2ETests` (Zettel nennt den Süden,
   danach die Lawine).
 
-## 0.80.0 – 08.12.2026 (T-1: Konter als Regel, Labor misst Masse)
+## 0.80.0 – 08.12.2026 (T-1: Konter als Regel, Labor misst Masse) · Bau 106 VALID
 
 Erster Schritt des Rebalancings „Taktik statt Masse“ ([Konzept T](docs/konzepte/t-taktik-statt-masse.md)).
 Im Spiel ändert sich noch nichts: Keine Missionsdatei setzt einen Konterfaktor. Die Werte und

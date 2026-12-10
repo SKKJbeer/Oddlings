@@ -1,6 +1,6 @@
 # V-1: Den ganzen Bildschirm nutzen
 
-**Stand:** 09.12.2026 · **Version:** 0.83.0 · **Entscheidungen:** D-470 bis D-473
+**Stand:** 09.12.2026 · **Version:** 0.87.0 · **Entscheidungen:** D-470 bis D-473
 
 ## Anlass
 
