@@ -174,7 +174,8 @@ final class BattleSpritesTests: XCTestCase {
 
     /// FX 02/03, A-3: alle vier Gegner haben ihre Bildfolgen,
     /// gleich groß wie ihr Standbild; die anderen Gegner bleiben beim Standbild.
-    /// Seit 0.42.0 auch die Moorhexe, seit 0.43.0 Pilzbalg und Sporling.
+    /// Seit 0.42.0 auch die Moorhexe, seit 0.43.0 Pilzbalg und Sporling, seit 0.91.0
+    /// Schattenflieger und Schildträger mit Laufbildern.
     func testAnimatedEnemiesHaveFramesOthersKeepTheirPicture() throws {
         let counts: [EnemyKind: [EnemyMotion: Int]] = [
             .raider: [.walk: 8, .hit: 3, .die: 6, .shield: 0, .summon: 0, .walkFront: 8, .walkBack: 8],
@@ -184,6 +185,9 @@ final class BattleSpritesTests: XCTestCase {
             .witch: [.walk: 8, .hit: 3, .die: 6, .shield: 0, .summon: 0, .walkFront: 8, .walkBack: 8],
             .puffball: [.walk: 8, .hit: 3, .die: 6, .shield: 0, .summon: 0, .walkFront: 8, .walkBack: 8],
             .sporeling: [.walk: 8, .hit: 3, .die: 6, .shield: 0, .summon: 0, .walkFront: 8, .walkBack: 8],
+            // G-1 (D-553, D-554): Flügelschlag und Marsch aus dem Gemälde, nur von der Seite.
+            .shadowFlyer: [.walk: 8, .hit: 0, .die: 0, .shield: 0, .summon: 0, .walkFront: 0, .walkBack: 0],
+            .shieldBearer: [.walk: 8, .hit: 0, .die: 0, .shield: 0, .summon: 0, .walkFront: 0, .walkBack: 0],
         ]
         for (kind, expected) in counts.sorted(by: { $0.key.rawValue < $1.key.rawValue }) {
             let still = try XCTUnwrap(BattleSprites.texture(named: BattleSprites.enemyName(kind)))

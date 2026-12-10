@@ -43,3 +43,23 @@ Für A-5 Teil 3 (Schütze auf dem Wachturm): Folgennamen dürfen Ziffern tragen
 den Fuß nach der Folge `shoot` statt `walk`. Ein Teil des Modells, das quer liegt
 (die Armbrust), dreht sich über `ruhe` an eigenen, starren Knochen mit gemeinsamem
 Drehpunkt in die gewünschte Lage.
+
+## Auf dem Boden gehen (G-1, 0.91.0)
+
+[Konzept](../../docs/konzepte/g-1-gegner-natuerlich-bewegen.md), D-550 bis D-552.
+
+- `"knie": 0.5` teilt jeden `bein*`-Knochen; `beugen` (Grad, in `walk`) beugt den
+  Unterschenkel nur im Schwung. Richtung, Seite und Versatz wählt `figur.py`
+  selbst (zwölf Proben, der Standfuß darf im Bild nicht vorwärts rutschen); fest
+  vorgeben lässt es sich mit `beugenSeite` und `beugenVersatz`.
+- `walk` steht in jedem Bild mit dem tiefsten Punkt auf dem Boden (`boden`, für
+  andere Folgen `"boden": true`); `hub` braucht es nicht mehr. `NUR_MESSEN=1` gibt
+  nur aus, wie weit die Figur je Bild über oder unter dem Boden stünde.
+- `figur.py` schreibt `gang_walk.json` (Bodenpunkte je Bild), `folge.py` rechnet
+  daraus mit `gang.py` die Schrittlänge in Feldern und trägt sie als `schritt` in
+  `App/Battle/gangarten.json` ein; `weg` dort setzt man von Hand (Takt der Figur).
+- `kette.py <figur>` fährt figur.py, angleichen.py (Vorbild und Stärke aus
+  `kette.json`) und folge.py nacheinander; Arbeitsordner `/tmp/kette/<figur>`.
+
+Figuren ohne Modell (Schattenflieger, Schildträger) bewegt `tools/figuren-2d/schnitt.py`
+aus ihrem Gemälde.

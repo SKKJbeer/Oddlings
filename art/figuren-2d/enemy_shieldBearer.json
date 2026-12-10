@@ -1,0 +1,27 @@
+{
+  "_zweck": "Stapfender Gang aus dem gemalten Bild (D-554): Beine als eigene Teile unter dem Schild, der Körper wiegt aufs Standbein. Koordinaten in Pixeln von art/spielfeld/enemy_shieldBearer-frei.png.",
+  "quelle": "art/spielfeld/enemy_shieldBearer-frei.png",
+  "bilder": 8,
+  "beine": [
+    {
+      "links": 40,
+      "rechts": 140,
+      "oben": 290
+    },
+    {
+      "links": 140,
+      "rechts": 255,
+      "oben": 290
+    }
+  ],
+  "boden": 446,
+  "heben": 22,
+  "wiegen": 3.0,
+  "verlagern": 4,
+  "hub": 5,
+  "schild": [
+    150,
+    222,
+    118
+  ]
+}

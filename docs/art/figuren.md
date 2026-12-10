@@ -83,7 +83,9 @@ man einfarbig erkennt), Farben, Bewegung in der Szene und was das Bild
 - **Bewegung:** setzt nie auf; langer Flügelschlag als Heben und Wiegen, Schatten blass und klein
   am Boden unter ihm (Flughöhe 0,9 Felder).
 - **Darf nicht:** am Boden stehen, Füße zeigen, wie der Frostwyrm aussehen (der ist ein Drache).
-- **Bild:** bis zur 3D-Figur gemaltes Standbild (FLUX, wie der Sporling in 0.42.0).
+- **Bild:** bis zur 3D-Figur gemaltes Standbild (FLUX, wie der Sporling in 0.42.0); seit 0.91.0
+  schlägt es mit den Flügeln: acht Bilder `enemy_shadowFlyer_walk` aus dem Gemälde
+  (`tools/figuren-2d/schnitt.py`, D-553). 3D-Modell: Karte S59.
 
 ### Schildträger `enemy_shieldBearer` (Beschützer, Region 2, R2-C, D-399)
 - **Rolle:** Treffer von vorn prallen größtenteils am Schild ab, wer dicht hinter ihm läuft, ist
@@ -98,7 +100,16 @@ man einfarbig erkennt), Farben, Bewegung in der Szene und was das Bild
 - **Darf nicht:** den Schild seitlich oder auf dem Rücken tragen (das Bild lügt sonst über die Regel),
   Waffen schwingen, Schrift oder Rune auf dem Schild.
 - **Bild:** bis zur 3D-Figur gemaltes Standbild in Dreiviertelansicht von vorn, Schild mittig, damit
-  er in jede Laufrichtung vorn liegt.
+  er in jede Laufrichtung vorn liegt; seit 0.91.0 marschiert es: acht Bilder
+  `enemy_shieldBearer_walk`, Beine heben sich abwechselnd unter dem Schild (D-554).
+
+## Gehen auf dem Boden (G-1, 0.91.0)
+
+Für alle Läufer: Der Standfuß steht, solange er steht; das Schwungbein beugt im Knie; keine
+Figur sinkt ein oder hebt als Ganzes ab (Ausnahme: kurze Flugphase von Flitzer und Sporling).
+Unter jedem Läufer ein Kontaktschatten. Wie weit eine Figur je Schritt kommt, misst die
+Grafikkette; der Takt je Art steht in `App/Battle/gangarten.json`
+([Konzept G-1](../konzepte/g-1-gegner-natuerlich-bewegen.md)).
 
 ## Festung `fortress`
 - Seit 0.11.1 eine Zwergenfeste mit zwei Ecktürmen, Fackeln und Bannern, im Stil

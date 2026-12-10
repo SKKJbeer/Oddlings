@@ -52,6 +52,8 @@ final class FxDirector {
         var strongHits = 0, weakHits = 0
         /// Wucht (0.84.2, D-466): Treffer an und Stürze von zähen Gegnern.
         var heavyHits = 0, heavyFalls = 0
+        /// Bodenhaftung (G-1, D-555): erschienene Gegner mit Kontaktschatten.
+        var grounded = 0
 
         var summary: String {
             "arrows=\(arrows) bolts=\(bolts) combos=\(combos) spores=\(spores) hits=\(hits) deaths=\(deaths) "
@@ -64,6 +66,7 @@ final class FxDirector {
                 + " footfalls=\(footfalls) bends=\(bends) stacked=\(stacked) damped=\(damped) merged=\(merged)"
                 + " shots=\(shots) motes=\(motes) airHits=\(airHits) deflects=\(deflects) avalanches=\(avalanches)"
                 + " strongHits=\(strongHits) weakHits=\(weakHits) heavyHits=\(heavyHits) heavyFalls=\(heavyFalls)"
+                + " grounded=\(grounded)"
         }
     }
 
@@ -285,6 +288,7 @@ final class FxDirector {
     /// Erscheinen am Wegbeginn: wächst aus einem Staubwölkchen.
     func spawn(_ enemy: EnemyNode) {
         stats.spawns += 1
+        if enemy.hasContactShadow { stats.grounded += 1 }
         enemy.alpha = 0
         animate(enemy.reaction, key: "react", duration: FxStyle.spawnLife) { node, t in
             node.setScale(CGFloat(0.3 + 0.7 * Ease.backOut(t)))

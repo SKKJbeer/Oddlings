@@ -50,6 +50,8 @@ struct Gait: Equatable {
     var sway: Double
     /// Vorneigung in Laufrichtung.
     var lean: Double
+    /// Wie stark der Schatten in der Luft schrumpft (0 = gar nicht).
+    var shadowPulse: Double = 0.3
 }
 
 /// Haltung eines laufenden Gegners in einem Augenblick.
@@ -96,7 +98,7 @@ enum FxMath {
             scaleX: 1 + squash * 0.8 - stretch * 0.5,
             scaleY: 1 - squash + stretch,
             tilt: gait.sway * sin(Double.pi * steps) - gait.lean,
-            shadow: 1 - 0.3 * air,
+            shadow: 1 - gait.shadowPulse * air,
             contact: pow(contact, 4)
         )
     }

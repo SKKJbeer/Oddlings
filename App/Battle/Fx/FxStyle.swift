@@ -35,20 +35,40 @@ enum FxStyle {
     }
 
     /// Gangart mit Bildfolge (FX 02): Die Beine machen den Schritt, darum nur
-    /// noch ein Rest an Hüpfen und Wiegen, sonst hüpft die Figur doppelt.
+    /// noch ein Rest an Wiegen, sonst wiegt die Figur doppelt. Kein Hüpfen und
+    /// kein atmender Schatten (D-550): Seit dem Boden-Fang hebt und senkt sich
+    /// der Körper in der Bildfolge selbst, mit dem Standbein am Boden. Ein
+    /// Hüpfer darüber hob die Figur samt Standfuß an, und der Schatten schrumpfte
+    /// dazu, als sei sie in der Luft: Das war das Schweben. Nur Flitzer und
+    /// Sporling rennen mit einer kurzen Flugphase (`runFlight`).
     static func framedGait(_ kind: EnemyKind) -> Gait {
         var gait = gait(kind)
-        gait.stride = frameStride
-        gait.hop *= 0.25
+        gait.stride = Gangarten.weg(kind)
+        gait.hop = runFlight(kind)
+        gait.shadowPulse = gait.hop > 0 ? 0.15 : 0
         gait.squash *= 0.3
         gait.sway *= 0.3
         gait.lean = 0
         return gait
     }
 
-    /// Strecke je Schritt in der Bildfolge, in Feldern. Gemessen an der
-    /// gerenderten Figur: Schrittweite des Beins bei 0,9 Feldern Größe.
+    /// Flugphase im Rennen, in Feldern: Wer so schnell ist, hat in jedem Schritt
+    /// einen Augenblick lang keinen Fuß am Boden. Bei allen anderen 0.
+    static func runFlight(_ kind: EnemyKind) -> Double {
+        switch kind {
+        case .runner: 0.035
+        case .sporeling: 0.025
+        default: 0
+        }
+    }
+
+    /// Strecke je Schritt ohne Eintrag in `gangarten.json`, in Feldern (bis 0.90 für alle).
     static let frameStride: Double = 0.24
+    /// Kontaktschatten unter den Füßen (D-555): dunkler und enger als der weiche
+    /// Schatten, wie die Verdunkelung, wo etwas auf dem Boden steht. Ohne ihn
+    /// wirkte jede Figur aus 30° Höhe wie über der Straße.
+    static let contactShadowAlpha: CGFloat = 0.5
+    static let contactShadowWidth: CGFloat = 0.42
     /// Dauer der Treffer- und der Sturzfolge.
     static let hitFramesLife: TimeInterval = 0.24
     static let deathFramesLife: TimeInterval = 0.5

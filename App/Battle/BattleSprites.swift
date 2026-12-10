@@ -386,7 +386,11 @@ final class EnemyNode: SKNode {
     /// jede einzeln.
     private(set) var armorBadge: SKSpriteNode?
     var isArmored: Bool { armorBadge != nil }
-    private let shadow = SKSpriteNode()
+    let shadow = SKSpriteNode()
+    /// Enger, dunkler Schatten unter den Füßen; fehlt bei Fliegern (D-555).
+    let contactShadow = SKSpriteNode()
+    /// Für die Darstellungstests: ob die Figur einen Kontaktschatten trägt.
+    var hasContactShadow: Bool { contactShadow.parent != nil }
     /// Flughöhe über dem eigenen Schatten in Punkten (D-366); 0 bei Läufern.
     /// Figur, Leiste und Effekte stehen so hoch, der Schatten bleibt am Boden.
     let lift: CGFloat
@@ -448,6 +452,19 @@ final class EnemyNode: SKNode {
         // aufeinander, und SpriteKit zeichnet sie in einem Aufruf statt je Gegner.
         shadow.zPosition = FxStyle.enemyShadowZ
         veil.addChild(shadow)
+        // Kontaktschatten (D-555): nur wer am Boden steht. Gleiche Tiefe wie der
+        // weiche Schatten, damit SpriteKit alle Schatten in einem Aufruf zeichnet.
+        if !flying {
+            contactShadow.texture = FxTextures.texture(.glow)
+            contactShadow.color = .black
+            contactShadow.colorBlendFactor = 1
+            contactShadow.alpha = FxStyle.contactShadowAlpha
+            let width = height * FxStyle.contactShadowWidth
+            contactShadow.size = CGSize(width: width, height: width / 3.2)
+            contactShadow.zPosition = FxStyle.enemyShadowZ
+            contactShadow.name = "enemy.contact"
+            veil.addChild(contactShadow)
+        }
         slowAura.texture = FxTextures.texture(.glow)
         slowAura.color = FxStyle.sporeColor
         slowAura.colorBlendFactor = 1
@@ -542,6 +559,8 @@ final class EnemyNode: SKNode {
         motion.zRotation = CGFloat(pose.tilt) * facing + CGFloat(bank)
         shadow.xScale = CGFloat(pose.shadow) * (1 + FxStyle.contactWidth * CGFloat(pose.contact))
         shadow.yScale = CGFloat(pose.shadow)
+        // In der Flugphase wird der Kontaktschatten blasser: Der Körper ist kurz über dem Boden.
+        contactShadow.alpha = FxStyle.contactShadowAlpha * CGFloat(pose.shadow)
     }
 
     /// Neigung weich ihrem Ziel nähern; mit `still` (Bewegung reduzieren) keine.
@@ -578,7 +597,7 @@ final class EnemyNode: SKNode {
         let frames = shownWalkFrames
         guard !frames.isEmpty, !holdsFrame else { return }
         let index = FxMath.walkFrame(distance: distance, phase: phase,
-                                     stride: FxStyle.frameStride, frames: frames.count)
+                                     stride: Gangarten.weg(kind), frames: frames.count)
         guard index != walkIndex || (body as? SKSpriteNode)?.texture !== frames[index] else { return }
         walkIndex = index
         setTexture(frames[index])

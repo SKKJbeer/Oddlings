@@ -56,3 +56,12 @@ und `enemy_raider_walkBack` (160°, geht weg), dieselben Schlüsselbilder wie `w
 `angleichen.py` (Stärke 0,5, Kontur 0) gegen `art/spielfeld/enemy_raider-frei.png`,
 dann `folge.py` mit dem Konturpass (1 Punkt) statt der Kontur aus `angleichen.py`.
 Abnahme am Bildpaar: `tools/figuren-3d/bildpaar.py enemy_raider`.
+
+## 0.91.0: auf dem Boden gehen (G-1, D-550 bis D-552)
+
+Beine mit Knie (`"knie": 0.5`), der Unterschenkel beugt sich nur im Schwung (`beugen`;
+Richtung, Seite und Versatz wählt `figur.py` nach dem Rücklauf des Standfußes). Kein `hub`
+mehr: Jedes Laufbild steht mit dem tiefsten Punkt auf dem Boden, weitere Schwünge.
+Ganze Kette in einem Aufruf: `tools/figuren-3d/kette.py enemy_raider` (figur.py,
+angleichen.py, folge.py); folge.py schreibt die gemessene Schrittlänge nach
+`App/Battle/gangarten.json`.

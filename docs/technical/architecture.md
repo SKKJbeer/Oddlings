@@ -284,7 +284,7 @@ Welle), ändern aber keine Regel. Liste und Zweck:
 
 Bilder entstehen außerhalb der App und werden fertig eingecheckt:
 Skill `spielgrafik` (FLUX lokal, Freistellen, Atlas, Karte, Kampfplatz, Turmlicht und Grasmaske mit `turmlicht.py`, Turmschatten am Grundriss mit `turmboden.py`) für
-Gemälde, `tools/figuren-3d` (FX 02) für Bildfolgen aus 3D: `trellis.py` (Modell), `figur.py` (Skelett, Comic-Look, Render), `folge.py` (Atlas). `BattleSprites.frames` lädt eine Folge bis zum ersten fehlenden Bild. Jede
+Gemälde, `tools/figuren-3d` (FX 02) für Bildfolgen aus 3D: `trellis.py` (Modell), `figur.py` (Skelett, Comic-Look, Render), `folge.py` (Atlas), `kette.py` (alles in einem Aufruf; Knie, Standfuß und gemessene Schrittlänge nach `App/Battle/gangarten.json`, G-1), dazu `tools/figuren-2d/schnitt.py` für Figuren ohne Modell (Flügelschlag, Marsch aus dem Gemälde, D-553, D-554). `BattleSprites.frames` lädt eine Folge bis zum ersten fehlenden Bild. Die Szene schaltet Laufbilder nach `Gangarten.weg(kind)` weiter (D-551) und legt unter jeden Läufer einen Kontaktschatten (`EnemyNode.contactShadow`, D-555). Jede
 Bildgruppe hat eine `ENTSTEHUNG.md` mit Herkunft; `tools/art-check` prüft Namen,
 Maße und Anker in der CI. Kein Werkzeug davon landet in der App.
 
