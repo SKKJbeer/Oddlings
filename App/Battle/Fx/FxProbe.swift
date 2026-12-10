@@ -14,8 +14,11 @@ final class FxProbe {
     /// Messdauer in Sekunden, sonst `window`.
     static let secondsArgument = "--fx-messung-sekunden"
     static let fileName = "fx-messung.json"
-    /// Laden der Texturen und erste Bilder zählen nicht mit.
-    private static let warmup: Double = 3
+    /// Laden der Texturen und erste Bilder zählen nicht mit. Gezählt wird ein
+    /// Bild nur, wenn es nach dieser Zeit beginnt: das erste Bild einer Szene
+    /// kann im Simulator mehrere Sekunden dauern (Vorladen, D-301) und lief
+    /// sonst über die Anlaufzeit hinaus mit in die Messung (D-516).
+    static let warmup: Double = 3
     private static let window: Double = 20
     /// So viele Ruckler stehen einzeln in der Datei.
     private static let listed = 30
@@ -24,7 +27,7 @@ final class FxProbe {
     private let seconds: Double
     private var elapsed: Double = 0
     private(set) var stats = FrameStats()
-    private var hitches: [[String: Any]] = []
+    private(set) var hitches: [[String: Any]] = []
     private var maxEnemies = 0
     private var lastWave = 0
     private(set) var written = false
@@ -48,8 +51,9 @@ final class FxProbe {
     /// `previous`: das Bild, dessen Rechnen und Zeichnen diese Bildzeit füllte.
     func add(_ frameTime: Double, previous: FrameProfile.Frame, wave: Int) {
         guard !written, frameTime > 0 else { return }
+        let began = elapsed
         elapsed += frameTime
-        guard elapsed > Self.warmup else { return }
+        guard began >= Self.warmup else { return }
         stats.add(frameTime)
         maxEnemies = max(maxEnemies, previous.enemies)
         lastWave = wave

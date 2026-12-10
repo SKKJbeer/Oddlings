@@ -3,9 +3,7 @@ import XCTest
 
 /// Aufwerten und Zielwahl in Mission 3, mit echtem Tippen (P2-6). Preise aus
 /// `mission-03.json`.
-final class UpgradeE2ETests: XCTestCase {
-    override func setUp() { continueAfterFailure = false }
-
+final class UpgradeE2ETests: E2ETestCase {
     @MainActor
     func testUpgradeCostsItsPriceAndUnlocksTargetMode() throws {
         let e2e = try E2EApp(["--play", "--e2e-knoten", "m3", "--e2e-erste-welle", E2EApp.wavesOnHold],

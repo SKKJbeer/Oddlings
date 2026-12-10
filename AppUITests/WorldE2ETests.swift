@@ -4,9 +4,7 @@ import XCTest
 /// Weltkarte W-1 (D-355 bis D-359): Spielen führt auf die Welt, der Flüsterwald
 /// fliegt in die Regionskarte und zurück, Gesperrtes erklärt sich, und nach dem
 /// Moorkönig reißen die Wolken über dem Eisengipfel genau einmal auf.
-final class WorldE2ETests: XCTestCase {
-    override func setUp() { continueAfterFailure = false }
-
+final class WorldE2ETests: E2ETestCase {
     @MainActor
     func testFlyIntoForestAndBackOut() throws {
         // Zeitlupe 30: Der Knopf zum Überspringen lebt dann 27 statt 0,9 s. Mit 4 (3,6 s)

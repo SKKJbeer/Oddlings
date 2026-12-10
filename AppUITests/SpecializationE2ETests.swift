@@ -4,9 +4,7 @@ import XCTest
 /// Spezialisieren auf dem Sumpfpfad, mit echtem Tippen (P3-1). Preise aus
 /// `mission-05a.json`. Geprüft werden Tafel, Knopf und Gold; was SpriteKit
 /// zeigt (Turmbild, gemalte Auswahl, A-5), liest der Zähler `scene.art`.
-final class SpecializationE2ETests: XCTestCase {
-    override func setUp() { continueAfterFailure = false }
-
+final class SpecializationE2ETests: E2ETestCase {
     @MainActor
     func testUpgradeThenSpecializeIntoAVolley() throws {
         let e2e = try E2EApp(["--play", "--e2e-knoten", "m5a", "--e2e-erste-welle", E2EApp.wavesOnHold, "--e2e-fx"],

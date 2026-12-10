@@ -2,9 +2,7 @@ import OddlingsCore
 import XCTest
 
 /// Pausen- und Ergebnistafel (UI 01): Weiter, Neu starten, Aufgeben.
-final class TablesE2ETests: XCTestCase {
-    override func setUp() { continueAfterFailure = false }
-
+final class TablesE2ETests: E2ETestCase {
     @MainActor
     func testPauseCardResumes() throws {
         let e2e = try E2EApp(["--play"])

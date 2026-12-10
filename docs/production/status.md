@@ -111,6 +111,7 @@ Als Nächstes 0.84.2: Region 1 nach den neuen Messwerten, damit Masse überall v
 
 | Thread | Woran | Nächster Schritt |
 |---|---|---|
+| Wackelnde UI-Tests stabilisieren | 0.86.0: Ton startet im Hintergrund, App endet nach jedem UI-Test, Simulator vorab hochgefahren, Lastprobe und Ausfallbericht in der CI (D-510 bis D-517) | drei CI-Läufe grün ohne Neuanstoß, dann zusammenführen |
 | Kampfplatz immersiv in die Welt einbetten (Grafik 11) | 0.47.0: Review mit zehn Befunden, Torburg am Wegende, Bauinseln als Grashügel; 0.49.0: Sockel wieder raus, Schatten aus dem gemalten Fuß (D-196), Schattenseite, Baumschatten, Gras vor dem Fuß (D-200 bis D-203) | Bau 69 in TestFlight, dein Blick am Gerät |
 | Kopfleiste und Effekte veredeln (A-5 Teil 2) | 0.45.0: Kopfleiste als Schilder, Effektbudget, Wolken unter den Figuren, Gold gebündelt | fertig, Bau 66 VALID; offen: Türme zielen (A-5 Teil 3) |
 | Türme bauen hochwertig inszenieren (A-2) | 0.44.0: Vorschau vor dem Kauf, Turm wächst aus dem Boden, Auftritte für Aufwerten und Spezialisieren, Tafel weicht Weg und Festung, Wellenvorschau | fertig, Bau 65 VALID |
