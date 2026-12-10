@@ -22,7 +22,7 @@ Davor 0.70.0: **Region 2 Eisengipfel** ist betretbar, mit Regionskarte und Missi
 
 ## Als Nächstes geplant
 
-Als Nächstes T-4 Region 2 mit Kontern (Rebalancing-Thread), danach der Frostwyrm als fliegender Boss (R2-E, 0.85.0 ff.), nach den neuen Flieger-Regeln (nur die Wachturm-Linie trifft Flieger). [Konzept](../konzepte/region-2-und-weltkarte.md)
+Als Nächstes T-4: Region 2 mit Kontern und Tempo (0.88.0, Rebalancing-Thread), danach der Frostwyrm als fliegender Boss (R2-E, 0.89.0) und seine Mission 2-7 „Gletschertor“ (0.89.1), nach den neuen Flieger-Regeln (nur die Wachturm-Linie trifft Flieger). [Konzept](../konzepte/region-2-und-weltkarte.md)
 
 ## Wartet auf dich
 
