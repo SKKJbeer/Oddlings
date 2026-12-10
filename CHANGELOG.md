@@ -11,7 +11,7 @@ Jede Auslieferung auf `main` bekommt hier einen Eintrag, neueste oben.
 - Ein Eintrag, der nichts an der App ändert (nur Dokumente), hebt die Version
   nicht und löst keinen Bau aus. Dort steht „Dokumente, kein Bau“ (D-023).
 
-## 0.87.0 – 10.12.2026 (V-1: den ganzen Bildschirm nutzen)
+## 0.87.0 – 10.12.2026 (V-1: den ganzen Bildschirm nutzen) · Bau 112 VALID
 
 Steffen sah auf dem iPhone 15 überall Ränder. Jetzt reicht jedes Bild bis an den Rand, Knöpfe und
 Tafeln bleiben in der sicheren Fläche ([Konzept V-1](docs/konzepte/v-1-ganzer-bildschirm.md),
