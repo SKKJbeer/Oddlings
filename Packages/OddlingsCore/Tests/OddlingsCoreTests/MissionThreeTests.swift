@@ -81,13 +81,14 @@ struct MissionThreeTests {
     }
 
     /// Kennzahl aus 04: Vertiefen lohnt sich, ist aber nie Pflicht. Seit T-2 (D-447)
-    /// bis 0,25: Gegen weniger, zähere Gegner zählt gebündelter Schaden mehr.
-    @Test("Die beste Bauweise mit Aufwertung liegt vor der ohne, höchstens 0,25 Reserve")
+    /// bis 0,25: Gegen weniger, zähere Gegner zählt gebündelter Schaden mehr. Seit 0.84.2
+    /// (D-467) bis 0,3: Steffen will weniger Masse, die Gegner sind noch einmal zäher.
+    @Test("Die beste Bauweise mit Aufwertung liegt vor der ohne, höchstens 0,3 Reserve")
     func upgradingIsAChoice() throws {
         let with = try ["Mix mit Aufwertung", "Wenige Plätze, tief"].map { sim.reserve(try order($0)) }.max() ?? 0
         let without = sim.reserve(try order("Mix ohne Aufwertung"))
         #expect(with >= without, "mit \(with), ohne \(without)")
-        #expect(with <= without + 0.25, "mit \(with), ohne \(without)")
+        #expect(with <= without + 0.3, "mit \(with), ohne \(without)")
         #expect(without > 1, "ohne Aufwertung gewinnt man noch")
     }
 

@@ -590,6 +590,36 @@ spezialisiert“ gewinnt, gegen D-075) und die Furt unten am Steg (die Gewitterk
 Bauweise nicht mehr). Die Warnungen zur Vielfalt (M4, M7 nur eine Schwerpunkt-Insel) und zur
 Spitze bleiben für A-8 (siehe dort).
 
+### Weniger Masse, trotzdem Tempo, Ergebnis der Prüfung (0.84.2) [HYPOTHESE]
+
+[T-5](../konzepte/t-5-schwer-und-taktisch.md#0842-weniger-masse-trotzdem-tempo-d-464-bis-d-467), D-464 bis D-467.
+
+- **Mission 2**: Wellen 1 bis 3 wieder 4, 6, 5 Plünderer, `hpScale` 1,30, 1,30, 1,35. Veteran
+  `hpScale` 1,08.
+- **Finale**: Plünderer M1 15→13, M3 19→15, N1 16→13, N2 17→14, `hpScale` höher. Größtes
+  Gedränge der besten Bauweise jetzt 21 bis 24.
+- **Vorlauf** zur ersten Welle 20 s (M2, M3, M5b, M6a, M7, N2), M6b 10 s. Erster Treffer 26 bis
+  28 s, Leerlauf 0 bis 7 %, längste Pause 13 s.
+- **M3** Wellen 1 und 2 `hpScale` 1,75 und 1,95, Finale 4,4. **N2** Wellen 7 bis 10 ×0,9.
+  **2-3** alle Wellen ×0,96 (Kerntests mit Startheld).
+
+### Schwer und taktisch, Ergebnis der Prüfung (0.84.1) [HYPOTHESE]
+
+[T-5](../konzepte/t-5-schwer-und-taktisch.md), Karten S55 und S56, D-456 bis D-463. Werte in
+`mission-02.json` und `mission-03.json`, Ziele in `labor.json`.
+
+- **Mission 2**: Plünderer je Welle 1 bis 3 von 4, 6, 5 auf 6, 8, 6; `hpScale` aller Wellen ×1,08.
+  Mehr Gegner statt nur mehr Leben am Anfang: Leben allein machte den Start zur engsten Stelle und
+  brach `racesBounded` (Zwerge) und `bankIsAChoice`. Labor: Reserve der besten Bauweise 1,20
+  (Kurve 1,32, erlaubt ±0,15).
+- **Mission 3**: `hpScale` Welle 1 ×1,12, Welle 2 ×1,05. Reserve 1,37 bis 1,42.
+- Das Labor rechnet seit 0.84.1 wie die App (Held statt Talente und Ausrüstung). Menschenbot beim
+  ersten Spielen (Stufe pr): M1 75 %, M2 67 %, M3 92 %, M4 42 %, M5a 42 %, M5b 42 %, M6a 17 %,
+  M6b 83 %, M7 50 %, N1 75 %, N2 33 %. Ziel nach S56: M2 60, M3 55, M4 bis M6 45, M7 35 %.
+- **Denkprämie** (bester Mix minus „von allem etwas“): M2 −0,44, M3 −0,02 bis 0,16, N1 −0,05 bis
+  0,05; ab M4 0,53 bis 1,42. In den frühen Missionen gewinnt Masse noch, ab M4 nicht mehr.
+- Kerntests: 558 grün.
+
 ### Wache entlasten über die Gegner, Ergebnis der Prüfung (0.82.1) [HYPOTHESE]
 
 Karte S53, D-454, [Konzept T §9b](../konzepte/t-taktik-statt-masse.md). Ab M5b ein Teil der
@@ -761,7 +791,7 @@ Ohne jeden Fortschritt (kein Stern, kein Talent, keine Ausrüstung) gewinnt die 
 Zufallslauf gewinnt, frühe Wellen kosten so viel wie der Höhepunkt (die beste Bauweise verliert dort
 kein Leben).
 
-### Mission 2-6b – Schmiedeherz, Ergebnis der Prüfung (0.82.3) [HYPOTHESE]
+### Mission 2-6b – Schmiedeherz, Ergebnis der Prüfung (0.84.3) [HYPOTHESE]
 
 Bekanntes in neuer Mischung (D-435 bis D-439): Stollen im Mittelstück, Moorhexen im Schritt der
 Schildträger, Flieger. Die erste Fassung (Wellen aus 2-5b) war mit Hexen unter dem Schild zu schwer

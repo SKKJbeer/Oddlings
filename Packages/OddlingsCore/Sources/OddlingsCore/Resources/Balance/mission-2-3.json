@@ -349,7 +349,7 @@
   "waves": [
     {
       "role": "intro",
-      "hpScale": 0.84,
+      "hpScale": 0.806,
       "groups": [
         {
           "enemy": "raider",
@@ -366,7 +366,7 @@
     },
     {
       "role": "breather",
-      "hpScale": 0.96,
+      "hpScale": 0.922,
       "groups": [
         {
           "enemy": "runner",
@@ -390,7 +390,7 @@
     },
     {
       "role": "probe",
-      "hpScale": 1.2,
+      "hpScale": 1.152,
       "groups": [
         {
           "enemy": "runner",
@@ -407,7 +407,7 @@
     },
     {
       "role": "breather",
-      "hpScale": 1.28,
+      "hpScale": 1.229,
       "groups": [
         {
           "enemy": "raider",
@@ -426,7 +426,7 @@
     },
     {
       "role": "probe",
-      "hpScale": 1.44,
+      "hpScale": 1.382,
       "groups": [
         {
           "enemy": "raider",
@@ -449,7 +449,7 @@
     },
     {
       "role": "probe",
-      "hpScale": 1.6,
+      "hpScale": 1.536,
       "groups": [
         {
           "enemy": "runner",
@@ -479,7 +479,7 @@
     },
     {
       "role": "probe",
-      "hpScale": 1.76,
+      "hpScale": 1.69,
       "groups": [
         {
           "enemy": "runner",
@@ -496,7 +496,7 @@
     },
     {
       "role": "probe",
-      "hpScale": 2.0,
+      "hpScale": 1.92,
       "groups": [
         {
           "enemy": "raider",
@@ -526,7 +526,7 @@
     },
     {
       "role": "probe",
-      "hpScale": 2.24,
+      "hpScale": 2.15,
       "groups": [
         {
           "enemy": "runner",
@@ -549,7 +549,7 @@
     },
     {
       "role": "peak",
-      "hpScale": 2.56,
+      "hpScale": 2.458,
       "groups": [
         {
           "enemy": "runner",
@@ -579,7 +579,7 @@
     },
     {
       "role": "finale",
-      "hpScale": 2.8,
+      "hpScale": 2.688,
       "groups": [
         {
           "enemy": "runner",
