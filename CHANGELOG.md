@@ -394,7 +394,7 @@ weniger Gegner kommen mit T-2 (Region 1) und T-4 (Region 2).
 - App `RegionTwoAppTests` (5): 334 App-Unit-Tests. E2E `testEnterEisengipfelAndStartPassFoot`
   (Shard 1: 31).
 
-## 0.69.1 – 07.12.2026 (Werkzeug: Xcode 27 und iOS-27-SDK)
+## 0.69.1 – 07.12.2026 (Werkzeug: Xcode 27 und iOS-27-SDK) · Bau 98 VALID
 
 ### Technik
 - Alle macOS-Abläufe (CI und TestFlight) laufen auf dem GitHub-Bild `xcode-27`. Anlass: Apple
