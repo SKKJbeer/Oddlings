@@ -354,6 +354,28 @@ class Weltkarte(unittest.TestCase):
             kc = sum((x - mc) * (y - mb) for x, y in zip(c, b)) / (math.sqrt(sum((x - mc) ** 2 for x in c)) * sb)
             self.assertLess(kc, 0.6, "die Probe unterscheidet Lagen")
 
+    def test_meer_verlaengert_das_weltbild_ohne_naht(self):
+        """D-470: map_world_sea deckt jedes iPhone quer. Die Mitte ist das Weltbild,
+        die Seiten laufen ohne Sprung aus ihm heraus und bleiben ruhiges Meer."""
+        welt = Image.open(os.path.join(WURZEL, "App/Assets.xcassets/Maps/map_world.imageset/map_world@3x.jpg")).convert("RGB")
+        meer = Image.open(os.path.join(WURZEL, "App/Assets.xcassets/Maps/map_world_sea.imageset/map_world_sea@3x.jpg")).convert("RGB")
+        B, H = meer.size
+        self.assertAlmostEqual(B / H, 2.4, places=2, msg="Leinwand 2,4:1 deckt 19,5:9")
+        innen = round(H * welt.width / welt.height)
+        links = (B - innen) // 2
+        klein = welt.resize((innen, H), Image.BILINEAR)
+        for x_welt, x_meer in ((0, links - 2), (innen - 1, links + innen + 1)):
+            a = [klein.getpixel((x_welt, y)) for y in range(0, H, 8)]
+            b = [meer.getpixel((x_meer, y)) for y in range(0, H, 8)]
+            sprung = sum(abs(p - q) for u, v in zip(a, b) for p, q in zip(u, v)) / (3 * len(a))
+            self.assertLess(sprung, 12, f"Naht bei x={x_meer}: mittlere Abweichung {sprung:.1f}")
+        # Außen nur Meer: blau vor rot, keine Wolke und keine Insel als Spiegelbild.
+        for x in (2, B - 3):
+            spalte = [meer.getpixel((x, y)) for y in range(0, H, 4)]
+            self.assertTrue(all(b > r for r, g, b in spalte), f"Spalte {x} ist nicht Meer")
+            hell = max(sum(p) / 3 for p in spalte)
+            self.assertLess(hell, 150, f"Spalte {x} hat eine Wolke")
+
     def test_wolken_sind_freigestellt(self):
         for name in "abc":
             wolke = Image.open(os.path.join(WURZEL, f"App/Assets.xcassets/Maps/map_cloud_{name}.imageset/map_cloud_{name}@3x.png"))

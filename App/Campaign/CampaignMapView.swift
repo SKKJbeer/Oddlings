@@ -1,9 +1,11 @@
 import OddlingsCore
 import SwiftUI
 
-/// Kampagnenkarte Region 1 (R-2, 07 „Kampagnenkarte"). Links die Karte mit den
-/// Knoten, rechts fest die Missionstafel des gewählten Knotens. Die Karte liest
-/// nur den `AppFlow`; was offen ist, entscheidet die Region im Kern.
+/// Regionskarte (R-2, 07 „Kampagnenkarte"). Die gemalte Karte deckt den ganzen
+/// Schirm bis an jeden Rand (D-472); rechts liegt die Missionstafel des gewählten
+/// Knotens darüber. Die Karte gleitet so weit, dass der gewählte Knoten links frei
+/// steht, und lässt sich mit dem Finger ziehen. Die Ansicht liest nur den `AppFlow`;
+/// was offen ist, entscheidet die Region im Kern, wo das Bild liegt, `RegionCamera`.
 struct CampaignMapView: View {
     let flow: AppFlow
     /// Ankunft aus der Weltkarte (W-1, Konzept 3.3): Die Karte tritt aus der
@@ -11,6 +13,11 @@ struct CampaignMapView: View {
     /// gesetzt, damit kein Bild ohne Wolke dazwischen aufblitzt.
     @State private var arrivalWhite: Double
     @State private var nodesLanded: Bool
+    /// Linke obere Ecke des Kartenbilds; nil, bis die Karte ihre Größe kennt: dann
+    /// steht sie wie am Ende der Fahrt aus der Welt (Match-Cut, D-345).
+    @State private var origin: CGPoint?
+    /// Laufendes Ziehen mit dem Finger, auf `origin` gerechnet.
+    @State private var drag: CGSize = .zero
 
     init(flow: AppFlow) {
         self.flow = flow
@@ -19,35 +26,60 @@ struct CampaignMapView: View {
     }
 
     var body: some View {
-        HStack(spacing: 0) {
+        GeometryReader { proxy in
+            let camera = Self.camera(size: proxy.size, leading: proxy.safeAreaInsets.leading,
+                                     trailing: proxy.safeAreaInsets.trailing)
+            let base = origin ?? Self.arrival(camera, flow: flow)
+            let rect = camera.rect(origin: CGPoint(x: base.x + drag.width, y: base.y + drag.height))
             ZStack(alignment: .topLeading) {
-                GeometryReader { proxy in
-                    let rect = Self.mapRect(in: proxy.size)
-                    ZStack(alignment: .topLeading) {
-                        MapBackdrop(campaign: flow.campaign, rect: rect)
-                        ForEach(Array(flow.campaign.nodes.enumerated()), id: \.element.id) { index, node in
-                            NodeButton(
-                                node: node,
-                                state: flow.state(of: node),
-                                selected: flow.selectedNode == node.id,
-                                highlighted: flow.justImproved == node.id
-                            ) { flow.selectedNode = node.id }
-                            .scaleEffect(nodesLanded ? 1 : 1.6)
-                            .opacity(nodesLanded ? 1 : 0)
-                            .animation(.spring(response: 0.32, dampingFraction: 0.62)
-                                .delay(WorldStyle.arrivalFade * 0.5 + Double(index) * WorldStyle.nodeStagger),
-                                       value: nodesLanded)
-                            .position(Self.point(node.position, in: rect))
-                        }
+                CampaignStyle.forestDeep
+                ZStack(alignment: .topLeading) {
+                    MapBackdrop(campaign: flow.campaign, rect: rect)
+                    ForEach(Array(flow.campaign.nodes.enumerated()), id: \.element.id) { index, node in
+                        NodeButton(
+                            node: node,
+                            state: flow.state(of: node),
+                            selected: flow.selectedNode == node.id,
+                            highlighted: flow.justImproved == node.id
+                        ) { flow.selectedNode = node.id }
+                        .scaleEffect(nodesLanded ? 1 : 1.6)
+                        .opacity(nodesLanded ? 1 : 0)
+                        .animation(.spring(response: 0.32, dampingFraction: 0.62)
+                            .delay(WorldStyle.arrivalFade * 0.5 + Double(index) * WorldStyle.nodeStagger),
+                                   value: nodesLanded)
+                        .position(Self.point(node.position, in: rect))
                     }
                 }
+                // Das Kartenbild ist größer als der Schirm; ohne feste Größe wüchse der
+                // Stapel mit, und die Tafel ragte unten aus dem Bild (TablesE2ETests).
+                .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
+                .clipped()
+                .contentShape(Rectangle())
+                .gesture(
+                    DragGesture(minimumDistance: CampaignStyle.dragThreshold)
+                        .onChanged { value in drag = value.translation }
+                        .onEnded { value in
+                            origin = camera.clamped(CGPoint(x: base.x + value.translation.width,
+                                                            y: base.y + value.translation.height))
+                            drag = .zero
+                        }
+                )
                 MapHeader(flow: flow)
-                    .padding(CampaignStyle.margin)
+                    .padding(.top, CampaignStyle.margin)
+                    .padding(.leading, proxy.safeAreaInsets.leading + CampaignStyle.margin)
+                MissionPanel(flow: flow)
+                    .frame(width: camera.panel)
+                    .shadow(color: .black.opacity(0.4), radius: CampaignStyle.panelShadow, x: -3, y: 0)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
             }
-            .background(CampaignStyle.forestDeep)
-            MissionPanel(flow: flow)
-                .frame(width: CampaignStyle.panelWidth)
+            .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
+            .onChange(of: flow.selectedNode) { _, id in
+                guard let node = flow.campaign.node(id) else { return }
+                let next = camera.revealing(node.position, from: base, margin: CampaignStyle.revealMargin)
+                withAnimation(.spring(response: 0.45, dampingFraction: 0.86)) { origin = next }
+            }
         }
+        .ignoresSafeArea()
         .overlay {
             if arrivalWhite > 0 {
                 Color.white.opacity(arrivalWhite).ignoresSafeArea().allowsHitTesting(false)
@@ -59,20 +91,21 @@ struct CampaignMapView: View {
             withAnimation(.easeOut(duration: WorldStyle.arrivalFade)) { arrivalWhite = 0 }
             nodesLanded = true
         }
-        .ignoresSafeArea(edges: .vertical)
         .statusBarHidden()
         .persistentSystemOverlays(.hidden)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("map")
     }
 
-    /// Eingepasst statt beschnitten: Auf jedem Seitenverhältnis bleibt jeder
-    /// Knoten sichtbar; was übrig bleibt, ist dunkler Waldrand.
-    static func mapRect(in size: CGSize) -> CGRect {
-        let available = CGSize(width: size.width, height: size.height)
-        let width = min(available.width, available.height * CampaignStyle.mapAspect)
-        let height = width / CampaignStyle.mapAspect
-        return CGRect(x: (available.width - width) / 2, y: (available.height - height) / 2, width: width, height: height)
+    /// Die Kamera der Karte auf einem Schirm; auch die Weltkarte rechnet damit, damit
+    /// die Fahrt genau dort landet, wo die Regionskarte das Bild zeichnet.
+    static func camera(size: CGSize, leading: CGFloat, trailing: CGFloat) -> RegionCamera {
+        RegionCamera(size: size, leading: leading, panel: CampaignStyle.panelWidth + trailing)
+    }
+
+    /// Lage beim Öffnen: der gewählte Knoten mittig in der freien Fläche.
+    static func arrival(_ camera: RegionCamera, flow: AppFlow) -> CGPoint {
+        camera.centered(on: flow.arrivalFocus)
     }
 
     static func point(_ position: Point, in rect: CGRect) -> CGPoint {
@@ -92,28 +125,24 @@ private struct MapBackdrop: View {
     var body: some View {
         ZStack(alignment: .topLeading) {
             if UIImage(named: CampaignStyle.mapImage(for: campaign.id)) != nil {
-                // Review 2, U2 (D-213): Die Karte ist eingepasst, damit kein Knoten
-                // fehlt. Was ringsum frei bleibt, füllt dasselbe Bild, vergrößert,
-                // weich und abgedunkelt; die Kanten der eingepassten Karte laufen
-                // weich hinein. So steht man im Wald statt vor einem Bild im Dunkel.
-                GeometryReader { proxy in
+                // Das Bild deckt den ganzen Schirm (D-472); kein weicher Rand und
+                // keine unscharfe Füllung mehr wie unter D-213.
+                // Links darf die Karte um die sichere Fläche hereinrücken (Dynamic
+                // Island); davor setzt sie sich gespiegelt im Schatten fort, ohne Naht.
+                if rect.minX > 0 {
                     Image(CampaignStyle.mapImage(for: campaign.id))
                         .resizable()
-                        .scaledToFill()
-                        .frame(width: proxy.size.width, height: proxy.size.height)
-                        .blur(radius: CampaignStyle.fillBlur)
-                        .overlay(Color.black.opacity(CampaignStyle.fillShade))
-                        .clipped()
+                        .frame(width: rect.width, height: rect.height)
+                        .scaleEffect(x: -1, y: 1)
+                        .overlay(LinearGradient(colors: [Color.black.opacity(CampaignStyle.mirrorShade), .clear],
+                                                startPoint: .leading, endPoint: .trailing)
+                            .frame(width: rect.width * CampaignStyle.mirrorFade)
+                            .frame(maxWidth: .infinity, alignment: .trailing))
+                        .offset(x: rect.minX - rect.width, y: rect.minY)
                 }
-                .ignoresSafeArea()
                 Image(CampaignStyle.mapImage(for: campaign.id))
                     .resizable()
                     .frame(width: rect.width, height: rect.height)
-                    .mask(
-                        Rectangle()
-                            .padding(CampaignStyle.edgeFeather)
-                            .blur(radius: CampaignStyle.edgeFeather / 2)
-                    )
                     .offset(x: rect.minX, y: rect.minY)
             } else {
                 Canvas { context, _ in drawForest(in: &context) }
@@ -457,6 +486,8 @@ struct MissionPanel: View {
                 .ignoresSafeArea()
         )
         .safeAreaPadding(.trailing)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("map.panel")
     }
 
     /// Inhalt ohne Rahmen; die Tests messen seine Höhe je Fassung.

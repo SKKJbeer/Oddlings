@@ -146,7 +146,7 @@ jobs:
             CODE_SIGNING_ALLOWED=NO 2>&1 | tail -n 40
 
       # Die App-Unit-Tests bleiben auf diesem Simulator seriell.
-      # Die 58 UI-Tests laufen in zwei eigenen macOS-Jobs auf getrennten
+      # Die 67 UI-Tests laufen in zwei eigenen macOS-Jobs auf getrennten
       # Maschinen; zwei Simulator-Klone auf demselben Runner waren langsamer.
       - name: Simulator bereit
         run: |
@@ -165,8 +165,8 @@ jobs:
             CODE_SIGNING_ALLOWED=NO > build/app-test.log 2>&1 || status=$?
           grep -E "Test Case .*(passed|failed)|: error:|Executed [0-9]+ test" build/app-test.log || true
           tail -n 30 build/app-test.log
-          if [ "$status" -eq 0 ] && ! grep -Eq 'Executed 367 tests, with 0 failures' build/app-test.log; then
-            echo "::error::Die vollständige AppTests-Suite (367 Tests) wurde nicht mit null Fehlern bestätigt."
+          if [ "$status" -eq 0 ] && ! grep -Eq 'Executed 374 tests, with 0 failures' build/app-test.log; then
+            echo "::error::Die vollständige AppTests-Suite (374 Tests) wurde nicht mit null Fehlern bestätigt."
             status=1
           fi
           mkdir -p build/probe && cp build/app-test.log build/probe/
@@ -200,10 +200,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # 33 Fälle (27 plus 3 Weltkarte W-1 plus 1 Eisengipfel R2-B plus 1 Schildträger R2-C plus 1 Eisbruch R2-D), ca. 10:23 min kumulierte Testlaufzeit laut CI-Lauf #478.
+          # 35 Fälle (27 plus 3 Weltkarte W-1 plus 1 Eisengipfel R2-B plus 1 Schildträger R2-C plus 1 Eisbruch R2-D plus 2 ganzer Bildschirm V-1), ca. 10:23 min kumulierte Testlaufzeit laut CI-Lauf #478.
           - shard: 1
-            expected_tests: 33
-            classes: "AvatarE2ETests GuideE2ETests NavigationE2ETests CampaignE2ETests AbilityE2ETests SoundE2ETests MissionE2ETests RegionIslandsE2ETests BossE2ETests WalkE2ETests WorldE2ETests ShieldBearerE2ETests IceFallE2ETests"
+            expected_tests: 35
+            classes: "AvatarE2ETests GuideE2ETests NavigationE2ETests CampaignE2ETests AbilityE2ETests SoundE2ETests MissionE2ETests RegionIslandsE2ETests BossE2ETests WalkE2ETests WorldE2ETests ShieldBearerE2ETests IceFallE2ETests FullScreenE2ETests"
           # 32 Fälle (28 plus 1 Schattenflieger R2-B Teil 2, 1 Klippe R2-B Teil 3, 1 Lawine R2-D, 1 Stollen R2-D Teil 2), ca. 10:25 min kumulierte Testlaufzeit laut CI-Lauf #478 vor der Lawine.
           - shard: 2
             expected_tests: 33
@@ -222,20 +222,43 @@ jobs:
       - name: Xcode-Projekt erzeugen
         run: xcodegen generate
 
-      - name: Simulator wählen
+      # Vorher hochfahren statt im ersten Test (D-513), und zwar neben dem Bauen
+      # (D-474): Hochfahren (8 min) und Bauen der Tests (10 min) liefen bis 0.87.0
+      # nacheinander. Startet xcodebuild den Simulator selbst, fällt sein erster
+      # Start mitten in den ersten Fall („Failed to launch“, „has not loaded
+      # accessibility“).
+      - name: Simulator wählen und hochfahren
         run: |
           UDID=$(xcrun simctl list devices available -j | python3 scripts/simulator-waehlen.py)
           echo "UDID=$UDID" >> "$GITHUB_ENV"
           xcrun simctl list devices | grep "$UDID"
-
-      # Vorher hochfahren statt im ersten Test (D-513): Startet xcodebuild den
-      # Simulator selbst, fällt sein erster Start mitten in den ersten Fall, und der
-      # scheiterte mit „Failed to launch“ oder „has not loaded accessibility“.
-      - name: Simulator hochfahren
-        run: |
           xcrun simctl boot "$UDID" || true
+
+      - name: UI-Tests bauen
+        run: |
+          mkdir -p build
+          status=0
+          xcodebuild build-for-testing \
+            -project Oddlings.xcodeproj -scheme Oddlings \
+            -destination "id=$UDID" \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO > build/app-ui-build.log 2>&1 || status=$?
+          grep -n -B 3 -A 6 -E 'error:|fatal error:|BUILD FAILED|TEST BUILD SUCCEEDED' build/app-ui-build.log | tail -n 80 || true
+          exit "$status"
+
+      # Erster Start der App und Ruhe vor dem ersten Fall (D-474). Im roten Lauf
+      # 48485982665 begann der erste Fall direkt nach dem Bauen: Last 500 bis 700,
+      # Start 82 s bei 0 % CPU, dann „Lost connection to the application“. Der
+      # kalte erste Start (Installation, Bibliotheken, Bedienhilfe) geschieht jetzt
+      # hier, und die Tests warten höchstens 3 min, bis die Last unter 300 fällt.
+      - name: Simulator bereit und App vorgewärmt
+        run: |
           xcrun simctl bootstatus "$UDID" -b
           echo "Last nach dem Hochfahren: $(sysctl -n vm.loadavg)"
+          xcrun simctl install "$UDID" build/DerivedData/Build/Products/Debug-iphonesimulator/Oddlings.app
+          xcrun simctl launch "$UDID" de.skkjbeer.oddlings || true
+          python3 scripts/simulator-ruhe.py --grenze 300 --hoechstens 180
+          xcrun simctl terminate "$UDID" de.skkjbeer.oddlings || true
 
       - name: UI-Tests shard ${{ matrix.shard }} ausführen
         env:
@@ -272,7 +295,7 @@ jobs:
           # Zeitgrenze je Fall (D-517): eine hängende Abfrage (einmal 20 min auf
           # „Find guide.state“) wird ein roter Fall mit Spindump statt eines
           # abgebrochenen Shards ohne Bericht. Der längste Fall braucht 90 s.
-          xcodebuild test \
+          xcodebuild test-without-building \
             -project Oddlings.xcodeproj -scheme Oddlings \
             -destination "id=$UDID" \
             -derivedDataPath build/DerivedData \
@@ -303,6 +326,7 @@ jobs:
         with:
           name: iphone-ui-shard-${{ matrix.shard }}
           path: |
+            build/app-ui-build.log
             build/app-ui-test.log
             build/probe/
             build/DerivedData/Logs/Test/*.xcresult
