@@ -33,6 +33,7 @@ class Bericht(unittest.TestCase):
         self.assertEqual(ub.art('Failed to tap "x": Timed out while evaluating UI query.'), "Infrastruktur")
         self.assertEqual(ub.art("Failed to terminate de.skkjbeer.oddlings:1"), "Infrastruktur")
         self.assertEqual(ub.art("Application 'x' has not loaded accessibility"), "Infrastruktur")
+        self.assertEqual(ub.art("Test exceeded execution time allowance of 4 minutes"), "Hänger")
         self.assertEqual(ub.art('XCTAssertEqual failed: ("build") is not equal to ("none")'), "Prüfung")
 
     def test_report_lists_slowest_first_and_each_failure(self):

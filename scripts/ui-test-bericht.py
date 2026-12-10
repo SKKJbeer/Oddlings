@@ -8,6 +8,8 @@ Lastprobe aus, die die CI während des Laufs schreibt (`--last`).
 Die Art eines Ausfalls entscheidet, wo man sucht:
 - **Infrastruktur**: App startet oder endet nicht, Abfrage läuft in die Zeit,
   Testläufer stürzt ab. Ursache liegt im Simulator oder in einer ausgelasteten App.
+- **Hänger**: ein Fall überschritt seine Zeitgrenze (D-517); im Ergebnisbündel
+  liegt ein Spindump der App.
 - **Prüfung**: eine Zusicherung des Tests hielt nicht. Ursache liegt im Test oder
   in der App, auch wenn sie nur zufällig auftritt.
 
@@ -37,6 +39,8 @@ INFRASTRUKTUR = (
 
 
 def art(meldung):
+    if "exceeded execution time allowance" in meldung:
+        return "Hänger"
     return "Infrastruktur" if any(m in meldung for m in INFRASTRUKTUR) else "Prüfung"
 
 

@@ -243,7 +243,10 @@ jobs:
           done
           # Lastprobe (D-514): alle 10 s Systemlast und CPU der App, minütlich die
           # größten Verbraucher. Zeigt, ob eine Zeitüberschreitung an der App lag.
+          # Ohne `set +e` beendete das SIGPIPE von `ps | head` unter pipefail die
+          # Probe nach der ersten Zeile.
           (
+            set +e +o pipefail
             n=0
             while true; do
               cpu=$(ps -A -o %cpu=,comm= | awk '/Oddlings\.app\/Oddlings$/ { s += $1 } END { print s + 0 }')
@@ -257,11 +260,17 @@ jobs:
           ) > build/probe/last.txt 2>/dev/null &
           PROBE=$!
           status=0
+          # Zeitgrenze je Fall (D-517): eine hängende Abfrage (einmal 20 min auf
+          # „Find guide.state“) wird ein roter Fall mit Spindump statt eines
+          # abgebrochenen Shards ohne Bericht. Der längste Fall braucht 90 s.
           xcodebuild test \
             -project Oddlings.xcodeproj -scheme Oddlings \
             -destination "id=$UDID" \
             -derivedDataPath build/DerivedData \
             "${TEST_ARGS[@]}" \
+            -test-timeouts-enabled YES \
+            -default-test-execution-time-allowance 240 \
+            -maximum-test-execution-time-allowance 300 \
             CODE_SIGNING_ALLOWED=NO > build/app-ui-test.log 2>&1 || status=$?
           kill "$PROBE" 2>/dev/null || true
           { echo "### UI shard ${{ matrix.shard }}: Bericht"; echo;
