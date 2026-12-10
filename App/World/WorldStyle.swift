@@ -35,6 +35,25 @@ enum WorldStyle {
     static let driftPeriod: Double = 9
     /// Vordergrundwolken bei der Fahrt, als Anteil der Schirmbreite.
     static let flightCloud: CGFloat = 0.75
+    /// Dieselben Wolken mit fester Unschärfe (W-2, D-571, art/karten/welt/gesperrt.py):
+    /// kein Weichzeichner je Bild mehr. Die weiche Fassung hat Rand für die Unschärfe
+    /// und ist darum um diesen Faktor breiter als die scharfe.
+    static let flightCloudsSoft = ["map_cloud_c_soft", "map_cloud_a_soft"]
+    static let softCloudGrowth: CGFloat = 1.08
+
+    /// Gesperrte Region als fertiges Bild (W-2, D-571): grau, abgedunkelt um
+    /// `lockedShade`, weicher Rand. Das Bild deckt das Rechteck der Region plus
+    /// `lockedMargin` der Regionsbreite je Seite (gesperrt.py rechnet mit demselben Wert).
+    static func lockedImage(_ region: String) -> String { "map_world_locked_\(region)" }
+    static let lockedMargin: CGFloat = 0.12
+
+    /// Bildrate der Fahrt am Gerät (W-2, D-570, Schalter „Bildrate“): so lange steht die
+    /// Tafel nach der Fahrt, mit diesem Abstand zum Rand der sicheren Fläche.
+    static let flightMeterShown: Double = 5
+    static let flightMeterInset: CGFloat = 12
+    /// Die Messung läuft so lange über das Ende der Fahrt hinaus: Das erste Bild am
+    /// Ziel (Aufbau der Karte, Knoten) gehört zur Fahrt.
+    static let flightMeasureTail: Double = 0.3
 
     static let sea = Color(red: 0.06, green: 0.20, blue: 0.27)
     static let gold = UITheme.coin

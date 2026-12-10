@@ -52,5 +52,15 @@ class Bericht(unittest.TestCase):
         self.assertIn("App-CPU Ø 100 %", ub.bericht([], [], [], last))
 
 
+    def test_flight_measurements_are_reported(self):
+        zeilen = ["WELTFLUG hinein: 96 Bilder, 58 fps, längstes 41 ms, über 25 ms 2, über 50 ms 0",
+                  "WELTFLUG heraus: 70 Bilder, 60 fps, längstes 20 ms, über 25 ms 0, über 50 ms 0"]
+        flug = ub.weltflug(zeilen)
+        self.assertEqual([f.split(":")[0] for f in flug], ["hinein", "heraus"])
+        text = ub.bericht([], [], [], flug=flug)
+        self.assertIn("Fahrt Welt ↔ Region", text)
+        self.assertIn("hinein: 96 Bilder", text)
+        self.assertNotIn("Fahrt", ub.bericht([], [], []))
+
 if __name__ == "__main__":
     unittest.main()

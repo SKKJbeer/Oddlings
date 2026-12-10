@@ -98,6 +98,11 @@ struct WorldMapView: View {
     /// Kommt die Karte aus einer Region, fliegt sie heraus; danach (oder gleich)
     /// reißen die Wolken über einer neu offenen Region auf.
     private func begin() {
+        // Was die Fahrt zeichnet, liegt entpackt bereit, bevor jemand tippt (D-571).
+        MapImageCache.prepare(WorldStyle.image)
+        MapImageCache.prepare(WorldStyle.seaImage)
+        for region in flow.world?.regions ?? [] { MapImageCache.prepare(WorldStyle.lockedImage(region.id)) }
+        WorldStyle.flightCloudsSoft.forEach { MapImageCache.prepare($0) }
         if let entry = flow.worldEntry {
             flight = Flight(region: entry, inbound: false, start: .now)
         } else {
@@ -120,6 +125,11 @@ struct WorldMapView: View {
         if state.isEnterable {
             info = nil
             AudioDirector.shared.play(.regionEntered)
+            // Die Regionskarte entpackt im Hintergrund, während die Kamera fährt (D-571).
+            if let campaign = WorldConfig.campaign(of: region, in: flow.campaigns) {
+                MapImageCache.prepare(CampaignStyle.mapImage(for: campaign.id))
+            }
+            TransitionProbe.shared.begin("hinein", seconds: (WorldStyle.inbound + WorldStyle.arrivalFade) * Self.slowdown + WorldStyle.flightMeasureTail)
             flight = Flight(region: region.id, inbound: true, start: .now)
         } else {
             AudioDirector.shared.play(.regionLocked)
@@ -139,7 +149,7 @@ struct WorldMapView: View {
     /// Überspringen ein Wettlauf: Der Knopf lebt nur 0,9 s und war auf PR #158
     /// zwischen Finden und Tippen schon weg. Nur im Debug-Bau, damit kein
     /// ausgelieferter Bau einen Schalter für das Tempo hat.
-    private static var slowdown: Double {
+    static var slowdown: Double {
         #if DEBUG
         let arguments = ProcessInfo.processInfo.arguments
         if let index = arguments.firstIndex(of: "--e2e-zeitlupe"), index + 1 < arguments.count,
@@ -244,17 +254,18 @@ struct WorldMapView: View {
         }
     }
 
+    /// Meer und Weltbild über `MapImageCache` (D-571): entpackt, ohne Kataloganfrage je Bild.
     @ViewBuilder private func worldImage(_ image: CGRect) -> some View {
-        if UIImage(named: WorldStyle.seaImage) != nil {
+        if let sea = Image.map(WorldStyle.seaImage) {
             let canvas = WorldFlight.canvasRect(around: image, canvasAspect: WorldStyle.canvasAspect)
-            Image(WorldStyle.seaImage)
+            sea
                 .resizable()
                 .frame(width: canvas.width, height: canvas.height)
                 .offset(x: canvas.minX, y: canvas.minY)
                 .accessibilityHidden(true)
         }
-        if UIImage(named: WorldStyle.image) != nil {
-            Image(WorldStyle.image)
+        if let world = Image.map(WorldStyle.image) {
+            world
                 .resizable()
                 .frame(width: image.width, height: image.height)
                 .offset(x: image.minX, y: image.minY)
@@ -264,9 +275,25 @@ struct WorldMapView: View {
         }
     }
 
-    private func shadedRegion(_ region: WorldRegion, image: CGRect) -> some View {
+    @ViewBuilder private func shadedRegion(_ region: WorldRegion, image: CGRect) -> some View {
         let rect = WorldFlight.rect(region.rect, in: image)
-        return Image(WorldStyle.image)
+        // Fertiges Bild aus gesperrt.py (D-571): ein Bild statt Entsättigen, Maske und
+        // Weichzeichner je Bild. Die alte Rechnung bleibt, falls es fehlt.
+        if let baked = Image.map(WorldStyle.lockedImage(region.id)) {
+            let margin = rect.width * WorldStyle.lockedMargin
+            baked
+                .resizable()
+                .frame(width: rect.width + 2 * margin, height: rect.height + 2 * margin)
+                .offset(x: rect.minX - margin, y: rect.minY - margin)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        } else {
+            computedShade(rect, image: image)
+        }
+    }
+
+    private func computedShade(_ rect: CGRect, image: CGRect) -> some View {
+        Image(WorldStyle.image)
             .resizable()
             .saturation(0)
             .colorMultiply(Color(white: 1 - WorldStyle.lockedShade))
@@ -388,21 +415,28 @@ struct WorldMapView: View {
 
     /// Vordergrundwolken, die beim Flug an der Kamera vorbeiziehen (Parallaxe, Konzept 3.3).
     private func flightClouds(_ progress: CGFloat, size: CGSize) -> some View {
-        let width = size.width * WorldStyle.flightCloud
+        let width = size.width * WorldStyle.flightCloud * WorldStyle.softCloudGrowth
         let grow = 1 + progress * 2.2
         let fade = Double(sin(min(max(progress, 0), 1) * .pi)) * 0.95
+        // Feste Unschärfe im Bild statt `.blur` mit wachsendem Radius über dem ganzen
+        // Schirm (D-571): Tiefe kommt aus Größe und Deckkraft.
         return ZStack {
-            Image(WorldStyle.clouds[2]).resizable().scaledToFit().frame(width: width)
+            cloudImage(WorldStyle.flightCloudsSoft[0], fallback: WorldStyle.clouds[2])
+                .resizable().scaledToFit().frame(width: width)
                 .scaleEffect(grow)
                 .position(x: size.width * (0.12 - 0.45 * progress), y: size.height * (0.78 + 0.2 * progress))
-            Image(WorldStyle.clouds[0]).resizable().scaledToFit().frame(width: width * 0.9)
+            cloudImage(WorldStyle.flightCloudsSoft[1], fallback: WorldStyle.clouds[0])
+                .resizable().scaledToFit().frame(width: width * 0.9)
                 .scaleEffect(grow)
                 .position(x: size.width * (0.9 + 0.45 * progress), y: size.height * (0.2 - 0.25 * progress))
         }
         .opacity(fade)
-        .blur(radius: 2 + progress * 6)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+    }
+
+    private func cloudImage(_ name: String, fallback: String) -> Image {
+        Image.map(name) ?? Image(fallback)
     }
 
     // MARK: Tafeln

@@ -9,7 +9,8 @@ enum AppSettings {
     static let guideKey = "settings.guide"
     static let frameMeterKey = "settings.frameMeter"
 
-    /// Bildrate in der Schlacht anzeigen (L-1, D-303). Werkzeug, ohne Eintrag aus.
+    /// Bildrate in der Schlacht (L-1, D-303) und nach jeder Fahrt Welt ↔ Region (W-2, D-570)
+    /// anzeigen. Werkzeug, ohne Eintrag aus.
     static func frameMeter(in defaults: UserDefaults = .standard) -> Bool {
         #if DEBUG
         if ProcessInfo.processInfo.arguments.contains("--e2e-bildrate") { return true }

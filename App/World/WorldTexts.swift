@@ -10,6 +10,17 @@ enum WorldTexts {
     static let skipHint = "Tippen zum Überspringen"
     static let close = "Schließen"
 
+    /// Zeile für den Test (D-570): „hinein: 96 Bilder, 58 fps, längstes 41 ms, über 25 ms 2, über 50 ms 0“.
+    static func flightStats(_ name: String, _ stats: FrameStats) -> String {
+        "\(name): \(stats.frames) Bilder, \(Int(stats.averageFPS.rounded())) fps, längstes \(Int(stats.worstMS.rounded())) ms, über 25 ms \(stats.stutters), über 50 ms \(stats.hitches)"
+    }
+
+    /// Tafel am Gerät (Schalter „Bildrate“), im Ton der Kampfanzeige (D-303):
+    /// „Flug hinein · 58 fps · Ruckler 0, längstes 41 ms“.
+    static func flightMeter(_ name: String, _ stats: FrameStats) -> String {
+        "Flug \(name) · \(Int(stats.averageFPS.rounded())) fps · Ruckler \(stats.hitches), längstes \(Int(stats.worstMS.rounded())) ms"
+    }
+
     static func name(_ region: String) -> String {
         switch region {
         case "r1": "Flüsterwald"

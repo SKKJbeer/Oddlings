@@ -1004,6 +1004,69 @@
         2
       ],
       "mission": "Packages/OddlingsCore/Sources/OddlingsCore/Resources/Balance/mission-2-6a.json"
+    },
+    "map_world_locked_r1": {
+      "pixel": [
+        525,
+        366
+      ],
+      "alpha": true,
+      "ordner": "App/Assets.xcassets/Maps",
+      "format": "png"
+    },
+    "map_world_locked_r2": {
+      "pixel": [
+        508,
+        354
+      ],
+      "alpha": true,
+      "ordner": "App/Assets.xcassets/Maps",
+      "format": "png"
+    },
+    "map_world_locked_r3": {
+      "pixel": [
+        406,
+        386
+      ],
+      "alpha": true,
+      "ordner": "App/Assets.xcassets/Maps",
+      "format": "png"
+    },
+    "map_world_locked_r4": {
+      "pixel": [
+        390,
+        314
+      ],
+      "alpha": true,
+      "ordner": "App/Assets.xcassets/Maps",
+      "format": "png"
+    },
+    "map_world_locked_r5": {
+      "pixel": [
+        339,
+        442
+      ],
+      "alpha": true,
+      "ordner": "App/Assets.xcassets/Maps",
+      "format": "png"
+    },
+    "map_cloud_a_soft": {
+      "pixel": [
+        394,
+        354
+      ],
+      "alpha": true,
+      "ordner": "App/Assets.xcassets/Maps",
+      "format": "png"
+    },
+    "map_cloud_c_soft": {
+      "pixel": [
+        426,
+        329
+      ],
+      "alpha": true,
+      "ordner": "App/Assets.xcassets/Maps",
+      "format": "png"
     }
   },
   "_festung": "Torburg (Grafik 11, D-191): Tor = Wegende am Kartenrand + tor Zellen nach rechts; Fuss = Tor minus torAbstand entlang der Blickrichtung des Tores. gier = Drehung um die Hochachse in Grad (0 = Tor zum Betrachter, negativ = Tor nach links unten). App (BattleStyle.fortress*) und tools/kampfplatz-3d lesen dieselben Werte, art-check haelt sie gleich.",

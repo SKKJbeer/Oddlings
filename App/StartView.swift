@@ -70,6 +70,7 @@ struct StartView: View {
             #if DEBUG
             .overlay { AudioStatsOverlay() }
             #endif
+            .overlay { TransitionStatsOverlay() }
     }
 
     /// Menü, Karte, Avatar und Leistungsprobe teilen die Menümusik; die

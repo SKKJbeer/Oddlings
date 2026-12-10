@@ -86,6 +86,9 @@ struct CampaignMapView: View {
             }
         }
         .onAppear {
+            // Für die Fahrt zurück liegt die Welt entpackt bereit (D-571).
+            MapImageCache.prepare(WorldStyle.image)
+            MapImageCache.prepare(WorldStyle.seaImage)
             guard flow.mapArrival else { return }
             flow.finishMapArrival()
             withAnimation(.easeOut(duration: WorldStyle.arrivalFade)) { arrivalWhite = 0 }
@@ -124,13 +127,14 @@ private struct MapBackdrop: View {
 
     var body: some View {
         ZStack(alignment: .topLeading) {
-            if UIImage(named: CampaignStyle.mapImage(for: campaign.id)) != nil {
+            // Über den Zwischenspeicher: Die Fahrt hat das Bild schon entpackt (D-571).
+            if let map = Image.map(CampaignStyle.mapImage(for: campaign.id)) {
                 // Das Bild deckt den ganzen Schirm (D-472); kein weicher Rand und
                 // keine unscharfe Füllung mehr wie unter D-213.
                 // Links darf die Karte um die sichere Fläche hereinrücken (Dynamic
                 // Island); davor setzt sie sich gespiegelt im Schatten fort, ohne Naht.
                 if rect.minX > 0 {
-                    Image(CampaignStyle.mapImage(for: campaign.id))
+                    map
                         .resizable()
                         .frame(width: rect.width, height: rect.height)
                         .scaleEffect(x: -1, y: 1)
@@ -140,7 +144,7 @@ private struct MapBackdrop: View {
                             .frame(maxWidth: .infinity, alignment: .trailing))
                         .offset(x: rect.minX - rect.width, y: rect.minY)
                 }
-                Image(CampaignStyle.mapImage(for: campaign.id))
+                map
                     .resizable()
                     .frame(width: rect.width, height: rect.height)
                     .offset(x: rect.minX, y: rect.minY)
@@ -229,7 +233,11 @@ private struct MapHeader: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            Button { flow.leaveRegion() } label: {
+            Button {
+                // Ab dem Tippen: Der Aufbau der Weltkarte gehört zur Fahrt heraus (D-570).
+                TransitionProbe.shared.begin("heraus", seconds: WorldStyle.outbound * WorldMapView.slowdown + WorldStyle.flightMeasureTail)
+                flow.leaveRegion()
+            } label: {
                 Label(CampaignTexts.back, systemImage: "chevron.left")
             }
             .buttonStyle(ChunkyButtonStyle(kind: .wood, height: 44, fontSize: 17))
